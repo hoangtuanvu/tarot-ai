@@ -18,12 +18,12 @@ services:
   backend:
     build:
       context: ./backend
-    ports:
-      - "6868:6868"
+    expose:
+      - "6868"
     volumes:
       - ./backend:/app
     env_file:
-      - ./backend/.env
+      - ./backend/.env.prod
     depends_on:
       db:
         condition: service_healthy
@@ -36,8 +36,8 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    ports:
-      - "3000:3000"
+    expose:
+      - "3000"
     depends_on:
       - backend
     networks:
@@ -45,8 +45,6 @@ services:
     environment:
       - VITE_API_URL=https://healinglinh.life
       - NODE_ENV=production
-    stdin_open: true
-    tty: true
 
   db:
     image: postgres:15
