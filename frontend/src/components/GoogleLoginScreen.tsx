@@ -8,6 +8,7 @@ interface GoogleLoginScreenProps {
 }
 
 const AUTH_TOKEN_KEY = 'auth_token';
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:6868';
 
 declare global {
     interface Window {
@@ -76,7 +77,7 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
             console.log('Google user data:', googleUserData);
 
             // Call backend
-            const backendRes = await fetch('http://localhost:6868/api/v1/tarot-ai/auth/signin-google', {
+            const backendRes = await fetch(`${API_BASE}/api/v1/tarot-ai/auth/signin-google`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
