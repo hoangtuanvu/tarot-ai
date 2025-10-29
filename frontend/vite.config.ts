@@ -51,17 +51,21 @@ export default defineConfig({
   build: {
     target: 'esnext',
     outDir: 'build',
+    minify: 'terser',
   },
   server: {
     port: 3000,
     host: '0.0.0.0',
     cors: true,
-    hmr: {
-      clientPort: 3000,
-      host: process.env.NODE_ENV === 'production' ? 'healinglinh.life' : 'localhost'
+    hmr: process.env.NODE_ENV === 'production' ? {
+      protocol: 'wss',
+      host: 'healinglinh.life',
+      port: 443
+    } : {
+      protocol: 'ws',
+      host: 'localhost',
+      port: 3000
     },
-    allowedHosts: process.env.NODE_ENV === 'production'
-      ? ['healinglinh.life', 'www.healinglinh.life']
-      : ['healinglinh.life', 'localhost']
+    allowedHosts: ['healinglinh.life', 'www.healinglinh.life', 'localhost']
   }
 });
