@@ -60,6 +60,6 @@ export default defineConfig({
       host: 'healinglinh.life',
       port: 8443
     },
-    allowedHosts: ['healinglinh.life', 'localhost']
+    allowedHosts: 'all'
   }
 });
