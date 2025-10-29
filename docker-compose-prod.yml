@@ -1,0 +1,71 @@
+version: "3.12"
+
+services:
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "6868:6868"
+    volumes:
+      - ./backend:/app
+    env_file:
+      - ./backend/.env
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - tarot-network
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://tarot:tarot@db:5432/tarot_db
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - tarot-network
+    environment:
+      - VITE_API_URL=https://healinglinh.life
+      - NODE_ENV=production
+    stdin_open: true
+    tty: true
+
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: tarot
+      POSTGRES_PASSWORD: tarot
+      POSTGRES_DB: tarot_db
+      POSTGRES_HOST_AUTH_METHOD: md5
+    ports:
+      - "5432:5432" 
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Add these config files to allow remote connections
+      - ./pg_hba.conf:/etc/postgresql/pg_hba.conf
+      - ./postgresql.conf:/etc/postgresql/postgresql.conf
+    command: >
+      postgres
+      -c 'config_file=/etc/postgresql/postgresql.conf'
+      -c 'hba_file=/etc/postgresql/pg_hba.conf'
+    networks:
+      - tarot-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tarot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+
+networks:
+  tarot-network:
+    driver: bridge

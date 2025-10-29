@@ -58,8 +58,10 @@ export default defineConfig({
     cors: true,
     hmr: {
       clientPort: 3000,
-      host: 'healinglinh.life'
+      host: process.env.NODE_ENV === 'production' ? 'healinglinh.life' : 'localhost'
     },
-    allowedHosts: ['healinglinh.life', 'localhost']
-  },
+    allowedHosts: process.env.NODE_ENV === 'production'
+      ? ['healinglinh.life', 'www.healinglinh.life']
+      : ['healinglinh.life', 'localhost']
+  }
 });
