@@ -9,7 +9,7 @@ services:
     volumes:
       - ./backend:/app
     env_file:
-      - ./backend/.env
+      - ./backend/.env.prod
     depends_on:
       db:
         condition: service_healthy
