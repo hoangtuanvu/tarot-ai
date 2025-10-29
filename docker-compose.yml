@@ -32,7 +32,7 @@ services:
     networks:
       - tarot-network
     environment:
-      - VITE_API_URL=https://healinglinh.life/
+      - VITE_API_URL=https://healinglinh.life
     stdin_open: true
     tty: true
 
