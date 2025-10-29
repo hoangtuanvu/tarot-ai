@@ -17,6 +17,7 @@ services:
       - tarot-network
     environment:
       - DATABASE_URL=postgresql+asyncpg://tarot:tarot@db:5432/tarot_db
+      - NODE_ENV=production
 
   frontend:
     build:
