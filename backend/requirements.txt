@@ -18,3 +18,4 @@ slowapi
 passlib
 sqlmodel
 PyJWT
+psycopg2
