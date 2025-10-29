@@ -97,7 +97,7 @@ type AgentFinalizeResponse = {
   energy_alignment: string;
 };
 
-const API_BASE = 'http://localhost:6868';
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:6868';
 const DEFAULT_DECK_ID = 1; // set to your real deck id
 const AUTH_TOKEN_KEY = 'auth_token';
 

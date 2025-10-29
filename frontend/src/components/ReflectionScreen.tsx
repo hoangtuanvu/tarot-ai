@@ -15,7 +15,7 @@ interface GratitudeEntry {
   date?: string;
 }
 
-const API_BASE = 'http://localhost:6868';
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:6868';
 const STORAGE_KEY = 'gratitude_entries_local';
 const AUTH_TOKEN_KEY = 'auth_token';
 
