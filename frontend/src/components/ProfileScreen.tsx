@@ -65,6 +65,7 @@ interface TarotReading {
 
 const AUTH_TOKEN_KEY = 'auth_token';
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:6868';
+console.log('API_BASE:', API_BASE);
 
 export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
