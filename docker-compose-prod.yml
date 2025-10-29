@@ -17,7 +17,6 @@ services:
       - tarot-network
     environment:
       - DATABASE_URL=postgresql+asyncpg://tarot:tarot@db:5432/tarot_db
-      - NODE_ENV=production
 
   frontend:
     build:
@@ -34,6 +33,7 @@ services:
       - tarot-network
     environment:
       - VITE_API_URL=https://healinglinh.life/
+      - NODE_ENV=production
     stdin_open: true
     tty: true
 
