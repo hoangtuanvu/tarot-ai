@@ -58,7 +58,7 @@ export default defineConfig({
     hmr: {
       protocol: 'wss',
       host: 'healinglinh.life',
-      port: 443
+      port: 8443
     },
     allowedHosts: ['healinglinh.life', 'localhost']
   }
