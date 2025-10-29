@@ -55,11 +55,11 @@ export default defineConfig({
   server: {
     port: 3000,
     host: '0.0.0.0',
-    cors: true,
-    hmr: {
-      clientPort: 3000,
-      host: 'healinglinh.life'
-    },
-    allowedHosts: ['healinglinh.life', 'localhost']
+    // middlewareMode: false,
+    // hmr: {
+    //   host: 'healinglinh.life',
+    //   port: 3000,
+    //   protocol: 'https'
+    // }
   },
 });
