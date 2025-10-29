@@ -1,0 +1,31 @@
+import asyncio
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from sqlalchemy.orm import sessionmaker
+
+from app.core.config import settings
+
+DATABASE_URL = settings.DATABASE_URL
+
+engine = create_async_engine(DATABASE_URL, future=True, echo=True)
+async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+
+
+async def connect_to_database():
+    retries = 5
+    for attempt in range(retries):
+        try:
+            async with engine.begin() as conn:
+                await conn.run_sync(lambda conn: None)  # Test connection
+            print("Database connection successful")
+            break
+        except Exception as e:
+            print(f"Database connection failed: {e}")
+            if attempt < retries - 1:
+                await asyncio.sleep(2**attempt)  # Exponential backoff
+            else:
+                raise e
+
+
+async def get_db():
+    async with async_session() as session:
+        yield session

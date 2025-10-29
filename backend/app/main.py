@@ -1,0 +1,112 @@
+from contextlib import asynccontextmanager
+from loguru import logger
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.exceptions import RequestValidationError
+from slowapi import Limiter
+from slowapi.util import get_remote_address
+from slowapi.middleware import SlowAPIMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware
+
+from app.api.v1 import auth, readings, users, deck, card
+from app.api.v1.agent import router as agent_router
+from app.api.v1.auth import router as auth_router
+from app.api.v1.card import router as card_router
+from app.api.v1.journal import router as journal_router
+from app.api.v1.gratitude import router as gratitude_router
+from app.api.v1.readings import router as readings_router
+from app.core.config import settings
+from app.core.logger import configure_logging
+from app.core.cache import cache
+from app.core.middleware import add_process_time_header
+from app.core.exceptions import (
+    validation_exception_handler,
+    http_exception_handler,
+)
+from app.db.models import connect_to_database
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    configure_logging()
+    logger.info("Logging configured successfully.")
+
+    await connect_to_database()
+    logger.info("Connected to database successfully.")
+
+    cache.clear()
+    logger.info("Clear cache when shutdown successfully.")
+
+    yield
+    cache.clear()
+    logger.info("Clear cache when shutdown successfully.")
+
+
+app = FastAPI(
+    title=settings.PROJECT_NAME,
+    description=settings.PROJECT_DESCRIPTION,
+    openapi_url=f"{settings.API_V1_STR}/openapi.json",
+    lifespan=lifespan,
+)
+
+
+# Create a Limiter instance
+limiter = Limiter(
+    key_func=get_remote_address,
+    default_limits=settings.RATE_LIMITS.split(","),
+    enabled=settings.RATE_LIMITS_ENABLED,
+)
+
+# Add the Limiter middleware and exception handler to the app
+app.state.limiter = limiter
+
+# Add middlewares to the application
+app.add_middleware(SlowAPIMiddleware)
+app.add_middleware(BaseHTTPMiddleware, add_process_time_header)
+
+# CORS
+# if settings.CORS_ORIGINS:
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Register the exception handlers
+app.add_exception_handler(RequestValidationError, validation_exception_handler)
+app.add_exception_handler(HTTPException, http_exception_handler)
+
+# Routers
+app.include_router(
+    readings.router, prefix=f"{settings.API_V1_STR}/readings", tags=["Readings"]
+)
+app.include_router(deck.router, prefix=f"{settings.API_V1_STR}/decks", tags=["Decks"])
+app.include_router(card.router, prefix=f"{settings.API_V1_STR}/cards", tags=["Cards"])
+app.include_router(agent_router, prefix=f"{settings.API_V1_STR}/agent", tags=["agent"])
+app.include_router(auth_router, prefix=f"{settings.API_V1_STR}/auth", tags=["auth"])
+app.include_router(card_router, prefix=f"{settings.API_V1_STR}/card", tags=["card"])
+app.include_router(
+    gratitude_router, prefix=f"{settings.API_V1_STR}/gratitude", tags=["gratitude"]
+)
+app.include_router(
+    journal_router, prefix=f"{settings.API_V1_STR}/journal", tags=["journal"]
+)
+app.include_router(
+    readings_router, prefix=f"{settings.API_V1_STR}/readings", tags=["readings"]
+)
+
+
+if __name__ == "__main__":
+    # Start the application using an ASGI server (e.g., uvicorn)
+    import uvicorn
+
+    uvicorn.run(
+        "main:app",
+        host=settings.DOMAIN,
+        port=int(settings.PORT),
+        reload=False,
+        workers=int(settings.N_WORKERS),
+        log_level=settings.LOGURU_LEVEL.lower(),
+    )

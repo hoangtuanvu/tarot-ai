@@ -1,0 +1,271 @@
+import React, { useState, useEffect } from 'react';
+import { Button } from './ui/button';
+import { X } from 'lucide-react';
+
+interface GoogleLoginScreenProps {
+    onLoginSuccess: (userData: { name: string; email: string; avatar: string; token: string }) => void;
+    onCancel: () => void;
+}
+
+const AUTH_TOKEN_KEY = 'auth_token';
+
+declare global {
+    interface Window {
+        google: any;
+    }
+}
+
+export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScreenProps) {
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        // Load Google SDK
+        const script = document.createElement('script');
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        script.defer = true;
+        document.head.appendChild(script);
+
+        script.onload = () => {
+            if (window.google) {
+                const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+                console.log(clientId);
+
+
+                if (!clientId || clientId === 'YOUR_GOOGLE_CLIENT_ID') {
+                    setError('Google Client ID not configured. Please check your .env file.');
+                    return;
+                }
+
+                window.google.accounts.id.initialize({
+                    client_id: clientId,
+                    callback: handleCredentialResponse,
+                    use_fedcm_for_prompt: false,
+                    auto_select: false,
+                });
+            }
+        };
+
+        script.onerror = () => {
+            setError('Failed to load Google SDK');
+        };
+
+        return () => {
+            if (document.head.contains(script)) {
+                document.head.removeChild(script);
+            }
+        };
+    }, []);
+
+    const handleCredentialResponse = async (response: any) => {
+        setIsLoading(true);
+        setError(null);
+        try {
+            // Decode JWT token
+            const base64Url = response.credential.split('.')[1];
+            const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+            const jsonPayload = decodeURIComponent(
+                atob(base64)
+                    .split('')
+                    .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+                    .join('')
+            );
+            const googleUserData = JSON.parse(jsonPayload);
+
+            console.log('Google user data:', googleUserData);
+
+            // Call backend
+            const backendRes = await fetch('http://localhost:6868/api/v1/tarot-ai/auth/signin-google', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: googleUserData.email,
+                    name: googleUserData.name,
+                }),
+            });
+
+            if (backendRes.ok) {
+                const user = await backendRes.json();
+                console.log('Backend response:', user);
+
+                // Store both token and user data
+                localStorage.setItem(AUTH_TOKEN_KEY, user.access_token);
+                localStorage.setItem('user_data', JSON.stringify({
+                    name: user.name,
+                    email: user.email,
+                    avatar: googleUserData.picture || '🌸'
+                }));
+
+
+                onLoginSuccess({
+                    name: user.name,
+                    email: user.email,
+                    avatar: googleUserData.picture || '🌸',
+                    token: user.access_token
+                });
+            } else {
+                const errorText = await backendRes.text();
+                console.error('Backend error:', errorText);
+                setError('Lỗi máy chủ. Vui lòng thử lại.');
+            }
+        } catch (error) {
+            console.error('Login failed:', error);
+            setError('Đăng nhập thất bại. Vui lòng thử lại.');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleGoogleLogin = () => {
+        if (!window.google) {
+            setError('Google SDK not loaded. Please refresh the page.');
+            return;
+        }
+
+        // Trigger the One Tap UI with updated callback for FedCM migration
+        window.google.accounts.id.prompt((notification: any) => {
+            const momentType = notification.getMomentType();
+            if (momentType !== 'display') {
+                setError('Không thể hiển thị Google Sign-In. Vui lòng kiểm tra cài đặt trình duyệt và cho phép third-party sign-in.');
+            }
+
+            console.log('GSI prompt notification:', {
+                momentType: notification.getMomentType?.(),
+                notDisplayedReason: notification.getNotDisplayedReason?.(),
+                skippedReason: notification.getSkippedReason?.(),
+                dismissedReason: notification.getDismissedReason?.()
+            });
+        });
+    };
+
+    return (
+        <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-6"
+            style={{
+                background: 'rgba(249, 245, 241, 0.98)',
+                backdropFilter: 'blur(8px)'
+            }}
+        >
+            <div className="w-full max-w-sm space-y-6 fade-in">
+                {/* Header */}
+                <div className="relative text-center space-y-3">
+                    <button
+                        onClick={onCancel}
+                        className="absolute -right-2 -top-2 p-2 hover:bg-white rounded-full transition-colors"
+                    >
+                        <X className="w-5 h-5" style={{ color: '#7A7A7A' }} />
+                    </button>
+
+                    <div className="inline-block mb-2">
+                        <div
+                            className="w-16 h-16 rounded-full flex items-center justify-center"
+                            style={{ background: '#FEFDFB', boxShadow: '0 8px 24px rgba(0, 0, 0, 0.08)' }}
+                        >
+                            <span className="text-3xl">🔐</span>
+                        </div>
+                    </div>
+                    <h2 style={{
+                        fontFamily: 'Lora, serif',
+                        color: '#4A4A4A',
+                        fontSize: '1.5rem'
+                    }}>
+                        Đăng nhập để đồng bộ
+                    </h2>
+                    <p className="affirmation" style={{ padding: '0 16px' }}>
+                        Lưu trữ hành trình healing của bạn an toàn trên cloud
+                    </p>
+                </div>
+
+                {/* Login Card */}
+                <div
+                    className="rounded-3xl p-8 space-y-6"
+                    style={{
+                        background: '#FEFDFB',
+                        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.08)'
+                    }}
+                >
+                    {/* Error Message */}
+                    {error && (
+                        <div
+                            className="rounded-xl p-4"
+                            style={{
+                                background: '#FFE6E6',
+                                border: '1px solid #FFB3B3'
+                            }}
+                        >
+                            <p style={{
+                                fontSize: '0.875rem',
+                                color: '#C41E3A',
+                                textAlign: 'center'
+                            }}>
+                                {error}
+                            </p>
+                        </div>
+                    )}
+
+                    {/* Google Login Button */}
+                    <Button
+                        onClick={handleGoogleLogin}
+                        disabled={isLoading || !!error}
+                        className="w-full h-14 rounded-xl soft-shadow"
+                        style={{
+                            background: '#FEFDFB',
+                            color: '#4A4A4A',
+                            border: '2px solid #E6DFEF',
+                            fontFamily: 'Plus Jakarta Sans, sans-serif',
+                            fontWeight: 500,
+                            cursor: isLoading || error ? 'not-allowed' : 'pointer',
+                            opacity: error ? 0.6 : 1
+                        }}
+                    >
+                        {isLoading ? (
+                            <div className="flex items-center justify-center gap-3">
+                                <div className="breathe">🌿</div>
+                                <span>Đang kết nối...</span>
+                            </div>
+                        ) : (
+                            <div className="flex items-center justify-center gap-3">
+                                <svg width="20" height="20" viewBox="0 0 18 18" fill="none">
+                                    <path d="M17.64 9.20443C17.64 8.56625 17.5827 7.95262 17.4764 7.36353H9V10.8449H13.8436C13.635 11.9699 13.0009 12.9231 12.0477 13.5613V15.8194H14.9564C16.6582 14.2526 17.64 11.9453 17.64 9.20443Z" fill="#4285F4" />
+                                    <path d="M8.99976 18C11.4298 18 13.467 17.1941 14.9561 15.8195L12.0475 13.5613C11.2416 14.1013 10.2107 14.4204 8.99976 14.4204C6.65567 14.4204 4.67158 12.8372 3.96385 10.71H0.957031V13.0418C2.43794 15.9831 5.48158 18 8.99976 18Z" fill="#34A853" />
+                                    <path d="M3.96409 10.7098C3.78409 10.1698 3.68182 9.59301 3.68182 8.99983C3.68182 8.40665 3.78409 7.82983 3.96409 7.28983V4.95801H0.957273C0.347727 6.17301 0 7.54755 0 8.99983C0 10.4521 0.347727 11.8266 0.957273 13.0416L3.96409 10.7098Z" fill="#FBBC05" />
+                                    <path d="M8.99976 3.57955C10.3211 3.57955 11.5075 4.03364 12.4402 4.92545L15.0216 2.34409C13.4629 0.891818 11.4257 0 8.99976 0C5.48158 0 2.43794 2.01682 0.957031 4.95818L3.96385 7.29C4.67158 5.16273 6.65567 3.57955 8.99976 3.57955Z" fill="#EA4335" />
+                                </svg>
+                                <span>Tiếp tục với Google</span>
+                            </div>
+                        )}
+                    </Button>
+
+                    {/* Info Text */}
+                    <div
+                        className="rounded-xl p-4"
+                        style={{ background: '#F9F5F1' }}
+                    >
+                        <p style={{
+                            fontSize: '0.75rem',
+                            color: '#7A7A7A',
+                            lineHeight: '1.6',
+                            textAlign: 'center'
+                        }}>
+                            💡 Dữ liệu của bạn được mã hóa và lưu trữ an toàn. Bạn có thể truy cập từ bất kỳ thiết bị nào.
+                        </p>
+                    </div>
+                </div>
+
+                {/* Cancel Button */}
+                <Button
+                    onClick={onCancel}
+                    className="w-full h-12 rounded-xl"
+                    style={{
+                        background: 'transparent',
+                        color: '#7A7A7A',
+                        border: '1px solid rgba(122, 122, 122, 0.2)'
+                    }}
+                >
+                    Quay lại
+                </Button>
+            </div>
+        </div>
+    );
+}

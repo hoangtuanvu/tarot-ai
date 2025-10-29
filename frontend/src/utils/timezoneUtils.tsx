@@ -1,0 +1,133 @@
+/**
+ * Timezone utilities for converting UTC to local time
+ * All backend data is stored in UTC, display in user's local timezone
+ */
+
+/**
+ * Format UTC timestamp to local time string
+ * @param utcDateString - ISO string in UTC (e.g., "2024-01-15T10:30:00Z")
+ * @param options - Intl.DateTimeFormat options
+ */
+export const formatUTCToLocal = (
+    utcDateString: string,
+    options: Intl.DateTimeFormatOptions = {}
+): string => {
+    try {
+        const date = new Date(utcDateString);
+        const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+        return date.toLocaleString('vi-VN', {
+            timeZone: userTimezone,
+            ...options
+        });
+    } catch (error) {
+        console.error('Error formatting UTC date:', error);
+        return utcDateString;
+    }
+};
+
+/**
+ * Format UTC time to local time (HH:mm format)
+ */
+export const formatUTCTime = (utcDateString: string): string => {
+    return formatUTCToLocal(utcDateString, {
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+};
+
+/**
+ * Format UTC date to local date (YYYY-MM-DD format)
+ */
+export const formatUTCDate = (utcDateString: string): string => {
+    const formatted = formatUTCToLocal(utcDateString, {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    });
+
+    // Convert "15/01/2024" to "2024-01-15"
+    const parts = formatted.split('/');
+    if (parts.length === 3) {
+        return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+    return formatted;
+};
+
+/**
+ * Format UTC datetime to full readable format
+ */
+export const formatUTCDateTime = (utcDateString: string): string => {
+    return formatUTCToLocal(utcDateString, {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+};
+
+/**
+ * Get local date string (YYYY-MM-DD) without timezone issues
+ */
+export const getLocalDateString = (date: Date): string => {
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+        .toISOString()
+        .split('T')[0];
+};
+
+/**
+ * Get today's date string in local timezone (YYYY-MM-DD)
+ */
+export const getTodayString = (): string => {
+    return getLocalDateString(new Date());
+};
+
+/**
+ * Get timestamp in milliseconds from ISO string (for sorting)
+ */
+export const getTimestamp = (dateString: string): number => {
+    try {
+        return new Date(dateString).getTime();
+    } catch (error) {
+        console.error('Error parsing date:', error);
+        return 0;
+    }
+};
+
+/**
+ * Format date relative to today (Hôm nay, Hôm qua, etc.)
+ */
+export const formatDateRelative = (dateStr: string): string => {
+    const today = getTodayString();
+    const [year, month, day] = dateStr.split('-').map(Number);
+    const date = new Date(year, month - 1, day);
+
+    if (dateStr === today) {
+        return 'Hôm nay';
+    }
+
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yesterdayStr = getLocalDateString(yesterday);
+
+    if (dateStr === yesterdayStr) {
+        return 'Hôm qua';
+    }
+
+    const days = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
+    return `${days[date.getDay()]}, ${day}/${month}`;
+};
+
+/**
+ * Format month-year (e.g., "Tháng 1 2024")
+ */
+export const formatMonthYear = (monthKey: string): string => {
+    const [year, month] = monthKey.split('-');
+    const months = [
+        'Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6',
+        'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'
+    ];
+    return `${months[parseInt(month) - 1]} ${year}`;
+};
