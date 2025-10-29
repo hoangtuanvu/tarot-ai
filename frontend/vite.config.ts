@@ -60,7 +60,7 @@ export default defineConfig({
     hmr: process.env.NODE_ENV === 'production' ? {
       protocol: 'wss',
       host: 'healinglinh.life',
-      port: 443
+      port: 8443
     } : {
       protocol: 'ws',
       host: 'localhost',
