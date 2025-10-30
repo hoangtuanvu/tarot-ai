@@ -289,6 +289,8 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
     cautions: string[];
     energyAlignment: string;
   } | null>(null);
+  const [allCardsRevealed, setAllCardsRevealed] = useState(false);
+  const [isSummarizing, setIsSummarizing] = useState(false);
 
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -305,6 +307,7 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
   const [expandedCards, setExpandedCards] = useState<Set<number>>(new Set());
 
   const [suggestedSpreads, setSuggestedSpreads] = useState<SuggestedSpreadResponse[]>([]);
+  const [flippingCardId, setFlippingCardId] = useState<number | null>(null);
 
   const handleReadingScroll = () => {
     if (readingSliderRef.current) {
@@ -457,13 +460,11 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
     }
   };
 
-  const allCardsRevealed = (arr: TarotCard[]) => arr.every(c => c.revealed);
-
   const handleCardFlip = async (cardId: number) => {
     const card = cards.find(c => c.id === cardId);
     if (!card || card.revealed || !sessionId || !card.sessionCardId) return;
 
-    setLoadingMessage('Mở lá bài...');
+    setFlippingCardId(cardId);
     try {
       const token = localStorage.getItem(AUTH_TOKEN_KEY);
       const headers: HeadersInit = {};
@@ -491,45 +492,63 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
         )
       );
 
+      // Check if all cards revealed
       const next = cards.map(c =>
         c.id === cardId ? { ...c, revealed: true, meaning: detail.content } : c
       );
 
-      if (allCardsRevealed(next)) {
-        setLoadingMessage('Tổng hợp thông điệp...');
-        try {
-          const finRes = await fetch(`${API_BASE}/api/v1/tarot-ai/agent/${sessionId}/finalize`, {
-            method: 'POST',
-            headers,
-          });
-          if (finRes.ok) {
-            const finData: AgentFinalizeResponse = await finRes.json();
-            const generated = generateSynthesis(next, selectedSpread?.id || (next.length === 1 ? 'single-card' : next.length === 5 ? 'five-card' : 'three-card'));
-            setSynthesis({
-              overallMessage: generated.overallMessage,
-              advice: finData.recommendations,
-              cautions: finData.cautions && finData.cautions.length > 0 ? finData.cautions : generated.cautions,
-              energyAlignment: finData.energy_alignment || generated.energyAlignment
-            });
-            setStep('summary');
-          } else {
-            if (selectedSpread) {
-              const generated = generateSynthesis(next, selectedSpread.id);
-              setSynthesis(generated);
-              setStep('summary');
-            }
-          }
-        } catch {
-          if (selectedSpread) {
-            const generated = generateSynthesis(next, selectedSpread.id);
-            setSynthesis(generated);
-            setStep('summary');
-          }
-        }
+      if (next.every(c => c.revealed)) {
+        setAllCardsRevealed(true);
       }
     } catch (e) {
       console.error(e);
     } finally {
+      setFlippingCardId(null);
+    }
+  };
+
+  // ADD NEW HANDLER for manual summary call (add after handleCardFlip)
+  const handleRequestSummary = async () => {
+    if (!sessionId) return;
+    setIsSummarizing(true);
+    setLoadingMessage('Tổng hợp thông điệp...');
+
+    try {
+      const token = localStorage.getItem(AUTH_TOKEN_KEY);
+      const headers: HeadersInit = {};
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
+      const finRes = await fetch(`${API_BASE}/api/v1/tarot-ai/agent/${sessionId}/finalize`, {
+        method: 'POST',
+        headers,
+      });
+
+      if (finRes.ok) {
+        const finData: AgentFinalizeResponse = await finRes.json();
+        const generated = generateSynthesis(cards, selectedSpread?.id || (cards.length === 1 ? 'single-card' : cards.length === 5 ? 'five-card' : 'three-card'));
+        setSynthesis({
+          overallMessage: generated.overallMessage,
+          advice: finData.recommendations,
+          cautions: finData.cautions && finData.cautions.length > 0 ? finData.cautions : generated.cautions,
+          energyAlignment: finData.energy_alignment || generated.energyAlignment
+        });
+      } else {
+        if (selectedSpread) {
+          const generated = generateSynthesis(cards, selectedSpread.id);
+          setSynthesis(generated);
+        }
+      }
+      setStep('summary');
+    } catch {
+      if (selectedSpread) {
+        const generated = generateSynthesis(cards, selectedSpread.id);
+        setSynthesis(generated);
+      }
+      setStep('summary');
+    } finally {
+      setIsSummarizing(false);
       setLoadingMessage('');
     }
   };
@@ -558,6 +577,7 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
   const handleCompleteNewReading = () => {
     setPreviousReading(null);
     setIsFollowUpReading(false);
+    setAllCardsRevealed(false);
     setStep('input');
     setQuestion('');
     setSelectedSpread(null);
@@ -582,6 +602,7 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
   const handleReset = () => {
     setPreviousReading(null);
     setIsFollowUpReading(false);
+    setAllCardsRevealed(false);
     setStep('input');
     setQuestion('');
     setSelectedSpread(null);
@@ -912,13 +933,48 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                       >
                         <button
                           onClick={() => !card.revealed && handleCardFlip(card.id)}
-                          disabled={card.revealed}
+                          disabled={card.revealed || flippingCardId === card.id}
                           className="relative w-full mb-5 interactive"
                           style={{
                             perspective: '1000px',
                             height: '160px',
                           }}
                         >
+                          {/* Card Flip Loading Overlay */}
+                          {flippingCardId === card.id && (
+                            <div
+                              className="absolute inset-0 z-10 flex items-center justify-center rounded-3xl"
+                              style={{
+                                background: 'rgba(230, 223, 239, 0.95)',
+                                backdropFilter: 'blur(8px)',
+                              }}
+                            >
+                              <div className="flex flex-col items-center gap-3">
+                                <div className="relative w-16 h-16">
+                                  {/* Orbiting particles */}
+                                  <div className="card-reveal-orbit">
+                                    <div className="card-reveal-particle" style={{ '--delay': '0s' } as React.CSSProperties}>✨</div>
+                                    <div className="card-reveal-particle" style={{ '--delay': '-0.4s' } as React.CSSProperties}>🌙</div>
+                                    <div className="card-reveal-particle" style={{ '--delay': '-0.8s' } as React.CSSProperties}>⭐</div>
+                                    <div className="card-reveal-particle" style={{ '--delay': '-1.2s' } as React.CSSProperties}>💫</div>
+                                  </div>
+                                  {/* Center icon */}
+                                  <div className="absolute inset-0 flex items-center justify-center">
+                                    <div className="text-2xl card-reveal-pulse">🔮</div>
+                                  </div>
+                                </div>
+                                <p style={{
+                                  fontSize: '0.75rem',
+                                  color: '#7A7A7A',
+                                  fontStyle: 'italic',
+                                  textAlign: 'center'
+                                }}>
+                                  Khai mở trí tuệ...
+                                </p>
+                              </div>
+                            </div>
+                          )}
+
                           <div
                             className={`card-flip-inner ${card.revealed ? 'flipped' : ''}`}
                             style={{
@@ -959,22 +1015,24 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                                   ? '0 0 24px rgba(201, 229, 233, 0.5)'
                                   : '0 4px 20px rgba(0, 0, 0, 0.05)',
                                 overflow: 'hidden',
+                                padding: '8px',
                               }}
                             >
-                              <div className="flex flex-col items-center justify-between h-full w-full">
-                                <div className="w-full h-full flex items-center justify-center p-2">
-                                  {card.imageUrl ? (
-                                    <img
-                                      src={card.imageUrl}
-                                      alt={card.name}
-                                      className="max-w-full max-h-full object-contain rounded-lg"
-                                      loading="lazy"
-                                    />
-                                  ) : (
-                                    <div className="text-3xl">🎴</div>
-                                  )}
-                                </div>
-                              </div>
+                              {card.imageUrl ? (
+                                <img
+                                  src={card.imageUrl}
+                                  alt={card.name}
+                                  className="w-full h-full object-cover rounded-2xl"
+                                  loading="lazy"
+                                  style={{
+                                    objectFit: 'cover',
+                                    width: '100%',
+                                    height: '100%',
+                                  }}
+                                />
+                              ) : (
+                                <div className="text-3xl">🎴</div>
+                              )}
                             </div>
                           </div>
                         </button>
@@ -982,7 +1040,7 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                         {card.revealed && (
                           <div className="text-center fade-in">
                             <h3 style={{ fontSize: '1.25rem', color: '#4A4A4A' }}>{card.name}</h3>
-                            <p style={{ fontSize: '0.875rem', color: '#4A4A4A' }}>{card.meaning}</p>
+                            <div style={{ fontSize: '0.875rem', color: '#4A4A4A' }}><MarkdownContent content={card.meaning} /></div>
                           </div>
                         )}
                       </div>
@@ -1014,6 +1072,37 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                   ))}
                 </div>
               </div>
+
+              {allCardsRevealed && (
+                <div className="flex justify-center pt-6">
+                  <Button
+                    onClick={handleRequestSummary}
+                    disabled={isSummarizing}
+                    className="w-full max-w-xs h-14 rounded-2xl soft-shadow interactive relative overflow-hidden"
+                    style={{
+                      background: isSummarizing ? '#E9DFD2' : 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
+                      color: '#4A4A4A',
+                      fontSize: '1rem',
+                      fontWeight: 600,
+                      opacity: isSummarizing ? 0.7 : 1
+                    }}
+                  >
+                    <div className="flex items-center justify-center gap-2">
+                      {isSummarizing ? (
+                        <>
+                          <div className="w-4 h-4 rounded-full border-2 border-transparent border-t-current animate-spin" />
+                          <span>Đang tổng hợp...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>✨</span>
+                          <span>Tổng kết & Lời khuyên</span>
+                        </>
+                      )}
+                    </div>
+                  </Button>
+                </div>
+              )}
             </div>
           )}
 
@@ -1231,25 +1320,26 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                           }}
                         >
                           {/* Card Image */}
-                          <div
-                            className="rounded-2xl flex items-center justify-center mb-5"
-                            style={{
-                              background: 'linear-gradient(135deg, #FEFDFB 0%, #F9F5F1 100%)',
-                              height: '180px',
-                              overflow: 'hidden',
-                            }}
-                          >
-                            {card.imageUrl ? (
+                          {card.imageUrl && (
+                            <div
+                              className="rounded-xl mb-3 overflow-hidden"
+                              style={{
+                                width: '100%',
+                                background: '#F0F0F0',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                aspectRatio: '2/3',
+                                maxHeight: '280px'
+                              }}
+                            >
                               <img
                                 src={card.imageUrl}
                                 alt={card.name}
                                 className="w-full h-full object-contain"
-                                loading="lazy"
                               />
-                            ) : (
-                              <div className="text-5xl">🎴</div>
-                            )}
-                          </div>
+                            </div>
+                          )}
 
                           {/* Card Name */}
                           <div className="text-center mb-4">
@@ -1272,15 +1362,15 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                               background: 'rgba(230, 223, 239, 0.2)',
                             }}
                           >
-                            <p
+                            <div
                               style={{
                                 fontSize: '0.875rem',
                                 color: '#4A4A4A',
                                 lineHeight: '1.7',
                               }}
                             >
-                              {card.meaning}
-                            </p>
+                              <MarkdownContent content={card.meaning} />
+                            </div>
                           </div>
 
                           {/* Healing Message */}
@@ -1763,6 +1853,64 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
         }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Card reveal animations */
+        .card-reveal-orbit {
+          position: absolute;
+          inset: 0;
+          animation: orbit-rotate 2s linear infinite;
+        }
+        
+        @keyframes orbit-rotate {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        
+        .card-reveal-particle {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          width: 20px;
+          height: 20px;
+          margin: -10px 0 0 -10px;
+          animation: orbit-particle 1.6s ease-in-out infinite;
+          animation-delay: var(--delay);
+          font-size: 0.875rem;
+        }
+        
+        @keyframes orbit-particle {
+          0%, 100% {
+            transform: translate(0, -32px) scale(0.8);
+            opacity: 0.4;
+          }
+          25% {
+            transform: translate(32px, 0) scale(1);
+            opacity: 1;
+          }
+          50% {
+            transform: translate(0, 32px) scale(0.8);
+            opacity: 0.4;
+          }
+          75% {
+            transform: translate(-32px, 0) scale(1);
+            opacity: 1;
+          }
+        }
+        
+        .card-reveal-pulse {
+          animation: reveal-pulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes reveal-pulse {
+          0%, 100% {
+            transform: scale(1);
+            opacity: 1;
+          }
+          50% {
+            transform: scale(1.2);
+            opacity: 0.7;
+          }
+        }
       `}</style>
     </div>
   );

@@ -65,6 +65,7 @@ class AgentService:
         self._sessions: Dict[str, Dict[str, _SessionCard]] = {}
         self._revealed: Dict[str, set[str]] = {}
         self._reading_ids: Dict[str, int] = {}  # Map session_id -> reading_id
+        self._spread_metadata: Dict[str, dict] = {}  # Map session_id -> spread metadata
         self.llm = MockProvider()
         self._client: Optional[object] = None
         self._model = settings.OPENAI_MODEL
@@ -295,172 +296,114 @@ class AgentService:
         spread_object: Optional[dict] = None,
         reversed_probability: float = 0.25,
         seed: Optional[int] = None,
-        user_id: Optional[int] = None,  # NEW
+        user_id: Optional[int] = None,
     ) -> Tuple[str, List[_SessionCard], dict]:
         """
         Create a session of cards for ONE chosen spread.
-        - If spread_object provided, it will be used (must pass validation).
-        - Else if spread_id provided and matches known spreads, use that.
-        - Else call suggest_spreads(question) and take first result.
+        - Requires either spread_id (known spread) or spread_object (custom spread from LLM).
+        - Does NOT call suggest_spreads (user should call /suggest-spreads first).
         Returns (session_id, session_cards, spread_used)
         """
-        logger.info(f"User {user_id} creating cards for question: {question}")
+        logger.info(
+            f"User {user_id} creating cards: question={question}, deck_id={deck_id}, spread_id={spread_id}"
+        )
 
         try:
-            # load deck
             res = await db.execute(select(Card).where(Card.deck_id == deck_id))
             deck_cards: List[Card] = list(res.scalars().all())
             if not deck_cards:
                 raise ValueError("No cards found for this deck")
 
-            # ensure deck has at least as many unique cards as positions requested later
-            # determine spread to use
             spread_used: Optional[dict] = None
 
-            # 1) If caller passed full spread object, validate & normalize
-            if spread_object:
-                ns = self._validate_and_normalize_spread(spread_object)
-                if ns:
-                    spread_used = ns
-                    logger.debug(f"Using spread_object: {spread_used['id']}")
-                else:
-                    logger.warning("Invalid spread_object provided, will fallback")
-                    # Don't raise, allow fallback to next option
+            # ✅ PRIORITY: If spread_id provided, use directly (known spread)
+            if spread_id and spread_id in self.spread_index:
+                s = self.spread_index[spread_id]
+                spread_used = {
+                    "id": s["id"],
+                    "name": s["name"],
+                    "description": s["description"],
+                    "positions": s["positions"],
+                }
+                logger.debug(f"Using known spread_id: {spread_id}")
 
-            # 2) If caller passed spread_id that matches built-in
-            if not spread_used and spread_id:
-                if spread_id in self.spread_index:
-                    s = self.spread_index[spread_id]
-                    spread_used = {
-                        "id": s["id"],
-                        "name": s["name"],
-                        "description": s["description"],
-                        "positions": s["positions"],
-                    }
-                    logger.debug(f"Using built-in spread_id: {spread_id}")
-                else:
-                    logger.warning(f"Unknown spread_id '{spread_id}', will fallback")
-                    # Don't raise, allow fallback to next option
+            # ✅ FALLBACK: If spread_object provided, validate and use it
+            elif spread_object:
+                validated = self._validate_and_normalize_spread(spread_object)
+                if not validated:
+                    raise ValueError(
+                        "Invalid spread_object: must have id, name, description, positions (1-7)"
+                    )
+                spread_used = validated
+                logger.debug(f"Using custom spread_object: {validated['id']}")
 
-            # 3) otherwise, ask LLM for suggestions and pick first
-            if not spread_used:
-                logger.debug("No spread provided, asking LLM for suggestions")
-                suggestions = await self.suggest_spreads(question, max_spreads=1)
-                if not suggestions:
-                    # fallback to simple 3-card
-                    logger.debug("LLM returned no suggestions, using default 3-card")
-                    s = self.spread_index["three-card"]
-                    spread_used = {
-                        "id": s["id"],
-                        "name": s["name"],
-                        "description": s["description"],
-                        "positions": s["positions"],
-                    }
-                else:
-                    spread_used = suggestions[0]
-                    logger.debug(f"Using LLM suggestion: {spread_used['id']}")
+            # ❌ ERROR: Neither spread_id nor spread_object provided
+            else:
+                raise ValueError(
+                    "Must provide either spread_id (known spread) or spread_object (custom). "
+                    "Call /suggest-spreads first to get options."
+                )
 
             positions = spread_used["positions"]
             k = len(positions)
+
             if k > len(deck_cards):
                 raise ValueError(
-                    f"Not enough cards in deck ({len(deck_cards)}) to satisfy spread positions ({k})"
+                    f"Not enough cards in deck ({len(deck_cards)}) for {k} positions"
                 )
 
-            # choose cards randomly (seed optional)
             rnd = random.Random(seed) if seed is not None else random
             chosen_cards = rnd.sample(deck_cards, k)
 
-            # create session
             session_id = str(uuid4())
             session_cards: List[_SessionCard] = []
 
-            for pos_title, dc in zip(positions, chosen_cards):
-                try:
-                    is_reversed = rnd.random() < reversed_probability
-                    # Build card content using LLM (upright + reversed optional)
-                    msg = self.CARD_MESSAGE_TEMPLATE.format(
-                        position=pos_title,
-                        spread_name=spread_used["name"],
-                        question=question,
-                    )
-                    # Use _complete-like logic but synchronous for brevity: prefer LLM if available
-                    if self._client:
-                        try:
-                            resp = self._client.chat.completions.create(
-                                model=self._model,
-                                temperature=0.6,
-                                messages=[
-                                    {
-                                        "role": "system",
-                                        "content": "Bạn là một Oracle Tarot ngắn gọn, không thêm JSON.",
-                                    },
-                                    {"role": "user", "content": msg},
-                                ],
-                                max_tokens=200,
-                            )
-                            content = (resp.choices[0].message.content or "").strip()
-                        except Exception as e:
-                            logger.warning(
-                                f"LLM call failed for card content, using mock: {e}"
-                            )
-                            content = self.llm.complete(msg)
-                    else:
-                        content = self.llm.complete(msg)
+            # Create _SessionCard WITHOUT content (generated on reveal)
+            for dc in chosen_cards:
+                is_reversed = rnd.random() < reversed_probability
+                sc = _SessionCard(
+                    id=str(uuid4()),
+                    title=dc.name,
+                    deck_card_id=dc.id,
+                    image_url=getattr(dc, "image_url", None),
+                    content="",
+                    reversed=is_reversed,
+                )
+                session_cards.append(sc)
 
-                    sc = _SessionCard(
-                        id=str(uuid4()),
-                        title=pos_title,
-                        deck_card_id=dc.id,
-                        image_url=getattr(dc, "image_url", None),
-                        content=content,
-                        reversed=is_reversed,
-                    )
-                    session_cards.append(sc)
-                except Exception as e:
-                    logger.error(
-                        f"Error creating session card for position {pos_title}: {e}"
-                    )
-                    # Continue with placeholder content
-                    sc = _SessionCard(
-                        id=str(uuid4()),
-                        title=pos_title,
-                        deck_card_id=dc.id,
-                        image_url=getattr(dc, "image_url", None),
-                        content="Thông điệp đang được chuẩn bị...",
-                        reversed=False,
-                    )
-                    session_cards.append(sc)
+            logger.debug(f"Session cards created: {len(session_cards)} cards")
 
-            # register session
+            # Register session
             self._sessions[session_id] = {c.id: c for c in session_cards}
             self._revealed[session_id] = set()
 
-            # Persist Reading record
-            try:
-                reading = Reading(
-                    user_id=user_id,
-                    spread=spread_used["name"],
-                    deck_id=deck_id,
-                    question=question,
-                    reading_text="",
-                    created_at=datetime.now(timezone.utc)
-                    .astimezone(timezone.utc)
-                    .replace(tzinfo=None),
-                )
-                db.add(reading)
-                await db.flush()
-                self._reading_ids[session_id] = reading.id
-                await db.commit()
-            except Exception as e:
-                logger.error(f"Error persisting reading: {e}", exc_info=True)
-                await db.rollback()
-                # Still return session with cards even if DB persist failed
-                pass
+            # Store spread metadata for reveal_card context
+            self._spread_metadata[session_id] = {
+                "name": spread_used.get("name", ""),
+                "description": spread_used.get("description", ""),
+                "card_count": len(spread_used["positions"]),
+            }
 
+            # Persist Reading record
+            reading = Reading(
+                user_id=user_id,
+                spread=spread_used["name"],
+                deck_id=deck_id,
+                question=question,
+                reading_text="",
+                created_at=datetime.now(timezone.utc).replace(tzinfo=None),
+            )
+            db.add(reading)
+            await db.commit()
+            await db.refresh(reading)
+            self._reading_ids[session_id] = reading.id
+
+            logger.info(
+                f"Created session {session_id} with {len(session_cards)} cards (spread: {spread_used['id']})"
+            )
             return session_id, session_cards, spread_used
+
         except Exception as e:
-            traceback.print_exc()
             logger.error(f"Error in create_cards_for_question: {e}", exc_info=True)
             raise
 
@@ -474,39 +417,88 @@ class AgentService:
         session_card_id: str,
         user_id: Optional[int] = None,
     ) -> _SessionCard:
+        """
+        Reveal card: generate content ONLY when user clicks.
+        """
         logger.info(
-            f"User {user_id} revealing card {session_card_id} from session {session_id}"
+            f"User {user_id} revealing card {session_card_id} in session {session_id}"
         )
 
         try:
             session = self._sessions.get(session_id)
-            if not session or session_card_id not in session:
-                raise KeyError("Card not found")
+            if not session:
+                raise KeyError("Session not found")
 
-            self._revealed.setdefault(session_id, set()).add(session_card_id)
-            card = session[session_card_id]
+            card = session.get(session_card_id)
+            if not card:
+                raise KeyError("Card not found in session")
 
-            # Persist ReadingCard to database
-            try:
+            # ✅ Generate content only if empty
+            if not card.content:
+                logger.debug(f"Generating content for card {session_card_id}")
+
+                # Get reading context
                 reading_id = self._reading_ids.get(session_id)
-                if reading_id:
-                    reading_card = ReadingCard(
-                        reading_id=reading_id,
-                        card_id=card.deck_card_id,
-                        position=card.title,
-                        reversed=card.reversed,
-                        content=card.content,
-                    )
-                    db.add(reading_card)
-                    await db.commit()
-            except Exception as e:
-                logger.error(f"Error persisting reading card: {e}", exc_info=True)
-                await db.rollback()
-                # Still return card even if DB persist failed
+                reading_query = select(Reading).where(Reading.id == reading_id)
+                reading_result = await db.execute(reading_query)
+                reading = reading_result.scalar_one_or_none()
+
+                # Get spread metadata for better context
+                spread_meta = self._spread_metadata.get(session_id, {})
+                spread_name = spread_meta.get("name", "")
+
+                # Build minimal prompt for single card
+                msg = self.CARD_MESSAGE_TEMPLATE.format(
+                    position=card.title,
+                    spread_name=spread_name,  # Minimal context
+                    question=reading.question if reading else "",
+                )
+
+                # Call LLM for content only
+                if self._client:
+                    try:
+                        resp = self._client.chat.completions.create(
+                            model=self._model,
+                            temperature=0.6,
+                            max_tokens=150,  # ✅ Reduced from 200
+                            messages=[
+                                {
+                                    "role": "system",
+                                    "content": "Bạn là Oracle Tarot ngắn gọn, không thêm JSON.",
+                                },
+                                {"role": "user", "content": msg},
+                            ],
+                        )
+                        content = (resp.choices[0].message.content or "").strip()
+                    except Exception as e:
+                        logger.warning(f"LLM call failed, using mock: {e}")
+                        content = self.llm.complete(msg)
+                else:
+                    content = self.llm.complete(msg)
+
+                card.content = content
+                logger.debug(f"Generated content: {content[:50]}...")
+
+            # Mark as revealed
+            self._revealed[session_id].add(session_card_id)
+
+            # Persist ReadingCard
+            reading_id = self._reading_ids.get(session_id)
+            if reading_id:
+                reading_card = ReadingCard(
+                    reading_id=reading_id,
+                    card_id=card.deck_card_id,
+                    position=card.title,
+                    reversed=card.reversed,
+                    content=card.content,
+                )
+                db.add(reading_card)
+                await db.commit()
+                logger.debug(f"Persisted ReadingCard for position {card.title}")
 
             return card
+
         except Exception as e:
-            traceback.print_exc()
             logger.error(f"Error in reveal_card: {e}", exc_info=True)
             raise
 

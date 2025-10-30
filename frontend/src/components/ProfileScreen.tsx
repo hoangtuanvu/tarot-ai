@@ -619,14 +619,18 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                         className="rounded-xl mb-3 overflow-hidden"
                         style={{
                           width: '100%',
-                          height: '200px',
-                          background: '#F0F0F0'
+                          background: '#F0F0F0',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          aspectRatio: '2/3',
+                          maxHeight: '280px'
                         }}
                       >
                         <img
                           src={card.imageUrl}
                           alt={card.name}
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-contain"
                         />
                       </div>
                     )}

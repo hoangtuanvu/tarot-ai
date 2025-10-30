@@ -38,6 +38,7 @@ async def suggest_spreads(
                 description=s["description"],
                 positions=s["positions"],
                 reason=s.get("reason", ""),
+                card_count=len(s["positions"]),
             )
             for s in spreads
         ]
@@ -72,7 +73,7 @@ async def create_cards(
             deck_id=req.deck_id,
             spread_id=req.spread_id,
             spread_object=req.spread_object,
-            user_id=user_id,  # NEW: Pass user_id
+            user_id=user_id,
         )
 
         previews = [
