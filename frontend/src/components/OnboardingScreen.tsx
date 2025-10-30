@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from './ui/button';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { GoogleLoginScreen } from './GoogleLoginScreen';
 
 interface OnboardingScreenProps {
   onComplete: () => void;
@@ -36,6 +36,7 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
   const [step, setStep] = useState<OnboardingStep>('splash');
   const [showButton, setShowButton] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [showGoogleLogin, setShowGoogleLogin] = useState(false);
 
   useEffect(() => {
     if (step === 'splash') {
@@ -74,14 +75,38 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
     onComplete();
   };
 
-  const handleLogin = () => {
+  const handleLoginClick = () => {
+    setShowGoogleLogin(true);
+  };
+
+  const handleGoogleLoginSuccess = (user: { name: string; email: string; avatar: string; token: string }) => {
     localStorage.setItem('onboarding_complete', 'true');
     localStorage.setItem('user_mode', 'logged_in');
-    // In a real app, this would open login flow
-    alert('Chức năng đăng nhập đang được phát triển 💫\n\nBạn sẽ được đưa vào chế độ ẩn danh.');
+    localStorage.setItem('user_data', JSON.stringify({
+      name: user.name,
+      email: user.email,
+      avatar: user.avatar
+    }));
+    localStorage.setItem('auth_token', user.token);
+    setShowGoogleLogin(false);
     onComplete();
   };
 
+  const handleGoogleLoginCancel = () => {
+    setShowGoogleLogin(false);
+  };
+
+  // Show Google Login Modal
+  if (showGoogleLogin) {
+    return (
+      <GoogleLoginScreen
+        onLoginSuccess={handleGoogleLoginSuccess}
+        onCancel={handleGoogleLoginCancel}
+      />
+    );
+  }
+
+  // ...existing code...
   // Screen 1: Splash / Breathing Intro
   if (step === 'splash') {
     return (
@@ -382,7 +407,7 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
 
               {/* Option 2: Login */}
               <button
-                onClick={handleLogin}
+                onClick={handleLoginClick}
                 className="w-full text-left rounded-3xl p-6 soft-shadow card-hover interactive"
                 style={{
                   background: 'linear-gradient(135deg, #C9E5E9 0%, #DCF0F2 100%)',

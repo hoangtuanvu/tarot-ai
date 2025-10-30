@@ -126,11 +126,6 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
 
         // Trigger the One Tap UI with updated callback for FedCM migration
         window.google.accounts.id.prompt((notification: any) => {
-            const momentType = notification.getMomentType();
-            if (momentType !== 'display') {
-                setError('Không thể hiển thị Google Sign-In. Vui lòng kiểm tra cài đặt trình duyệt và cho phép third-party sign-in.');
-            }
-
             console.log('GSI prompt notification:', {
                 momentType: notification.getMomentType?.(),
                 notDisplayedReason: notification.getNotDisplayedReason?.(),
