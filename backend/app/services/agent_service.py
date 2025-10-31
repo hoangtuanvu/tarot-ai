@@ -57,13 +57,13 @@ class AgentService:
 
     CARD_MESSAGE_TEMPLATE = (
         "Bạn là một Oracle Tarot, dùng bộ Rider-Waite. "
-        "Phân tích lá bài sau cho vị trí '{position}' trong spread '{spread_name}' liên quan đến câu hỏi: '{question}'.\n\n"
+        "Phân tích lá bài sau cho vị trí **{position}** trong spread **{spread_name}** liên quan đến câu hỏi: **{question}**.\n\n"
         "**Lá bài:** {card_title}\n"
         "**Hướng:** {orientation}\n\n"
         "Hãy viết 1 đoạn ngắn (1-3 câu) mô tả thông điệp của lá bài này ở vị trí này. "
         "Tính đến hướng lá bài. "
         "Sử dụng ý nghĩa chuẩn Rider-Waite, kết hợp trực giác đọc và bối cảnh câu hỏi. "
-        "Trả về **chỉ** phần nội dung (không JSON, không markdown)."
+        "Trả về **chỉ** phần nội dung (không JSON)."
     )
 
     def __init__(self) -> None:

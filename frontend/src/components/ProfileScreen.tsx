@@ -47,6 +47,7 @@ interface TarotCard {
   meaning: string;
   reversed: boolean;
   imageUrl?: string;
+  healingMessage?: string;
 }
 
 interface TarotReading {
@@ -223,7 +224,8 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
           name: readingCard.card?.name || 'Unknown',
           meaning: readingCard.content,
           reversed: readingCard.reversed,
-          imageUrl: readingCard.card?.image_url
+          imageUrl: readingCard.card?.image_url,
+          healingMessage: 'Đón nhận thông điệp này một cách nhẹ nhàng.',
         }));
 
         const tarotReading: TarotReading = {
@@ -231,8 +233,8 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
           question: readingSummary.question || 'No question',
           spread: readingSummary.spread,
           spreadName: readingSummary.spread,
-          date: formatUTCDate(readingSummary.created_at), // USE UTILITY
-          timestamp: formatUTCTime(readingSummary.created_at), // USE UTILITY
+          date: formatUTCDate(readingSummary.created_at),
+          timestamp: formatUTCTime(readingSummary.created_at),
           cards: cards,
           readingText: readingSummary.reading_text,
           recommendations,
@@ -593,68 +595,118 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                 {selectedReading.cards.map((card, index) => (
                   <div
                     key={index}
-                    className="rounded-2xl p-5 soft-shadow"
+                    className="flex-shrink-0 w-full snap-center px-2 flex items-center justify-center"
                     style={{
-                      background: '#FFFFFF',
-                      border: '1px solid rgba(74, 74, 74, 0.08)'
+                      minHeight: '620px',
                     }}
                   >
-                    {/* Card Position Badge */}
                     <div
-                      className="inline-block px-3 py-1 rounded-full mb-3"
+                      key={index}
+                      className="rounded-3xl p-6 soft-shadow w-full transition-all duration-500"
                       style={{
-                        background: '#C9E5E9',
-                        fontSize: '0.75rem',
-                        color: '#4A4A4A',
-                        fontWeight: 500
+                        background: 'rgba(255, 255, 255, 0.85)',
+                        backdropFilter: 'blur(12px)',
+                        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.08)',
                       }}
                     >
-                      {card.position}
-                      {card.reversed && ' (Reversed)'}
-                    </div>
+                      <div className="space-y-4">
+                        {/* Card Position Badge */}
+                        <div className="flex justify-center">
+                          <span
+                            className="inline-block rounded-full px-5 py-2.5"
+                            style={{
+                              background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
+                              fontSize: '0.7rem',
+                              color: '#4A4A4A',
+                              fontWeight: 600,
+                              textTransform: 'uppercase',
+                              letterSpacing: '0.08em',
+                              boxShadow: '0 2px 8px rgba(201, 229, 233, 0.3)'
+                            }}
+                          >
+                            ✨ {card.position}
+                            {card.reversed && ' (Lá bài ngược)'}
+                          </span>
+                        </div>
 
-                    {/* Card Image */}
-                    {card.imageUrl && (
-                      <div
-                        className="rounded-xl mb-3 overflow-hidden"
-                        style={{
-                          width: '100%',
-                          background: '#F0F0F0',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          aspectRatio: '2/3',
-                          maxHeight: '280px'
-                        }}
-                      >
-                        <img
-                          src={card.imageUrl}
-                          alt={card.name}
-                          className="w-full h-full object-contain"
-                        />
+                        {/* Card Image */}
+                        {card.imageUrl && (
+                          <div
+                            className="rounded-2xl overflow-hidden mx-auto"
+                            style={{
+                              width: '100px',
+                              height: '150px',
+                              background: '#F0F0F0',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                            }}
+                          >
+                            <img
+                              src={card.imageUrl}
+                              alt={card.name}
+                              className="w-full h-full object-contain"
+                              style={{
+                                transform: card.reversed ? 'rotate(180deg)' : 'none',
+                                transformOrigin: 'center',
+                                transition: 'transform 200ms ease'
+                              }}
+                            />
+                          </div>
+                        )}
+
+                        {/* Card Title */}
+                        <div className="text-center">
+                          <h3 style={{
+                            fontSize: '1.375rem',
+                            fontWeight: 700,
+                            color: '#4A4A4A',
+                            fontFamily: 'Lora, serif',
+                          }}>
+                            {card.name}
+                          </h3>
+                        </div>
+
+                        {/* Card Meaning */}
+                        <div
+                          className="rounded-2xl p-4"
+                          style={{
+                            background: 'rgba(230, 223, 239, 0.15)',
+                            border: '1px solid rgba(230, 223, 239, 0.3)',
+                          }}
+                        >
+                          <div
+                            style={{
+                              fontSize: '0.9rem',
+                              color: '#4A4A4A',
+                              lineHeight: '1.8',
+                            }}
+                          >
+                            <MarkdownContent content={card.meaning} />
+                          </div>
+                        </div>
+
+                        {/* Healing Message */}
+                        <div
+                          className="rounded-2xl p-4 text-center"
+                          style={{
+                            background: 'linear-gradient(135deg, #FBE7D5 0%, #FEFDFB 100%)',
+                            borderLeft: '4px solid #E9DFD2',
+                          }}
+                        >
+                          <p
+                            style={{
+                              fontSize: '0.875rem',
+                              color: '#4A4A4A',
+                              lineHeight: '1.7',
+                              fontStyle: 'italic',
+                            }}
+                          >
+                            💝 {card.healingMessage}
+                          </p>
+                        </div>
                       </div>
-                    )}
-
-                    {/* Card Name */}
-                    <h4 style={{
-                      fontFamily: 'Cormorant Garamond, serif',
-                      fontSize: '1.25rem',
-                      color: '#4A4A4A',
-                      marginBottom: '8px'
-                    }}>
-                      {card.name}
-                    </h4>
-
-                    {/* Card Meaning */}
-                    <p style={{
-                      fontSize: '0.875rem',
-                      color: '#7A7A7A',
-                      lineHeight: '1.6',
-                      marginBottom: '12px',
-                      fontFamily: 'DM Sans, sans-serif'
-                    }}>
-                      <MarkdownContent content={card.meaning} />
-                    </p>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -1189,21 +1241,6 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                                       >
                                         {formatDate(date)}
                                       </h4>
-                                      {isToday && (
-                                        <span
-                                          style={{
-                                            fontSize: '0.65rem',
-                                            background: '#C9E5E9',
-                                            color: '#4A4A4A',
-                                            padding: '2px 8px',
-                                            borderRadius: '12px',
-                                            fontWeight: 600,
-                                            letterSpacing: '0.5px'
-                                          }}
-                                        >
-                                          TODAY
-                                        </span>
-                                      )}
                                     </div>
 
                                     <div className="space-y-2">

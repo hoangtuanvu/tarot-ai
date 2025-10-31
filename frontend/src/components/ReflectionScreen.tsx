@@ -3,17 +3,27 @@ import { BottomNav } from './BottomNav';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
 import { useJourneyProgress } from './contexts/JourneyContext';
+import { Calendar } from 'lucide-react';
+import {
+  formatUTCTime,
+  formatUTCDate,
+  getTodayString,
+  getTimestamp,
+  formatDateRelative
+} from '../utils/timezoneUtils';
 
 interface ReflectionScreenProps {
   onNavigate: (screen: string) => void;
 }
 
 interface GratitudeEntry {
-  id?: string;
+  id?: string | number;
   text: string;
   emoji: string;
   time: string;
   date?: string;
+  sortKey?: number;
+  _rawTimestamp?: string;
 }
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:6868';
@@ -76,7 +86,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
     setLoadingHistory(true);
     try {
       const token = localStorage.getItem(AUTH_TOKEN_KEY);
-      const res = await fetch(`${API_BASE}/api/v1/tarot-ai/gratitude/entries?days=7`, {
+      const res = await fetch(`${API_BASE}/api/v1/tarot-ai/gratitude/entries?days=90`, {
         headers: token ? { 'Authorization': `Bearer ${token}` } : {}
       });
       if (!res.ok) throw new Error('Failed to load entries');
@@ -86,12 +96,14 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
         id: entry.id,
         text: entry.gratitude_text,
         emoji: entry.emoji,
-        time: new Date(entry.timestamp).toLocaleTimeString('vi-VN', {
-          hour: '2-digit',
-          minute: '2-digit'
-        }),
-        date: new Date(entry.timestamp).toISOString().split('T')[0]
+        time: formatUTCTime(entry.timestamp),
+        date: formatUTCDate(entry.timestamp),
+        sortKey: getTimestamp(entry.timestamp),
+        _rawTimestamp: entry.timestamp
       }));
+
+      // Sort by sortKey descending (most recent first)
+      formatted.sort((a: GratitudeEntry, b: GratitudeEntry) => (b.sortKey || 0) - (a.sortKey || 0));
       setGratitudeEntries(formatted);
     } catch (e) {
       console.error('Error loading gratitude entries:', e);
@@ -107,7 +119,10 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
-        setGratitudeEntries(JSON.parse(stored));
+        const entries = JSON.parse(stored);
+        // Sort by sortKey descending
+        entries.sort((a: GratitudeEntry, b: GratitudeEntry) => (b.sortKey || 0) - (a.sortKey || 0));
+        setGratitudeEntries(entries);
       }
     } catch (e) {
       console.error('Error loading local entries:', e);
@@ -121,7 +136,6 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
     setShowPauseMoment(true);
     setBreathingPhase('inhale');
 
-    // Breathing cycle: Inhale 3s → Exhale 3s → Inhale 3s → Exhale 3s = 12s
     const breathingCycle = [
       { phase: 'inhale', duration: 3000 },
       { phase: 'exhale', duration: 3000 },
@@ -139,7 +153,6 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
       }
     }, 3000);
 
-    // Auto transition to writing after full cycle
     setTimeout(() => {
       setShowPauseMoment(false);
       setShowWritingSpace(true);
@@ -162,8 +175,8 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
     setLoading(true);
     try {
       const token = localStorage.getItem(AUTH_TOKEN_KEY);
+      const isoTimestamp = new Date().toISOString();
 
-      // Smart emoji detection
       const emojiMap: { [key: string]: string } = {
         'cà phê': '☕', 'cafe': '☕', 'coffee': '☕',
         'tin nhắn': '💌', 'nhắn': '💌', 'message': '💌',
@@ -197,7 +210,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
       const entry = {
         emoji: matchedEmoji,
         gratitude_text: gratitudeText.trim(),
-        timestamp: new Date().toISOString()
+        timestamp: isoTimestamp
       };
 
       if (token && isAuthenticated) {
@@ -218,22 +231,23 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
           id: newEntry.id,
           text: newEntry.gratitude_text,
           emoji: newEntry.emoji,
-          time: new Date(newEntry.timestamp).toLocaleTimeString('vi-VN', {
-            hour: '2-digit',
-            minute: '2-digit'
-          }),
-          date: new Date(newEntry.timestamp).toISOString().split('T')[0]
+          time: formatUTCTime(newEntry.timestamp),
+          date: formatUTCDate(newEntry.timestamp),
+          sortKey: getTimestamp(newEntry.timestamp),
+          _rawTimestamp: newEntry.timestamp
         };
 
         setGratitudeEntries([formatted, ...gratitudeEntries]);
       } else {
-        // Save to local storage
-        const now = new Date();
+        // Save to local storage - use ISO UTC with formatting utilities
         const formatted: GratitudeEntry = {
+          id: Date.now(),
           text: gratitudeText.trim(),
           emoji: matchedEmoji,
-          time: now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-          date: now.toISOString().split('T')[0]
+          time: formatUTCTime(isoTimestamp),
+          date: formatUTCDate(isoTimestamp),
+          sortKey: getTimestamp(isoTimestamp),
+          _rawTimestamp: isoTimestamp
         };
 
         const updated = [formatted, ...gratitudeEntries];
@@ -244,10 +258,8 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
       setGratitudeText('');
       setShowWritingSpace(false);
 
-      // Show affirmation then CTA
       const randomAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
       setCurrentAffirmation(randomAffirmation);
-      // Mark journey step as complete
       updateStep('reflect', true);
 
       setShowAffirmation(true);
@@ -274,13 +286,26 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
     }
   };
 
+  // Group entries by date
+  const groupedByDate = gratitudeEntries.reduce((acc, entry) => {
+    const date = entry.date || getTodayString();
+    if (!acc[date]) {
+      acc[date] = [];
+    }
+    acc[date].push(entry);
+    return acc;
+  }, {} as Record<string, GratitudeEntry[]>);
+
+  const sortedDates = Object.keys(groupedByDate).sort().reverse();
+  const today = getTodayString();
+
+  const formatDate = (dateStr: string): string => formatDateRelative(dateStr);
+
   return (
-    <div
-      className="relative flex flex-col min-h-screen page-transition"
+    <div className="relative flex flex-col min-h-screen page-transition"
       style={{
         background: 'linear-gradient(180deg, #F9F5F1 0%, #FBE7D5 100%)'
-      }}
-    >
+      }}>
       {/* Pause Moment - Guided Breathing */}
       {showPauseMoment && (
         <div
@@ -291,7 +316,6 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
           }}
         >
           <div className="text-center space-y-8 max-w-sm">
-            {/* Breathing Circle */}
             <div className="relative flex items-center justify-center" style={{ height: '180px' }}>
               <div
                 className="absolute flex items-center justify-center rounded-full"
@@ -317,18 +341,12 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
               </div>
             </div>
 
-            {/* Breathing Instructions */}
-            <div
-              className="space-y-2"
-              style={{
-                animation: 'fadeIn 0.5s ease-in'
-              }}
-            >
+            <div className="space-y-2" style={{ animation: 'fadeIn 0.5s ease-in' }}>
               <p
                 key={breathingPhase}
                 style={{
                   fontSize: '1.25rem',
-                  color: '#4A4A4A',
+                  color: '#747474',
                   fontFamily: 'Lora, serif',
                   lineHeight: '1.4',
                   animation: 'fadeIn 0.5s ease-in'
@@ -372,16 +390,12 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
             animation: 'fadeIn 0.5s ease-out'
           }}
         >
-          <div
-            className="w-full max-w-md space-y-6"
-            style={{ animation: 'scaleIn 0.4s ease-out' }}
-          >
-            {/* Prompt */}
+          <div className="w-full max-w-md space-y-6" style={{ animation: 'scaleIn 0.4s ease-out' }}>
             <div className="text-center space-y-3 px-4">
               <div className="text-4xl mb-3">🌸</div>
               <p style={{
                 fontSize: '1.0625rem',
-                color: '#4A4A4A',
+                color: '#747474',
                 fontFamily: 'Lora, serif',
                 lineHeight: '1.5'
               }}>
@@ -396,7 +410,6 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
               </p>
             </div>
 
-            {/* Writing Area */}
             <div
               className="rounded-3xl p-6 soft-shadow"
               style={{
@@ -413,14 +426,13 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                   background: 'transparent',
                   fontSize: '0.9375rem',
                   lineHeight: '1.8',
-                  color: '#4A4A4A'
+                  color: '#747474'
                 }}
                 autoFocus
                 disabled={loading}
               />
             </div>
 
-            {/* Actions */}
             <div className="flex gap-3 px-2">
               <Button
                 onClick={() => {
@@ -444,7 +456,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                 className="flex-1 h-12 rounded-xl soft-shadow interactive"
                 style={{
                   background: gratitudeText.trim() ? '#E6DFEF' : '#E9DFD2',
-                  color: '#4A4A4A',
+                  color: '#747474',
                   opacity: gratitudeText.trim() ? 1 : 0.5
                 }}
               >
@@ -455,7 +467,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
         </div>
       )}
 
-      {/* Affirmation Overlay - Consistent Style */}
+      {/* Affirmation Overlay */}
       {showAffirmation && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center breathing-overlay"
@@ -489,19 +501,13 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
               </p>
             </div>
 
-            <div
-              className="rounded-3xl p-6 soft-shadow space-y-4"
-              style={{
-                background: '#FEFDFB',
-                boxShadow: '0 8px 32px rgba(0, 0, 0, 0.08)'
-              }}
-            >
+            <div className="rounded-3xl p-6 soft-shadow space-y-4" style={{ background: '#FEFDFB', boxShadow: '0 8px 32px rgba(0, 0, 0, 0.08)' }}>
               <Button
                 onClick={() => handleCloseAffirmation('tarot')}
                 className="w-full h-14 rounded-xl soft-shadow button-glow interactive"
                 style={{
                   background: '#E6DFEF',
-                  color: '#4A4A4A',
+                  color: '#747474',
                   fontWeight: 500
                 }}
               >
@@ -524,40 +530,26 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
         </div>
       )}
 
-      {/* Main Content - Landing State */}
+      {/* Main Content */}
       {showLanding && (
         <div className="flex-1 px-6 pt-8 pb-24 overflow-y-auto">
-          <div className="space-y-8">
+          <div className="space-y-8 fade-in">
             {/* Header */}
-            <div className="text-center space-y-3" style={{ animation: 'fadeIn 0.8s ease-in' }}>
-              <h2 style={{
-                fontFamily: 'Lora, serif',
-                color: '#4A4A4A',
-                fontSize: '1.5rem',
-                lineHeight: '1.3'
-              }}>
+            <div className="text-center space-y-2">
+              <h2 style={{ fontFamily: 'Lora, serif', color: '#747474', fontSize: '1.5rem' }}>
                 Khoảnh khắc biết ơn 🌸
               </h2>
-              <p
-                className="affirmation"
-                style={{
-                  fontSize: '0.9375rem',
-                  fontWeight: 400,
-                  maxWidth: '300px',
-                  margin: '0 auto'
-                }}
-              >
-                Dành vài phút để trân trọng những điều tốt đẹp hôm nay
+              <p className="affirmation">
+                Dành vài phút để trân trọng những điều tốt đẹp
               </p>
             </div>
 
-            {/* Start Writing CTA Card */}
+            {/* CTA Card */}
             <div
               className="rounded-3xl p-8 soft-shadow text-center"
               style={{
                 background: '#FEFDFB',
-                boxShadow: '0 4px 20px rgba(0, 0, 0, 0.04)',
-                animation: 'fadeIn 1s ease-in'
+                boxShadow: '0 4px 20px rgba(0, 0, 0, 0.04)'
               }}
             >
               <div className="space-y-6">
@@ -566,7 +558,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                 <div className="space-y-2">
                   <h3 style={{
                     fontSize: '1.0625rem',
-                    color: '#4A4A4A',
+                    color: '#747474',
                     fontFamily: 'Lora, serif'
                   }}>
                     Bắt đầu ghi nhật ký biết ơn
@@ -588,7 +580,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                     className="w-full h-14 rounded-xl soft-shadow button-glow interactive"
                     style={{
                       background: '#E6DFEF',
-                      color: '#4A4A4A',
+                      color: '#747474',
                       fontWeight: 500
                     }}
                   >
@@ -611,73 +603,146 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
               </div>
             </div>
 
-            {/* Timeline */}
-            {!loadingHistory && gratitudeEntries.length > 0 && (
-              <div className="space-y-4">
+            {/* History Timeline */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between px-1">
                 <div className="flex items-center gap-2 px-1">
                   <span className="text-base">📖</span>
-                  <h3 style={{
-                    fontFamily: 'Plus Jakarta Sans, sans-serif',
-                    color: '#4A4A4A',
-                    fontSize: '0.9375rem',
-                    fontWeight: 500
-                  }}>
+                  <h4 style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', color: 'rgb(74, 74, 74)', fontSize: '0.9375rem', fontWeight: 500 }}>
                     Những điều đã ghi nhớ
-                  </h3>
+                  </h4>
                 </div>
+                {!loadingHistory && (
+                  <span style={{
+                    fontSize: '0.875rem',
+                    color: '#7A7A7A',
+                    padding: '4px 12px',
+                    background: '#FBE7D5',
+                    borderRadius: '8px'
+                  }}>
+                    {gratitudeEntries.filter(e => e.date === today).length} điều
+                  </span>
+                )}
+              </div>
 
-                <div className="space-y-3">
-                  {gratitudeEntries.map((entry, index) => (
-                    <div
-                      key={entry.id || index}
-                      className="rounded-2xl p-4 soft-shadow"
-                      style={{
-                        background: '#F9F5F1',
-                        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
-                        animation: `slideUp 0.4s ease-out ${index * 0.08}s both`,
-                        border: '1px solid rgba(249, 245, 241, 0.5)'
-                      }}
-                    >
-                      <div className="flex items-start gap-3">
-                        <div className="text-xl mt-0.5">{entry.emoji}</div>
-                        <div className="flex-1 space-y-1">
-                          <div className="flex items-baseline gap-2">
-                            <span style={{
-                              fontSize: '0.6875rem',
-                              color: '#999',
-                              fontWeight: 500
-                            }}>
-                              {entry.time}
-                            </span>
+              {loadingHistory ? (
+                <div className="text-center py-8">
+                  <p style={{ color: '#7A7A7A' }}>Đang tải...</p>
+                </div>
+              ) : sortedDates.length === 0 ? (
+                <div className="text-center py-8">
+                  <p style={{ color: '#7A7A7A', fontSize: '0.875rem' }}>
+                    Chưa có điều biết ơn nào ghi nhận
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-6 relative">
+                  {/* Timeline line */}
+                  <div
+                    className="absolute left-6 top-6 bottom-0 w-0.5"
+                    style={{ background: '#E0D9D0' }}
+                  />
+
+                  {sortedDates.map((date, dateIndex) => {
+                    const dateEntries = groupedByDate[date];
+                    const isToday = date === today;
+
+                    return (
+                      <div key={date}>
+                        {/* Date Header */}
+                        <div className="flex items-center gap-4 mb-4">
+                          <div
+                            className="flex items-center justify-center flex-shrink-0"
+                            style={{
+                              width: '40px',
+                              height: '40px',
+                              background: isToday ? '#FBE7D5' : '#FFFFFF',
+                              border: `2.5px solid ${isToday ? '#747474' : '#E0D9D0'}`,
+                              borderRadius: '50%'
+                            }}
+                          >
+                            <Calendar
+                              className="w-4 h-4"
+                              style={{ color: isToday ? '#747474' : '#7A7A7A' }}
+                            />
                           </div>
-                          <p style={{
-                            color: '#4A4A4A',
-                            lineHeight: '1.6',
-                            fontSize: '0.875rem'
-                          }}>
-                            {entry.text}
-                          </p>
+                          <div>
+                            <h4
+                              style={{
+                                fontSize: '0.95rem',
+                                color: '#747474',
+                                fontWeight: 600,
+                                fontFamily: 'Plus Jakarta Sans, sans-serif'
+                              }}
+                            >
+                              {formatDate(date)}
+                            </h4>
+                          </div>
+                        </div>
+
+                        {/* Entries for this date */}
+                        <div className="pl-20 space-y-3">
+                          {dateEntries
+                            .sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0))
+                            .map((entry, index) => (
+                              <div
+                                key={entry.id || index}
+                                className="rounded-2xl p-4 soft-shadow"
+                                style={{
+                                  background: '#F9F5F1',
+                                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
+                                  animation: `slideUp 0.4s ease-out ${index * 0.08}s both`,
+                                  border: '1px solid rgba(249, 245, 241, 0.5)'
+                                }}
+                              >
+                                <div className="flex items-start gap-3">
+                                  <div className="text-3xl flex-shrink-0">{entry.emoji}</div>
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-center justify-between mb-2">
+                                      <span style={{
+                                        color: '#747474',
+                                        fontWeight: 500,
+                                        fontSize: '0.875rem',
+                                        fontFamily: 'DM Sans, sans-serif'
+                                      }}>
+                                        Biết ơn
+                                      </span>
+                                      <span style={{
+                                        fontSize: '0.75rem',
+                                        color: '#7A7A7A'
+                                      }}>
+                                        {entry.time}
+                                      </span>
+                                    </div>
+                                    <p style={{
+                                      fontSize: '0.875rem',
+                                      color: '#7A7A7A',
+                                      lineHeight: '1.6',
+                                      wordBreak: 'break-word'
+                                    }}>
+                                      {entry.text}
+                                    </p>
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
-              </div>
-            )}
+              )}
+            </div>
 
-            {loadingHistory && (
-              <div className="text-center py-8">
-                <p style={{ color: '#999', fontSize: '0.875rem' }}>Đang tải...</p>
-              </div>
-            )}
+            {/* Affirmation */}
+            <div className="affirmation text-center py-4">
+              Mỗi khoảnh khắc biết ơn là một bước chữa lành 🌿
+            </div>
           </div>
         </div>
       )}
 
-      <BottomNav
-        currentTab="reflection"
-        onNavigate={onNavigate}
-      />
+      <BottomNav currentTab="reflection" onNavigate={onNavigate} />
 
       <style>{`
         @keyframes fadeIn {

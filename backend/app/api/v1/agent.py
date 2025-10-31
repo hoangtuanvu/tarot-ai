@@ -83,7 +83,7 @@ async def create_cards(
                 position=c.position,
                 deck_card_id=c.deck_card_id,
                 image_url=c.image_url,
-                face_down=True,
+                face_down=c.reversed,
             )
             for c in cards
         ]

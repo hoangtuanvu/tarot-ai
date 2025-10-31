@@ -4,6 +4,15 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Textarea } from './ui/textarea';
 import { Button } from './ui/button';
 import { useJourneyProgress } from './contexts/JourneyContext';
+import { Calendar } from 'lucide-react';
+import {
+  formatUTCTime,
+  formatUTCDate,
+  getLocalDateString,
+  getTodayString,
+  getTimestamp,
+  formatDateRelative
+} from '../utils/timezoneUtils';
 
 interface JournalScreenProps {
   onNavigate: (screen: string) => void;
@@ -14,7 +23,9 @@ interface EmotionEntry {
   emoji: string;
   label: string;
   time: string;
+  date?: string;
   note?: string;
+  sortKey?: number;
 }
 
 const emotions = [
@@ -78,12 +89,17 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
         id: entry.id,
         emoji: entry.emoji,
         label: entry.emotion_label,
-        time: new Date(entry.timestamp).toLocaleTimeString('vi-VN', {
-          hour: '2-digit',
-          minute: '2-digit'
-        }),
-        note: entry.note
+        time: formatUTCTime(entry.timestamp),
+        date: formatUTCDate(entry.timestamp),
+        note: entry.note,
+        sortKey: getTimestamp(entry.timestamp)
       }));
+
+      console.log('Loaded journal entries from backend:', data.entries);
+      console.log('Loaded journal entries from backend:', formatted);
+
+      // Sort by sortKey descending (most recent first)
+      formatted.sort((a: EmotionEntry, b: EmotionEntry) => (b.sortKey || 0) - (a.sortKey || 0));
       setEmotionHistory(formatted);
     } catch (e) {
       console.error('Error loading journal entries:', e);
@@ -99,7 +115,10 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
-        setEmotionHistory(JSON.parse(stored));
+        const entries = JSON.parse(stored);
+        // Sort by sortKey descending
+        entries.sort((a: EmotionEntry, b: EmotionEntry) => (b.sortKey || 0) - (a.sortKey || 0));
+        setEmotionHistory(entries);
       }
     } catch (e) {
       console.error('Error loading local entries:', e);
@@ -147,25 +166,27 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
           id: newEntry.id,
           emoji: newEntry.emoji,
           label: newEntry.emotion_label,
-          time: new Date(newEntry.timestamp).toLocaleTimeString('vi-VN', {
-            hour: '2-digit',
-            minute: '2-digit'
-          }),
-          note: newEntry.note
+          time: formatUTCTime(newEntry.timestamp),
+          date: formatUTCDate(newEntry.timestamp),
+          note: newEntry.note,
+          sortKey: getTimestamp(newEntry.timestamp)
         };
 
         setEmotionHistory([formatted, ...emotionHistory]);
       } else {
         // Save to local storage
+        const now = new Date();
         const localEntry: EmotionEntry = {
           id: Date.now(),
           emoji: entry.emoji,
           label: entry.emotion_label,
-          time: new Date().toLocaleTimeString('vi-VN', {
+          time: now.toLocaleTimeString('vi-VN', {
             hour: '2-digit',
             minute: '2-digit'
           }),
-          note: entry.note || undefined
+          date: getLocalDateString(now),
+          note: entry.note || undefined,
+          sortKey: now.getTime()
         };
 
         const updated = [localEntry, ...emotionHistory];
@@ -224,23 +245,25 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
           id: newEntry.id,
           emoji: newEntry.emoji,
           label: newEntry.emotion_label,
-          time: new Date(newEntry.timestamp).toLocaleTimeString('vi-VN', {
-            hour: '2-digit',
-            minute: '2-digit'
-          })
+          time: formatUTCTime(newEntry.timestamp),
+          date: formatUTCDate(newEntry.timestamp),
+          sortKey: getTimestamp(newEntry.timestamp)
         };
 
         setEmotionHistory([formatted, ...emotionHistory]);
       } else {
         // Save to local storage
+        const now = new Date();
         const localEntry: EmotionEntry = {
           id: Date.now(),
           emoji: entry.emoji,
           label: entry.emotion_label,
-          time: new Date().toLocaleTimeString('vi-VN', {
+          time: now.toLocaleTimeString('vi-VN', {
             hour: '2-digit',
             minute: '2-digit'
-          })
+          }),
+          date: getLocalDateString(now),
+          sortKey: now.getTime()
         };
 
         const updated = [localEntry, ...emotionHistory];
@@ -250,6 +273,9 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
 
       setSelectedEmotion(null);
       setEmotionNote('');
+
+      // Mark journey step as complete
+      updateStep('feel', true);
 
       setShowAffirmation(true);
       setTimeout(() => {
@@ -278,9 +304,24 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
     setEmotionNote('');
   };
 
+  // Group entries by date
+  const groupedByDate = emotionHistory.reduce((acc, entry) => {
+    const date = entry.date || getTodayString();
+    if (!acc[date]) {
+      acc[date] = [];
+    }
+    acc[date].push(entry);
+    return acc;
+  }, {} as Record<string, EmotionEntry[]>);
+
+  const sortedDates = Object.keys(groupedByDate).sort().reverse();
+  const today = getTodayString();
+
+  const formatDate = (dateStr: string): string => formatDateRelative(dateStr);
+
   return (
     <div className="relative flex flex-col min-h-screen page-transition" style={{ background: '#E9DFD2' }}>
-      {/* ...existing affirmation and CTA overlays... */}
+      {/* Affirmation Overlay */}
       {showAffirmation && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center breathing-overlay"
@@ -297,6 +338,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
         </div>
       )}
 
+      {/* Tarot CTA Overlay */}
       {showTarotCTA && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center"
@@ -325,11 +367,11 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
                 className="w-full h-14 rounded-xl soft-shadow button-glow interactive"
                 style={{
                   background: '#E6DFEF',
-                  color: '#4A4A4A',
+                  color: '#747474',
                   fontWeight: 500
                 }}
               >
-                Soi chiếu 🔮
+                Trải bài ngay 🔮
               </Button>
 
               <Button
@@ -338,7 +380,8 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
                 style={{
                   background: 'transparent',
                   color: '#7A7A7A',
-                  border: '1px solid rgba(122, 122, 122, 0.2)'
+                  border: '1px solid rgba(122, 122, 122, 0.2)',
+                  fontSize: '0.875rem'
                 }}
               >
                 Về trang chủ
@@ -361,8 +404,9 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
       {/* Main Content */}
       <div className="flex-1 px-6 pt-8 pb-24 overflow-y-auto">
         <div className="space-y-8 fade-in">
+          {/* Header */}
           <div className="text-center space-y-2">
-            <h2 style={{ fontFamily: 'Lora, serif', color: '#4A4A4A' }}>
+            <h2 style={{ fontFamily: 'Lora, serif', color: '#747474', fontSize: '1.5rem' }}>
               Nhật ký cảm xúc 💭
             </h2>
             <p className="affirmation">
@@ -370,6 +414,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
             </p>
           </div>
 
+          {/* Emotion Grid */}
           <div
             className="rounded-3xl p-6 soft-shadow"
             style={{
@@ -404,10 +449,10 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
             </div>
           </div>
 
-          {/* Timeline */}
+          {/* History Timeline */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h4 style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', color: '#4A4A4A' }}>
+            <div className="flex items-center justify-between px-1">
+              <h4 style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', color: '#747474', fontWeight: 600 }}>
                 Hôm nay
               </h4>
               {!loadingHistory && (
@@ -418,7 +463,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
                   background: '#FBE7D5',
                   borderRadius: '8px'
                 }}>
-                  {emotionHistory.length} cảm xúc
+                  {emotionHistory.filter(e => e.date === today).length} cảm xúc
                 </span>
               )}
             </div>
@@ -427,62 +472,121 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
               <div className="text-center py-8">
                 <p style={{ color: '#7A7A7A' }}>Đang tải...</p>
               </div>
-            ) : emotionHistory.length === 0 ? (
+            ) : sortedDates.length === 0 ? (
               <div className="text-center py-8">
                 <p style={{ color: '#7A7A7A', fontSize: '0.875rem' }}>
                   Chưa có cảm xúc nào ghi nhận hôm nay
                 </p>
               </div>
             ) : (
-              <div className="space-y-3">
-                {emotionHistory.map((entry, index) => (
-                  <div
-                    key={entry.id || index}
-                    className="rounded-2xl p-4 soft-shadow fade-in"
-                    style={{
-                      background: '#FEFDFB',
-                      boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
-                      animationDelay: `${index * 0.1}s`
-                    }}
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="text-3xl">{entry.emoji}</div>
-                      <div className="flex-1">
-                        <div className="flex items-center justify-between mb-1">
-                          <span style={{
-                            color: '#4A4A4A',
-                            fontWeight: 500,
-                            fontSize: '0.875rem'
-                          }}>
-                            {entry.label}
-                          </span>
-                          <span style={{
-                            fontSize: '0.75rem',
-                            color: '#7A7A7A'
-                          }}>
-                            {entry.time}
-                          </span>
+              <div className="space-y-6 relative">
+                {/* Timeline line */}
+                <div
+                  className="absolute left-6 top-6 bottom-0 w-0.5"
+                  style={{ background: '#E0D9D0' }}
+                />
+
+                {sortedDates.map((date, dateIndex) => {
+                  const dateEntries = groupedByDate[date];
+                  const isToday = date === today;
+
+                  return (
+                    <div key={date}>
+                      {/* Date Header */}
+                      <div className="flex items-center gap-4 mb-4">
+                        <div
+                          className="flex items-center justify-center flex-shrink-0"
+                          style={{
+                            width: '40px',
+                            height: '40px',
+                            background: isToday ? '#C9E5E9' : '#FFFFFF',
+                            border: `2.5px solid ${isToday ? '#7A7A7A' : '#E0D9D0'}`,
+                            borderRadius: '50%'
+                          }}
+                        >
+                          <Calendar
+                            className="w-4 h-4"
+                            style={{ color: isToday ? '#747474' : '#7A7A7A' }}
+                          />
                         </div>
-                        {entry.note && (
-                          <p style={{
-                            fontSize: '0.875rem',
-                            color: '#7A7A7A',
-                            lineHeight: '1.5'
-                          }}>
-                            {entry.note}
-                          </p>
-                        )}
+                        <div>
+                          <h4
+                            style={{
+                              fontSize: '0.95rem',
+                              color: '#747474',
+                              fontWeight: 600,
+                              fontFamily: 'Plus Jakarta Sans, sans-serif'
+                            }}
+                          >
+                            {formatDate(date)}
+                          </h4>
+                        </div>
+                      </div>
+
+                      {/* Entries for this date */}
+                      <div className="pl-20 space-y-3">
+                        {dateEntries
+                          .sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0))
+                          .map((entry, index) => (
+                            <div
+                              key={entry.id || index}
+                              className="rounded-2xl p-4 soft-shadow fade-in"
+                              style={{
+                                background: '#FEFDFB',
+                                boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
+                                animationDelay: `${index * 0.1}s`,
+                                border: '1px solid rgba(233, 223, 210, 0.5)'
+                              }}
+                            >
+                              <div className="flex items-start gap-3">
+                                <div className="text-3xl flex-shrink-0">{entry.emoji}</div>
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center justify-between mb-1">
+                                    <span style={{
+                                      color: '#747474',
+                                      fontWeight: 500,
+                                      fontSize: '0.875rem',
+                                      fontFamily: 'DM Sans, sans-serif'
+                                    }}>
+                                      {entry.label}
+                                    </span>
+                                    <span style={{
+                                      fontSize: '0.75rem',
+                                      color: '#7A7A7A'
+                                    }}>
+                                      {entry.time}
+                                    </span>
+                                  </div>
+                                  {entry.note && (
+                                    <p style={{
+                                      fontSize: '0.875rem',
+                                      color: '#7A7A7A',
+                                      lineHeight: '1.5',
+                                      wordBreak: 'break-word'
+                                    }}>
+                                      {entry.note}
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          ))}
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
+          </div>
+
+          {/* Affirmation */}
+          <div className="affirmation text-center py-4">
+            Mọi cảm xúc đều xứng đáng được lắng nghe 🌸
           </div>
         </div>
       </div>
 
-      {/* Dialog */}
+      {/* Note Modal Dialog */}
       <Dialog open={selectedEmotion !== null} onOpenChange={handleCloseModal}>
         <DialogContent
           className="mx-auto rounded-3xl border-0 p-0 overflow-hidden w-[calc(100%-2rem)] max-w-md"
@@ -499,7 +603,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
                   className="text-center"
                   style={{
                     fontFamily: 'Lora, serif',
-                    color: '#4A4A4A',
+                    color: '#747474',
                     fontSize: '1.5rem'
                   }}
                 >
@@ -526,7 +630,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
                     background: 'transparent',
                     fontSize: '0.875rem',
                     lineHeight: '1.7',
-                    color: '#4A4A4A'
+                    color: '#747474'
                   }}
                 />
               </div>
@@ -539,7 +643,8 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
                   style={{
                     background: 'transparent',
                     color: '#7A7A7A',
-                    border: '1px solid rgba(74, 74, 74, 0.2)'
+                    border: '1px solid rgba(122, 122, 122, 0.2)',
+                    fontSize: '0.875rem'
                   }}
                 >
                   Bỏ qua
@@ -550,7 +655,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
                   className="flex-1 h-12 rounded-xl soft-shadow disabled:opacity-50"
                   style={{
                     background: '#E6DFEF',
-                    color: '#4A4A4A'
+                    color: '#747474'
                   }}
                 >
                   {loading ? 'Đang lưu...' : 'Lưu lại 💫'}

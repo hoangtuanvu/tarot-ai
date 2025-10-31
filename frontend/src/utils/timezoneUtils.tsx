@@ -10,21 +10,78 @@
  */
 export const formatUTCToLocal = (
     utcDateString: string,
-    options: Intl.DateTimeFormatOptions = {}
+    options: Intl.DateTimeFormatOptions = {},
+    { locale = 'vi-VN', timeOnly = false }: { locale?: string; timeOnly?: boolean } = {}
 ): string => {
     try {
-        const date = new Date(utcDateString);
-        const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-        return date.toLocaleString('vi-VN', {
-            timeZone: userTimezone,
-            ...options
-        });
-    } catch (error) {
-        console.error('Error formatting UTC date:', error);
+        // Helper: try to parse known patterns as UTC
+        const trimmed = (utcDateString || '').trim();
+
+        let date: Date | null = null;
+
+        // 1) If it already contains Z or an explicit offset, let Date parse it
+        if (/Z$/i.test(trimmed) || /[+\-]\d{2}:\d{2}$/.test(trimmed)) {
+            date = new Date(trimmed);
+        } else {
+            // 2) Try dd/mm/yyyy hh:mm(:ss)?
+            const dmy = trimmed.replace(/\s+/g, ' ');
+            const dmyMatch = dmy.match(
+                /^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?$/
+            );
+            if (dmyMatch) {
+                const [, day, month, year, hour, minute, second] = dmyMatch;
+                date = new Date(
+                    Date.UTC(
+                        Number(year),
+                        Number(month) - 1,
+                        Number(day),
+                        Number(hour),
+                        Number(minute),
+                        Number(second ?? '0')
+                    )
+                );
+            } else {
+                // 3) Try yyyy-mm-dd hh:mm(:ss)?
+                const ymdMatch = dmy.match(
+                    /^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?$/
+                );
+                if (ymdMatch) {
+                    const [, year, month, day, hour, minute, second] = ymdMatch;
+                    date = new Date(
+                        Date.UTC(
+                            Number(year),
+                            Number(month) - 1,
+                            Number(day),
+                            Number(hour),
+                            Number(minute),
+                            Number(second ?? '0')
+                        )
+                    );
+                } else {
+                    // 4) Last resort: try appending 'Z' (treat as UTC ISO) and parse
+                    const maybeISO = trimmed + 'Z';
+                    date = new Date(maybeISO);
+                }
+            }
+        }
+
+        if (!date || isNaN(date.getTime())) return utcDateString;
+
+        // Choose time-only vs full datetime formatting:
+        if (timeOnly) {
+            return date.toLocaleTimeString(locale, { timeZone: tz, ...options });
+        } else {
+            return date.toLocaleString(locale, { timeZone: tz, ...options });
+        }
+    } catch (err) {
+        console.error('Error formatting UTC date:', err);
         return utcDateString;
     }
 };
+
+
 
 /**
  * Format UTC time to local time (HH:mm format)
