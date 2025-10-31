@@ -198,7 +198,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
         'làm việc': '💼', 'work': '💼', 'học': '📚',
       };
 
-      let matchedEmoji = '🙏';
+      let matchedEmoji = '🌸';
       const lowerText = gratitudeText.toLowerCase();
       for (const [keyword, emoji] of Object.entries(emojiMap)) {
         if (lowerText.includes(keyword)) {

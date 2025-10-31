@@ -154,7 +154,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
             entries.push(...gratitudeData.entries.map((g: any) => ({
               id: g.id,
               type: 'gratitude' as const,
-              emoji: g.emoji || '🙏',
+              emoji: g.emoji || '🌸',
               summary: g.gratitude_text,
               fullText: g.gratitude_text,
               timestamp: formatUTCTime(g.timestamp), // USE UTILITY

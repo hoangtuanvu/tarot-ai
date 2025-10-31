@@ -4,7 +4,7 @@ from typing import Optional, List
 
 
 class GratitudeEntryCreate(BaseModel):
-    emoji: str = "🙏"
+    emoji: str = "🌸"
     gratitude_text: str
     note: Optional[str] = None
     timestamp: Optional[datetime] = None

@@ -9,7 +9,7 @@ class GratitudeEntry(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, nullable=True)
-    emoji = Column(String, default="🙏")
+    emoji = Column(String, default="🌸")
     gratitude_text = Column(String, nullable=False)
     note = Column(String, nullable=True)
     timestamp = Column(DateTime, default=datetime.utcnow)
