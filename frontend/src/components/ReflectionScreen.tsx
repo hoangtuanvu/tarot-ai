@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { BottomNav } from './BottomNav';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
+import { useJourneyProgress } from './contexts/JourneyContext';
 
 interface ReflectionScreenProps {
   onNavigate: (screen: string) => void;
@@ -34,6 +35,7 @@ const affirmations = [
 ];
 
 export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
+  const { updateStep } = useJourneyProgress();
   const [currentPrompt] = useState(prompts[Math.floor(Math.random() * prompts.length)]);
 
   // Flow states
@@ -245,6 +247,9 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
       // Show affirmation then CTA
       const randomAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
       setCurrentAffirmation(randomAffirmation);
+      // Mark journey step as complete
+      updateStep('reflect', true);
+
       setShowAffirmation(true);
 
       setTimeout(() => {

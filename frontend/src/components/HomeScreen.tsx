@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BottomNav } from './BottomNav';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import { ChevronRight } from 'lucide-react';
+import { useJourneyProgress } from './contexts/JourneyContext';
 
 interface HomeScreenProps {
   onNavigate: (screen: string, articleId?: number) => void;
@@ -52,11 +53,7 @@ const healingContent = [
 export function HomeScreen({ onNavigate }: HomeScreenProps) {
   const [greeting, setGreeting] = useState('');
   const [todayAffirmation, setTodayAffirmation] = useState('');
-  const [journeyProgress, setJourneyProgress] = useState({
-    feel: true,
-    reflect: false,
-    heal: false
-  });
+  const { journeyProgress, completedSteps } = useJourneyProgress();
 
   useEffect(() => {
     // Get time-based greeting
@@ -74,7 +71,6 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
     setTodayAffirmation(affirmations[dayOfYear % affirmations.length]);
   }, []);
 
-  const completedSteps = [journeyProgress.feel, journeyProgress.reflect, journeyProgress.heal].filter(Boolean).length;
 
   // Journey action items - Redesigned với calm & reflective tone
   const journeyActions = [

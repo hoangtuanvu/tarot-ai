@@ -7,6 +7,7 @@ import { TarotScreen } from './components/TarotScreen';
 import { ProfileScreen } from './components/ProfileScreen';
 import { ArticlesScreen } from './components/ArticlesScreen';
 import { ArticleDetailScreen } from './components/ArticleDetailScreen';
+import { JourneyProvider } from './components/contexts/JourneyContext';
 
 export default function App() {
   const [showOnboarding, setShowOnboarding] = useState(true);
@@ -39,48 +40,54 @@ export default function App() {
   const renderScreen = () => {
     switch (currentScreen) {
       case 'home':
-        return <HomeScreen onNavigate={handleNavigate} />;
+        return <JourneyProvider> <HomeScreen onNavigate={handleNavigate} /></JourneyProvider>;
       case 'journal':
-        return <JournalScreen onNavigate={handleNavigate} />;
+        return <JourneyProvider> <JournalScreen onNavigate={handleNavigate} /></JourneyProvider>;
       case 'tarot':
-        return <TarotScreen onNavigate={handleNavigate} />;
+        return <JourneyProvider> <TarotScreen onNavigate={handleNavigate} /></JourneyProvider>;
       case 'reflection':
-        return <ReflectionScreen onNavigate={handleNavigate} />;
+        return <JourneyProvider> <ReflectionScreen onNavigate={handleNavigate} /></JourneyProvider>;
       case 'profile':
-        return <ProfileScreen onNavigate={handleNavigate} />;
+        return <JourneyProvider> <ProfileScreen onNavigate={handleNavigate} /></JourneyProvider>;
       case 'articles':
-        return <ArticlesScreen onNavigate={handleNavigate} />;
+        return <JourneyProvider> <ArticlesScreen onNavigate={handleNavigate} /></JourneyProvider>;
       case 'articleDetail':
         return currentArticleId ? (
-          <ArticleDetailScreen
+          <JourneyProvider> <ArticleDetailScreen
             articleId={currentArticleId}
             onNavigate={handleNavigate}
             fromScreen={previousScreen}
           />
+          </JourneyProvider>
         ) : (
-          <HomeScreen onNavigate={handleNavigate} />
+          <JourneyProvider> <HomeScreen onNavigate={handleNavigate} /></JourneyProvider>
         );
       default:
-        return <HomeScreen onNavigate={handleNavigate} />;
+        return <JourneyProvider> <HomeScreen onNavigate={handleNavigate} /></JourneyProvider>;
     }
   };
 
   // Show onboarding if not completed
   if (showOnboarding) {
     return (
-      <div className="min-h-screen w-full" style={{ background: '#F9F5F1' }}>
-        <div className="mx-auto max-w-md min-h-screen">
-          <OnboardingScreen onComplete={handleOnboardingComplete} />
+      <JourneyProvider>
+        <div className="min-h-screen w-full" style={{ background: '#F9F5F1' }}>
+          <div className="mx-auto max-w-md min-h-screen">
+            <OnboardingScreen onComplete={handleOnboardingComplete} />
+          </div>
         </div>
-      </div>
+      </JourneyProvider>
     );
   }
 
   return (
-    <div className="min-h-screen w-full" style={{ background: '#F9F5F1' }}>
-      <div className="mx-auto max-w-md min-h-screen">
-        {renderScreen()}
+    <JourneyProvider>
+      <div className="min-h-screen w-full" style={{ background: '#F9F5F1' }}>
+        <div className="mx-auto max-w-md min-h-screen">
+          {renderScreen()}
+        </div>
       </div>
-    </div>
+    </JourneyProvider>
   );
 }
+

@@ -7,6 +7,7 @@ import { Textarea } from './ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
 import { Sparkles, ArrowRight, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react';
 import { MarkdownContent } from './MarkdownContent';
+import { useJourneyProgress } from './contexts/JourneyContext';
 
 interface TarotScreenProps {
   onNavigate: (screen: string) => void;
@@ -276,6 +277,7 @@ function LoadingSpinner() {
 }
 
 export function TarotScreen({ onNavigate }: TarotScreenProps) {
+  const { updateStep } = useJourneyProgress();
   const [step, setStep] = useState<'input' | 'spread-select' | 'reading' | 'summary' | 'follow-up-choice' | 'custom-clarify'>('input');
   const [question, setQuestion] = useState('');
   const [selectedSpread, setSelectedSpread] = useState<Spread | null>(null);
@@ -361,6 +363,10 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
       });
       if (!res.ok) throw new Error(await res.text());
       const data = await res.json();
+
+      // Mark journey step as complete
+      updateStep('heal', true);
+
       setSuggestedSpreads(data.spreads || []);
       setStep('spread-select');
     } catch (e) {

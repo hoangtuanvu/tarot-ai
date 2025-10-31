@@ -3,6 +3,7 @@ import { BottomNav } from './BottomNav';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from './ui/dialog';
 import { Textarea } from './ui/textarea';
 import { Button } from './ui/button';
+import { useJourneyProgress } from './contexts/JourneyContext';
 
 interface JournalScreenProps {
   onNavigate: (screen: string) => void;
@@ -36,6 +37,7 @@ const STORAGE_KEY = 'journal_entries_local';
 const AUTH_TOKEN_KEY = 'auth_token';
 
 export function JournalScreen({ onNavigate }: JournalScreenProps) {
+  const { updateStep } = useJourneyProgress();
   const [selectedEmotion, setSelectedEmotion] = useState<{ emoji: string; label: string } | null>(null);
   const [emotionNote, setEmotionNote] = useState('');
   const [showAffirmation, setShowAffirmation] = useState(false);
@@ -54,7 +56,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
   const checkAuthAndLoadEntries = async () => {
     const token = localStorage.getItem(AUTH_TOKEN_KEY);
     setIsAuthenticated(!!token);
-    
+
     if (token) {
       await loadJournalEntries();
     } else {
@@ -173,6 +175,9 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
 
       setSelectedEmotion(null);
       setEmotionNote('');
+
+      // Mark journey step as complete
+      updateStep('feel', true);
 
       // Show affirmation then Tarot CTA
       setShowAffirmation(true);
