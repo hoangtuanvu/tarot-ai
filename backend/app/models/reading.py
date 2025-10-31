@@ -1,7 +1,7 @@
-from sqlalchemy import Column, String, Text, Integer, DateTime, ForeignKey
-from sqlalchemy.orm import relationship
-from app.db.base import Base
 from datetime import datetime
+
+from sqlalchemy import Column, String, Text, Integer, DateTime, ForeignKey
+from app.db.base import Base
 
 
 class Reading(Base):

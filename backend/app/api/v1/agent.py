@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from loguru import logger
-import traceback
+from typing import Optional
 
 from app.db.models import get_db
 from app.core.security import get_current_user_id
@@ -16,7 +16,7 @@ from app.schemas.agent import (
     SuggestSpreadsResponse,
 )
 from app.services.agent_service import agent_service
-from typing import Optional
+
 
 router = APIRouter()
 

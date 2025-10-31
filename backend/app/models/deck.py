@@ -1,18 +1,14 @@
 import datetime
-import uuid
 
 from sqlalchemy import (
     Column,
     String,
     Text,
     JSON,
-    ForeignKey,
     Boolean,
     DateTime,
     Integer,
 )
-from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm import relationship
 from app.db.base import Base
 
 

@@ -4,7 +4,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from loguru import logger
 
-from app.schemas.user import UserCreate, UserResponse
 from app.db.models import get_db
 from app.models.user import User
 from app.core.security import create_access_token, get_current_user_id

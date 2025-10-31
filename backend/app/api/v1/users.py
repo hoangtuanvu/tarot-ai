@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+
 from app.models.user import User
 from app.schemas.user import UserCreate, UserResponse
 from app.db.models import get_db

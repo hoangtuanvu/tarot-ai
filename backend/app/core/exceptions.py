@@ -1,7 +1,7 @@
+from loguru import logger
 from fastapi import Request, HTTPException, status
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
-from loguru import logger
 from slowapi.errors import RateLimitExceeded
 
 

@@ -13,8 +13,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
 from app.ai.provider import MockProvider
-from app.models.card import Card  # DB model with image url
 from app.core.config import settings
+from app.models.card import Card
 from app.models.reading import Reading
 from app.models.reading_card import ReadingCard
 
