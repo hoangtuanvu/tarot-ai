@@ -6,8 +6,20 @@ from app.core.config import settings
 
 DATABASE_URL = settings.DATABASE_URL
 
-engine = create_async_engine(DATABASE_URL, future=True, echo=True)
-async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+engine = create_async_engine(
+    DATABASE_URL,
+    future=True,
+    echo=True,
+    pool_pre_ping=True,  # Verify connections before using
+    pool_size=20,  # Connection pool size
+    max_overflow=10,  # Max overflow connections
+    pool_recycle=3600,  # Recycle connections every hour
+)
+async_session = sessionmaker(
+    engine,
+    class_=AsyncSession,
+    expire_on_commit=False,
+)
 
 
 async def connect_to_database():

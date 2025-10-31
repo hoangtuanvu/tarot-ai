@@ -31,6 +31,7 @@ class _SessionCard:
     deck_card_id: int
     image_url: Optional[str]
     content: str
+    position: str
     reversed: bool = False
 
 
@@ -56,9 +57,13 @@ class AgentService:
 
     CARD_MESSAGE_TEMPLATE = (
         "Bạn là một Oracle Tarot, dùng bộ Rider-Waite. "
-        "Cho vị trí '{position}' trong spread '{spread_name}' liên quan đến câu hỏi: '{question}', "
-        "hãy viết 1 đoạn ngắn (1-3 câu) mô tả thông điệp lá bài (upright và nếu là reversed thì có 1 câu bổ sung). "
-        "Sử dụng ý nghĩa chuẩn Rider-Waite, kết hợp trực giác đọc. Trả về **chỉ** phần nội dung (không JSON)."
+        "Phân tích lá bài sau cho vị trí '{position}' trong spread '{spread_name}' liên quan đến câu hỏi: '{question}'.\n\n"
+        "**Lá bài:** {card_title}\n"
+        "**Hướng:** {orientation}\n\n"
+        "Hãy viết 1 đoạn ngắn (1-3 câu) mô tả thông điệp của lá bài này ở vị trí này. "
+        "Tính đến hướng lá bài. "
+        "Sử dụng ý nghĩa chuẩn Rider-Waite, kết hợp trực giác đọc và bối cảnh câu hỏi. "
+        "Trả về **chỉ** phần nội dung (không JSON, không markdown)."
     )
 
     def __init__(self) -> None:
@@ -359,13 +364,14 @@ class AgentService:
             session_cards: List[_SessionCard] = []
 
             # Create _SessionCard WITHOUT content (generated on reveal)
-            for dc in chosen_cards:
+            for dc, pos in zip(chosen_cards, positions):
                 is_reversed = rnd.random() < reversed_probability
                 sc = _SessionCard(
                     id=str(uuid4()),
                     title=dc.name,
                     deck_card_id=dc.id,
                     image_url=getattr(dc, "image_url", None),
+                    position=pos,
                     content="",
                     reversed=is_reversed,
                 )
@@ -447,10 +453,13 @@ class AgentService:
                 spread_meta = self._spread_metadata.get(session_id, {})
                 spread_name = spread_meta.get("name", "")
 
-                # Build minimal prompt for single card
+                # Build prompt with card title and reversed status
+                orientation = "đảo ngược" if card.reversed else "bình thường"
                 msg = self.CARD_MESSAGE_TEMPLATE.format(
-                    position=card.title,
-                    spread_name=spread_name,  # Minimal context
+                    position=card.position,
+                    card_title=card.title,
+                    orientation=orientation,
+                    spread_name=spread_name,
                     question=reading.question if reading else "",
                 )
 
@@ -488,7 +497,7 @@ class AgentService:
                 reading_card = ReadingCard(
                     reading_id=reading_id,
                     card_id=card.deck_card_id,
-                    position=card.title,
+                    position=card.position,
                     reversed=card.reversed,
                     content=card.content,
                 )

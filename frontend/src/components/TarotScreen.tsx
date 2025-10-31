@@ -78,6 +78,7 @@ const spreads: Spread[] = [
 type AgentCardPreview = {
   id: string;             // session card id for reveal
   title: string;          // position title
+  position: string;     // position in the spread
   deck_card_id: string;
   image_url?: string;
   face_down: boolean;
@@ -89,6 +90,7 @@ type AgentCardDetail = {
   deck_card_id: string;
   image_url?: string;
   content: string;        // AI meaning
+  position: string;
 };
 type AgentFinalizeResponse = {
   session_id: string;
@@ -436,7 +438,7 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
       const uiCards: TarotCard[] = data.cards.map((c, index) => ({
         id: index,
         name: c.title || 'Lá bài',
-        position: c.title || `Vị trí ${index + 1}`,
+        position: c.position || `Vị trí ${index + 1}`,
         meaning: '',
         healingMessage: 'Đón nhận thông điệp này một cách nhẹ nhàng.',
         image: '🎴',
@@ -931,6 +933,23 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                           minHeight: '420px',
                         }}
                       >
+                        {/* Position Label */}
+                        <div className="text-center mb-3">
+                          <span
+                            className="inline-block rounded-full px-4 py-2"
+                            style={{
+                              background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
+                              fontSize: '0.75rem',
+                              color: '#4A4A4A',
+                              fontWeight: 500,
+                              textTransform: 'uppercase',
+                              letterSpacing: '0.05em'
+                            }}
+                          >
+                            {card.position}
+                          </span>
+                        </div>
+
                         <button
                           onClick={() => !card.revealed && handleCardFlip(card.id)}
                           disabled={card.revealed || flippingCardId === card.id}
@@ -1292,134 +1311,109 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                   Xem chi tiết từng lá bài ↓
                 </summary>
 
-                <div className="relative mt-4 space-y-4">
-                  {/* Slider Container */}
-                  <div
-                    ref={detailsSliderRef}
-                    onScroll={handleDetailsScroll}
-                    className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide"
-                    style={{
-                      scrollBehavior: 'smooth',
-                      WebkitOverflowScrolling: 'touch',
-                      scrollbarWidth: 'none',
-                      msOverflowStyle: 'none',
-                    }}
-                  >
-                    {cards.map((card) => (
-                      <div
-                        key={card.id}
-                        className="flex-shrink-0 w-full snap-center px-2"
-                      >
-                        <div
-                          className="rounded-3xl p-6 soft-shadow"
+                <div className="space-y-4">
+                  {cards.map((card, index) => (
+                    <div
+                      key={card.id}
+                      className="rounded-3xl p-6 soft-shadow"
+                      style={{
+                        background: 'rgba(255, 255, 255, 0.85)',
+                        backdropFilter: 'blur(12px)',
+                        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.08)',
+                      }}
+                    >
+                      {/* Position Badge */}
+                      <div className="text-center mb-3">
+                        <span
+                          className="inline-block rounded-full px-4 py-2"
                           style={{
-                            background: 'rgba(255, 255, 255, 0.85)',
-                            backdropFilter: 'blur(12px)',
-                            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.08)',
-                            minHeight: 'auto',
+                            background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
+                            fontSize: '0.75rem',
+                            color: '#4A4A4A',
+                            fontWeight: 500,
+                            textTransform: 'uppercase',
+                            letterSpacing: '0.05em'
                           }}
                         >
-                          {/* Card Image */}
-                          {card.imageUrl && (
-                            <div
-                              className="rounded-xl mb-3 overflow-hidden"
-                              style={{
-                                width: '100%',
-                                background: '#F0F0F0',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                aspectRatio: '2/3',
-                                maxHeight: '280px'
-                              }}
-                            >
-                              <img
-                                src={card.imageUrl}
-                                alt={card.name}
-                                className="w-full h-full object-contain"
-                              />
-                            </div>
-                          )}
+                          {card.position}
+                        </span>
+                      </div>
 
-                          {/* Card Name */}
-                          <div className="text-center mb-4">
-                            <h3
-                              style={{
-                                fontSize: '1.25rem',
-                                fontWeight: 600,
-                                color: '#4A4A4A',
-                                fontFamily: 'Lora, serif',
-                              }}
-                            >
-                              {card.name}
-                            </h3>
-                          </div>
+                      {/* Card Image */}
+                      {card.imageUrl && (
+                        <div
+                          className="rounded-xl mb-3 overflow-hidden"
+                          style={{
+                            width: '100%',
+                            background: '#F0F0F0',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            aspectRatio: '2/3',
+                            maxHeight: '280px'
+                          }}
+                        >
+                          <img
+                            src={card.imageUrl}
+                            alt={card.name}
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                      )}
 
-                          {/* Full Card Meaning */}
-                          <div
-                            className="rounded-2xl p-4 mb-4"
-                            style={{
-                              background: 'rgba(230, 223, 239, 0.2)',
-                            }}
-                          >
-                            <div
-                              style={{
-                                fontSize: '0.875rem',
-                                color: '#4A4A4A',
-                                lineHeight: '1.7',
-                              }}
-                            >
-                              <MarkdownContent content={card.meaning} />
-                            </div>
-                          </div>
+                      {/* Card Name */}
+                      <div className="text-center mb-4">
+                        <h3
+                          style={{
+                            fontSize: '1.25rem',
+                            fontWeight: 600,
+                            color: '#4A4A4A',
+                            fontFamily: 'Lora, serif',
+                          }}
+                        >
+                          {card.name}
+                        </h3>
+                      </div>
 
-                          {/* Healing Message */}
-                          <div
-                            className="rounded-2xl p-4"
-                            style={{
-                              background: 'linear-gradient(135deg, #FBE7D5 0%, #FEFDFB 100%)',
-                            }}
-                          >
-                            <p
-                              className="affirmation"
-                              style={{
-                                fontSize: '0.875rem',
-                                color: '#4A4A4A',
-                                lineHeight: '1.6',
-                                fontStyle: 'italic',
-                              }}
-                            >
-                              "{card.healingMessage}"
-                            </p>
-                          </div>
+                      {/* Full Card Meaning */}
+                      <div
+                        className="rounded-2xl p-4 mb-4"
+                        style={{
+                          background: 'rgba(230, 223, 239, 0.2)',
+                        }}
+                      >
+                        <div
+                          style={{
+                            fontSize: '0.875rem',
+                            color: '#4A4A4A',
+                            lineHeight: '1.7',
+                          }}
+                        >
+                          <MarkdownContent content={card.meaning} />
                         </div>
                       </div>
-                    ))}
-                  </div>
 
-                  {/* Pagination Dots for Details */}
-                  <div className="flex justify-center gap-2">
-                    {cards.map((_, index) => (
-                      <button
-                        key={index}
-                        onClick={() => {
-                          if (detailsSliderRef.current) {
-                            detailsSliderRef.current.scrollTo({
-                              left: index * detailsSliderRef.current.offsetWidth,
-                              behavior: 'smooth',
-                            });
-                          }
-                        }}
-                        className="transition-all duration-300"
+                      {/* Healing Message */}
+                      <div
+                        className="rounded-2xl p-4"
                         style={{
-                          width: currentDetailsCardIndex === index ? '24px' : '8px',
-                          height: '8px',
-                          borderRadius: '4px',
-                          background: currentDetailsCardIndex === index ? '#C9E5E9' : 'rgba(168, 155, 185, 0.3)',
+                          background: 'linear-gradient(135deg, #FBE7D5 0%, #FEFDFB 100%)',
                         }}
-                      />
-                    ))}
-                  </div>
+                      >
+                        <p
+                          className="affirmation"
+                          style={{
+                            fontSize: '0.875rem',
+                            color: '#4A4A4A',
+                            lineHeight: '1.6',
+                            fontStyle: 'italic',
+                          }}
+                        >
+                          "{card.healingMessage}"
+                        </p>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </details>
             </div>

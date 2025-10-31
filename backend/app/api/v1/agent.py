@@ -80,6 +80,7 @@ async def create_cards(
             CardPreview(
                 id=c.id,
                 title=c.title,
+                position=c.position,
                 deck_card_id=c.deck_card_id,
                 image_url=c.image_url,
                 face_down=True,
@@ -114,6 +115,7 @@ async def reveal_card(
             deck_card_id=c.deck_card_id,
             image_url=c.image_url,
             content=c.content,
+            position=c.position,
         )
     except KeyError as e:
         logger.error(f"Card not found: {e}")

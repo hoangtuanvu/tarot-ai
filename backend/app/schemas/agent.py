@@ -21,6 +21,7 @@ class QuestionRequest(BaseModel):
 class CardPreview(BaseModel):
     id: str  # session-scoped card id
     title: str  # Past/Present/Future
+    position: str  # position in the spread
     deck_card_id: int  # id from cards table
     image_url: Optional[str] = None
     face_down: bool = True
@@ -37,6 +38,7 @@ class CardDetail(BaseModel):
     deck_card_id: int
     image_url: Optional[str] = None
     content: str
+    position: Optional[str] = None
 
 
 class RecommendationResponse(BaseModel):
