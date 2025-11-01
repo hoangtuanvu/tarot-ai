@@ -314,6 +314,13 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
   const [suggestedSpreads, setSuggestedSpreads] = useState<SuggestedSpreadResponse[]>([]);
   const [flippingCardId, setFlippingCardId] = useState<number | null>(null);
 
+  const [isBreathing, setIsBreathing] = useState(false);
+  const [breathPhase, setBreathPhase] = useState<'inhale' | 'hold' | 'exhale'>('inhale');
+  const [breathCycle, setBreathCycle] = useState(0);
+  const [breathCompleted, setBreathCompleted] = useState(false);
+  const [breathTimeRemaining, setBreathTimeRemaining] = useState(0);
+  const [breathPhaseProgress, setBreathPhaseProgress] = useState(0);
+
   const handleReadingScroll = () => {
     if (readingSliderRef.current) {
       const scrollLeft = readingSliderRef.current.scrollLeft;
@@ -619,6 +626,59 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
     setCards([]);
   };
 
+  // Enhanced Breathing exercise timer with progress tracking
+  useEffect(() => {
+    if (!isBreathing) return;
+
+    const phaseDurations = {
+      inhale: 4000,
+      hold: 4000,
+      exhale: 6000,
+    };
+
+    const currentPhaseDuration = phaseDurations[breathPhase];
+    const startTime = Date.now();
+
+    const interval = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      const remaining = Math.max(0, currentPhaseDuration - elapsed);
+      const progress = Math.min(100, (elapsed / currentPhaseDuration) * 100);
+
+      setBreathTimeRemaining(Math.ceil(remaining / 1000));
+      setBreathPhaseProgress(progress);
+
+      if (elapsed >= currentPhaseDuration) {
+        clearInterval(interval);
+
+        if (breathPhase === 'inhale') {
+          setBreathPhase('hold');
+        } else if (breathPhase === 'hold') {
+          setBreathPhase('exhale');
+        } else if (breathPhase === 'exhale') {
+          if (breathCycle < 2) {
+            setBreathCycle(breathCycle + 1);
+            setBreathPhase('inhale');
+          } else {
+            setIsBreathing(false);
+            setBreathCompleted(true);
+            setBreathPhaseProgress(0);
+          }
+        }
+      }
+    }, 50);
+
+    return () => clearInterval(interval);
+  }, [isBreathing, breathPhase, breathCycle]);
+
+  const startBreathing = () => {
+    setIsBreathing(true);
+    setBreathPhase('inhale');
+    setBreathCycle(0);
+    setBreathCompleted(false);
+    setBreathTimeRemaining(4);
+    setBreathPhaseProgress(0);
+  };
+
   return (
     <div className="relative flex flex-col min-h-screen page-transition" style={{ background: '#E6DFEF' }}>
       {/* Loading Overlay */}
@@ -663,72 +723,324 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
       )}
 
       {/* Main Content */}
-      <div className="flex-1 px-6 pt-8 pb-24 overflow-y-auto">
+      <div className="flex-1 px-6 pt-6 pb-24 overflow-y-auto">
         <div className="space-y-8 fade-in">
-          {/* Header */}
-          <div className="text-center space-y-2">
-            <h2 style={{ fontFamily: 'Lora, serif', color: '#4A4A4A' }}>
+          {/* REDESIGNED Header - Enhanced with Decorative Elements */}
+          <div className="text-center space-y-2 relative py-4">
+            <div className="absolute top-0 left-1/4 text-xl breathe opacity-40">✨</div>
+            <div className="absolute top-2 right-1/4 text-lg breathe opacity-30">🌙</div>
+
+            <h2 style={{ fontFamily: 'Lora, serif', color: '#4A4A4A', position: 'relative', zIndex: 10 }}>
               {isFollowUpReading ? 'Làm rõ hơn 🔮' : 'Trải bài hôm nay 🔮'}
             </h2>
-            {step === 'input' && (
-              <p className="affirmation">
+            {step === 'input' && !isFollowUpReading && (
+              <p className="affirmation" style={{ color: '#7A7A7A' }}>
                 Hãy đặt câu hỏi từ trái tim bạn
               </p>
             )}
             {step === 'spread-select' && (
-              <p className="affirmation">
+              <p className="affirmation" style={{ color: '#7A7A7A' }}>
                 Chọn cách trải bài phù hợp với bạn
               </p>
             )}
             {isFollowUpReading && previousReading && step === 'reading' && (
               <div
-                className="mx-auto max-w-sm rounded-2xl p-3 mt-4"
+                className="mx-auto max-w-sm rounded-2xl p-4 mt-4 relative z-10"
                 style={{
-                  background: 'rgba(255, 255, 255, 0.6)',
-                  backdropFilter: 'blur(8px)'
+                  background: 'rgba(230, 223, 239, 0.3)',
+                  backdropFilter: 'blur(12px)',
+                  border: '1px solid rgba(168, 155, 185, 0.2)',
                 }}
               >
-                <p style={{ fontSize: '0.75rem', color: '#7A7A7A', marginBottom: '4px' }}>
+                <p style={{ fontSize: '0.75rem', color: '#A89BB9', marginBottom: '6px', fontWeight: 500, letterSpacing: '0.3px' }}>
                   Tiếp tục từ:
                 </p>
-                <p style={{ fontSize: '0.875rem', color: '#4A4A4A', fontStyle: 'italic' }}>
+                <p style={{ fontSize: '0.875rem', color: '#4A4A4A', fontStyle: 'italic', lineHeight: '1.5' }}>
                   "{previousReading.question}"
                 </p>
               </div>
             )}
           </div>
 
-          {/* Step 1: Question Input */}
+          {/* Step 1: Question Input - REDESIGNED */}
           {step === 'input' && (
             <div className="space-y-4">
+              {/* ENHANCED Breathing Exercise Section */}
+              {!breathCompleted && (
+                <div
+                  className="rounded-3xl p-6 relative overflow-hidden"
+                  style={{
+                    background: '#FFFFFF',
+                    boxShadow: '0 8px 32px rgba(168, 155, 185, 0.15)',
+                    border: '1px solid rgba(230, 223, 239, 0.4)',
+                  }}
+                >
+                  {/* Animated background gradient */}
+                  {isBreathing && (
+                    <div
+                      className="absolute inset-0 opacity-10 breathe"
+                      style={{
+                        background: breathPhase === 'inhale'
+                          ? 'radial-gradient(circle, #C9E5E9, transparent)'
+                          : breathPhase === 'hold'
+                            ? 'radial-gradient(circle, #E6DFEF, transparent)'
+                            : 'radial-gradient(circle, #FBE7D5, transparent)',
+                        animation: `pulse-bg 2s ease-in-out infinite`,
+                      }}
+                    />
+                  )}
+
+                  <div className="relative z-10 space-y-4">
+                    {/* Header */}
+                    <div className="flex items-center gap-3">
+                      <div className="text-2xl animate-bounce" style={{ animationDuration: '1.5s' }}>🧘‍♀️</div>
+                      <div className="flex-1">
+                        <p style={{ fontSize: '0.875rem', color: '#4A4A4A', fontWeight: 600, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                          {!isBreathing ? 'Hít thở 3 lần để chuẩn bị' : `Chu kỳ ${breathCycle + 1}/3 • ${breathPhase === 'inhale' ? 'Hít vào' : breathPhase === 'hold' ? 'Giữ' : 'Thở ra'}`}
+                        </p>
+                        {isBreathing && (
+                          <p style={{ fontSize: '0.688rem', color: '#C9E5E9', fontWeight: 600, marginTop: '2px', fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                            {breathTimeRemaining}s
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Main Breathing Animation */}
+                    {isBreathing && (
+                      <div className="flex justify-center items-center py-8 relative">
+                        {/* Outer glow ring */}
+                        <div
+                          className="absolute rounded-full"
+                          style={{
+                            width: breathPhase === 'inhale' ? '160px' : breathPhase === 'hold' ? '160px' : '100px',
+                            height: breathPhase === 'inhale' ? '160px' : breathPhase === 'hold' ? '160px' : '100px',
+                            background: breathPhase === 'inhale'
+                              ? 'radial-gradient(circle, rgba(201, 229, 233, 0.4), rgba(201, 229, 233, 0))'
+                              : breathPhase === 'hold'
+                                ? 'radial-gradient(circle, rgba(230, 223, 239, 0.4), rgba(230, 223, 239, 0))'
+                                : 'radial-gradient(circle, rgba(251, 231, 213, 0.4), rgba(251, 231, 213, 0))',
+                            transition: breathPhase === 'exhale' ? 'all 6s ease-in-out' : 'all 4s ease-in-out',
+                          }}
+                        />
+
+                        {/* Main breathing sphere */}
+                        <div
+                          className="relative z-10 rounded-full flex items-center justify-center"
+                          style={{
+                            width: breathPhase === 'inhale' ? '120px' : breathPhase === 'hold' ? '120px' : '80px',
+                            height: breathPhase === 'inhale' ? '120px' : breathPhase === 'hold' ? '120px' : '80px',
+                            background: breathPhase === 'inhale'
+                              ? 'linear-gradient(135deg, rgba(201, 229, 233, 0.8), rgba(201, 229, 233, 0.5))'
+                              : breathPhase === 'hold'
+                                ? 'linear-gradient(135deg, rgba(230, 223, 239, 0.8), rgba(230, 223, 239, 0.5))'
+                                : 'linear-gradient(135deg, rgba(251, 231, 213, 0.8), rgba(251, 231, 213, 0.5))',
+                            boxShadow: breathPhase === 'inhale'
+                              ? '0 0 40px rgba(201, 229, 233, 0.9), inset -2px -2px 8px rgba(255, 255, 255, 0.4)'
+                              : breathPhase === 'hold'
+                                ? '0 0 40px rgba(230, 223, 239, 0.9), inset -2px -2px 8px rgba(255, 255, 255, 0.4)'
+                                : '0 0 20px rgba(251, 231, 213, 0.7), inset -2px -2px 8px rgba(255, 255, 255, 0.2)',
+                            transition: breathPhase === 'exhale' ? 'all 6s ease-in-out' : 'all 4s ease-in-out',
+                            backdropFilter: 'blur(2px)',
+                          }}
+                        >
+                          <div className="text-center">
+                            <p style={{ fontSize: '0.875rem', color: '#4A4A4A', fontWeight: 600, marginTop: '8px' }}>
+                              {breathTimeRemaining}s
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Phase progress indicator */}
+                    {isBreathing && (
+                      <div className="space-y-2">
+                        <div
+                          className="h-1.5 rounded-full overflow-hidden relative"
+                          style={{
+                            background: 'rgba(168, 155, 185, 0.15)',
+                          }}
+                        >
+                          <div
+                            className="h-full rounded-full transition-all"
+                            style={{
+                              width: `${breathPhaseProgress}%`,
+                              background: breathPhase === 'inhale'
+                                ? 'linear-gradient(90deg, #C9E5E9 0%, #E6DFEF 100%)'
+                                : breathPhase === 'hold'
+                                  ? 'linear-gradient(90deg, #E6DFEF 0%, #C9E5E9 100%)'
+                                  : 'linear-gradient(90deg, #FBE7D5 0%, #E9DFD2 100%)',
+                              boxShadow: breathPhase === 'inhale'
+                                ? '0 0 12px rgba(201, 229, 233, 0.6)'
+                                : breathPhase === 'hold'
+                                  ? '0 0 12px rgba(230, 223, 239, 0.6)'
+                                  : '0 0 8px rgba(251, 231, 213, 0.6)',
+                            }}
+                          />
+                        </div>
+
+                        {/* Cycle dots */}
+                        <div className="flex justify-center gap-2 py-2">
+                          {[0, 1, 2].map((cycle) => (
+                            <div
+                              key={cycle}
+                              className="transition-all duration-300"
+                              style={{
+                                width: cycle < breathCycle ? '20px' : cycle === breathCycle ? '24px' : '8px',
+                                height: '8px',
+                                borderRadius: '4px',
+                                background: cycle < breathCycle
+                                  ? '#C9E5E9'
+                                  : cycle === breathCycle
+                                    ? 'linear-gradient(90deg, #C9E5E9 0%, #E6DFEF 100%)'
+                                    : 'rgba(168, 155, 185, 0.2)',
+                                boxShadow: cycle === breathCycle ? '0 0 8px rgba(201, 229, 233, 0.6)' : 'none',
+                              }}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Inactive state - Start button */}
+                    {!isBreathing && (
+                      <div className="space-y-3">
+                        <button
+                          onClick={startBreathing}
+                          className="w-full py-3 rounded-2xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+                          style={{
+                            background: 'linear-gradient(135deg, #C9E5E9 0%, #B8DBE0 100%)',
+                            color: '#4A4A4A',
+                            fontSize: '0.875rem',
+                            fontWeight: 600,
+                            fontFamily: 'Plus Jakarta Sans, sans-serif',
+                            boxShadow: '0 4px 16px rgba(201, 229, 233, 0.4)',
+                          }}
+                        >
+                          Bắt đầu hít thở →
+                        </button>
+
+                        {/* Info text */}
+                        <p style={{
+                          fontSize: '0.75rem',
+                          color: '#A89BB9',
+                          textAlign: 'center',
+                          lineHeight: '1.5',
+                          fontStyle: 'italic'
+                        }}>
+                          4s hít • 4s giữ • 6s thở (3 chu kỳ ≈ 45 giây)
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Completion message */}
+                    {breathCompleted && !isBreathing && (
+                      <div
+                        className="text-center p-4 rounded-2xl fade-in"
+                        style={{
+                          background: 'rgba(201, 229, 233, 0.15)',
+                          border: '1px solid rgba(201, 229, 233, 0.3)',
+                        }}
+                      >
+                        <p style={{ fontSize: '0.875rem', color: '#4A4A4A', fontWeight: 500 }}>
+                          ✨ Bạn đã chuẩn bị tâm trí. Năng lượng của bạn sẵn sàng.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Main Input Card - Stronger Visual Hierarchy */}
               <div
-                className="rounded-3xl p-6 soft-shadow"
+                className="rounded-3xl p-6 relative overflow-hidden"
                 style={{
                   background: '#FFFFFF',
-                  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)'
+                  boxShadow: '0 12px 48px rgba(74, 74, 74, 0.12)',
+                  border: '1px solid rgba(201, 229, 233, 0.3)',
                 }}
               >
-                <Input
+                <Textarea
                   value={question}
-                  onChange={(e) => setQuestion(e.target.value)}
-                  placeholder="Bạn đang băn khoăn điều gì hôm nay?"
-                  className="border-0 text-base focus-visible:ring-0 px-0"
+                  onChange={(e) => {
+                    if (e.target.value.length <= 1000) {
+                      setQuestion(e.target.value);
+                    }
+                  }}
+                  placeholder="Ví dụ: Tôi nên làm gì tiếp theo với công việc hiện tại?"
+                  className="border-0 focus-visible:ring-0 px-0 resize-none relative z-10"
                   style={{
                     background: 'transparent',
-                    color: '#4A4A4A'
+                    color: '#4A4A4A',
+                    lineHeight: '1.6',
+                    height: '200px',
+                    overflowY: 'auto',
+                    fontFamily: 'Plus Jakarta Sans, sans-serif',
+                    fontSize: '1rem'
                   }}
-                  onKeyPress={(e) => e.key === 'Enter' && handleQuestionSubmit()}
+                  rows={3}
                 />
+
+                <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100 relative z-10">
+                  <p style={{ fontSize: '0.75rem', color: '#A89BB9' }}>
+                    {question.length > 0 ? `${question.length}/1000 ký tự` : 'Viết câu hỏi của bạn'}
+                  </p>
+                  {question.length > 20 && (
+                    <p style={{ fontSize: '0.75rem', color: '#C9E5E9', fontWeight: 600 }}>
+                      ✓ Tốt
+                    </p>
+                  )}
+                </div>
               </div>
 
+              {/* Example Questions - Quick Suggestions */}
+              <div className="space-y-2">
+                <p style={{ fontSize: '0.75rem', color: '#7A7A7A', fontWeight: 500 }}>
+                  💭 Gợi ý:
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    'Điều gì đang chặn đường tôi?',
+                    'Tôi cần học hỏi gì?',
+                    'Năng lượng nào cần hướng tới?',
+                  ].map((example, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => setQuestion(example)}
+                      className="interactive transition-all duration-300 hover:scale-[1.05]"
+                      style={{
+                        padding: '6px 14px',
+                        borderRadius: '16px',
+                        background: 'rgba(230, 223, 239, 0.3)',
+                        border: '1px solid rgba(168, 155, 185, 0.25)',
+                        fontSize: '0.75rem',
+                        color: '#7A7A7A',
+                        transition: 'all 0.3s ease',
+                      }}
+                    >
+                      {example}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* CTA Button - Enhanced States */}
               <Button
                 onClick={handleQuestionSubmit}
                 disabled={!question.trim() || loading}
-                className="w-full h-14 rounded-xl soft-shadow transition-all duration-300"
+                className="w-full h-14 rounded-2xl transition-all duration-500"
                 style={{
-                  background: question.trim() && !loading ? '#C9E5E9' : '#E9DFD2',
-                  color: '#4A4A4A',
-                  opacity: loading ? 0.6 : 1
+                  background: question.trim()
+                    ? 'linear-gradient(135deg, #C9E5E9 0%, #E6DFEF 100%)'
+                    : '#E0E0E0',
+                  color: question.trim() ? '#2C2C2C' : '#9E9E9E',
+                  boxShadow: question.trim()
+                    ? '0 8px 32px rgba(201, 229, 233, 0.6)'
+                    : 'none',
+                  transform: question.trim() ? 'translateY(-2px)' : 'none',
+                  fontWeight: 600,
+                  fontSize: '1rem',
                 }}
               >
                 {loading ? (
@@ -737,7 +1049,7 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                     Đang phân tích...
                   </div>
                 ) : (
-                  'Tiếp tục 🌿'
+                  question.trim() ? 'Bắt đầu trải bài ✨' : 'Nhập câu hỏi để tiếp tục'
                 )}
               </Button>
             </div>
@@ -1178,6 +1490,7 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                       </div>
                     </div>
                   ))}
+
                 </div>
 
                 {/* Pagination Dots */}
@@ -1955,6 +2268,27 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
           from { transform: rotate(0deg); }
           to { transform: rotate(360deg); }
         }
+
+        @keyframes pulse-bg {
+          0%, 100% {
+            opacity: 0.1;
+            transform: scale(1);
+          }
+          50% {
+            opacity: 0.2;
+            transform: scale(1.1);
+          }
+        }
+
+        @keyframes bounce {
+          0%, 100% {
+            transform: translateY(0);
+          }
+          50% {
+            transform: translateY(-4px);
+          }
+        }
+
         .card-flip-inner.flipped {
           transform: rotateY(180deg);
         }
@@ -2017,6 +2351,10 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
             transform: scale(1.2);
             opacity: 0.7;
           }
+        }
+
+        .animate-bounce {
+          animation: bounce 1.5s ease-in-out infinite;
         }
       `}</style>
     </div>

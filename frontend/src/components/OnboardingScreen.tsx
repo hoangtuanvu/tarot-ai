@@ -328,140 +328,163 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
         }}
       >
         {/* Main Content */}
-        <div className="flex-1 flex flex-col items-center justify-center px-8">
-          <div className="w-full max-w-md space-y-8 fade-in">
+        <div className="flex-1 flex flex-col items-center justify-center px-8 py-12">
+          <div className="w-full max-w-md space-y-6 fade-in">
             {/* Header */}
-            <div className="text-center space-y-4">
-              <div className="text-6xl mb-4 breathing-overlay">🌙</div>
+            <div className="text-center space-y-3">
+              <div className="text-5xl mb-3 breathing-overlay">✨</div>
               <h2 style={{
                 fontFamily: 'Lora, serif',
-                fontSize: '1.75rem',
+                fontSize: '1.625rem',
                 color: '#4A4A4A',
                 lineHeight: '1.4'
               }}>
-                Chọn cách bạn muốn bắt đầu
+                Lưu hành trình của bạn
               </h2>
               <p style={{
-                fontSize: '1rem',
+                fontSize: '0.938rem',
                 color: '#7A7A7A',
-                lineHeight: '1.8',
+                lineHeight: '1.7',
                 fontFamily: 'Plus Jakarta Sans, sans-serif'
               }}>
-                Bạn luôn có thể thay đổi quyết định sau
+                Để không mất đi những suy ngẫm quý giá
               </p>
             </div>
 
             {/* Choice Cards */}
-            <div className="space-y-4">
-              {/* Option 1: Anonymous */}
+            <div className="space-y-3">
+              {/* Option 1: Login - PRIMARY (ENCOURAGED) */}
               <button
-                onClick={handleStartAnonymous}
-                className="w-full text-left rounded-3xl p-6 soft-shadow card-hover interactive"
+                onClick={handleLoginClick}
+                className="w-full text-left rounded-3xl p-6 card-hover interactive relative overflow-hidden"
                 style={{
-                  background: 'linear-gradient(135deg, #E6DFEF 0%, #F0EBF5 100%)',
-                  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)'
+                  background: 'linear-gradient(135deg, #C9E5E9 0%, #E6DFEF 100%)',
+                  boxShadow: '0 8px 32px rgba(201, 229, 233, 0.3), 0 0 0 2px rgba(201, 229, 233, 0.2)',
+                  border: '1px solid rgba(255, 255, 255, 0.6)'
                 }}
               >
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3">
-                    <div className="text-3xl emoji-tap">🎭</div>
-                    <div className="flex-1">
+                {/* Recommended badge */}
+                <div
+                  className="absolute top-4 right-4 px-3 py-1 rounded-full"
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.9)',
+                    backdropFilter: 'blur(8px)',
+                    fontSize: '0.688rem',
+                    fontWeight: 700,
+                    color: '#2C2C2C',
+                    letterSpacing: '0.5px',
+                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)'
+                  }}
+                >
+                  GỢI Ý
+                </div>
+
+                <div className="space-y-4">
+                  <div className="flex items-start gap-3">
+                    <div className="text-3xl emoji-tap breathe">☁️</div>
+                    <div className="flex-1 pt-1">
                       <h4 style={{
-                        fontSize: '1.125rem',
-                        color: '#4A4A4A',
-                        fontWeight: 500,
-                        marginBottom: '4px',
+                        fontSize: '1.188rem',
+                        color: '#2C2C2C',
+                        fontWeight: 600,
+                        marginBottom: '6px',
                         fontFamily: 'Plus Jakarta Sans, sans-serif'
                       }}>
-                        Dùng ngay (Ẩn danh)
+                        Đăng nhập để lưu trữ
                       </h4>
                       <p style={{
                         fontSize: '0.875rem',
-                        color: '#7A7A7A',
-                        lineHeight: '1.6'
+                        color: '#4A4A4A',
+                        lineHeight: '1.6',
+                        marginBottom: '8px'
                       }}>
-                        Dữ liệu lưu trên thiết bị này
+                        Đồng bộ an toàn giữa các thiết bị
                       </p>
                     </div>
                   </div>
+
                   <div
-                    className="rounded-xl p-3"
+                    className="rounded-2xl p-4"
                     style={{
-                      background: 'rgba(255, 255, 255, 0.6)',
+                      background: 'rgba(255, 255, 255, 0.7)',
+                      backdropFilter: 'blur(8px)'
                     }}
                   >
-                    <p style={{
-                      fontSize: '0.75rem',
-                      color: '#7A7A7A',
-                      lineHeight: '1.5'
-                    }}>
-                      ✓ Bắt đầu ngay lập tức
-                      <br />
-                      ✓ Không cần tài khoản
-                      <br />
-                      ✓ Riêng tư tuyệt đối
+                    <div className="space-y-2">
+                      <div className="flex items-start gap-2">
+                        <span style={{ color: '#C9E5E9', fontSize: '0.875rem' }}>✓</span>
+                        <p style={{ fontSize: '0.813rem', color: '#4A4A4A', lineHeight: '1.5', flex: 1 }}>
+                          Sao lưu tự động, không lo mất dữ liệu
+                        </p>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <span style={{ color: '#C9E5E9', fontSize: '0.875rem' }}>✓</span>
+                        <p style={{ fontSize: '0.813rem', color: '#4A4A4A', lineHeight: '1.5', flex: 1 }}>
+                          Truy cập mọi lúc từ điện thoại/máy tính
+                        </p>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <span style={{ color: '#C9E5E9', fontSize: '0.875rem' }}>✓</span>
+                        <p style={{ fontSize: '0.813rem', color: '#4A4A4A', lineHeight: '1.5', flex: 1 }}>
+                          Bảo mật cao, chỉ bạn mới xem được
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Social proof hint */}
+                  <div className="flex items-center gap-2 pt-1">
+                    <div className="flex -space-x-2">
+                      <div className="w-6 h-6 rounded-full" style={{ background: 'linear-gradient(135deg, #E6DFEF, #C9E5E9)' }} />
+                      <div className="w-6 h-6 rounded-full" style={{ background: 'linear-gradient(135deg, #C9E5E9, #FBE7D5)' }} />
+                      <div className="w-6 h-6 rounded-full" style={{ background: 'linear-gradient(135deg, #FBE7D5, #E6DFEF)' }} />
+                    </div>
+                    <p style={{ fontSize: '0.75rem', color: '#7A7A7A', fontStyle: 'italic' }}>
+                      Nhiều người đã tin tưởng lưu trữ
                     </p>
                   </div>
                 </div>
               </button>
 
-              {/* Option 2: Login */}
+              {/* Option 2: Anonymous - SECONDARY (SUBTLE) */}
               <button
-                onClick={handleLoginClick}
-                className="w-full text-left rounded-3xl p-6 soft-shadow card-hover interactive"
+                onClick={handleStartAnonymous}
+                className="w-full text-center rounded-2xl p-4 interactive transition-all duration-300 hover:bg-white/40"
                 style={{
-                  background: 'linear-gradient(135deg, #C9E5E9 0%, #DCF0F2 100%)',
-                  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)'
+                  background: 'rgba(255, 255, 255, 0.25)',
+                  backdropFilter: 'blur(8px)',
+                  border: '1px solid rgba(168, 155, 185, 0.15)',
                 }}
               >
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3">
-                    <div className="text-3xl emoji-tap">☁️</div>
-                    <div className="flex-1">
-                      <h4 style={{
-                        fontSize: '1.125rem',
-                        color: '#4A4A4A',
-                        fontWeight: 500,
-                        marginBottom: '4px',
-                        fontFamily: 'Plus Jakarta Sans, sans-serif'
-                      }}>
-                        Đăng nhập để lưu hành trình
-                      </h4>
-                      <p style={{
-                        fontSize: '0.875rem',
-                        color: '#7A7A7A',
-                        lineHeight: '1.6'
-                      }}>
-                        Đồng bộ giữa các thiết bị
-                      </p>
-                    </div>
-                  </div>
-                  <div
-                    className="rounded-xl p-3"
-                    style={{
-                      background: 'rgba(255, 255, 255, 0.6)',
-                    }}
-                  >
-                    <p style={{
-                      fontSize: '0.75rem',
-                      color: '#7A7A7A',
-                      lineHeight: '1.5'
-                    }}>
-                      ✓ Lưu trữ an toàn trên cloud
-                      <br />
-                      ✓ Truy cập mọi lúc, mọi nơi
-                      <br />
-                      ✓ Sao lưu tự động
-                    </p>
-                  </div>
+                <div className="flex items-center justify-center gap-2">
+                  <span style={{ fontSize: '1.125rem' }}>🎭</span>
+                  <p style={{
+                    fontSize: '0.875rem',
+                    color: '#7A7A7A',
+                    fontWeight: 500,
+                    fontFamily: 'Plus Jakarta Sans, sans-serif'
+                  }}>
+                    Hoặc dùng ngay không cần đăng nhập
+                  </p>
                 </div>
               </button>
             </div>
 
-            {/* Gentle Hint */}
-            <div className="text-center pt-4">
-              <p className="affirmation" style={{ fontSize: '0.875rem' }}>
-                Bạn có thể đăng nhập sau bất cứ lúc nào 💫
+            {/* Reassurance message */}
+            <div
+              className="text-center p-4 rounded-2xl"
+              style={{
+                background: 'rgba(251, 231, 213, 0.3)',
+                border: '1px solid rgba(251, 231, 213, 0.4)'
+              }}
+            >
+              <p style={{
+                fontSize: '0.813rem',
+                color: '#7A7A7A',
+                lineHeight: '1.6',
+                fontStyle: 'italic'
+              }}>
+                💡 Bạn có thể đăng nhập sau bất cứ lúc nào để đồng bộ dữ liệu hiện tại
               </p>
             </div>
           </div>
@@ -473,7 +496,7 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
             onClick={() => setStep('slides')}
             className="interactive"
             style={{
-              color: '#7A7A7A',
+              color: '#A89BB9',
               fontSize: '0.875rem',
               fontFamily: 'Plus Jakarta Sans, sans-serif'
             }}
