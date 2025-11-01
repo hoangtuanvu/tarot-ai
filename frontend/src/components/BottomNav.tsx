@@ -55,7 +55,7 @@ export function BottomNav({ currentTab, onNavigate }: BottomNavProps) {
                 transition: 'all 0.3s ease',
                 transform: active ? 'scale(1.1)' : 'scale(1)',
               }}>
-                {config.icon}
+                <item.icon size={18} />
               </span>
               <p style={{
                 fontSize: '0.65rem',
