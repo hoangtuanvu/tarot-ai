@@ -730,7 +730,7 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
             <div className="absolute top-0 left-1/4 text-xl breathe opacity-40">✨</div>
             <div className="absolute top-2 right-1/4 text-lg breathe opacity-30">🌙</div>
 
-            <h2 style={{ fontFamily: 'Lora, serif', color: '#4A4A4A', position: 'relative', zIndex: 10 }}>
+            <h2 style={{ fontFamily: 'Lora, serif', color: '#747474', fontSize: '1.5rem', position: 'relative', zIndex: 10 }}>
               {isFollowUpReading ? 'Làm rõ hơn 🔮' : 'Trải bài hôm nay 🔮'}
             </h2>
             {step === 'input' && !isFollowUpReading && (

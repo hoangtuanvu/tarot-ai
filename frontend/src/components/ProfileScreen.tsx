@@ -6,17 +6,15 @@ import { Button } from './ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from './ui/dialog';
 import { AchievementBadge } from './AchievementBadge';
 import { MoodInsights } from './MoodInsights';
-import { Calendar, Download, LogOut, User, TrendingUp, Sparkles } from 'lucide-react';
+import { Calendar, Download, LogOut, User, TrendingUp, Sparkles, LogIn, ChevronDown } from 'lucide-react';
 import { MarkdownContent } from './MarkdownContent';
+import { ChevronRight } from 'lucide-react';
 import {
   formatUTCTime,
   formatUTCDate,
-  formatUTCDateTime,
-  getLocalDateString,
   getTodayString,
   getTimestamp,
   formatDateRelative,
-  formatMonthYear
 } from '../utils/timezoneUtils';
 
 interface ProfileScreenProps {
@@ -37,7 +35,7 @@ interface JournalEntry {
   timestamp: string;
   date: string;
   fullText?: string;
-  rawData?: any; // Store the raw API response
+  rawData?: any;
   sortKey?: number;
 }
 
@@ -71,25 +69,40 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userData, setUserData] = useState<UserData | null>(null);
   const [showLoginScreen, setShowLoginScreen] = useState(false);
-  const [selectedTab, setSelectedTab] = useState('all');
+  const [selectedTab, setSelectedTab] = useState('timeline');
   const [allEntries, setAllEntries] = useState<JournalEntry[]>([]);
   const [loadingEntries, setLoadingEntries] = useState(false);
   const [showReadingModal, setShowReadingModal] = useState(false);
   const [selectedReading, setSelectedReading] = useState<TarotReading | null>(null);
   const [loadingReadingDetail, setLoadingReadingDetail] = useState(false);
+  const [showAccountMenu, setShowAccountMenu] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const formatDate = (dateStr: string): string => formatDateRelative(dateStr);
+  const today = getTodayString();
 
   // Load user data and entries on mount
   useEffect(() => {
     const storedUserData = localStorage.getItem('user_data');
-    if (storedUserData) {
-      setUserData(JSON.parse(storedUserData));
-      setIsLoggedIn(true);
+    const storedToken = localStorage.getItem(AUTH_TOKEN_KEY);
+
+    if (storedUserData && storedToken) {
+      try {
+        setUserData(JSON.parse(storedUserData));
+        setIsLoggedIn(true);
+      } catch (e) {
+        console.error('Error parsing user data:', e);
+        setIsLoggedIn(false);
+      }
+    } else {
+      setIsLoggedIn(false);
     }
   }, []);
 
   // Load entries after auth state is determined
   useEffect(() => {
-    loadAllEntries();
+    if (isLoggedIn) {
+      loadAllEntries();
+    }
   }, [isLoggedIn]);
 
   const loadAllEntries = async () => {
@@ -122,9 +135,9 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
               emoji: e.emoji,
               summary: `${e.emotion_label}${e.note ? ` - ${e.note}` : ''}`,
               fullText: e.note,
-              timestamp: formatUTCTime(e.timestamp), // USE UTILITY
-              date: formatUTCDate(e.timestamp), // USE UTILITY
-              sortKey: getTimestamp(e.timestamp) // USE UTILITY
+              timestamp: formatUTCTime(e.timestamp),
+              date: formatUTCDate(e.timestamp),
+              sortKey: getTimestamp(e.timestamp)
             })));
           }
         }
@@ -139,10 +152,10 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
               emoji: '🔮',
               summary: r.question || r.spread,
               fullText: r.reading_text,
-              timestamp: formatUTCTime(r.created_at), // USE UTILITY
-              date: formatUTCDate(r.created_at), // USE UTILITY
+              timestamp: formatUTCTime(r.created_at),
+              date: formatUTCDate(r.created_at),
               rawData: r,
-              sortKey: getTimestamp(r.created_at) // USE UTILITY
+              sortKey: getTimestamp(r.created_at)
             })));
           }
         }
@@ -157,9 +170,9 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
               emoji: g.emoji || '🌸',
               summary: g.gratitude_text,
               fullText: g.gratitude_text,
-              timestamp: formatUTCTime(g.timestamp), // USE UTILITY
-              date: formatUTCDate(g.timestamp), // USE UTILITY
-              sortKey: getTimestamp(g.timestamp) // USE UTILITY
+              timestamp: formatUTCTime(g.timestamp),
+              date: formatUTCDate(g.timestamp),
+              sortKey: getTimestamp(g.timestamp)
             })));
           }
         }
@@ -167,12 +180,9 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
         // Sort by sortKey descending
         entries.sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0));
         setAllEntries(entries);
-      } else {
-        // ... existing localStorage logic ...
       }
     } catch (e) {
       console.error('Error loading entries:', e);
-      // ... existing fallback logic ...
     } finally {
       setLoadingEntries(false);
     }
@@ -283,8 +293,8 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
       question: rawData.question || 'No question recorded',
       spread: rawData.spread,
       spreadName: rawData.spread,
-      date: formatUTCDate(rawData.created_at), // USE UTILITY
-      timestamp: formatUTCTime(rawData.created_at), // USE UTILITY
+      date: formatUTCDate(rawData.created_at),
+      timestamp: formatUTCTime(rawData.created_at),
       cards: generateMockCards(rawData.spread),
       readingText: rawData.reading_text,
       recommendations: [],
@@ -293,99 +303,71 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
     };
   };
 
-  // Group entries by date
-  const groupedEntries = allEntries.reduce((acc, entry) => {
-    if (!acc[entry.date]) {
-      acc[entry.date] = [];
-    }
-    acc[entry.date].push(entry);
-    return acc;
-  }, {} as Record<string, JournalEntry[]>);
-
-  // Filter entries based on tab
-  const filterEntries = (entries: JournalEntry[]) => {
-    if (selectedTab === 'all') return entries;
-    if (selectedTab === 'emotion') return entries.filter(e => e.type === 'emotion');
-    if (selectedTab === 'tarot') return entries.filter(e => e.type === 'tarot');
-    if (selectedTab === 'gratitude') return entries.filter(e => e.type === 'gratitude');
-    return entries;
-  };
-
-  // Helper to get local date string (YYYY-MM-DD) without timezone issues
-  const getLocalDateString = (date: Date): string => {
-    return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
-      .toISOString()
-      .split('T')[0];
-  };
-
-  // Get today's date string in local timezone
-  const getTodayString = (): string => {
-    return getLocalDateString(new Date());
-  };
-
-  // Group entries by month-year
-  const groupedByMonth = allEntries.reduce((acc, entry) => {
-    // Defensive check for undefined date
-    if (!entry.date) {
-      console.warn('Entry missing date:', entry);
-      return acc;
-    }
-
-    const dateParts = entry.date.split('-');
-    if (dateParts.length < 2) {
-      console.warn('Invalid date format:', entry.date);
-      return acc;
-    }
-
-    const [year, month] = dateParts;
-    const monthKey = `${year}-${month}`;
-
-    if (!acc[monthKey]) {
-      acc[monthKey] = [];
-    }
-    acc[monthKey].push(entry);
-    return acc;
-  }, {} as Record<string, JournalEntry[]>);
-
-  const sortedMonthKeys = Object.keys(groupedByMonth).sort().reverse();
-
-  const formatDate = (dateStr: string) => formatDateRelative(dateStr);
-  const formatMonthYear = (monthKey: string) => {
-    const [year, month] = monthKey.split('-');
-    const months = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6',
-      'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
-    return `${months[parseInt(month) - 1]} ${year}`;
-  };
-
   const getTotalByType = (type: string) => {
     if (type === 'all') return allEntries.length;
     return allEntries.filter(e => e.type === type).length;
   };
 
   const handleBackup = () => {
-    alert('Dữ liệu của bạn đã được sao lưu thành công! 🌿');
+    const userData = localStorage.getItem('user_data');
+    const token = localStorage.getItem(AUTH_TOKEN_KEY);
+
+    if (!userData) {
+      alert('Không có dữ liệu để sao lưu');
+      return;
+    }
+
+    try {
+      const backupData = {
+        user: JSON.parse(userData),
+        entries: allEntries,
+        timestamp: new Date().toISOString()
+      };
+
+      const dataStr = JSON.stringify(backupData, null, 2);
+      const dataBlob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(dataBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `tarot-ai-backup-${new Date().getTime()}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      alert('Dữ liệu của bạn đã được sao lưu thành công! 🌿');
+    } catch (e) {
+      console.error('Backup error:', e);
+      alert('Lỗi khi sao lưu dữ liệu');
+    }
   };
 
   const handleLogin = () => {
+    setShowAccountMenu(false);
     setShowLoginScreen(true);
   };
 
   const handleLoginSuccess = (user: UserData & { token?: string }) => {
-    setUserData(user);
-    setIsLoggedIn(true);
-    setShowLoginScreen(false);
+    console.log('Login success, setting user:', user);
 
+    // Store user data first
     localStorage.setItem('user_data', JSON.stringify({
       name: user.name,
       email: user.email,
       avatar: user.avatar
     }));
 
+    // Store token
     if (user.token) {
       localStorage.setItem(AUTH_TOKEN_KEY, user.token);
     }
 
-    // Reload entries after login
+    // Update state
+    setUserData(user);
+    setIsLoggedIn(true);
+    setShowLoginScreen(false);
+
+    // Load entries after login
     loadAllEntries();
   };
 
@@ -394,40 +376,39 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
   };
 
   const handleLogout = async () => {
-    if (confirm('Bạn có chắc muốn đăng xuất?')) {
-      try {
-        const token = localStorage.getItem(AUTH_TOKEN_KEY);
+    if (!confirm('Bạn có chắc muốn đăng xuất? Dữ liệu của bạn sẽ được lưu lại.')) return;
 
-        if (token) {
-          const res = await fetch(`${API_BASE}/api/v1/tarot-ai/auth/signout`, {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${token}`,
-              'Content-Type': 'application/json'
-            }
-          });
+    setIsLoggingOut(true);
 
-          if (!res.ok) {
-            console.warn('Sign-out API call failed, proceeding with local logout');
-          }
+    // get token to notify backend (if any)
+    const token = localStorage.getItem(AUTH_TOKEN_KEY);
+
+    // clear local state immediately so UI updates
+    localStorage.removeItem('user_data');
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+    setUserData(null);
+    setIsLoggedIn(false);
+    setAllEntries([]);
+    setShowAccountMenu(false);
+
+    // fire-and-forget API call (won't block UI)
+    if (token) {
+      fetch(`${API_BASE}/api/v1/tarot-ai/auth/signout`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
         }
-
-        setUserData(null);
-        setIsLoggedIn(false);
-        setAllEntries([]);
-        localStorage.removeItem('user_data');
-        localStorage.removeItem(AUTH_TOKEN_KEY);
-
-        alert('Đã đăng xuất thành công');
-      } catch (e) {
-        console.error('Logout error:', e);
-        setUserData(null);
-        setIsLoggedIn(false);
-        setAllEntries([]);
-        localStorage.removeItem('user_data');
-        localStorage.removeItem(AUTH_TOKEN_KEY);
-      }
+      })
+        .then(res => console.log('Signout response', res.status))
+        .catch(err => console.warn('Signout API error (non-critical):', err));
     }
+
+    // small UX delay to show spinner then stop
+    setTimeout(() => setIsLoggingOut(false), 400);
+
+    // optional: force full reload so any other module re-checks auth
+    // window.location.reload();
   };
 
   const handleResetOnboarding = () => {
@@ -472,36 +453,19 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
     }
   };
 
-  // Add timestamp parsing utility
-  const parseTimeString = (timeStr: string): number => {
-    if (!timeStr) return 0;
-    const match = timeStr.match(/(\d{1,2}):(\d{2})/);
-    if (!match) return 0;
-    let hours = parseInt(match[1], 10) || 0;
-    const minutes = parseInt(match[2], 10) || 0;
-    const isPM = /PM|CH/i.test(timeStr);
-    const isAM = /AM|SA/i.test(timeStr);
-    if (isPM && hours < 12) hours += 12;
-    if (isAM && hours === 12) hours = 0;
-    return hours * 60 + minutes;
-  };
-
-  // Calculate last activity label
-  const latestEntry = allEntries[0];
-  const lastActivityLabel = latestEntry?.sortKey
-    ? formatUTCDateTime(new Date(latestEntry.sortKey).toISOString())
-    : 'Chưa có hoạt động';
-
   return (
     <div className="relative flex flex-col min-h-screen page-transition" style={{ background: '#F9F5F1' }}>
+      {/* GOOGLE LOGIN MODAL - Full Screen Overlay */}
       {showLoginScreen && (
-        <GoogleLoginScreen
-          onLoginSuccess={handleLoginSuccess}
-          onCancel={handleCancelLogin}
-        />
+        <div className="fixed inset-0 z-50">
+          <GoogleLoginScreen
+            onLoginSuccess={handleLoginSuccess}
+            onCancel={handleCancelLogin}
+          />
+        </div>
       )}
 
-      {/* Tarot Reading Detail Modal */}
+      {/* Tarot Reading Modal */}
       <Dialog open={showReadingModal} onOpenChange={setShowReadingModal}>
         <DialogContent
           className="max-w-md max-h-[85vh] overflow-y-auto"
@@ -601,7 +565,6 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                     }}
                   >
                     <div
-                      key={index}
                       className="rounded-3xl p-6 soft-shadow w-full transition-all duration-500"
                       style={{
                         background: 'rgba(255, 255, 255, 0.85)',
@@ -828,592 +791,591 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
         </DialogContent>
       </Dialog>
 
-      <div className="flex-1 px-6 pt-8 pb-24 overflow-y-auto">
-        <div className="space-y-6 fade-in">
-          {/* Header */}
-          <div className="text-center space-y-2">
-            <h2 style={{ fontFamily: 'Lora, serif', color: '#4A4A4A' }}>
-              Hành trình của tôi 🌙
-            </h2>
-            <p className="affirmation">
-              Mọi bước đi đều có ý nghĩa của nó
-            </p>
-          </div>
+      <div className="flex-1 px-6 pt-6 pb-24 overflow-y-auto space-y-6">
+        {/* STICKY HEADER - Always Visible */}
+        <div className="sticky top-0 -mx-6 px-6 py-3 z-20" style={{ background: '#F9F5F1', boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)' }}>
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 style={{
+                fontFamily: 'Lora, serif',
+                fontSize: '1.5rem',
+                color: '#747474'
+              }}>
+                Hành trình của tôi
+              </h1>
+            </div>
 
-          {/* User Profile Card */}
-          <div
-            className="rounded-2xl p-5 soft-shadow"
-            style={{
-              background: isLoggedIn ? '#E6DFEF' : '#E9DFD2',
-              boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)'
-            }}
-          >
-            {isLoggedIn && userData ? (
-              <div className="flex items-start gap-4">
-                <div
-                  className="w-16 h-16 rounded-full flex items-center justify-center flex-shrink-0 overflow-hidden"
-                  style={{ background: '#FEFDFB' }}
-                >
-                  {userData.avatar ? (
-                    <img
-                      src={userData.avatar}
-                      alt={userData.name}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <span className="text-2xl">🌸</span>
-                  )}
-                </div>
-                <div className="flex-1 pt-1">
-                  <p style={{
-                    fontSize: '1.125rem',
-                    color: '#4A4A4A',
-                    fontWeight: 600,
-                    marginBottom: '2px',
-                    fontFamily: 'DM Sans, sans-serif'
-                  }}>
-                    {userData.name}
-                  </p>
-                  <p style={{
-                    fontSize: '0.875rem',
-                    color: '#7A7A7A',
-                    marginBottom: '8px',
-                    fontFamily: 'DM Sans, sans-serif'
-                  }}>
-                    {userData.email}
-                  </p>
-                  <div className="flex items-center gap-2 mb-3" style={{ fontSize: '0.75rem', color: '#4A4A4A', fontFamily: 'DM Sans, sans-serif' }}>
-                    <Calendar className="w-3 h-3" style={{ color: '#7A7A7A' }} />
-                    <span>Hoạt động gần nhất: {lastActivityLabel}</span>
-                  </div>
-                  <p style={{ fontSize: '0.75rem', color: '#7A7A7A', marginBottom: '8px', fontFamily: 'DM Sans, sans-serif' }}>
-                    Tổng số mục đã lưu: {allEntries.length}
-                  </p>
-                  <div
-                    className="inline-flex items-center gap-1 mt-2 px-2 py-1 rounded-lg"
-                    style={{ background: 'rgba(255, 255, 255, 0.5)' }}
-                  >
-                    <div className="w-2 h-2 rounded-full breathe" style={{ background: '#34A853' }} />
-                    <span style={{
-                      fontSize: '0.6875rem',
-                      color: '#4A4A4A',
-                      fontWeight: 500
-                    }}>
-                      Đã đồng bộ
-                    </span>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center gap-4">
-                <div
-                  className="w-14 h-14 rounded-full flex items-center justify-center flex-shrink-0"
-                  style={{ background: '#FEFDFB' }}
-                >
-                  <User className="w-7 h-7" style={{ color: '#7A7A7A', strokeWidth: 2.5 }} />
-                </div>
-                <div>
-                  <p style={{
-                    fontSize: '0.875rem',
-                    color: '#4A4A4A',
-                    fontWeight: 500,
-                    fontFamily: 'DM Sans, sans-serif'
-                  }}>
-                    Chưa đăng nhập
-                  </p>
-                  <p style={{
-                    fontSize: '0.75rem',
-                    color: '#7A7A7A',
-                    fontFamily: 'DM Sans, sans-serif'
-                  }}>
-                    Đăng nhập để đồng bộ dữ liệu lên cloud
-                  </p>
-                  <p style={{ fontSize: '0.75rem', color: '#4A4A4A', marginTop: '6px', fontFamily: 'DM Sans, sans-serif' }}>
-                    Hoạt động gần nhất: {lastActivityLabel}
-                  </p>
-                  <p style={{ fontSize: '0.75rem', color: '#7A7A7A', fontFamily: 'DM Sans, sans-serif' }}>
-                    Tổng số mục đã lưu: {allEntries.length}
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Action Buttons */}
-          <div className="space-y-3">
-            {!isLoggedIn ? (
-              <Button
-                onClick={handleLogin}
-                className="w-full h-14 rounded-xl soft-shadow button-glow interactive"
+            {/* Account Menu Button */}
+            <div className="relative">
+              <button
+                onClick={() => setShowAccountMenu(!showAccountMenu)}
+                className="interactive rounded-full p-2.5 flex items-center justify-center transition-all"
                 style={{
-                  background: '#C9E5E9',
-                  color: '#4A4A4A',
-                  fontWeight: 500
+                  background: isLoggedIn ? '#E6DFEF' : '#C9E5E9',
+                  border: 'none',
+                  transform: showAccountMenu ? 'scale(1.05)' : 'scale(1)'
                 }}
               >
-                <svg width="20" height="20" viewBox="0 0 18 18" fill="none" className="mr-2">
-                  <path d="M17.64 9.20443C17.64 8.56625 17.5827 7.95262 17.4764 7.36353H9V10.8449H13.8436C13.635 11.9699 13.0009 12.9231 12.0477 13.5613V15.8194H14.9564C16.6582 14.2526 17.64 11.9453 17.64 9.20443Z" fill="#4285F4" />
-                  <path d="M8.99976 18C11.4298 18 13.467 17.1941 14.9561 15.8195L12.0475 13.5613C11.2416 14.1013 10.2107 14.4204 8.99976 14.4204C6.65567 14.4204 4.67158 12.8372 3.96385 10.71H0.957031V13.0418C2.43794 15.9831 5.48158 18 8.99976 18Z" fill="#34A853" />
-                  <path d="M3.96409 10.7098C3.78409 10.1698 3.68182 9.59301 3.68182 8.99983C3.68182 8.40665 3.78409 7.82983 3.96409 7.28983V4.95801H0.957273C0.347727 6.17301 0 7.54755 0 8.99983C0 10.4521 0.347727 11.8266 0.957273 13.0416L3.96409 10.7098Z" fill="#FBBC05" />
-                  <path d="M8.99976 3.57955C10.3211 3.57955 11.5075 4.03364 12.4402 4.92545L15.0216 2.34409C13.4629 0.891818 11.4257 0 8.99976 0C5.48158 0 2.43794 2.01682 0.957031 4.95818L3.96385 7.29C4.67158 5.16273 6.65567 3.57955 8.99976 3.57955Z" fill="#EA4335" />
-                </svg>
-                Đăng nhập bằng Google
-              </Button>
-            ) : (
-              <div className="grid grid-cols-2 gap-3">
-                <Button
-                  onClick={handleBackup}
-                  className="h-12 rounded-xl soft-shadow button-glow interactive"
+                {isLoggedIn && userData?.avatar && (
+                  <img
+                    src={userData.avatar}
+                    alt={userData.name}
+                    className="w-6 h-6 rounded-full object-cover"
+                  />
+                )}
+              </button>
+
+              {/* Enhanced Dropdown Menu */}
+              {showAccountMenu && (
+                <div
+                  className="absolute right-0 mt-2 w-64 rounded-2xl shadow-lg z-40 animate-in fade-in slide-in-from-top-2 duration-200"
                   style={{
-                    background: '#C9E5E9',
-                    color: '#4A4A4A'
+                    background: '#FFFFFF',
+                    boxShadow: '0 12px 40px rgba(0, 0, 0, 0.15)',
+                    border: '1px solid rgba(230, 223, 239, 0.3)',
+                    backdropFilter: 'blur(10px)'
                   }}
                 >
-                  <Download className="w-4 h-4 mr-2" />
-                  Sao lưu
-                </Button>
-
-                <Button
-                  onClick={handleLogout}
-                  className="h-12 rounded-xl interactive"
-                  style={{
-                    background: 'transparent',
-                    color: '#7A7A7A',
-                    border: '1px solid rgba(122, 122, 122, 0.2)'
-                  }}
-                >
-                  <LogOut className="w-4 h-4 mr-2" />
-                  Đăng xuất
-                </Button>
-              </div>
-            )}
-          </div>
-
-          {/* Stats */}
-          <div className="grid grid-cols-3 gap-3">
-            <div
-              className="rounded-2xl p-4 soft-shadow text-center"
-              style={{ background: '#FFFFFF' }}
-            >
-              <p style={{
-                fontSize: '1.5rem',
-                fontFamily: 'Cormorant Garamond, serif',
-                color: '#4A4A4A'
-              }}>
-                {getTotalByType('emotion')}
-              </p>
-              <p style={{
-                fontSize: '0.75rem',
-                color: '#7A7A7A'
-              }}>
-                Cảm xúc
-              </p>
-            </div>
-            <div
-              className="rounded-2xl p-4 soft-shadow text-center"
-              style={{ background: '#FFFFFF' }}
-            >
-              <p style={{
-                fontSize: '1.5rem',
-                fontFamily: 'Cormorant Garamond, serif',
-                color: '#4A4A4A'
-              }}>
-                {getTotalByType('gratitude')}
-              </p>
-              <p style={{
-                fontSize: '0.75rem',
-                color: '#7A7A7A'
-              }}>
-                Biết ơn
-              </p>
-            </div>
-            <div
-              className="rounded-2xl p-4 soft-shadow text-center"
-              style={{ background: '#FFFFFF' }}
-            >
-              <p style={{
-                fontSize: '1.5rem',
-                fontFamily: 'Cormorant Garamond, serif',
-                color: '#4A4A4A'
-              }}>
-                {getTotalByType('tarot')}
-              </p>
-              <p style={{
-                fontSize: '0.75rem',
-                color: '#7A7A7A'
-              }}>
-                Tarot
-              </p>
-            </div>
-          </div>
-
-          {/* Tabs */}
-          <Tabs
-            defaultValue="all"
-            className="w-full"
-            onValueChange={setSelectedTab}
-          >
-            <TabsList
-              className="grid w-full grid-cols-5 h-auto p-1 rounded-2xl"
-              style={{ background: '#E9DFD2' }}
-            >
-              <TabsTrigger
-                value="all"
-                className="rounded-xl py-2 data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all duration-200"
-                style={{
-                  fontSize: '0.75rem',
-                  fontFamily: 'DM Sans, sans-serif'
-                }}
-              >
-                Tất cả
-              </TabsTrigger>
-              <TabsTrigger
-                value="emotion"
-                className="rounded-xl py-2 data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all duration-200"
-                style={{
-                  fontSize: '0.75rem',
-                  fontFamily: 'DM Sans, sans-serif'
-                }}
-              >
-                Cảm xúc
-              </TabsTrigger>
-              <TabsTrigger
-                value="tarot"
-                className="rounded-xl py-2 data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all duration-200"
-                style={{
-                  fontSize: '0.75rem',
-                  fontFamily: 'DM Sans, sans-serif'
-                }}
-              >
-                Tarot
-              </TabsTrigger>
-              <TabsTrigger
-                value="gratitude"
-                className="rounded-xl py-2 data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all duration-200"
-                style={{
-                  fontSize: '0.75rem',
-                  fontFamily: 'DM Sans, sans-serif'
-                }}
-              >
-                Biết ơn
-              </TabsTrigger>
-              <TabsTrigger
-                value="insights"
-                className="rounded-xl py-2 data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all duration-200"
-                style={{
-                  fontSize: '0.75rem',
-                  fontFamily: 'DM Sans, sans-serif'
-                }}
-              >
-                <TrendingUp className="w-3 h-3" />
-              </TabsTrigger>
-            </TabsList>
-
-            {/* All / Emotion / Tarot / Gratitude Tabs - TIMELINE VIEW */}
-            {['all', 'emotion', 'tarot', 'gratitude'].map((tabType) => (
-              <TabsContent key={tabType} value={tabType} className="mt-6 space-y-8">
-                {loadingEntries ? (
-                  <div className="text-center py-8">
-                    <p style={{ color: '#999', fontSize: '0.875rem' }}>Đang tải dữ liệu...</p>
-                  </div>
-                ) : allEntries.length === 0 ? (
-                  <div className="text-center py-8">
-                    <p style={{ color: '#7A7A7A', fontSize: '0.875rem' }}>
-                      {tabType === 'all' ? 'Chưa có dữ liệu nào' : `Chưa có ${getTypeLabel(tabType as any)}`}
-                    </p>
-                  </div>
-                ) : (
-                  sortedMonthKeys.map((monthKey) => {
-                    const monthEntries = groupedByMonth[monthKey];
-                    const filtered = filterEntries(monthEntries);
-
-                    if (filtered.length === 0) return null;
-
-                    // Group filtered entries by date within the month with defensive checks
-                    const entriesByDate = filtered.reduce((acc, entry) => {
-                      if (!entry.date) {
-                        console.warn('Filtered entry missing date:', entry);
-                        return acc;
-                      }
-                      if (!acc[entry.date]) {
-                        acc[entry.date] = [];
-                      }
-                      acc[entry.date].push(entry);
-                      return acc;
-                    }, {} as Record<string, JournalEntry[]>);
-
-                    const sortedDates = Object.keys(entriesByDate).sort((a, b) => {
-                      // Parse dates properly for comparison
-                      const dateA = new Date(a).getTime();
-                      const dateB = new Date(b).getTime();
-                      return dateB - dateA; // Descending order: newest dates first
-                    });
-                    const today = getTodayString();
-                    const isCurrentMonth = monthKey === today.substring(0, 7);
-
-                    return (
-                      <div key={monthKey}>
-                        {/* Month Header */}
-                        <div className="mb-6">
-                          <h3
-                            style={{
-                              fontFamily: 'Cormorant Garamond, serif',
-                              fontSize: '1.25rem',
-                              color: '#4A4A4A',
-                              marginBottom: '12px',
-                              fontWeight: 600
-                            }}
-                          >
-                            {formatMonthYear(monthKey)}
-                            {isCurrentMonth && (
-                              <span
-                                style={{
-                                  fontSize: '0.75rem',
-                                  color: '#7A7A7A',
-                                  marginLeft: '8px',
-                                  fontWeight: 400
-                                }}
-                              >
-                                (Tháng này)
-                              </span>
-                            )}
-                          </h3>
-
-                          {/* Timeline */}
-                          <div className="space-y-6 relative">
-                            {/* Timeline line */}
-                            <div
-                              className="absolute left-6 top-6 bottom-0 w-0.5"
-                              style={{ background: '#E0D9D0' }}
+                  {isLoggedIn && userData ? (
+                    <>
+                      {/* User Profile Header */}
+                      <div
+                        className="p-4"
+                        style={{
+                          background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
+                          borderRadius: '16px 16px 0 0'
+                        }}
+                      >
+                        <div className="flex items-center gap-3">
+                          {userData.avatar && (
+                            <img
+                              src={userData.avatar}
+                              alt={userData.name}
+                              className="w-12 h-12 rounded-full object-cover"
+                              style={{ border: '2px solid white' }}
                             />
-
-                            {sortedDates.map((date, dateIndex) => {
-                              const dateEntries = entriesByDate[date];
-
-                              // Sort entries by sortKey (timestamp) descending - most recent first within the day
-                              const sortedEntries = [...dateEntries].sort((a, b) => {
-                                const timeA = a.sortKey || 0;
-                                const timeB = b.sortKey || 0;
-                                return timeB - timeA;
-                              });
-
-                              const isToday = date === today;
-
-                              return (
-                                <div key={date} className="grid grid-cols-[48px_1fr] gap-4">
-                                  <div className="flex flex-col items-center">
-                                    <div
-                                      className="flex items-center justify-center"
-                                      style={{
-                                        width: '40px',
-                                        height: '40px',
-                                        background: isToday ? '#C9E5E9' : '#FFFFFF',
-                                        border: `2.5px solid ${isToday ? '#7A7A7A' : '#E0D9D0'}`,
-                                        borderRadius: '50%'
-                                      }}
-                                    >
-                                      <Calendar
-                                        className="w-4 h-4"
-                                        style={{ color: isToday ? '#4A4A4A' : '#7A7A7A' }}
-                                      />
-                                    </div>
-                                    {dateIndex !== sortedDates.length - 1 && (
-                                      <div
-                                        style={{
-                                          width: '2px',
-                                          flex: 1,
-                                          background: '#E0D9D0',
-                                          marginTop: '8px'
-                                        }}
-                                      />
-                                    )}
-                                  </div>
-
-                                  <div className="pt-1">
-                                    <div className="flex items-center gap-2 mb-3">
-                                      <h4
-                                        style={{
-                                          fontSize: '0.95rem',
-                                          color: '#4A4A4A',
-                                          fontWeight: 600,
-                                          fontFamily: 'DM Sans, sans-serif'
-                                        }}
-                                      >
-                                        {formatDate(date)}
-                                      </h4>
-                                    </div>
-
-                                    <div className="space-y-2">
-                                      {sortedEntries.map((entry, index) => (
-                                        <div
-                                          key={index}
-                                          onClick={() => handleReadingClick(entry)}
-                                          className={`rounded-2xl p-4 soft-shadow ${entry.type === 'tarot' ? 'cursor-pointer hover:shadow-md' : ''} transition-shadow`}
-                                          style={{
-                                            background: getEntryColor(entry.type),
-                                            boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)'
-                                          }}
-                                        >
-                                          <div className="flex items-start gap-3">
-                                            <div className="text-2xl emoji-tap flex-shrink-0">{entry.emoji}</div>
-                                            <div className="flex-1 min-w-0">
-                                              <p
-                                                style={{
-                                                  fontSize: '0.95rem',
-                                                  color: '#4A4A4A',
-                                                  lineHeight: '1.5',
-                                                  marginBottom: '6px',
-                                                  fontFamily: 'DM Sans, sans-serif',
-                                                  wordBreak: 'break-word'
-                                                }}
-                                              >
-                                                {entry.summary}
-                                              </p>
-                                              <div
-                                                style={{
-                                                  fontSize: '0.75rem',
-                                                  color: '#7A7A7A',
-                                                  display: 'flex',
-                                                  gap: '8px',
-                                                  alignItems: 'center',
-                                                  flexWrap: 'wrap'
-                                                }}
-                                              >
-                                                <span style={{ fontWeight: 500 }}>{entry.timestamp}</span>
-                                                <span>•</span>
-                                                <span>
-                                                  {getTypeLabel(entry.type)}
-                                                </span>
-                                              </div>
-                                            </div>
-                                          </div>
-                                        </div>
-                                      ))}
-                                    </div>
-                                  </div>
-                                </div>
-                              );
-                            })}
+                          )}
+                          <div className="flex-1 min-w-0">
+                            <p style={{
+                              fontSize: '0.9375rem',
+                              color: '#4A4A4A',
+                              fontWeight: 700
+                            }}>
+                              {userData.name}
+                            </p>
+                            <p style={{
+                              fontSize: '0.75rem',
+                              color: '#747474',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap'
+                            }}>
+                              {userData.email}
+                            </p>
                           </div>
                         </div>
                       </div>
-                    );
-                  })
+
+                      {/* Divider */}
+                      <div style={{ height: '1px', background: 'rgba(230, 223, 239, 0.2)' }} />
+
+                      {/* Stats */}
+                      <div className="grid grid-cols-2 gap-2 p-3" style={{ background: 'rgba(230, 223, 239, 0.05)' }}>
+                        <div className="text-center">
+                          <p style={{
+                            fontSize: '1rem',
+                            color: '#4A4A4A',
+                            fontWeight: 600
+                          }}>
+                            {getTotalByType('all')}
+                          </p>
+                          <p style={{
+                            fontSize: '0.65rem',
+                            color: '#7A7A7A',
+                            textTransform: 'uppercase',
+                            letterSpacing: '0.03em'
+                          }}>
+                            Tổng ghi chép
+                          </p>
+                        </div>
+                        <div className="text-center">
+                          <p style={{
+                            fontSize: '1rem',
+                            color: '#4A4A4A',
+                            fontWeight: 600
+                          }}>
+                            {getTotalByType('tarot')}
+                          </p>
+                          <p style={{
+                            fontSize: '0.65rem',
+                            color: '#7A7A7A',
+                            textTransform: 'uppercase',
+                            letterSpacing: '0.03em'
+                          }}>
+                            Tarot
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Divider */}
+                      <div style={{ height: '1px', background: 'rgba(230, 223, 239, 0.2)' }} />
+
+                      {/* Actions */}
+                      <button
+                        onClick={() => {
+                          handleBackup();
+                          setShowAccountMenu(false);
+                        }}
+                        className="w-full text-left px-4 py-3 interactive hover:bg-gray-50 flex items-center gap-3 transition-colors"
+                      >
+                        <Download className="w-4 h-4 flex-shrink-0" style={{ color: '#7A7A7A' }} />
+                        <div className="flex-1">
+                          <p style={{ fontSize: '0.875rem', color: '#4A4A4A', fontWeight: 500 }}>
+                            Sao lưu dữ liệu
+                          </p>
+                          <p style={{ fontSize: '0.65rem', color: '#A0A0A0' }}>
+                            Xuất dữ liệu của bạn
+                          </p>
+                        </div>
+                      </button>
+
+                      <button
+                        onClick={handleLogout}
+                        disabled={isLoggingOut}
+                        className="w-full text-left px-4 py-3 interactive border-t flex items-center gap-3 transition-all"
+                        style={{
+                          borderTop: '1px solid rgba(230, 223, 239, 0.2)',
+                          background: isLoggingOut ? 'rgba(255, 107, 107, 0.05)' : 'transparent',
+                          opacity: isLoggingOut ? 0.7 : 1,
+                          pointerEvents: isLoggingOut ? 'none' : 'auto'
+                        }}
+                      >
+                        {isLoggingOut ? (
+                          <>
+                            <div
+                              className="w-4 h-4 flex-shrink-0 rounded-full border-2 animate-spin"
+                              style={{
+                                borderColor: '#FF6B6B',
+                                borderTopColor: 'transparent'
+                              }}
+                            />
+                            <p style={{ fontSize: '0.875rem', color: '#FF6B6B', fontWeight: 500 }}>
+                              Đang đăng xuất...
+                            </p>
+                          </>
+                        ) : (
+                          <>
+                            <LogOut className="w-4 h-4 flex-shrink-0" style={{ color: '#FF6B6B' }} />
+                            <div className="flex-1">
+                              <p style={{ fontSize: '0.875rem', color: '#FF6B6B', fontWeight: 500 }}>
+                                Đăng xuất
+                              </p>
+                              <p style={{ fontSize: '0.65rem', color: '#A0A0A0' }}>
+                                Tạm biệt 👋
+                              </p>
+                            </div>
+                          </>
+                        )}
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      onClick={handleLogin}
+                      className="w-full px-4 py-3 interactive transition-all hover:bg-blue-50 active:scale-95"
+                      style={{
+                        background: '#FFFFFF',
+                        border: '1.5px solid #E0E0E0',
+                        borderRadius: '12px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '12px',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {/* Google Icon */}
+                      <div style={{
+                        width: '20px',
+                        height: '20px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0
+                      }}>
+                        <svg viewBox="0 0 24 24" width="20" height="20">
+                          <text x="50%" y="50%" dominantBaseline="middle" textAnchor="middle" fill="#4285F4" fontSize="14" fontWeight="bold">G</text>
+                        </svg>
+                      </div>
+
+                      {/* Text */}
+                      <div style={{ flex: 1, textAlign: 'left' }}>
+                        <p style={{
+                          fontSize: '0.9375rem',
+                          color: '#202124',
+                          fontWeight: 500,
+                          margin: 0
+                        }}>
+                          Đăng nhập với Google
+                        </p>
+                      </div>
+
+                      {/* Chevron */}
+                      <ChevronRight className="w-4 h-4" style={{ color: '#7A7A7A', flexShrink: 0 }} />
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {/* Click outside handler */}
+              {showAccountMenu && (
+                <div
+                  className="fixed inset-0 z-30"
+                  onClick={() => setShowAccountMenu(false)}
+                />
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* NOT LOGGED IN - PROMINENT LOGIN CARD */}
+        {!isLoggedIn ? (
+          <div className="space-y-4">
+            {/* Big Login CTA */}
+            <div
+              className="rounded-3xl p-8 text-center space-y-6"
+              style={{
+                background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
+                boxShadow: '0 12px 40px rgba(230, 223, 239, 0.4)',
+                border: '2px solid rgba(255, 255, 255, 0.5)'
+              }}
+            >
+              <div className="space-y-3">
+                <div className="text-6xl animate-bounce">🔐</div>
+                <h2 style={{
+                  fontFamily: 'Lora, serif',
+                  fontSize: '1.5rem',
+                  color: '#4A4A4A',
+                  fontWeight: 600,
+                  lineHeight: '1.4'
+                }}>
+                  Lưu trữ hành trình của bạn
+                </h2>
+                <p style={{
+                  fontSize: '0.9375rem',
+                  color: '#747474',
+                  lineHeight: '1.6'
+                }}>
+                  Đăng nhập để đồng bộ dữ liệu trên tất cả thiết bị
+                </p>
+              </div>
+
+              <Button
+                onClick={handleLogin}
+                className="w-full h-14 rounded-xl soft-shadow interactive"
+                style={{
+                  background: '#FFFFFF',
+                  color: '#E6DFEF',
+                  border: 'none',
+                  fontWeight: 600,
+                  fontSize: '1rem',
+                  boxShadow: '0 4px 16px rgba(0, 0, 0, 0.1)'
+                }}
+              >
+                Đăng nhập với Google
+              </Button>
+
+              {/* Benefits List */}
+              <div className="space-y-2 text-left pt-2">
+                <div className="flex items-center gap-3">
+                  <span style={{ fontSize: '1.2rem' }}>☁️</span>
+                  <p style={{ fontSize: '0.8125rem', color: '#747474' }}>
+                    Đồng bộ trên tất cả thiết bị
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span style={{ fontSize: '1.2rem' }}>🔒</span>
+                  <p style={{ fontSize: '0.8125rem', color: '#747474' }}>
+                    Bảo mật cao, chỉ bạn xem được
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span style={{ fontSize: '1.2rem' }}>💾</span>
+                  <p style={{ fontSize: '0.8125rem', color: '#747474' }}>
+                    Sao lưu dữ liệu tự động
+                  </p>
+                </div>
+              </div>
+
+              {/* Info text */}
+              <p style={{
+                fontSize: '0.75rem',
+                color: '#747474',
+                fontStyle: 'italic',
+                opacity: 0.8
+              }}>
+                💡 Dữ liệu cục bộ của bạn vẫn an toàn nếu bạn chọn không đăng nhập
+              </p>
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Subtitle */}
+            <p style={{
+              fontSize: '0.875rem',
+              color: '#7A7A7A',
+              lineHeight: '1.6'
+            }}>
+              Mỗi bước đi đều có ý nghĩa của nó 🌙
+            </p>
+
+            {/* QUICK STATS - Compact Grid */}
+            <div className="grid grid-cols-3 gap-3">
+              <StatCard
+                count={getTotalByType('emotion')}
+                label="Cảm xúc"
+                emoji="💭"
+                color="#E9DFD2"
+              />
+              <StatCard
+                count={getTotalByType('gratitude')}
+                label="Biết ơn"
+                emoji="🌸"
+                color="#FBE7D5"
+              />
+              <StatCard
+                count={getTotalByType('tarot')}
+                label="Tarot"
+                emoji="🔮"
+                color="#C9E5E9"
+              />
+            </div>
+
+            {/* TABS - Timeline & Insights */}
+            <Tabs
+              defaultValue="timeline"
+              className="w-full"
+              onValueChange={setSelectedTab}
+            >
+              <TabsList
+                className="grid w-full grid-cols-2 h-auto p-1 rounded-2xl"
+                style={{ background: '#E9DFD2' }}
+              >
+                <TabsTrigger
+                  value="timeline"
+                  className="rounded-xl py-2 data-[state=active]:bg-white transition-all"
+                  style={{ fontSize: '0.875rem', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                >
+                  Lịch sử
+                </TabsTrigger>
+                <TabsTrigger
+                  value="insights"
+                  className="rounded-xl py-2 data-[state=active]:bg-white transition-all"
+                  style={{ fontSize: '0.875rem', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                >
+                  Thống kê
+                </TabsTrigger>
+              </TabsList>
+
+              {/* TIMELINE TAB */}
+              <TabsContent value="timeline" className="mt-6 space-y-4">
+                {loadingEntries ? (
+                  <p style={{ color: '#999', textAlign: 'center', fontSize: '0.875rem' }}>Đang tải...</p>
+                ) : allEntries.length === 0 ? (
+                  <div className="text-center py-12">
+                    <p style={{ color: '#7A7A7A', fontSize: '0.875rem' }}>Chưa có dữ liệu</p>
+                  </div>
+                ) : (
+                  Object.entries(
+                    allEntries.reduce((acc, entry) => {
+                      if (!acc[entry.date]) acc[entry.date] = [];
+                      acc[entry.date].push(entry);
+                      return acc;
+                    }, {} as Record<string, JournalEntry[]>)
+                  )
+                    .sort(([dateA], [dateB]) => new Date(dateB).getTime() - new Date(dateA).getTime())
+                    .map(([date, entries]) => {
+                      const isToday = date === today;
+                      return (
+                        <div key={date} className="space-y-2">
+                          <div className="flex items-center gap-4 mb-4">
+                            <div
+                              className="flex items-center justify-center flex-shrink-0"
+                              style={{
+                                width: '40px',
+                                height: '40px',
+                                background: isToday ? '#FBE7D5' : '#FFFFFF',
+                                border: `2.5px solid ${isToday ? '#747474' : '#E0D9D0'}`,
+                                borderRadius: '50%'
+                              }}
+                            >
+                              <Calendar
+                                className="w-4 h-4"
+                                style={{ color: isToday ? '#747474' : '#7A7A7A' }}
+                              />
+                            </div>
+                            <div>
+                              <h4
+                                style={{
+                                  fontSize: '0.95rem',
+                                  color: '#747474',
+                                  fontWeight: 600,
+                                  fontFamily: 'Plus Jakarta Sans, sans-serif'
+                                }}
+                              >
+                                {formatDate(date)}
+                              </h4>
+                            </div>
+                          </div>
+
+                          {entries.map((entry, idx) => (
+                            <div
+                              key={idx}
+                              onClick={() => entry.type === 'tarot' && handleReadingClick(entry)}
+                              className={`rounded-2xl p-4 flex gap-3 items-start transition-all ${entry.type === 'tarot' ? 'cursor-pointer hover:shadow-md hover:scale-105' : ''
+                                }`}
+                              style={{
+                                background: getEntryColor(entry.type),
+                                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)'
+                              }}
+                            >
+                              <div className="flex items-start justify-between gap-3 w-full">
+                                <div className="flex items-start gap-3 flex-1">
+                                  <div className="text-2xl emoji-tap flex-shrink-0">{entry.emoji}</div>
+                                  <div className="flex-1 min-w-0">
+                                    <p
+                                      style={{
+                                        fontSize: '0.875rem',
+                                        color: '#4A4A4A',
+                                        lineHeight: '1.5',
+                                        marginBottom: '2px',
+                                        overflow: 'hidden',
+                                        textOverflow: 'ellipsis',
+                                        display: '-webkit-box',
+                                        WebkitLineClamp: 2,
+                                        WebkitBoxOrient: 'vertical',
+                                      }}
+                                    >
+                                      {entry.summary}
+                                    </p>
+                                    <div
+                                      style={{
+                                        fontSize: '0.75rem',
+                                        color: '#7A7A7A',
+                                        display: 'flex',
+                                        gap: '8px',
+                                        alignItems: 'center',
+                                        flexWrap: 'wrap',
+                                      }}
+                                    >
+                                      <span style={{ fontWeight: 500 }}>{entry.timestamp}</span>
+                                      <span>•</span>
+                                      <span>{getTypeLabel(entry.type)}</span>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {entry.type === 'tarot' && (
+                                  <ChevronRight className="w-4 h-4 flex-shrink-0" style={{ color: '#7A7A7A' }} />
+                                )}
+                              </div>
+
+                            </div>
+                          ))}
+                        </div>
+                      )
+                    })
                 )}
               </TabsContent>
-            ))}
 
-            {/* Insights Tab */}
-            <TabsContent value="insights" className="mt-6 space-y-6">
-              <MoodInsights period="week" />
+              {/* INSIGHTS TAB */}
+              <TabsContent value="insights" className="mt-6 space-y-6">
+                <MoodInsights period="week" />
 
-              {/* Achievements Section */}
-              <div
-                className="rounded-3xl p-6 soft-shadow"
-                style={{ background: '#FFFFFF' }}
-              >
-                <h3 className="text-center mb-6" style={{
-                  fontFamily: 'Cormorant Garamond, serif',
-                  fontSize: '1.5rem',
-                  color: '#4A4A4A'
-                }}>
-                  Thành tựu 🏆
-                </h3>
-
-                <div className="grid grid-cols-3 gap-4">
-                  <AchievementBadge type="streak_7" isUnlocked={true} size="md" />
-                  <AchievementBadge type="first_journal" isUnlocked={true} size="md" />
-                  <AchievementBadge type="first_tarot" isUnlocked={true} size="md" />
-                  <AchievementBadge type="streak_30" isUnlocked={false} size="md" />
-                  <AchievementBadge type="gratitude_100" isUnlocked={false} size="md" />
-                  <AchievementBadge type="emotions_all" isUnlocked={false} size="md" />
-                </div>
-
-                <div className="mt-6 text-center">
-                  <p className="affirmation" style={{ fontSize: '0.875rem' }}>
-                    Tiếp tục hành trình để mở khóa thêm thành tựu 🌟
-                  </p>
-                </div>
-              </div>
-
-              {/* Statistics Cards */}
-              <div className="grid grid-cols-2 gap-4">
+                {/* Achievements */}
                 <div
-                  className="rounded-2xl p-4 text-center soft-shadow"
-                  style={{ background: 'linear-gradient(135deg, #E6DFEF 0%, #F0EBF5 100%)' }}
+                  className="rounded-2xl p-4"
+                  style={{ background: '#FFFFFF', boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)' }}
                 >
-                  <p style={{ fontSize: '2rem', color: '#4A4A4A', marginBottom: '4px' }}>
-                    {getTotalByType('emotion')}
-                  </p>
-                  <p style={{ fontSize: '0.75rem', color: '#7A7A7A' }}>
-                    Nhật ký cảm xúc
+                  <h3 style={{
+                    fontSize: '1rem',
+                    color: '#4A4A4A',
+                    fontWeight: 600,
+                    marginBottom: '12px'
+                  }}>
+                    🏆 Thành tựu
+                  </h3>
+                  <div className="grid grid-cols-3 gap-3">
+                    <AchievementBadge type="streak_7" isUnlocked={true} size="sm" />
+                    <AchievementBadge type="first_journal" isUnlocked={true} size="sm" />
+                    <AchievementBadge type="first_tarot" isUnlocked={true} size="sm" />
+                  </div>
+                  <p style={{
+                    fontSize: '0.75rem',
+                    color: '#7A7A7A',
+                    textAlign: 'center',
+                    marginTop: '12px',
+                    fontStyle: 'italic'
+                  }}>
+                    Tiếp tục hành trình để mở khóa thêm 🌟
                   </p>
                 </div>
+              </TabsContent>
+            </Tabs>
 
-                <div
-                  className="rounded-2xl p-4 text-center soft-shadow"
-                  style={{ background: 'linear-gradient(135deg, #C9E5E9 0%, #DCF0F2 100%)' }}
-                >
-                  <p style={{ fontSize: '2rem', color: '#4A4A4A', marginBottom: '4px' }}>
-                    {getTotalByType('tarot')}
-                  </p>
-                  <p style={{ fontSize: '0.75rem', color: '#7A7A7A' }}>
-                    Lần trải bài
-                  </p>
-                </div>
-
-                <div
-                  className="rounded-2xl p-4 text-center soft-shadow"
-                  style={{ background: 'linear-gradient(135deg, #FBE7D5 0%, #F9F5F1 100%)' }}
-                >
-                  <p style={{ fontSize: '2rem', color: '#4A4A4A', marginBottom: '4px' }}>
-                    {getTotalByType('gratitude')}
-                  </p>
-                  <p style={{ fontSize: '0.75rem', color: '#7A7A7A' }}>
-                    Điều biết ơn
-                  </p>
-                </div>
-
-                <div
-                  className="rounded-2xl p-4 text-center soft-shadow"
-                  style={{ background: 'linear-gradient(135deg, #E9DFD2 0%, #F9F5F1 100%)' }}
-                >
-                  <p style={{ fontSize: '2rem', color: '#4A4A4A', marginBottom: '4px' }}>
-                    7 🔥
-                  </p>
-                  <p style={{ fontSize: '0.75rem', color: '#7A7A7A' }}>
-                    Streak hiện tại
-                  </p>
-                </div>
-              </div>
-            </TabsContent>
-          </Tabs>
-
-          {/* Affirmation */}
-          <div className="affirmation text-center py-4">
-            Bạn đã đi được một chặng đường dài rồi 🌿
-          </div>
-
-          {/* Debug: Reset Onboarding */}
-          <div className="text-center pb-4">
+            {/* Reset Debug Button */}
             <button
               onClick={handleResetOnboarding}
-              className="interactive"
+              className="interactive w-full text-center"
               style={{
+                fontSize: '0.7rem',
                 color: '#7A7A7A',
-                fontSize: '0.75rem',
-                fontFamily: 'DM Sans, sans-serif',
                 textDecoration: 'underline',
-                opacity: 0.6
+                opacity: 0.5,
+                paddingBottom: '8px'
               }}
             >
               Xem lại hướng dẫn
             </button>
-          </div>
-        </div>
+          </>
+        )}
       </div>
 
       <BottomNav currentTab="profile" onNavigate={onNavigate} />
+    </div>
+  );
+}
+
+// HELPER COMPONENT
+function StatCard({ count, label, emoji, color }: { count: number; label: string; emoji: string; color: string }) {
+  return (
+    <div
+      className="rounded-2xl p-4 text-center"
+      style={{
+        background: color,
+        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)'
+      }}
+    >
+      <p style={{
+        fontSize: '1.5rem',
+        marginBottom: '4px'
+      }}>
+        {emoji}
+      </p>
+      <p style={{
+        fontSize: '1.25rem',
+        color: '#4A4A4A',
+        fontWeight: 600,
+        marginBottom: '4px'
+      }}>
+        {count}
+      </p>
+      <p style={{
+        fontSize: '0.7rem',
+        color: '#7A7A7A',
+        textTransform: 'uppercase',
+        letterSpacing: '0.03em'
+      }}>
+        {label}
+      </p>
     </div>
   );
 }
