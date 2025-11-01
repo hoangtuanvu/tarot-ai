@@ -7,7 +7,7 @@ export function SEOHead() {
                     "@context": "https://schema.org",
                     "@type": "WebApplication",
                     "name": "Healing Minimal",
-                    "description": "Daily healing journey with tarot, journaling, and gratitude",
+                    "description": "Bắt đầu hành trình chữa lành mỗi ngày với trải bài tarot có hướng dẫn, viết nhật ký cảm xúc và thực hành lòng biết ơn.",
                     "url": "https://healinglinh.life",
                     "applicationCategory": "HealthApplication",
                     "operatingSystem": "Web, Android, iOS",

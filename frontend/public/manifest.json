@@ -1,7 +1,7 @@
 {
-    "name": "Healing Minimal - Daily Healing Journey",
+    "name": "Healing Minimal - Hành Trình Chữa Lành Mỗi Ngày | Tarot, Viết Nhật Ký & Biết Ơn",
     "short_name": "Healing Minimal",
-    "description": "Guided tarot readings, journaling, and gratitude practice for daily wellness and self-discovery",
+    "description": "Trải bài tarot có hướng dẫn, viết nhật ký và thực hành lòng biết ơn cho sức khỏe hàng ngày và khám phá bản thân",
     "start_url": "/",
     "scope": "/",
     "display": "standalone",
