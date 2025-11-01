@@ -1,0 +1,37 @@
+{
+    "name": "Healing Minimal - Daily Healing Journey",
+    "short_name": "Healing Minimal",
+    "description": "Guided tarot readings, journaling, and gratitude practice for daily wellness and self-discovery",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "portrait-primary",
+    "theme_color": "#E6DFEF",
+    "background_color": "#F9F5F1",
+    "icons": [
+        {
+            "src": "/favicon-192.jpg",
+            "sizes": "192x192",
+            "type": "image/jpeg",
+            "purpose": "any"
+        },
+        {
+            "src": "/favicon-512.jpg",
+            "sizes": "512x512",
+            "type": "image/jpeg",
+            "purpose": "any"
+        }
+    ],
+    "categories": [
+        "health",
+        "lifestyle"
+    ],
+    "screenshots": [
+        {
+            "src": "/screenshot-540.png",
+            "sizes": "540x720",
+            "type": "image/png",
+            "form_factor": "narrow"
+        }
+    ]
+}

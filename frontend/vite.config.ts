@@ -51,6 +51,24 @@ export default defineConfig({
   build: {
     target: 'esnext',
     outDir: 'build',
+    // Better chunking for SEO & performance
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor': ['react', 'react-dom'],
+          'ui': ['./src/components/ui/button.tsx']
+        }
+      }
+    },
+    // Generate source maps for better error tracking
+    sourcemap: true,
+    // Optimize bundle size
+    minify: 'terser',
+    terserOptions: {
+      compress: {
+        drop_console: true
+      }
+    }
   },
   server: {
     port: 3000,
@@ -60,6 +78,11 @@ export default defineConfig({
       clientPort: 3000,
       host: 'healinglinh.life'
     },
-    allowedHosts: ['healinglinh.life', 'localhost']
+    allowedHosts: ['healinglinh.life', 'localhost'],
+    headers: {
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'SAMEORIGIN',
+      'X-XSS-Protection': '1; mode=block'
+    }
   },
 });
