@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { OnboardingScreen } from './components/OnboardingScreen';
 import { HomeScreen } from './components/HomeScreen';
 import { JournalScreen } from './components/JournalScreen';
@@ -8,66 +9,77 @@ import { ProfileScreen } from './components/ProfileScreen';
 import { ArticlesScreen } from './components/ArticlesScreen';
 import { ArticleDetailScreen } from './components/ArticleDetailScreen';
 import { JourneyProvider } from './components/contexts/JourneyContext';
+import { parsePathToRoute, getRoutePath, RouteId, getRouteConfig } from './router/routes';
+import { BottomNav } from './components/BottomNav';
 
 export default function App() {
   const [showOnboarding, setShowOnboarding] = useState(true);
-  const [currentScreen, setCurrentScreen] = useState<'home' | 'journal' | 'tarot' | 'reflection' | 'profile' | 'articles' | 'articleDetail'>('home');
-  const [currentArticleId, setCurrentArticleId] = useState<number | null>(null);
-  const [previousScreen, setPreviousScreen] = useState<'home' | 'articles'>('home');
+  const location = useLocation();
+  const navigate = useNavigate();
 
+  const [currentRoute, setCurrentRoute] = useState<RouteId>('home');
+  const [routeParams, setRouteParams] = useState<Record<string, string>>({});
+
+  // Parse URL on mount and location change
   useEffect(() => {
-    // Check if user has completed onboarding
     const onboardingComplete = localStorage.getItem('onboarding_complete');
-    if (onboardingComplete === 'true') {
+
+    if (location.pathname === '/start' || !onboardingComplete) {
+      setShowOnboarding(true);
+      return;
+    }
+
+    const parsed = parsePathToRoute(location.pathname);
+    if (parsed) {
+      setCurrentRoute(parsed.routeId);
+      setRouteParams(parsed.params);
+      setShowOnboarding(false);
+    } else {
+      // Fallback to home if route not found
+      setCurrentRoute('home');
       setShowOnboarding(false);
     }
-  }, []);
+  }, [location]);
 
   const handleOnboardingComplete = () => {
     setShowOnboarding(false);
+    localStorage.setItem('onboarding_complete', 'true');
+    navigate('/');
   };
 
-  const handleNavigate = (screen: string, articleId?: number) => {
-    if (screen === 'articleDetail' && articleId) {
-      setPreviousScreen(currentScreen as 'home' | 'articles');
-      setCurrentArticleId(articleId);
-      setCurrentScreen('articleDetail');
-    } else {
-      setCurrentScreen(screen as 'home' | 'journal' | 'tarot' | 'reflection' | 'profile' | 'articles' | 'articleDetail');
-    }
+  const handleNavigate = (routeId: string | RouteId, params?: Record<string, string | number>) => {
+    const validRouteId = routeId as RouteId;
+    const path = getRoutePath(validRouteId, params);
+    navigate(path);
   };
 
   const renderScreen = () => {
-    switch (currentScreen) {
+    switch (currentRoute) {
       case 'home':
-        return <JourneyProvider> <HomeScreen onNavigate={handleNavigate} /></JourneyProvider>;
-      case 'journal':
-        return <JourneyProvider> <JournalScreen onNavigate={handleNavigate} /></JourneyProvider>;
+        return <HomeScreen onNavigate={handleNavigate} />;
+      case 'cam-xuc':
+        return <JournalScreen onNavigate={handleNavigate} />;
       case 'tarot':
-        return <JourneyProvider> <TarotScreen onNavigate={handleNavigate} /></JourneyProvider>;
-      case 'reflection':
-        return <JourneyProvider> <ReflectionScreen onNavigate={handleNavigate} /></JourneyProvider>;
-      case 'profile':
-        return <JourneyProvider> <ProfileScreen onNavigate={handleNavigate} /></JourneyProvider>;
-      case 'articles':
-        return <JourneyProvider> <ArticlesScreen onNavigate={handleNavigate} /></JourneyProvider>;
-      case 'articleDetail':
-        return currentArticleId ? (
-          <JourneyProvider> <ArticleDetailScreen
-            articleId={currentArticleId}
+        return <TarotScreen onNavigate={handleNavigate} />;
+      case 'biet-on':
+        return <ReflectionScreen onNavigate={handleNavigate} />;
+      case 'ca-nhan':
+        return <ProfileScreen onNavigate={handleNavigate} />;
+      case 'bai-viet':
+        return <ArticlesScreen onNavigate={handleNavigate} />;
+      case 'bai-viet-detail':
+        return (
+          <ArticleDetailScreen
+            articleId={parseInt(routeParams.id || '0')}
             onNavigate={handleNavigate}
-            fromScreen={previousScreen}
+            fromScreen="bai-viet"
           />
-          </JourneyProvider>
-        ) : (
-          <JourneyProvider> <HomeScreen onNavigate={handleNavigate} /></JourneyProvider>
         );
       default:
-        return <JourneyProvider> <HomeScreen onNavigate={handleNavigate} /></JourneyProvider>;
+        return <HomeScreen onNavigate={handleNavigate} />;
     }
   };
 
-  // Show onboarding if not completed
   if (showOnboarding) {
     return (
       <JourneyProvider>
@@ -83,11 +95,19 @@ export default function App() {
   return (
     <JourneyProvider>
       <div className="min-h-screen w-full" style={{ background: '#F9F5F1' }}>
-        <div className="mx-auto max-w-md min-h-screen">
+        <div className="mx-auto max-w-md min-h-screen flex flex-col">
+          {/* Main content */}
           {renderScreen()}
+
+          {/* Bottom Nav - only show on main screens */}
+          {!showOnboarding && currentRoute !== 'bai-viet-detail' && (
+            <BottomNav
+              currentTab={currentRoute}
+              onNavigate={handleNavigate}
+            />
+          )}
         </div>
       </div>
     </JourneyProvider>
   );
 }
-

@@ -961,7 +961,6 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                                 }}
                               >
                                 ✨ {card.position}
-                                {card.reversed && ' (Lá bài ngược)'}
                               </span>
                             </div>
 

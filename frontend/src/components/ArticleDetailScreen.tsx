@@ -595,7 +595,7 @@ export function ArticleDetailScreen({ articleId, onNavigate, fromScreen = 'home'
                             {relatedArticles.map((related, index) => (
                                 <button
                                     key={related.id}
-                                    onClick={() => onNavigate('articles', related.id)}
+                                    onClick={() => onNavigate('bai-viet-detail', { id: related.id })}
                                     className="w-full flex gap-3 p-3 rounded-xl interactive"
                                     style={{
                                         background: '#FEFDFB',

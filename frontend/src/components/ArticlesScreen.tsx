@@ -244,7 +244,7 @@ export function ArticlesScreen({ onNavigate }: ArticlesScreenProps) {
                         {filteredArticles.map((article, index) => (
                             <article
                                 key={article.id}
-                                onClick={() => onNavigate('articleDetail', article.id)}
+                                onClick={() => onNavigate('bai-viet-detail', { id: article.id })}
                                 className="rounded-2xl overflow-hidden soft-shadow interactive"
                                 style={{
                                     background: '#FEFDFB',

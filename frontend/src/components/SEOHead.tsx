@@ -1,41 +1,60 @@
+import { useLocation } from 'react-router-dom';
+
 export function SEOHead() {
+    const location = useLocation();
+
+    const getMetaData = () => {
+        const baseUrl = 'https://healinglinh.life';
+        const pagePath = location.pathname;
+
+        const metaMap: Record<string, any> = {
+            '/': {
+                title: 'Healing Minimal - Hành Trình Chữa Lành Mỗi Ngày',
+                description: 'Bắt đầu hành trình chữa lành mỗi ngày với trải bài tarot, viết nhật ký cảm xúc và thực hành lòng biết ơn.',
+                url: baseUrl,
+            },
+            '/cam-xuc': {
+                title: 'Nhật Ký Cảm Xúc - Healing Minimal',
+                description: 'Ghi lại cảm xúc, nhận diện những gì bạn đang cảm thấy.',
+                url: `${baseUrl}/cam-xuc`,
+            },
+            '/biet-on': {
+                title: 'Biết Ơn - Thực Hành Lòng Biết Ơn Hàng Ngày',
+                description: 'Tìm thấy những điều đáng biết ơn và biến chúng thành năng lượng tích cực.',
+                url: `${baseUrl}/biet-on`,
+            },
+            '/tarot': {
+                title: 'Trải Bài Tarot - Tìm Hiểu Chính Mình',
+                description: 'Nhận lấy thông điệp từ tarot để hướng dẫn hành trình chữa lành.',
+                url: `${baseUrl}/tarot`,
+            },
+            '/ca-nhan': {
+                title: 'Trang Cá Nhân - Healing Minimal',
+                description: 'Xem lịch sử, thống kê và thành tựu của bạn.',
+                url: `${baseUrl}/ca-nhan`,
+            },
+            '/bai-viet': {
+                title: 'Bài Viết - Chủ Đề Về Chữa Lành & Sự Chăm Sóc Bản Thân',
+                description: 'Khám phá những bài viết giúp bạn nuôi dưỡng tâm hồn.',
+                url: `${baseUrl}/bai-viet`,
+            },
+        };
+
+        return metaMap[pagePath] || metaMap['/'];
+    };
+
+    const meta = getMetaData();
+
     return (
         <>
-            {/* JSON-LD Schema for Organization */}
             <script type="application/ld+json">
                 {JSON.stringify({
                     "@context": "https://schema.org",
                     "@type": "WebApplication",
                     "name": "Healing Minimal",
-                    "description": "Bắt đầu hành trình chữa lành mỗi ngày với trải bài tarot có hướng dẫn, viết nhật ký cảm xúc và thực hành lòng biết ơn.",
-                    "url": "https://healinglinh.life",
+                    "description": meta.description,
+                    "url": meta.url,
                     "applicationCategory": "HealthApplication",
-                    "operatingSystem": "Web, Android, iOS",
-                    "offers": {
-                        "@type": "Offer",
-                        "price": "0",
-                        "priceCurrency": "USD"
-                    },
-                    "aggregateRating": {
-                        "@type": "AggregateRating",
-                        "ratingValue": "4.8",
-                        "ratingCount": "250"
-                    }
-                })}
-            </script>
-
-            {/* JSON-LD Schema for Organization */}
-            <script type="application/ld+json">
-                {JSON.stringify({
-                    "@context": "https://schema.org",
-                    "@type": "Organization",
-                    "name": "Healing Minimal",
-                    "url": "https://healinglinh.life",
-                    "logo": "https://healinglinh.life/logo.svg",
-                    "sameAs": [
-                        "https://instagram.com/healingminimal",
-                        "https://facebook.com/healingminimal"
-                    ]
                 })}
             </script>
         </>

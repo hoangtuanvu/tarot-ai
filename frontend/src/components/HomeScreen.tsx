@@ -86,7 +86,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
       completedGradient: 'linear-gradient(135deg, rgba(251, 231, 213, 0.6) 0%, rgba(249, 245, 241, 0.8) 100%)',
       borderColor: 'rgba(251, 231, 213, 0.5)',
       accentColor: '#FBE7D5',
-      navigate: 'journal'
+      navigate: 'cam-xuc'
     },
     {
       id: 'heal',
@@ -114,7 +114,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
       completedGradient: 'linear-gradient(135deg, rgba(201, 229, 233, 0.6) 0%, rgba(249, 245, 241, 0.8) 100%)',
       borderColor: 'rgba(201, 229, 233, 0.5)',
       accentColor: '#C9E5E9',
-      navigate: 'reflection'
+      navigate: 'biet-on'
     }
   ];
 
@@ -349,7 +349,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
                 Góc nhỏ an yên 🌿
               </h3>
               <button
-                onClick={() => onNavigate('articles')}
+                onClick={() => onNavigate('bai-viet')}
                 className="flex items-center gap-1 interactive"
                 style={{
                   fontSize: '0.8125rem',
@@ -374,7 +374,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
               {healingContent.map((content, index) => (
                 <article
                   key={content.id}
-                  onClick={() => onNavigate('articleDetail', content.id)}
+                  onClick={() => onNavigate('bai-viet-detail', { id: content.id })}
                   className="flex-shrink-0 w-[260px] rounded-2xl overflow-hidden soft-shadow interactive"
                   style={{
                     background: '#FEFDFB',
