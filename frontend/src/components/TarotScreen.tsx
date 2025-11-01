@@ -795,11 +795,11 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                     <div className="flex items-center gap-3">
                       <div className="text-2xl animate-bounce" style={{ animationDuration: '1.5s' }}>🧘‍♀️</div>
                       <div className="flex-1">
-                        <p style={{ fontSize: '0.875rem', color: '#4A4A4A', fontWeight: 600, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                        <p style={{ fontSize: '0.875rem', color: '#747474', fontWeight: 500, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                           {!isBreathing ? 'Hít thở 3 lần để chuẩn bị' : `Chu kỳ ${breathCycle + 1}/3 • ${breathPhase === 'inhale' ? 'Hít vào' : breathPhase === 'hold' ? 'Giữ' : 'Thở ra'}`}
                         </p>
                         {isBreathing && (
-                          <p style={{ fontSize: '0.688rem', color: '#C9E5E9', fontWeight: 600, marginTop: '2px', fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                          <p style={{ fontSize: '0.688rem', color: '#C9E5E9', fontWeight: 500, marginTop: '2px', fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                             {breathTimeRemaining}s
                           </p>
                         )}
@@ -911,9 +911,9 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                           className="w-full py-3 rounded-2xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
                           style={{
                             background: 'linear-gradient(135deg, #C9E5E9 0%, #B8DBE0 100%)',
-                            color: '#4A4A4A',
+                            color: '#747474',
                             fontSize: '0.875rem',
-                            fontWeight: 600,
+                            fontWeight: 500,
                             fontFamily: 'Plus Jakarta Sans, sans-serif',
                             boxShadow: '0 4px 16px rgba(201, 229, 233, 0.4)',
                           }}
@@ -977,7 +977,7 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                     height: '200px',
                     overflowY: 'auto',
                     fontFamily: 'Plus Jakarta Sans, sans-serif',
-                    fontSize: '1rem'
+                    fontSize: '0.875rem'
                   }}
                   rows={3}
                 />
@@ -1034,13 +1034,13 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                   background: question.trim()
                     ? 'linear-gradient(135deg, #C9E5E9 0%, #E6DFEF 100%)'
                     : '#E0E0E0',
-                  color: question.trim() ? '#2C2C2C' : '#9E9E9E',
+                  color: question.trim() ? '#747474' : '#9E9E9E',
                   boxShadow: question.trim()
                     ? '0 8px 32px rgba(201, 229, 233, 0.6)'
                     : 'none',
                   transform: question.trim() ? 'translateY(-2px)' : 'none',
-                  fontWeight: 600,
-                  fontSize: '1rem',
+                  fontWeight: 500,
+                  fontSize: '0.875rem',
                 }}
               >
                 {loading ? (
