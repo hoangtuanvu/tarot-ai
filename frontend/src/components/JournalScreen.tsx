@@ -628,7 +628,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
                   className="min-h-[100px] border-0 resize-none focus-visible:ring-0 p-0 disabled:opacity-50"
                   style={{
                     background: 'transparent',
-                    fontSize: '0.875rem',
+                    fontSize: '1rem',
                     lineHeight: '1.7',
                     color: '#747474'
                   }}

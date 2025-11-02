@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { BottomNav } from './BottomNav';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from './ui/dialog';
 import { useJourneyProgress } from './contexts/JourneyContext';
 import { Calendar } from 'lucide-react';
 import {
@@ -381,91 +382,100 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
       )}
 
       {/* Writing Space Modal */}
-      {showWritingSpace && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-6"
+      <Dialog open={showWritingSpace} onOpenChange={setShowWritingSpace}>
+        <DialogContent
+          className="mx-auto rounded-3xl border-0 p-0 overflow-hidden w-[calc(100%-2rem)] max-w-md"
           style={{
-            background: 'rgba(249, 245, 241, 0.98)',
-            backdropFilter: 'blur(12px)',
-            animation: 'fadeIn 0.5s ease-out'
+            background: '#FEFDFB',
+            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.06)'
           }}
         >
-          <div className="w-full max-w-md space-y-6" style={{ animation: 'scaleIn 0.4s ease-out' }}>
-            <div className="text-center space-y-3 px-4">
-              <div className="text-4xl mb-3">🌸</div>
-              <p style={{
-                fontSize: '1.0625rem',
-                color: '#747474',
-                fontFamily: 'Lora, serif',
-                lineHeight: '1.5'
-              }}>
-                {currentPrompt}
-              </p>
-              <p style={{
-                fontSize: '0.8125rem',
-                color: '#999',
-                lineHeight: '1.6'
-              }}>
-                Viết những gì bạn cảm nhận
-              </p>
-            </div>
+          <div className="p-6 space-y-6">
+            <DialogHeader>
+              <div className="flex flex-col items-center space-y-3">
+                <div className="text-4xl mb-3">🌸</div>
+                <DialogTitle
+                  className="text-center"
+                  style={{
+                    fontSize: '1.5rem',
+                    color: '#747474',
+                    fontFamily: 'Lora, serif',
+                    lineHeight: '1.5'
+                  }}
+                >
+                  {currentPrompt}
+                </DialogTitle>
+                <DialogDescription
+                  className="text-center"
+                  style={{
+                    fontSize: '1rem',
+                    color: '#999',
+                    lineHeight: '1.6'
+                  }}
+                >
+                  Viết những gì bạn cảm nhận
+                </DialogDescription>
+              </div>
+            </DialogHeader>
 
-            <div
-              className="rounded-3xl p-6 soft-shadow"
-              style={{
-                background: '#FEFDFB',
-                boxShadow: '0 8px 32px rgba(0, 0, 0, 0.06)'
-              }}
-            >
-              <Textarea
-                value={gratitudeText}
-                onChange={(e) => setGratitudeText(e.target.value)}
-                placeholder="Mình biết ơn vì..."
-                className="min-h-[140px] border-0 resize-none focus-visible:ring-0 p-0"
+            <div className="space-y-6">
+              <div
+                className="rounded-3xl p-6 soft-shadow"
                 style={{
-                  background: 'transparent',
-                  fontSize: '0.9375rem',
-                  lineHeight: '1.8',
-                  color: '#747474'
-                }}
-                autoFocus
-                disabled={loading}
-              />
-            </div>
-
-            <div className="flex gap-3 px-2">
-              <Button
-                onClick={() => {
-                  setShowWritingSpace(false);
-                  setShowLanding(true);
-                  setGratitudeText('');
-                }}
-                className="flex-1 h-12 rounded-xl interactive"
-                style={{
-                  background: 'transparent',
-                  color: '#7A7A7A',
-                  border: '1px solid rgba(122, 122, 122, 0.2)'
-                }}
-                disabled={loading}
-              >
-                Đóng
-              </Button>
-              <Button
-                onClick={handleSaveGratitude}
-                disabled={!gratitudeText.trim() || loading}
-                className="flex-1 h-12 rounded-xl soft-shadow interactive"
-                style={{
-                  background: gratitudeText.trim() ? '#E6DFEF' : '#E9DFD2',
-                  color: '#747474',
-                  opacity: gratitudeText.trim() ? 1 : 0.5
+                  background: '#FEFDFB',
+                  boxShadow: '0 8px 32px rgba(0, 0, 0, 0.06)'
                 }}
               >
-                {loading ? 'Đang lưu...' : 'Lưu lại 🌸'}
-              </Button>
+                <Textarea
+                  value={gratitudeText}
+                  onChange={(e) => setGratitudeText(e.target.value)}
+                  placeholder="Mình biết ơn vì..."
+                  className="min-h-[140px] border-0 resize-none focus-visible:ring-0 p-0"
+                  style={{
+                    background: 'transparent',
+                    fontSize: '1rem',
+                    lineHeight: '1.8',
+                    color: '#747474'
+                  }}
+                  autoFocus
+                  disabled={loading}
+                />
+              </div>
+
+              <div className="flex gap-3 px-2">
+                <Button
+                  onClick={() => {
+                    setShowWritingSpace(false);
+                    setShowLanding(true);
+                    setGratitudeText('');
+                  }}
+                  className="flex-1 h-12 rounded-xl interactive"
+                  style={{
+                    background: 'transparent',
+                    color: '#7A7A7A',
+                    border: '1px solid rgba(122, 122, 122, 0.2)'
+                  }}
+                  disabled={loading}
+                >
+                  Đóng
+                </Button>
+                <Button
+                  onClick={handleSaveGratitude}
+                  disabled={!gratitudeText.trim() || loading}
+                  className="flex-1 h-12 rounded-xl soft-shadow interactive"
+                  style={{
+                    background: gratitudeText.trim() ? '#E6DFEF' : '#E9DFD2',
+                    color: '#747474',
+                    opacity: gratitudeText.trim() ? 1 : 0.5
+                  }}
+                >
+                  {loading ? 'Đang lưu...' : 'Lưu lại 🌸'}
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
 
       {/* Affirmation Overlay */}
       {showAffirmation && (

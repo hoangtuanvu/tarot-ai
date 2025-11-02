@@ -631,9 +631,9 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
     if (!isBreathing) return;
 
     const phaseDurations = {
-      inhale: 4000,
-      hold: 4000,
-      exhale: 6000,
+      inhale: 3000,
+      hold: 3000,
+      exhale: 3000,
     };
 
     const currentPhaseDuration = phaseDurations[breathPhase];
@@ -795,9 +795,30 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                     <div className="flex items-center gap-3">
                       <div className="text-2xl animate-bounce" style={{ animationDuration: '1.5s' }}>🧘‍♀️</div>
                       <div className="flex-1">
-                        <p style={{ fontSize: '0.875rem', color: '#747474', fontWeight: 500, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                          {!isBreathing ? 'Hít thở 3 lần để chuẩn bị' : `Chu kỳ ${breathCycle + 1}/3 • ${breathPhase === 'inhale' ? 'Hít vào' : breathPhase === 'hold' ? 'Giữ' : 'Thở ra'}`}
-                        </p>
+                        <div
+                          style={{
+                            fontSize: '0.75rem',
+                            color: '#747474',
+                            display: 'flex',
+                            gap: '8px',
+                            alignItems: 'center',
+                            flexWrap: 'wrap',
+                            fontWeight: 500,
+                            fontFamily: 'Plus Jakarta Sans, sans-serif'
+                          }}
+                        >
+                          <span>Hít thở 3 lần để chuẩn bị</span>
+                          {isBreathing && (
+                            <>
+                              <span>•</span>
+                              <span>Chu kỳ {breathCycle + 1}/3</span>
+                              <span>•</span>
+                              <span>
+                                {breathPhase === 'inhale' ? 'Hít vào' : breathPhase === 'hold' ? 'Giữ' : 'Thở ra'}
+                              </span>
+                            </>
+                          )}
+                        </div>
                         {isBreathing && (
                           <p style={{ fontSize: '0.688rem', color: '#C9E5E9', fontWeight: 500, marginTop: '2px', fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                             {breathTimeRemaining}s
@@ -929,7 +950,7 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                           lineHeight: '1.5',
                           fontStyle: 'italic'
                         }}>
-                          4s hít • 4s giữ • 6s thở (3 chu kỳ ≈ 45 giây)
+                          3s hít  •  3s giữ  •  3s thở (3 chu kỳ = 27 giây)
                         </p>
                       </div>
                     )}
@@ -977,7 +998,7 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                     height: '200px',
                     overflowY: 'auto',
                     fontFamily: 'Plus Jakarta Sans, sans-serif',
-                    fontSize: '0.875rem'
+                    fontSize: '1rem'
                   }}
                   rows={3}
                 />
@@ -1878,7 +1899,7 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                     className="w-full text-left rounded-3xl p-6 soft-shadow card-hover interactive"
                     style={{
                       background: 'linear-gradient(135deg, #E6DFEF 0%, #F0EBF5 100%)',
-                      boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',
+                      boxShadow: '0 4px 20px rgba(0, 0, 0,  0.08)',
                       border: '2px solid rgba(230, 223, 239, 0.5)'
                     }}
                   >
