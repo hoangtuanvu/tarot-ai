@@ -77,6 +77,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
   const [loadingReadingDetail, setLoadingReadingDetail] = useState(false);
   const [showAccountMenu, setShowAccountMenu] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [selectedFilter, setSelectedFilter] = useState<'emotion' | 'tarot' | 'gratitude' | null>(null);
   const formatDate = (dateStr: string): string => formatDateRelative(dateStr);
   const today = getTodayString();
 
@@ -451,6 +452,11 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
       loadReadingDetails(entry.id as number, entry.rawData);
       setShowReadingModal(true);
     }
+  };
+
+  const getFilteredEntries = () => {
+    if (!selectedFilter) return allEntries;
+    return allEntries.filter(e => e.type === selectedFilter);
   };
 
   return (
@@ -892,7 +898,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                           <p style={{
                             fontSize: '0.65rem',
                             color: '#7A7A7A',
-                            textTransform: 'uppercase',
+                            fontWeight: 500,
                             letterSpacing: '0.03em'
                           }}>
                             Tổng ghi chép
@@ -909,7 +915,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                           <p style={{
                             fontSize: '0.65rem',
                             color: '#7A7A7A',
-                            textTransform: 'uppercase',
+                            fontWeight: 500,
                             letterSpacing: '0.03em'
                           }}>
                             Tarot
@@ -1134,24 +1140,78 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                 label="Cảm xúc"
                 emoji="💭"
                 color="#E9DFD2"
+                isActive={selectedFilter === 'emotion'}
+                onClick={() => {
+                  setSelectedFilter(selectedFilter === 'emotion' ? null : 'emotion');
+                  setSelectedTab('timeline');
+                }}
               />
               <StatCard
                 count={getTotalByType('gratitude')}
                 label="Biết ơn"
                 emoji="🌸"
                 color="#FBE7D5"
+                isActive={selectedFilter === 'gratitude'}
+                onClick={() => {
+                  setSelectedFilter(selectedFilter === 'gratitude' ? null : 'gratitude');
+                  setSelectedTab('timeline');
+                }}
               />
               <StatCard
                 count={getTotalByType('tarot')}
                 label="Tarot"
                 emoji="🔮"
                 color="#C9E5E9"
+                isActive={selectedFilter === 'tarot'}
+                onClick={() => {
+                  setSelectedFilter(selectedFilter === 'tarot' ? null : 'tarot');
+                  setSelectedTab('timeline');
+                }}
               />
             </div>
+
+            {/* ACTIVE FILTER BADGE */}
+            {selectedFilter && (
+              <div
+                className="rounded-full px-4 py-2 flex items-center justify-center gap-2 animate-in fade-in"
+                style={{
+                  background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
+                  border: '1.5px solid rgba(74, 74, 74, 0.1)'
+                }}
+              >
+                <span style={{
+                  fontSize: '0.875rem',
+                  color: '#747474',
+                  fontWeight: 600
+                }}>
+                  Bộ lọc: {getTypeLabel(selectedFilter)}
+                </span>
+                <button
+                  onClick={() => setSelectedFilter(null)}
+                  className="interactive ml-1 hover:opacity-70 transition-opacity"
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.6)',
+                    border: 'none',
+                    borderRadius: '50%',
+                    width: '18px',
+                    height: '18px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '0.75rem',
+                    color: '#4A4A4A',
+                    cursor: 'pointer'
+                  }}
+                >
+                  ✕
+                </button>
+              </div>
+            )}
 
             {/* TABS - Timeline & Insights */}
             <Tabs
               defaultValue="timeline"
+              value={selectedTab}
               className="w-full"
               onValueChange={setSelectedTab}
             >
@@ -1179,13 +1239,15 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
               <TabsContent value="timeline" className="mt-6 space-y-4">
                 {loadingEntries ? (
                   <p style={{ color: '#999', textAlign: 'center', fontSize: '0.875rem' }}>Đang tải...</p>
-                ) : allEntries.length === 0 ? (
+                ) : getFilteredEntries().length === 0 ? (
                   <div className="text-center py-12">
-                    <p style={{ color: '#7A7A7A', fontSize: '0.875rem' }}>Chưa có dữ liệu</p>
+                    <p style={{ color: '#7A7A7A', fontSize: '0.875rem' }}>
+                      {selectedFilter ? `Không có ${getTypeLabel(selectedFilter).toLowerCase()}` : 'Chưa có dữ liệu'}
+                    </p>
                   </div>
                 ) : (
                   Object.entries(
-                    allEntries.reduce((acc, entry) => {
+                    getFilteredEntries().reduce((acc, entry) => {
                       if (!acc[entry.date]) acc[entry.date] = [];
                       acc[entry.date].push(entry);
                       return acc;
@@ -1339,19 +1401,23 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
         )}
       </div>
 
-      <BottomNav currentTab="profile" onNavigate={onNavigate} />
+      <BottomNav currentTab="ca-nhan" onNavigate={onNavigate} />
     </div>
   );
 }
 
 // HELPER COMPONENT
-function StatCard({ count, label, emoji, color }: { count: number; label: string; emoji: string; color: string }) {
+function StatCard({ count, label, emoji, color, isActive, onClick }: { count: number; label: string; emoji: string; color: string; isActive: boolean; onClick: () => void }) {
   return (
-    <div
+    <button
+      onClick={onClick}
       className="rounded-2xl p-4 text-center"
       style={{
         background: color,
-        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)'
+        boxShadow: isActive ? '0 4px 16px rgba(0, 0, 0, 0.12)' : '0 2px 8px rgba(0, 0, 0, 0.04)',
+        border: isActive ? '2px solid rgba(74, 74, 74, 0.3)' : 'none',
+        transform: isActive ? 'scale(1.05)' : 'scale(1)',
+        cursor: 'pointer'
       }}
     >
       <p style={{
@@ -1371,11 +1437,11 @@ function StatCard({ count, label, emoji, color }: { count: number; label: string
       <p style={{
         fontSize: '0.7rem',
         color: '#7A7A7A',
-        textTransform: 'uppercase',
+        fontWeight: 600,
         letterSpacing: '0.03em'
       }}>
         {label}
       </p>
-    </div>
+    </button>
   );
 }

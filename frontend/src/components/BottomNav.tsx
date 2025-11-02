@@ -35,7 +35,7 @@ export function BottomNav({ currentTab, onNavigate }: BottomNavProps) {
             <button
               key={item.id}
               onClick={() => onNavigate(item.id)}
-              className="interactive flex flex-col items-center gap-1 px-3 py-2 rounded-2xl transition-all duration-300"
+              className="interactive flex flex-col items-center gap-1 px-3 py-2 rounded-2xl"
               style={{
                 background: active
                   ? config?.gradient || 'transparent'
@@ -52,8 +52,6 @@ export function BottomNav({ currentTab, onNavigate }: BottomNavProps) {
             >
               <span style={{
                 fontSize: '1.5rem',
-                transition: 'all 0.3s ease',
-                transform: active ? 'scale(1.1)' : 'scale(1)',
               }}>
                 <item.icon size={18} />
               </span>
@@ -61,7 +59,6 @@ export function BottomNav({ currentTab, onNavigate }: BottomNavProps) {
                 fontSize: '0.65rem',
                 fontWeight: active ? 600 : 500,
                 color: active ? '#4A4A4A' : '#7A7A7A',
-                transition: 'all 0.3s ease',
                 whiteSpace: 'nowrap'
               }}>
                 {item.label}
