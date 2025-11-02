@@ -1,11 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-// import ReactMarkdown from 'react-markdown';
 import { BottomNav } from './BottomNav';
-import { Input } from './ui/input';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
-import { Sparkles, ArrowRight, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Sparkles, ArrowRight, RotateCcw } from 'lucide-react';
 import { MarkdownContent } from './MarkdownContent';
 import { useJourneyProgress } from './contexts/JourneyContext';
 
@@ -41,6 +39,34 @@ interface ReadingHistory {
   spread: Spread;
   cards: TarotCard[];
   timestamp: Date;
+}
+
+
+interface SuggestedSpreadResponse {
+  id: string;
+  name: string;
+  description: string;
+  positions: string[];
+  reason: string;
+}
+
+interface ClarificationSynthesisResponse {
+  mini_message: string;
+  key_actions: string[];
+  next_steps: string;
+}
+
+interface ClarificationThreadResponse {
+  original_reading_id: number;
+  thread: Array<{
+    reading_id: number;
+    round_number: number;
+    question: string;
+    clarification_question?: string;
+    spread_name: string;
+    created_at: string;
+  }>;
+  clarifications_count: number;
 }
 
 const spreads: Spread[] = [
@@ -99,6 +125,7 @@ type AgentFinalizeResponse = {
   recommendations: string[];
   cautions: string[];
   energy_alignment: string;
+  reading_id?: number | null;
 };
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:6868';
@@ -226,60 +253,214 @@ function getSuggestedFollowUp(currentSpreadId: string): { spread: Spread; reason
   }
 }
 
-type Props = {
-  content: string;
-  className?: string;
-};
-
-const containerStyle: React.CSSProperties = {
-  // optional container styling
-};
-
-interface SuggestedSpreadResponse {
-  id: string;
-  name: string;
-  description: string;
-  positions: string[];
-  reason: string;
-}
-
 // Add LoadingSpinner component
 function LoadingSpinner() {
   return (
     <div className="flex flex-col items-center justify-center space-y-6 py-12">
-      <div className="relative w-16 h-16">
+      {/* Animated Spinner Ring */}
+      <div className="relative w-20 h-20">
+        {/* Outer gradient ring with glow */}
         <div
           className="absolute inset-0 rounded-full"
           style={{
-            background: 'conic-gradient(from 0deg, #C9E5E9 0%, #E6DFEF 100%)',
+            background: 'conic-gradient(from 0deg, #C9E5E9 0%, #E6DFEF 50%, #FBE7D5 100%)',
             animation: 'spin 3s linear infinite',
+            boxShadow: '0 0 24px rgba(201, 229, 233, 0.6)',
           }}
         />
+
+        {/* Inner white circle to create ring effect */}
         <div
-          className="absolute inset-1 rounded-full"
+          className="absolute inset-2 rounded-full"
           style={{
             background: '#E6DFEF',
+            boxShadow: 'inset 0 2px 8px rgba(0, 0, 0, 0.05)',
           }}
         />
-        <div className="absolute inset-0 flex items-center justify-center text-2xl">
+
+        {/* Center crystal ball */}
+        <div
+          className="absolute inset-0 flex items-center justify-center"
+          style={{
+            fontSize: '2rem',
+            animation: 'gentle-pulse 2s ease-in-out infinite',
+          }}
+        >
           🔮
         </div>
       </div>
-      <p style={{
-        fontSize: '0.875rem',
-        color: '#7A7A7A',
-        textAlign: 'center',
-        fontStyle: 'italic'
-      }}>
-        Vũ trụ đang sắp xếp năng lượng...
-      </p>
+
+      {/* Status Text */}
+      <div className="space-y-2 text-center">
+        <p
+          style={{
+            fontSize: '0.9375rem',
+            color: '#4A4A4A',
+            fontWeight: 500,
+            fontFamily: 'Plus Jakarta Sans, sans-serif',
+            letterSpacing: '0.02em'
+          }}
+        >
+          Vũ trụ đang sắp xếp...
+        </p>
+        <p
+          style={{
+            fontSize: '0.75rem',
+            color: '#A89BB9',
+            fontStyle: 'italic',
+            animation: 'fade-pulse 2s ease-in-out infinite',
+          }}
+        >
+          Năng lượng của bạn đang được khơi gợi
+        </p>
+      </div>
+
+      {/* Progress Indicator Dots */}
+      <div className="flex gap-1.5">
+        {[0, 1, 2].map((i) => (
+          <div
+            key={i}
+            style={{
+              width: '6px',
+              height: '6px',
+              borderRadius: '50%',
+              background: '#C9E5E9',
+              animation: `bounce-dot 1.4s ease-in-out infinite`,
+              animationDelay: `${i * 0.2}s`,
+            }}
+          />
+        ))}
+      </div>
+
+      <style>{`
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse-bg {
+          0%, 100% {
+            opacity: 0.1;
+            transform: scale(1);
+          }
+          50% {
+            opacity: 0.2;
+            transform: scale(1.1);
+          }
+        }
+
+        @keyframes bounce {
+          0%, 100% {
+            transform: translateY(0);
+          }
+          50% {
+            transform: translateY(-4px);
+          }
+        }
+
+        .card-flip-inner.flipped {
+          transform: rotateY(180deg);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Card reveal animations */
+        .card-reveal-orbit {
+          position: absolute;
+          inset: 0;
+          animation: orbit-rotate 2s linear infinite;
+        }
+        
+        @keyframes orbit-rotate {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        
+        .card-reveal-particle {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          width: 20px;
+          height: 20px;
+          margin: -10px 0 0 -10px;
+          animation: orbit-particle 1.6s ease-in-out infinite;
+          animation-delay: var(--delay);
+          font-size: 0.875rem;
+        }
+        
+        @keyframes orbit-particle {
+          0%, 100% {
+            transform: translate(0, -32px) scale(0.8);
+            opacity: 0.4;
+          }
+          25% {
+            transform: translate(32px, 0) scale(1);
+            opacity: 1;
+          }
+          50% {
+            transform: translate(0, 32px) scale(0.8);
+            opacity: 0.4;
+          }
+          75% {
+            transform: translate(-32px, 0) scale(1);
+            opacity: 1;
+          }
+        }
+        
+        .card-reveal-pulse {
+          animation: reveal-pulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes reveal-pulse {
+          0%, 100% {
+            transform: scale(1);
+            opacity: 1;
+          }
+          50% {
+            transform: scale(1.2);
+            opacity: 0.7;
+          }
+        }
+
+        @keyframes gentle-pulse {
+          0%, 100% { transform: scale(1); opacity: 1; }
+          50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        
+        @keyframes fade-pulse {
+          0%, 100% { opacity: 0.6; }
+          50% { opacity: 1; }
+        }
+        
+        @keyframes bounce-dot {
+          0%, 100% { transform: translateY(0); opacity: 0.4; }
+          50% { transform: translateY(-8px); opacity: 1; }
+        }
+      `}</style>
     </div>
   );
 }
 
 export function TarotScreen({ onNavigate }: TarotScreenProps) {
+  const [parentReadingId, setParentReadingId] = useState<number | null>(null);
+  const [isClarificationReading, setIsClarificationReading] = useState(false);
+  const [suggestedClarifyQuestions, setSuggestedClarifyQuestions] = useState<string[]>([]);
+  const [suggestedClarifySpreads, setSuggestedClarifySpreads] = useState<SuggestedSpreadResponse[]>([]);
+  const [clarificationRound, setClarificationRound] = useState(0);
+
   const { updateStep } = useJourneyProgress();
-  const [step, setStep] = useState<'input' | 'spread-select' | 'reading' | 'summary' | 'follow-up-choice' | 'custom-clarify'>('input');
+  const [step, setStep] = useState<
+    'input' |
+    'spread-select' |
+    'reading' |
+    'summary' |
+    'follow-up-choice' |
+    'custom-clarify' |
+    'clarify-spread-select' |
+    'clarify-question' |
+    'clarify-reading'
+  >('input');
+
   const [question, setQuestion] = useState('');
   const [selectedSpread, setSelectedSpread] = useState<Spread | null>(null);
   const [cards, setCards] = useState<TarotCard[]>([]);
@@ -300,6 +481,7 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState('');
+  const [expandedCardImage, setExpandedCardImage] = useState<string | null>(null);
 
   // Reading slider
   const readingSliderRef = useRef<HTMLDivElement>(null);
@@ -308,9 +490,6 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
   // Details slider
   const detailsSliderRef = useRef<HTMLDivElement>(null);
   const [currentDetailsCardIndex, setCurrentDetailsCardIndex] = useState(0);
-
-  const [expandedCards, setExpandedCards] = useState<Set<number>>(new Set());
-
   const [suggestedSpreads, setSuggestedSpreads] = useState<SuggestedSpreadResponse[]>([]);
   const [flippingCardId, setFlippingCardId] = useState<number | null>(null);
 
@@ -327,15 +506,6 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
       const cardWidth = readingSliderRef.current.offsetWidth;
       const newIndex = Math.round(scrollLeft / cardWidth);
       setCurrentReadingCardIndex(newIndex);
-    }
-  };
-
-  const handleDetailsScroll = () => {
-    if (detailsSliderRef.current) {
-      const scrollLeft = detailsSliderRef.current.scrollLeft;
-      const cardWidth = detailsSliderRef.current.offsetWidth;
-      const newIndex = Math.round(scrollLeft / cardWidth);
-      setCurrentDetailsCardIndex(newIndex);
     }
   };
 
@@ -389,7 +559,6 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
 
   // New handler: when user selects a spread
   const handleSpreadSelect = (spread: Spread | SuggestedSpreadResponse) => {
-    // chuẩn hoá thành Spread (loại UI internal)
     const spreadObj: Spread = {
       id: String(spread.id),
       name: spread.name,
@@ -398,7 +567,6 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
     };
 
     setSelectedSpread(spreadObj);
-    // truyền trực tiếp object để tránh race condition với setState
     requestAgentSpread(spreadObj);
   };
 
@@ -544,6 +712,14 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
 
       if (finRes.ok) {
         const finData: AgentFinalizeResponse = await finRes.json();
+
+        // Store parent reading ID for future clarifications
+        // Assuming finData has reading_id (you may need to add this to backend response)
+        if (!parentReadingId) {
+          // Extract from session or response
+          setParentReadingId(finData.reading_id as any); // Replace with actual reading_id from response
+        }
+
         const generated = generateSynthesis(cards, selectedSpread?.id || (cards.length === 1 ? 'single-card' : cards.length === 5 ? 'five-card' : 'three-card'));
         setSynthesis({
           overallMessage: generated.overallMessage,
@@ -578,17 +754,179 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
         cards: [...cards],
         timestamp: new Date()
       });
+
+      // Store parent reading ID for clarification workflow
+      if (sessionId && !parentReadingId) {
+        // Get reading_id from current session
+        // This will be set when we finalize the reading
+        setParentReadingId(sessionId as any); // Will be updated with actual reading_id
+      }
     }
     setStep('follow-up-choice');
   };
 
-  const handleFollowUpWithSuggestion = () => {
-    if (!selectedSpread) return;
-    const { spread: suggestedSpread } = getSuggestedFollowUp(selectedSpread.id);
-    setIsFollowUpReading(true);
-    setSelectedSpread(suggestedSpread);
-    // Request a new agent spread instead of mock cards
-    requestAgentSpread();
+
+  // Add after handleFollowUpWithSuggestion (around line 570)
+  const handleSuggestClarifyQuestions = async () => {
+    if (!parentReadingId || !question) return;
+
+    setLoading(true);
+    setLoadingMessage('Gợi ý các câu hỏi làm rõ...');
+
+    try {
+      const token = localStorage.getItem(AUTH_TOKEN_KEY);
+      const headers: HeadersInit = { 'Content-Type': 'application/json' };
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
+      const res = await fetch(`${API_BASE}/api/v1/tarot-ai/agent/suggest-clarify-questions`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          original_question: previousReading?.question || question,
+          original_reading_text: synthesis?.overallMessage || '',
+        }),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        setSuggestedClarifyQuestions(data.questions || []);
+        setStep('clarify-question');
+      } else {
+        console.error('Failed to fetch clarify questions');
+        setStep('clarify-question');
+      }
+    } catch (e) {
+      console.error('Error fetching clarify questions:', e);
+      setStep('clarify-question');
+    } finally {
+      setLoading(false);
+      setLoadingMessage('');
+    }
+  };
+
+  const handleSuggestClarifySpreads = async () => {
+    if (!parentReadingId) return;
+
+    setLoading(true);
+    setLoadingMessage('Gợi ý spread làm rõ...');
+
+    try {
+      const token = localStorage.getItem(AUTH_TOKEN_KEY);
+      const headers: HeadersInit = { 'Content-Type': 'application/json' };
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
+      const res = await fetch(`${API_BASE}/api/v1/tarot-ai/agent/suggest-clarify-spreads`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          original_question: previousReading?.question || question,
+          clarification_question: question,
+          current_synthesis: synthesis ? {
+            advice: synthesis.advice,
+            cautions: synthesis.cautions,
+            energyAlignment: synthesis.energyAlignment,
+          } : null,
+        }),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        setSuggestedClarifySpreads(data.spreads || []);
+        setStep('clarify-spread-select');
+      } else {
+        console.error('Failed to fetch clarify spreads');
+        // Fallback to default spreads
+        setSuggestedClarifySpreads(spreads);
+        setStep('clarify-spread-select');
+      }
+    } catch (e) {
+      console.error('Error fetching clarify spreads:', e);
+      setSuggestedClarifySpreads(spreads);
+      setStep('clarify-spread-select');
+    } finally {
+      setLoading(false);
+      setLoadingMessage('');
+    }
+  };
+
+  const handleCreateClarificationReading = async (clarifyQuestion: string, clarifySpread?: Spread) => {
+    if (!parentReadingId || !clarifyQuestion.trim()) return;
+
+    setLoading(true);
+    setLoadingMessage('Chuẩn bị reading làm rõ...');
+
+    try {
+      const token = localStorage.getItem(AUTH_TOKEN_KEY);
+      const headers: HeadersInit = { 'Content-Type': 'application/json' };
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
+      const spreadToUse = clarifySpread || selectedSpread;
+      if (!spreadToUse) {
+        throw new Error('No spread selected');
+      }
+
+      const payload: any = {
+        question: clarifyQuestion.trim(),
+        deck_id: DEFAULT_DECK_ID,
+        spread_id: String(spreadToUse.id),
+        spread_object: {
+          id: String(spreadToUse.id),
+          name: spreadToUse.name,
+          description: spreadToUse.description,
+          positions: spreadToUse.positions,
+        },
+      };
+
+      const res = await fetch(`${API_BASE}/api/v1/tarot-ai/agent/readings/${parentReadingId}/clarify`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) throw new Error(await res.text());
+      const data: AgentCardsResponse = await res.json();
+
+      setSessionId(data.session_id);
+      setIsClarificationReading(true);
+      setClarificationRound((prev) => prev + 1);
+      setQuestion(clarifyQuestion);
+
+      const uiCards: TarotCard[] = data.cards.map((c, index) => ({
+        id: index,
+        name: c.title || 'Lá bài',
+        position: c.position || `Vị trí ${index + 1}`,
+        reversed: c.face_down,
+        meaning: '',
+        healingMessage: 'Đón nhận thông điệp này một cách nhẹ nhàng.',
+        image: '🎴',
+        revealed: false,
+        sessionCardId: c.id,
+        deckCardId: c.deck_card_id,
+        imageUrl: c.image_url,
+      }));
+
+      setCards(uiCards);
+      setCurrentReadingCardIndex(0);
+      setSelectedSpread(spreadToUse);
+      setStep('clarify-reading');
+      setAllCardsRevealed(false);
+
+      if (readingSliderRef.current) {
+        readingSliderRef.current.scrollTo({ left: 0, behavior: 'instant' as ScrollBehavior });
+      }
+    } catch (e) {
+      console.error('Error creating clarification reading:', e);
+      alert('Không thể tạo reading làm rõ. Vui lòng thử lại.');
+    } finally {
+      setLoading(false);
+      setLoadingMessage('');
+    }
   };
 
   const handleCompleteNewReading = () => {
@@ -614,16 +952,6 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
       setSelectedSpread(null);
       setCards([]);
     }, 2500);
-  };
-
-  const handleReset = () => {
-    setPreviousReading(null);
-    setIsFollowUpReading(false);
-    setAllCardsRevealed(false);
-    setStep('input');
-    setQuestion('');
-    setSelectedSpread(null);
-    setCards([]);
   };
 
   // Enhanced Breathing exercise timer with progress tracking
@@ -678,6 +1006,50 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
     setBreathTimeRemaining(4);
     setBreathPhaseProgress(0);
   };
+
+  function CardImageModal({ imageUrl, cardName, reverse, onClose }: { imageUrl: string; cardName: string; reverse: boolean; onClose: () => void }) {
+    return (
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        onClick={onClose}
+        style={{
+          background: 'rgba(0, 0, 0, 0.7)',
+          backdropFilter: 'blur(8px)',
+        }}
+      >
+        <div
+          className="rounded-3xl overflow-hidden max-w-sm w-full"
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            boxShadow: '0 20px 60px rgba(0, 0, 0, 0.4)',
+          }}
+        >
+          <img
+            src={imageUrl}
+            alt={cardName}
+            className="w-full h-auto object-contain"
+            style={{
+              maxHeight: '80vh',
+              background: '#F9F5F1',
+              transform: reverse ? 'rotate(180deg)' : 'none',
+            }}
+          />
+          <button
+            onClick={onClose}
+            className="absolute top-4 right-4 w-10 h-10 rounded-full flex items-center justify-center interactive"
+            style={{
+              background: 'rgba(255, 255, 255, 0.9)',
+              color: '#4A4A4A',
+              fontSize: '1.5rem',
+              zIndex: 10,
+            }}
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative flex flex-col min-h-screen page-transition" style={{ background: '#E6DFEF' }}>
@@ -797,7 +1169,7 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                       <div className="flex-1">
                         <div
                           style={{
-                            fontSize: '0.75rem',
+                            fontSize: '0.875rem',
                             color: '#747474',
                             display: 'flex',
                             gap: '8px',
@@ -1000,6 +1372,7 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                     fontFamily: 'Plus Jakarta Sans, sans-serif',
                     fontSize: '1rem'
                   }}
+                  autoFocus
                   rows={3}
                 />
 
@@ -1017,8 +1390,8 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
 
               {/* Example Questions - Quick Suggestions */}
               <div className="space-y-2">
-                <p style={{ fontSize: '0.75rem', color: '#7A7A7A', fontWeight: 500 }}>
-                  💭 Gợi ý:
+                <p style={{ fontSize: '0.875rem', color: '#7A7A7A', fontWeight: 500 }}>
+                  💭 Gợi ý câu hỏi:
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {[
@@ -1035,7 +1408,7 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                         borderRadius: '16px',
                         background: 'rgba(230, 223, 239, 0.3)',
                         border: '1px solid rgba(168, 155, 185, 0.25)',
-                        fontSize: '0.75rem',
+                        fontSize: '0.875rem',
                         color: '#7A7A7A',
                         transition: 'all 0.3s ease',
                       }}
@@ -1432,8 +1805,9 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
 
                             {/* Card Image - Small in revealed state */}
                             {card.imageUrl && (
-                              <div
-                                className="rounded-2xl overflow-hidden mx-auto"
+                              <button
+                                onClick={() => setExpandedCardImage(card.imageUrl!)}
+                                className="rounded-2xl overflow-hidden mx-auto interactive hover:scale-110 transition-transform"
                                 style={{
                                   width: '100px',
                                   height: '150px',
@@ -1441,6 +1815,8 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
+                                  border: '2px solid rgba(201, 229, 233, 0.3)',
+                                  cursor: 'pointer',
                                 }}
                               >
                                 <img
@@ -1453,7 +1829,7 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                                     transition: 'transform 200ms ease'
                                   }}
                                 />
-                              </div>
+                              </button>
                             )}
 
                             {/* Card Title */}
@@ -1548,6 +1924,346 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                     style={{
                       background: isSummarizing ? '#E9DFD2' : 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
                       color: '#4A4A4A',
+                      fontSize: 'r0.875rem',
+                      fontWeight: 500,
+                      opacity: isSummarizing ? 0.7 : 1
+                    }}
+                  >
+                    <div className="flex items-center justify-center gap-2">
+                      {isSummarizing ? (
+                        <>
+                          <div className="w-4 h-4 rounded-full border-2 border-transparent border-t-current animate-spin" />
+                          <span>Đang tổng hợp...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>✨</span>
+                          <span>Tổng kết & Lời khuyên</span>
+                        </>
+                      )}
+                    </div>
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Step: Clarify Reading Display (same as normal reading) */}
+          {step === 'clarify-reading' && (
+            <div className="space-y-6">
+              <div className="text-center space-y-2">
+                <p className="affirmation">
+                  Chạm vào từng lá bài để mở
+                </p>
+                <p className="text-sm text-gray-600">
+                  Lá bài {currentReadingCardIndex + 1} / {cards.length}
+                </p>
+              </div>
+
+              <div className="relative">
+                <div
+                  ref={readingSliderRef}
+                  onScroll={handleReadingScroll}
+                  className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide"
+                  style={{
+                    scrollBehavior: 'smooth',
+                    WebkitOverflowScrolling: 'touch',
+                    scrollbarWidth: 'none',
+                    msOverflowStyle: 'none',
+                  }}
+                >
+                  {cards.map((card) => (
+                    <div
+                      key={card.id}
+                      className="flex-shrink-0 w-full snap-center px-2 flex items-center justify-center"
+                      style={{
+                        minHeight: card.revealed ? '620px' : '380px',
+                      }}
+                    >
+                      <div
+                        className="rounded-3xl p-6 soft-shadow w-full transition-all duration-500"
+                        style={{
+                          background: 'rgba(255, 255, 255, 0.85)',
+                          backdropFilter: 'blur(12px)',
+                          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.08)',
+                        }}
+                      >
+                        {/* Compact closed state */}
+                        {!card.revealed && (
+                          <div className="space-y-4">
+                            {/* Position badge at top */}
+                            <div className="flex justify-center">
+                              <span
+                                className="inline-block rounded-full px-5 py-2.5"
+                                style={{
+                                  background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
+                                  fontSize: '0.7rem',
+                                  color: '#4A4A4A',
+                                  fontWeight: 600,
+                                  textTransform: 'uppercase',
+                                  letterSpacing: '0.08em',
+                                  boxShadow: '0 2px 8px rgba(201, 229, 233, 0.3)'
+                                }}
+                              >
+                                ✨ {card.position}
+                              </span>
+                            </div>
+
+                            {/* Card flip button */}
+                            <button
+                              onClick={() => !card.revealed && handleCardFlip(card.id)}
+                              disabled={card.revealed || flippingCardId === card.id}
+                              className="relative w-full interactive"
+                              style={{
+                                perspective: '1000px',
+                                height: '200px',
+                              }}
+                            >
+                              {/* Card Flip Loading Overlay */}
+                              {flippingCardId === card.id && (
+                                <div
+                                  className="absolute inset-0 z-10 flex items-center justify-center rounded-3xl"
+                                  style={{
+                                    background: 'rgba(230, 223, 239, 0.95)',
+                                    backdropFilter: 'blur(8px)',
+                                  }}
+                                >
+                                  <div className="flex flex-col items-center gap-3">
+                                    <div className="relative w-16 h-16">
+                                      <div className="card-reveal-orbit">
+                                        <div className="card-reveal-particle" style={{ '--delay': '0s' } as React.CSSProperties}>✨</div>
+                                        <div className="card-reveal-particle" style={{ '--delay': '-0.4s' } as React.CSSProperties}>🌙</div>
+                                        <div className="card-reveal-particle" style={{ '--delay': '-0.8s' } as React.CSSProperties}>⭐</div>
+                                        <div className="card-reveal-particle" style={{ '--delay': '-1.2s' } as React.CSSProperties}>💫</div>
+                                      </div>
+                                      <div className="absolute inset-0 flex items-center justify-center">
+                                        <div className="text-2xl card-reveal-pulse">🔮</div>
+                                      </div>
+                                    </div>
+                                    <p style={{
+                                      fontSize: '0.75rem',
+                                      color: '#7A7A7A',
+                                      fontStyle: 'italic',
+                                      textAlign: 'center'
+                                    }}>
+                                      Khai mở trí tuệ...
+                                    </p>
+                                  </div>
+                                </div>
+                              )}
+
+                              <div
+                                className={`card-flip-inner ${card.revealed ? 'flipped' : ''}`}
+                                style={{
+                                  position: 'relative',
+                                  width: '100%',
+                                  height: '100%',
+                                  transformStyle: 'preserve-3d',
+                                  transition: 'transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                                }}
+                              >
+                                {/* Card Back */}
+                                <div
+                                  className="card-face card-back rounded-3xl soft-shadow flex items-center justify-center card-hover"
+                                  style={{
+                                    position: 'absolute',
+                                    width: '100%',
+                                    height: '100%',
+                                    backfaceVisibility: 'hidden',
+                                    background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
+                                    boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)',
+                                    overflow: 'hidden',
+                                  }}
+                                >
+                                  <div className="text-6xl gentle-pulse emoji-tap">🎴</div>
+                                </div>
+
+                                {/* Card Front */}
+                                <div
+                                  className="card-face card-front rounded-3xl soft-shadow flex items-center justify-center"
+                                  style={{
+                                    position: 'absolute',
+                                    width: '100%',
+                                    height: '100%',
+                                    backfaceVisibility: 'hidden',
+                                    transform: 'rotateY(180deg)',
+                                    background: 'linear-gradient(135deg, #FEFDFB 0%, #F9F5F1 100%)',
+                                    boxShadow: '0 0 24px rgba(201, 229, 233, 0.5)',
+                                    overflow: 'hidden',
+                                    padding: '8px',
+                                  }}
+                                >
+                                  {card.imageUrl ? (
+                                    <img
+                                      src={card.imageUrl}
+                                      alt={card.name}
+                                      className="w-full h-full object-cover rounded-2xl"
+                                      loading="lazy"
+                                    />
+                                  ) : (
+                                    <div className="text-4xl">🎴</div>
+                                  )}
+                                </div>
+                              </div>
+                            </button>
+
+                            {/* CTA Text */}
+                            <div className="text-center">
+                              <p style={{
+                                fontSize: '0.875rem',
+                                color: '#7A7A7A',
+                                fontStyle: 'italic'
+                              }}>
+                                Chạm để mở lá bài
+                              </p>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Expanded revealed state */}
+                        {card.revealed && (
+                          <div className="space-y-5 fade-in">
+                            {/* Position badge */}
+                            <div className="flex justify-center">
+                              <span
+                                className="inline-block rounded-full px-5 py-2.5"
+                                style={{
+                                  background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
+                                  fontSize: '0.7rem',
+                                  color: '#4A4A4A',
+                                  fontWeight: 600,
+                                  textTransform: 'uppercase',
+                                  letterSpacing: '0.08em',
+                                  boxShadow: '0 2px 8px rgba(201, 229, 233, 0.3)'
+                                }}
+                              >
+                                ✨ {card.position}
+                                {card.reversed && ' (Lá bài ngược)'}
+                              </span>
+                            </div>
+
+                            {/* Card Image - Small in revealed state */}
+                            {card.imageUrl && (
+                              <button
+                                onClick={() => setExpandedCardImage(card.imageUrl!)}
+                                className="rounded-2xl overflow-hidden mx-auto interactive hover:scale-110 transition-transform"
+                                style={{
+                                  width: '100px',
+                                  height: '150px',
+                                  background: '#F0F0F0',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  border: '2px solid rgba(201, 229, 233, 0.3)',
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                <img
+                                  src={card.imageUrl}
+                                  alt={card.name}
+                                  className="w-full h-full object-contain"
+                                  style={{
+                                    transform: card.reversed ? 'rotate(180deg)' : 'none',
+                                    transformOrigin: 'center',
+                                    transition: 'transform 200ms ease'
+                                  }}
+                                />
+                              </button>
+                            )}
+
+                            {/* Card Title */}
+                            <div className="text-center">
+                              <h3 style={{
+                                fontSize: '1.375rem',
+                                fontWeight: 700,
+                                color: '#4A4A4A',
+                                fontFamily: 'Lora, serif',
+                              }}>
+                                {card.name}
+                              </h3>
+                            </div>
+
+                            {/* Card Meaning - Full width */}
+                            <div
+                              className="rounded-2xl p-4"
+                              style={{
+                                background: 'rgba(230, 223, 239, 0.15)',
+                                border: '1px solid rgba(230, 223, 239, 0.3)',
+                              }}
+                            >
+                              <div
+                                style={{
+                                  fontSize: '0.9rem',
+                                  color: '#4A4A4A',
+                                  lineHeight: '1.8',
+                                }}
+                              >
+                                <MarkdownContent content={card.meaning} />
+                              </div>
+                            </div>
+
+                            {/* Healing Message */}
+                            <div
+                              className="rounded-2xl p-4 text-center"
+                              style={{
+                                background: 'linear-gradient(135deg, #FBE7D5 0%, #FEFDFB 100%)',
+                                borderLeft: '4px solid #E9DFD2',
+                              }}
+                            >
+                              <p
+                                style={{
+                                  fontSize: '0.875rem',
+                                  color: '#4A4A4A',
+                                  lineHeight: '1.7',
+                                  fontStyle: 'italic',
+                                }}
+                              >
+                                💝 {card.healingMessage}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+
+                </div>
+
+                {/* Pagination Dots */}
+                <div className="flex justify-center gap-2 mt-8">
+                  {cards.map((_, index) => (
+                    <button
+                      key={index}
+                      onClick={() => {
+                        if (readingSliderRef.current) {
+                          readingSliderRef.current.scrollTo({
+                            left: index * readingSliderRef.current.offsetWidth,
+                            behavior: 'smooth',
+                          });
+                        }
+                      }}
+                      className="transition-all duration-300"
+                      style={{
+                        width: currentReadingCardIndex === index ? '28px' : '8px',
+                        height: '8px',
+                        borderRadius: '4px',
+                        background: currentReadingCardIndex === index ? '#C9E5E9' : 'rgba(168, 155, 185, 0.3)',
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {/* After all cards revealed, show clarification summary button */}
+              {allCardsRevealed && (
+                <div className="flex justify-center pt-4">
+                  <Button
+                    onClick={handleRequestSummary}
+                    disabled={isSummarizing}
+                    className="w-full max-w-xs h-14 rounded-2xl soft-shadow interactive relative overflow-hidden"
+                    style={{
+                      background: isSummarizing ? '#E9DFD2' : 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
+                      color: '#4A4A4A',
                       fontSize: '1rem',
                       fontWeight: 600,
                       opacity: isSummarizing ? 0.7 : 1
@@ -1562,7 +2278,7 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                       ) : (
                         <>
                           <span>✨</span>
-                          <span>Tổng kết & Lời khuyên</span>
+                          <span>Xem Kết quả Làm rõ</span>
                         </>
                       )}
                     </div>
@@ -1783,8 +2499,9 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
 
                           {/* Card Image */}
                           {card.imageUrl && (
-                            <div
-                              className="rounded-2xl overflow-hidden mx-auto"
+                            <button
+                              onClick={() => setExpandedCardImage(card.imageUrl!)}
+                              className="rounded-2xl overflow-hidden mx-auto interactive hover:scale-110 transition-transform"
                               style={{
                                 width: '100px',
                                 height: '150px',
@@ -1792,6 +2509,8 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
+                                border: '2px solid rgba(201, 229, 233, 0.3)',
+                                cursor: 'pointer',
                               }}
                             >
                               <img
@@ -1804,7 +2523,7 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                                   transition: 'transform 200ms ease'
                                 }}
                               />
-                            </div>
+                            </button>
                           )}
 
                           {/* Card Title */}
@@ -1886,69 +2605,46 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                   maxWidth: '320px',
                   margin: '0 auto'
                 }}>
-                  Trong Tarot, journey không kết thúc ở một reading. Hãy chọn bước tiếp theo của bạn.
+                  Trong Tarot, hành trình không kết thúc ở một lần đọc. Hãy chọn bước tiếp theo của bạn.
                 </p>
               </div>
 
               {/* Option 1: Clarify with suggested spread */}
               {(() => {
-                const { spread: suggestedSpread, reason } = getSuggestedFollowUp(selectedSpread.id);
                 return (
                   <button
-                    onClick={handleFollowUpWithSuggestion}
+                    onClick={() => {
+                      handleSuggestClarifySpreads();
+                    }}
                     className="w-full text-left rounded-3xl p-6 soft-shadow card-hover interactive"
                     style={{
                       background: 'linear-gradient(135deg, #E6DFEF 0%, #F0EBF5 100%)',
-                      boxShadow: '0 4px 20px rgba(0, 0, 0,  0.08)',
+                      boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',
                       border: '2px solid rgba(230, 223, 239, 0.5)'
                     }}
                   >
-                    <div className="space-y-4">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex-1 space-y-2">
-                          <div className="flex items-center gap-2">
-                            <Sparkles className="w-5 h-5" style={{ color: '#C9E5E9' }} />
-                            <span style={{
-                              fontSize: '0.75rem',
-                              color: '#7A7A7A',
-                              textTransform: 'uppercase',
-                              letterSpacing: '0.05em',
-                              fontWeight: 500
-                            }}>
-                              Gợi ý clarify
-                            </span>
-                          </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex-1 space-y-2">
+                        <div className="flex items-center gap-2">
+                          <Sparkles className="w-5 h-5" style={{ color: '#C9E5E9' }} />
                           <h4 style={{
                             color: '#4A4A4A',
                             fontFamily: 'Plus Jakarta Sans, sans-serif',
                             fontWeight: 600,
                             fontSize: '1rem'
                           }}>
-                            {suggestedSpread.name}
+                            Gợi ý trải bài làm rõ
                           </h4>
-                          <p style={{
-                            fontSize: '0.875rem',
-                            color: '#7A7A7A',
-                            lineHeight: '1.6'
-                          }}>
-                            {reason}
-                          </p>
                         </div>
-                        <ArrowRight className="w-5 h-5 flex-shrink-0" style={{ color: '#C9E5E9' }} />
+                        <p style={{
+                          fontSize: '0.875rem',
+                          color: '#7A7A7A',
+                          lineHeight: '1.6'
+                        }}>
+                          Hệ thống gợi ý trải bài phù hợp để làm rõ hơn
+                        </p>
                       </div>
-
-                      <div className="flex gap-2 pt-2">
-                        {suggestedSpread.positions.map((_, index) => (
-                          <div
-                            key={index}
-                            className="w-8 h-12 rounded"
-                            style={{
-                              background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
-                              opacity: 0.7
-                            }}
-                          />
-                        ))}
-                      </div>
+                      <ArrowRight className="w-5 h-5 flex-shrink-0" style={{ color: '#747474' }} />
                     </div>
                   </button>
                 );
@@ -1957,7 +2653,8 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
               {/* Option 2: Ask custom clarifying question */}
               <button
                 onClick={() => {
-                  setStep('custom-clarify');
+                  // handleSuggestClarifyQuestions();
+                  setStep('clarify-question');
                 }}
                 className="w-full text-left rounded-3xl p-6 soft-shadow card-hover interactive"
                 style={{
@@ -1975,7 +2672,7 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                         fontWeight: 500,
                         fontSize: '1rem'
                       }}>
-                        Tự đặt câu hỏi clarify
+                        Tự đặt câu hỏi làm rõ
                       </h4>
                     </div>
                     <p style={{
@@ -1983,10 +2680,10 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                       color: '#7A7A7A',
                       lineHeight: '1.6'
                     }}>
-                      Có điều gì bạn muốn làm rõ hơn từ reading này?
+                      Có điều gì bạn muốn làm rõ hơn từ lần đọc này?
                     </p>
                   </div>
-                  <ArrowRight className="w-5 h-5 flex-shrink-0" style={{ color: '#E9DFD2' }} />
+                  <ArrowRight className="w-5 h-5 flex-shrink-0" style={{ color: '#747474' }} />
                 </div>
               </button>
 
@@ -2020,32 +2717,161 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                       Chủ đề khác, năng lượng mới, câu hỏi khác
                     </p>
                   </div>
-                  <ArrowRight className="w-5 h-5 flex-shrink-0" style={{ color: '#4A4A4A' }} />
+                  <ArrowRight className="w-5 h-5 flex-shrink-0" style={{ color: '#747474' }} />
                 </div>
               </button>
-
-              {/* Option 4: Journal reflection and end */}
-              <div className="pt-2">
-                <Button
-                  onClick={() => setShowReflectionModal(true)}
-                  className="w-full h-14 rounded-xl"
-                  style={{
-                    background: 'transparent',
-                    color: '#7A7A7A',
-                    border: '1px solid rgba(74, 74, 74, 0.2)'
-                  }}
-                >
-                  <div className="flex items-center justify-center gap-2">
-                    <span>✍️</span>
-                    <span>Viết cảm nhận & kết thúc</span>
-                  </div>
-                </Button>
-              </div>
             </div>
           )}
 
-          {/* Custom Clarify Question Step */}
-          {step === 'custom-clarify' && previousReading && (
+          {/* Step: Clarify Spread Selection */}
+          {step === 'clarify-spread-select' && previousReading && (
+            <div className="space-y-6">
+              {/* Header */}
+              <div className="text-center space-y-3">
+                <div className="text-5xl breathe">🌟</div>
+                <h3 style={{
+                  fontFamily: 'Lora, serif',
+                  color: '#4A4A4A',
+                  fontSize: '1.5rem'
+                }}>
+                  Chọn cách trải bài làm rõ
+                </h3>
+                <p style={{
+                  fontSize: '0.875rem',
+                  color: '#7A7A7A',
+                  lineHeight: '1.7',
+                  maxWidth: '320px',
+                  margin: '0 auto'
+                }}>
+                  Hệ thống gợi ý spread phù hợp để làm rõ "{question}"
+                </p>
+              </div>
+
+              {/* Previous Reading Context */}
+              <div
+                className="rounded-3xl p-5 soft-shadow"
+                style={{
+                  background: 'rgba(230, 223, 239, 0.3)',
+                  border: '1px solid rgba(230, 223, 239, 0.3)',
+                }}
+              >
+                <div className="flex flex-col items-center space-y-2 text-center">
+                  <p style={{
+                    fontSize: '0.95rem',
+                    color: '#747474',
+                    letterSpacing: '0.05em'
+                  }}>
+                    🔮 Câu hỏi gốc
+                  </p>
+                  <p style={{
+                    fontSize: '0.875rem',
+                    color: '#4A4A4A',
+                    fontStyle: 'italic'
+                  }}>
+                    "{previousReading.question}"
+                  </p>
+                </div>
+              </div>
+
+              {/* Suggested Spreads */}
+              <div className="space-y-3">
+                {suggestedClarifySpreads.length > 0 ? (
+                  suggestedClarifySpreads.map((spread) => (
+                    <button
+                      key={spread.id}
+                      onClick={() => {
+                        const selectedSpreadObj: Spread = {
+                          id: String(spread.id),
+                          name: spread.name,
+                          description: spread.description,
+                          positions: spread.positions,
+                        };
+                        handleCreateClarificationReading(question, selectedSpreadObj);
+                      }}
+                      className="w-full text-left rounded-3xl p-6 soft-shadow card-hover interactive transition-all"
+                      style={{
+                        background: 'linear-gradient(135deg, #E6DFEF 0%, #F0EBF5 100%)',
+                        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
+                        border: '2px solid rgba(230, 223, 239, 0.5)',
+                      }}
+                    >
+                      <div className="space-y-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex-1 space-y-2">
+                            <h4 style={{
+                              color: '#4A4A4A',
+                              fontFamily: 'Lora, serif',
+                              fontSize: '1.125rem',
+                              fontWeight: 600
+                            }}>
+                              {spread.name}
+                            </h4>
+                            <p style={{
+                              fontSize: '0.875rem',
+                              color: '#7A7A7A',
+                              lineHeight: '1.6'
+                            }}>
+                              {spread.description}
+                            </p>
+                            {spread.reason && (
+                              <div
+                                className="rounded-lg p-2 mt-2"
+                                style={{
+                                  background: 'rgba(201, 229, 233, 0.2)',
+                                  borderLeft: '3px solid #C9E5E9'
+                                }}
+                              >
+                                <p style={{
+                                  fontSize: '0.75rem',
+                                  color: '#7A7A7A',
+                                  fontStyle: 'italic'
+                                }}>
+                                  💡 {spread.reason}
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                          <ArrowRight className="w-5 h-5 flex-shrink-0" style={{ color: '#C9E5E9' }} />
+                        </div>
+
+                        <div className="flex gap-2 pt-2">
+                          {spread.positions.map((_, index) => (
+                            <div
+                              key={index}
+                              className="rounded"
+                              style={{
+                                width: '32px',
+                                height: '48px',
+                                background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
+                                opacity: 0.6
+                              }}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    </button>
+                  ))
+                ) : null}
+              </div>
+
+              {/* Back Button */}
+              <Button
+                onClick={() => setStep('follow-up-choice')}
+                className="w-full h-12 rounded-xl"
+                style={{
+                  background: 'transparent',
+                  color: '#7A7A7A',
+                  border: '1px solid rgba(74, 74, 74, 0.2)'
+                }}
+              >
+                Quay lại
+              </Button>
+            </div>
+          )}
+
+
+          {/* Step: Clarify Question Selection */}
+          {step === 'clarify-question' && previousReading && (
             <div className="space-y-6">
               {/* Header */}
               <div className="text-center space-y-3">
@@ -2055,131 +2881,105 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                   color: '#4A4A4A',
                   fontSize: '1.5rem'
                 }}>
-                  Điều gì bạn muốn làm rõ?
+                  Hãy đặt câu hỏi làm rõ
                 </h3>
-                <p style={{
-                  fontSize: '0.875rem',
-                  color: '#7A7A7A',
-                  lineHeight: '1.7',
-                  maxWidth: '320px',
-                  margin: '0 auto'
-                }}>
-                  Từ reading vừa rồi, có điều gì bạn cảm thấy chưa rõ ràng? Hãy đặt câu hỏi cụ thể.
-                </p>
               </div>
 
-              {/* Show previous reading context */}
+              {/* Previous Reading Context */}
               <div
                 className="rounded-3xl p-5 soft-shadow"
                 style={{
                   background: 'rgba(230, 223, 239, 0.3)',
-                  border: '1px solid rgba(230, 223, 239, 0.5)'
+                  border: '1px solid rgba(230, 223, 239, 0.3)',
                 }}
               >
-                <div className="space-y-3">
-                  <div className="flex items-start gap-2">
-                    <div className="text-lg">🔮</div>
-                    <div className="flex-1">
-                      <p style={{
-                        fontSize: '0.75rem',
-                        color: '#7A7A7A',
-                        marginBottom: '4px',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.05em'
-                      }}>
-                        Câu hỏi trước đó
-                      </p>
-                      <p style={{
-                        fontSize: '0.875rem',
-                        color: '#4A4A4A',
-                        fontStyle: 'italic'
-                      }}>
-                        "{previousReading.question}"
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 pt-2">
-                    <div style={{
-                      fontSize: '0.75rem',
-                      color: '#7A7A7A'
-                    }}>
-                      Spread: {previousReading.spread.name}
-                    </div>
-                  </div>
+                <div className="flex flex-col items-center space-y-2 text-center">
+                  <p style={{
+                    fontSize: '0.95rem',
+                    color: '#747474',
+                    letterSpacing: '0.05em'
+                  }}>
+                    🔮 Câu hỏi gốc
+                  </p>
+                  <p style={{
+                    fontSize: '0.875rem',
+                    color: '#4A4A4A',
+                    fontStyle: 'italic'
+                  }}>
+                    "{previousReading.question}"
+                  </p>
                 </div>
               </div>
 
-              {/* Clarifying question input */}
-              <div className="space-y-3">
-                <label style={{
-                  fontSize: '0.875rem',
-                  color: '#4A4A4A',
-                  fontWeight: 500
-                }}>
-                  Câu hỏi clarify của bạn
-                </label>
-                <div
-                  className="rounded-2xl p-4"
-                  style={{ background: '#F9F5F1' }}
-                >
-                  <Input
-                    value={question}
-                    onChange={(e) => setQuestion(e.target.value)}
-                    placeholder="Ví dụ: Làm thế nào để tôi vượt qua cản trở này? Điều gì sẽ giúp tôi rõ ràng hơn?"
-                    onKeyPress={(e) => {
-                      if (e.key === 'Enter' && question.trim()) {
-                        setStep('reading');
-                        setIsFollowUpReading(true);
-                      }
-                    }}
-                    style={{
-                      border: 'none',
-                      background: 'transparent',
-                      fontSize: '1rem',
-                      color: '#4A4A4A',
-                      padding: 0
-                    }}
-                  />
+              <div
+                className="rounded-3xl p-6 relative overflow-hidden"
+                style={{
+                  background: '#FFFFFF',
+                  boxShadow: '0 12px 48px rgba(74, 74, 74, 0.12)',
+                  border: '1px solid rgba(201, 229, 233, 0.3)',
+                }}
+              >
+                <Textarea
+                  value={question}
+                  onChange={(e) => {
+                    if (e.target.value.length <= 1000) {
+                      setQuestion(e.target.value);
+                    }
+                  }}
+                  placeholder="Ví dụ: Tôi nên làm gì tiếp theo với công việc hiện tại?"
+                  className="border-0 focus-visible:ring-0 px-0 resize-none relative z-10"
+                  style={{
+                    background: 'transparent',
+                    color: '#4A4A4A',
+                    lineHeight: '1.6',
+                    height: '200px',
+                    overflowY: 'auto',
+                    fontFamily: 'Plus Jakarta Sans, sans-serif',
+                    fontSize: '1rem'
+                  }}
+                  autoFocus
+                  rows={3}
+                />
+
+                <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100 relative z-10">
+                  <p style={{ fontSize: '0.75rem', color: '#A89BB9' }}>
+                    {question.length > 0 ? `${question.length}/1000 ký tự` : 'Viết câu hỏi của bạn'}
+                  </p>
+                  {question.length > 20 && (
+                    <p style={{ fontSize: '0.75rem', color: '#C9E5E9', fontWeight: 600 }}>
+                      ✓ Tốt
+                    </p>
+                  )}
                 </div>
               </div>
 
-              {/* Suggested clarifying questions */}
-              <div className="space-y-3">
-                <p style={{
-                  fontSize: '0.75rem',
-                  color: '#7A7A7A',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em'
-                }}>
-                  Hoặc chọn gợi ý
+              {/* Suggested Questions */}
+              {/* <div className="space-y-2">
+                <p style={{ fontSize: '0.75rem', color: '#7A7A7A', fontWeight: 500 }}>
+                  💭 Gợi ý câu hỏi:
                 </p>
 
-                {[
-                  'Điều gì đang ngăn cản tôi thấy rõ tình huống này?',
-                  'Tôi cần làm gì để align với năng lượng hiện tại?',
-                  'Bước tiếp theo cụ thể nhất tôi nên làm là gì?',
-                  'Điều gì tôi đang bỏ lỡ trong reading này?'
-                ].map((suggestedQ, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setQuestion(suggestedQ)}
-                    className="w-full text-left rounded-2xl p-4 soft-shadow card-hover interactive"
-                    style={{
-                      background: '#FFFFFF',
-                      border: question === suggestedQ ? '2px solid #E6DFEF' : '1px solid rgba(74, 74, 74, 0.08)'
-                    }}
-                  >
-                    <p style={{
-                      fontSize: '0.875rem',
-                      color: '#4A4A4A',
-                      lineHeight: '1.6'
-                    }}>
+                <div className="flex flex-wrap gap-2">
+                  {suggestedClarifyQuestions.map((suggestedQ, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => setQuestion(suggestedQ)}
+                      className="interactive transition-all duration-300 hover:scale-[1.05]"
+                      style={{
+                        padding: '6px 14px',
+                        borderRadius: '16px',
+                        background: 'rgba(230, 223, 239, 0.3)',
+                        border: '1px solid rgba(168, 155, 185, 0.25)',
+                        fontSize: '0.75rem',
+                        color: '#7A7A7A',
+                        transition: 'all 0.3s ease',
+                      }}
+                    >
                       {suggestedQ}
-                    </p>
-                  </button>
-                ))}
-              </div>
+                    </button>
+                  ))}
+                </div>
+              </div> */}
 
               {/* Actions */}
               <div className="flex gap-3 pt-2">
@@ -2197,19 +2997,25 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                 <Button
                   onClick={() => {
                     if (question.trim()) {
-                      setStep('reading');
-                      setIsFollowUpReading(true);
+                      handleCreateClarificationReading(question);
                     }
                   }}
                   disabled={!question.trim()}
-                  className="flex-1 h-12 rounded-xl"
+                  className="flex-1 h-12 rounded-xl transition-all duration-500"
                   style={{
-                    background: question.trim() ? 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)' : '#E9DFD2',
-                    color: '#4A4A4A',
-                    opacity: question.trim() ? 1 : 0.5
+                    background: question.trim()
+                      ? 'linear-gradient(135deg, #C9E5E9 0%, #E6DFEF 100%)'
+                      : '#E0E0E0',
+                    color: question.trim() ? '#747474' : '#9E9E9E',
+                    boxShadow: question.trim()
+                      ? '0 8px 32px rgba(201, 229, 233, 0.6)'
+                      : 'none',
+                    transform: question.trim() ? 'translateY(-2px)' : 'none',
+                    fontWeight: 500,
+                    fontSize: '0.875rem',
                   }}
                 >
-                  Chọn spread
+                  {question.trim() ? 'Bắt đầu trải bài ✨' : 'Nhập câu hỏi để tiếp tục'}
                 </Button>
               </div>
             </div>
@@ -2277,6 +3083,15 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
           </div>
         </DialogContent>
       </Dialog>
+
+      {expandedCardImage && (
+        <CardImageModal
+          imageUrl={expandedCardImage}
+          cardName={cards[currentReadingCardIndex]?.name || 'Lá bài'}
+          reverse={cards[currentReadingCardIndex]?.reversed || false}
+          onClose={() => setExpandedCardImage(null)}
+        />
+      )}
 
       {/* Bottom Navigation */}
       <BottomNav

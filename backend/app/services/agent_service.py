@@ -56,7 +56,7 @@ class AgentService:
     )
 
     CARD_MESSAGE_TEMPLATE = (
-        "Bạn là một Oracle Tarot, dùng bộ Rider-Waite. "
+        "Bạn là Tarot Oracle chuyên dùng bộ Rider-Waite (78 lá: 22 Major, 56 Minor). "
         "Phân tích lá bài sau cho vị trí **{position}** trong spread **{spread_name}** liên quan đến câu hỏi: **{question}**.\n\n"
         "**Lá bài:** {card_title}\n"
         "**Hướng:** {orientation}\n\n"
@@ -64,6 +64,47 @@ class AgentService:
         "Tính đến hướng lá bài. "
         "Sử dụng ý nghĩa chuẩn Rider-Waite, kết hợp trực giác đọc và bối cảnh câu hỏi. "
         "Trả về **chỉ** phần nội dung (không JSON)."
+    )
+
+    SUGGEST_CLARIFY_QUESTIONS_TEMPLATE = (
+        "Bạn là Tarot Oracle chuyên dùng bộ Rider-Waite (78 lá: 22 Major, 56 Minor). Dựa trên câu hỏi gốc và reading của người dùng, "
+        "hãy gợi ý **4 câu hỏi làm rõ** để khám phá sâu hơn.\n"
+        "Câu hỏi gốc: '{original_question}'\n"
+        "Thông điệp từ reading: '{reading_text}'\n\n"
+        "Trả về JSON:\n"
+        '{{"questions":["<câu 1>","<câu 2>","<câu 3>","<câu 4>"]}}\n'
+        "Mỗi câu hỏi phải:\n"
+        "- Cụ thể hơn câu gốc\n"
+        "- Khám phá chi tiết hoặc hướng hành động\n"
+        "- Không trùng lặp\n"
+        "- Dài 10-20 từ\n"
+        "Chỉ trả JSON, không thêm text."
+    )
+
+    SUGGEST_CLARIFY_SPREAD_TEMPLATE = (
+        "Bạn là Tarot Oracle. Chọn **1-2 spread** phù hợp nhất để gợi ý nên làm gì theo theo. Thông tin bao gồm:\n"
+        "Câu gốc: '{original_question}'\n"
+        "Câu làm rõ: '{clarification_question}'\n"
+        "Nội dung tổng hợp từ readings: '{synthesis_summary}'\n\n"
+        "Trả về JSON:\n"
+        '{{"spreads":[{{"id":"<id hoặc empty để tạo custom>","name":"<tên ngắn>","description":"<1 dòng>","positions":["<tiêu đề vị trí 1>", "..."]}} ],'
+        '"reason":"<tại sao spread này phù hợp>"}}\n'
+        "Ưu tiên spreads 2-3 lá để focus, tiếng Việt, ngắn gọn. Chỉ trả JSON, không thêm text."
+    )
+
+    CLARIFICATION_SYNTHESIS_TEMPLATE = (
+        "Bạn là Tarot Oracle. Tạo synthesis ngắn gọn cho reading làm rõ:\n"
+        "Câu gốc: '{original_question}'\n"
+        "Câu làm rõ: '{clarification_question}'\n"
+        "Thông điệp từ reading gốc: '{parent_synthesis}'\n"
+        "Thông điệp từ reading làm rõ: '{clarification_synthesis}'\n\n"
+        "Trả về JSON:\n"
+        "{{"
+        '"mini_message":"<1 câu key insight>",'
+        '"key_actions":["<hành động 1>","<hành động 2>","<hành động 3>"],'
+        '"next_steps":"<bước tiếp theo cụ thể>"'
+        "}}\n"
+        "Focus vào bước tiếp theo thực tế. Chỉ trả JSON, không thêm text."
     )
 
     def __init__(self) -> None:
@@ -603,11 +644,228 @@ class AgentService:
             except Exception as e:
                 logger.error(f"Error persisting recommendations: {e}", exc_info=True)
                 await db.rollback()
+                reading_id = None
 
-            return recommendations, cautions, energy_alignment
+            return recommendations, cautions, energy_alignment, reading_id
         except Exception as e:
             traceback.print_exc()
             logger.error(f"Error in recommendations: {e}", exc_info=True)
+            raise
+
+    async def suggest_clarify_questions(
+        self,
+        original_question: str,
+        original_reading_text: str,
+        max_questions: int = 4,
+    ) -> List[str]:
+        """
+        Suggest clarifying questions based on original question and reading.
+        Returns 4 focused questions.
+        """
+        try:
+            user_prompt = self.SUGGEST_CLARIFY_QUESTIONS_TEMPLATE.format(
+                original_question=original_question,
+                reading_text=original_reading_text[:500],  # Limit to 500 chars
+            )
+
+            data = self._call_llm_json(
+                system="Trả lời CHỈ JSON hợp lệ.",
+                user=user_prompt,
+                max_tokens=300,
+                temp=0.5,
+            )
+
+            if isinstance(data, dict):
+                questions = data.get("questions", [])
+                if isinstance(questions, list):
+                    return [q for q in questions if isinstance(q, str)][:max_questions]
+
+            # Fallback questions
+            logger.debug("Using fallback clarify questions")
+            return [
+                "Điều gì đang ngăn cản tôi thấy rõ tình huống này?",
+                "Tôi cần làm gì để align với năng lượng hiện tại?",
+                "Bước tiếp theo cụ thể nhất tôi nên làm là gì?",
+                "Điều gì tôi đang bỏ lỡ trong reading này?",
+            ]
+        except Exception as e:
+            logger.error(f"Error in suggest_clarify_questions: {e}")
+            return [
+                "Điều gì đang ngăn cản tôi thấy rõ tình huống này?",
+                "Tôi cần làm gì để align với năng lượng hiện tại?",
+                "Bước tiếp theo cụ thể nhất tôi nên làm là gì?",
+                "Điều gì tôi đang bỏ lỡ trong reading này?",
+            ]
+
+    async def suggest_clarify_spreads(
+        self,
+        original_question: str,
+        clarification_question: str,
+        parent_synthesis: Optional[str] = None,
+    ) -> List[dict]:
+        """
+        Suggest 1-2 spreads optimized for clarification.
+        Returns spreads with explanation of why they fit.
+        """
+        try:
+            user_prompt = self.SUGGEST_CLARIFY_SPREAD_TEMPLATE.format(
+                original_question=original_question,
+                clarification_question=clarification_question,
+                synthesis_summary=parent_synthesis,
+            )
+
+            logger.debug(f"Clarify spread prompt: {user_prompt}")
+
+            data = self._call_llm_json(
+                system="Trả lời CHỈ JSON hợp lệ.",
+                user=user_prompt,
+                max_tokens=400,
+                temp=0.3,
+            )
+
+            logger.debug(f"Clarify spread LLM response: {data}, type: {type(data)}")
+
+            normalized = []
+            if isinstance(data, dict):
+                raw_spreads = data.get("spreads", [])
+                reason = data.get("reason", "")
+
+                if isinstance(raw_spreads, list):
+                    for s in raw_spreads:
+                        ns = self._validate_and_normalize_spread(s)
+                        if ns:
+                            ns["reason"] = reason
+                            normalized.append(ns)
+                        if len(normalized) >= 2:
+                            break
+
+            if normalized:
+                return normalized
+
+            # Fallback: suggest clarity-three spread
+            logger.debug("Using fallback clarify spread")
+            clarity_spread = self.spread_index.get("clarity-three", {}).copy()
+            clarity_spread["reason"] = "Để làm rõ bản chất, hành động và kết quả"
+            return [clarity_spread]
+
+        except Exception as e:
+            logger.error(f"Error in suggest_clarify_spreads: {e}")
+            clarity_spread = self.spread_index.get("clarity-three", {}).copy()
+            clarity_spread["reason"] = "Để làm rõ bản chất, hành động và kết quả"
+            return [clarity_spread]
+
+    async def get_clarification_thread(
+        self,
+        db: AsyncSession,
+        original_reading_id: int,
+    ) -> dict:
+        """
+        Retrieve full clarification thread: original + all clarifications.
+        """
+        try:
+            # Get original reading
+            original = await db.get(Reading, original_reading_id)
+            if not original:
+                raise ValueError("Original reading not found")
+
+            # Get all child readings (clarifications)
+            child_query = (
+                select(Reading)
+                .where(Reading.parent_reading_id == original_reading_id)
+                .order_by(Reading.created_at.asc())
+            )
+            child_result = await db.execute(child_query)
+            children = list(child_result.scalars().all())
+
+            thread_items = []
+
+            # Add original
+            thread_items.append(
+                {
+                    "reading_id": original.id,
+                    "round_number": 0,
+                    "question": original.question,
+                    "clarification_question": None,
+                    "spread_name": original.spread,
+                    "created_at": original.created_at,
+                }
+            )
+
+            # Add clarifications
+            for idx, child in enumerate(children, start=1):
+                thread_items.append(
+                    {
+                        "reading_id": child.id,
+                        "round_number": idx,
+                        "question": child.question,
+                        "clarification_question": child.clarification_question,
+                        "spread_name": child.spread,
+                        "created_at": child.created_at,
+                    }
+                )
+
+            return {
+                "original_reading_id": original_reading_id,
+                "thread": thread_items,
+                "clarifications_count": len(children),
+            }
+        except Exception as e:
+            logger.error(f"Error in get_clarification_thread: {e}")
+            raise
+
+    async def get_clarification_synthesis(
+        self,
+        db: AsyncSession,
+        parent_reading_id: int,
+        clarification_reading_id: int,
+        include_parent_context: bool = True,
+    ) -> dict:
+        """
+        Generate synthesis comparing parent and clarification readings.
+        """
+        try:
+            parent = await db.get(Reading, parent_reading_id)
+            clarification = await db.get(Reading, clarification_reading_id)
+
+            if not parent or not clarification:
+                raise ValueError("Reading not found")
+
+            # Extract key points from reading texts
+            parent_summary = parent.reading_text[:300] if parent.reading_text else ""
+            clarify_summary = (
+                clarification.reading_text[:300] if clarification.reading_text else ""
+            )
+
+            user_prompt = self.CLARIFICATION_SYNTHESIS_TEMPLATE.format(
+                original_question=parent.question,
+                clarification_question=clarification.clarification_question
+                or clarification.question,
+                parent_synthesis=parent_summary,
+                clarification_synthesis=clarify_summary,
+            )
+
+            data = self._call_llm_json(
+                system="Trả lời CHỈ JSON hợp lệ.",
+                user=user_prompt,
+                max_tokens=350,
+                temp=0.4,
+            )
+
+            if isinstance(data, dict):
+                return {
+                    "mini_message": data.get("mini_message", ""),
+                    "key_actions": data.get("key_actions", []),
+                    "next_steps": data.get("next_steps", ""),
+                }
+
+            # Fallback
+            return {
+                "mini_message": "Clarification đã giúp bạn nhìn rõ hơn. Hãy hành động dựa trên insight mới.",
+                "key_actions": ["Suy ngẫm", "Hành động nhỏ", "Quan sát kết quả"],
+                "next_steps": "Tiếp tục theo dõi năng lượng này.",
+            }
+        except Exception as e:
+            logger.error(f"Error in get_clarification_synthesis: {e}")
             raise
 
 

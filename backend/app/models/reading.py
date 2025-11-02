@@ -9,6 +9,10 @@ class Reading(Base):
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     user_id = Column(Integer, nullable=True)
+    parent_reading_id = Column(Integer, ForeignKey("readings.id"), nullable=True)
+    clarification_question = Column(String, nullable=True)  # NEW
+    round_number = Column(Integer, default=0)  # 0=original, 1+=clarification
+
     spread = Column(String, nullable=False)
     deck_id = Column(Integer, ForeignKey("decks.id"), nullable=False)
     seed = Column(Integer, nullable=True)
