@@ -22,11 +22,11 @@ export function BottomNav({ currentTab, onNavigate }: BottomNavProps) {
     <div
       className="fixed bottom-0 left-0 right-0 safe-area-bottom z-40"
       style={{
-        background: 'linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.98) 15%, #FFFFFF 100%)',
-        borderTop: '1px solid rgba(230, 223, 239, 0.2)',
+        background: 'linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.95) 20%, #FFFFFF 100%)',
+        borderTop: 'none',
       }}
     >
-      <div className="flex justify-between items-center px-3 py-3 max-w-md mx-auto">
+      <div className="flex justify-around items-center px-2 py-3 max-w-md mx-auto">
         {navItems.map((item) => {
           const active = isActive(item.id);
           const config = getRouteConfig(item.id as any);
@@ -35,32 +35,52 @@ export function BottomNav({ currentTab, onNavigate }: BottomNavProps) {
             <button
               key={item.id}
               onClick={() => onNavigate(item.id)}
-              className="interactive flex flex-col items-center gap-1 px-3 py-2 rounded-2xl"
+              className="interactive"
               style={{
-                background: active
-                  ? config?.gradient || 'transparent'
-                  : 'transparent',
-                border: active
-                  ? `1.5px solid ${config?.color || '#E6DFEF'}`
-                  : '1.5px solid transparent',
-                opacity: active ? 1 : 0.5,
-                transform: active ? 'scale(1.05)' : 'scale(1)',
-                boxShadow: active
-                  ? `0 4px 12px ${config?.color}40`
-                  : 'none',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '4px',
+                width: '56px',
+                padding: '8px 0',
+                background: 'transparent',
+                border: 'none',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease-in-out',
               }}
             >
-              <span style={{
-                fontSize: '1.5rem',
-              }}>
-                <item.icon size={18} />
-              </span>
-              <p style={{
-                fontSize: '0.65rem',
-                fontWeight: active ? 600 : 500,
-                color: active ? '#4A4A4A' : '#7A7A7A',
-                whiteSpace: 'nowrap'
-              }}>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '12px',
+                  background: active ? config?.gradient || '#F0E6FF' : 'transparent',
+                  border: active ? `2px solid ${config?.color || '#E6DFEF'}` : '1.5px solid rgba(230, 223, 239, 0.3)',
+                  boxShadow: active ? `0 0 16px ${config?.color}60` : 'none',
+                  transition: 'all 0.2s ease-in-out',
+                }}
+              >
+                <item.icon
+                  size={20}
+                  color={active ? config?.color : '#999999'}
+                  fill={active ? config?.color : 'none'}
+                  strokeWidth={active ? 2 : 1.5}
+                  style={{ transition: 'all 0.2s ease-in-out' }}
+                />
+              </div>
+              <p
+                style={{
+                  fontSize: '0.65rem',
+                  fontWeight: active ? 600 : 500,
+                  color: active ? '#4A4A4A' : '#7A7A7A',
+                  whiteSpace: 'nowrap',
+                  margin: 0,
+                  transition: 'color 0.2s ease-in-out',
+                }}
+              >
                 {item.label}
               </p>
 
@@ -71,7 +91,6 @@ export function BottomNav({ currentTab, onNavigate }: BottomNavProps) {
                     height: '4px',
                     borderRadius: '50%',
                     background: config?.color || '#E6DFEF',
-                    marginTop: '2px',
                     animation: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
                     boxShadow: `0 0 6px ${config?.color}80`
                   }}
