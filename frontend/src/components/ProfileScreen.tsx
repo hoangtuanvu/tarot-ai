@@ -136,7 +136,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
               id: e.id,
               type: 'emotion' as const,
               emoji: e.emoji,
-              summary: `${e.emotion_label}${e.note ? ` - ${e.note}` : ''}`,
+              summary: e.emotion_label,
               fullText: e.note,
               timestamp: formatUTCTime(e.timestamp),
               date: formatUTCDate(e.timestamp),
@@ -466,6 +466,32 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
   const getFilteredEntries = () => {
     if (!selectedFilter) return allEntries;
     return allEntries.filter(e => e.type === selectedFilter);
+  };
+
+  // Calculate achievements based on actual data
+  const calculateAchievements = () => {
+    const emotionCount = allEntries.filter(e => e.type === 'emotion').length;
+    const tarotCount = allEntries.filter(e => e.type === 'tarot').length;
+    const gratitudeCount = allEntries.filter(e => e.type === 'gratitude').length;
+    const totalCount = allEntries.length;
+
+    // Calculate consecutive days (simplified - counts unique dates)
+    const uniqueDates = new Set(allEntries.map(e => e.date)).size;
+
+    return {
+      streak_7: emotionCount >= 7,
+      streak_30: emotionCount >= 30,
+      streak_100: emotionCount >= 100,
+      first_journal: emotionCount >= 1,
+      first_tarot: tarotCount >= 1,
+      tarot_50: tarotCount >= 50,
+      gratitude_100: gratitudeCount >= 100,
+      emotion_explorer: emotionCount >= 50,
+      emotions_all: emotionCount >= 10 && tarotCount >= 1 && gratitudeCount >= 1,
+      gratitude_master: gratitudeCount >= 50,
+      week_warrior: uniqueDates >= 5,
+      mindful_soul: totalCount >= 100,
+    };
   };
 
   return (
@@ -1359,34 +1385,190 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
 
               {/* INSIGHTS TAB */}
               <TabsContent value="insights" className="mt-6 space-y-6">
-                <MoodInsights period="week" />
+                <MoodInsights period="week" entries={allEntries.filter(e => e.type === 'emotion')} />
 
-                {/* Achievements */}
+                {/* Achievements Section */}
                 <div
-                  className="rounded-2xl p-4"
-                  style={{ background: '#FFFFFF', boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)' }}
+                  className="rounded-3xl p-6 soft-shadow"
+                  style={{
+                    background: '#FFFFFF',
+                    boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)'
+                  }}
                 >
-                  <h3 style={{
-                    fontSize: '1rem',
+                  <h3 className="text-center mb-6" style={{
+                    fontFamily: 'Cormorant Garamond, serif',
+                    fontSize: '1.25rem',
                     color: '#4A4A4A',
-                    fontWeight: 600,
-                    marginBottom: '12px'
+                    fontWeight: 600
                   }}>
                     🏆 Thành tựu
                   </h3>
+
                   <div className="grid grid-cols-3 gap-3">
-                    <AchievementBadge type="streak_7" isUnlocked={true} size="sm" />
-                    <AchievementBadge type="first_journal" isUnlocked={true} size="sm" />
-                    <AchievementBadge type="first_tarot" isUnlocked={true} size="sm" />
+                    {(() => {
+                      const achievements = calculateAchievements();
+                      return (
+                        <>
+                          <AchievementBadge type="first_journal" isUnlocked={achievements.first_journal} size="sm" />
+                          <AchievementBadge type="streak_7" isUnlocked={achievements.streak_7} size="sm" />
+                          <AchievementBadge type="streak_30" isUnlocked={achievements.streak_30} size="sm" />
+                          <AchievementBadge type="streak_100" isUnlocked={achievements.streak_100} size="sm" />
+                          <AchievementBadge type="emotion_explorer" isUnlocked={achievements.emotion_explorer} size="sm" />
+                          <AchievementBadge type="first_tarot" isUnlocked={achievements.first_tarot} size="sm" />
+                          <AchievementBadge type="tarot_50" isUnlocked={achievements.tarot_50} size="sm" />
+                          <AchievementBadge type="gratitude_master" isUnlocked={achievements.gratitude_master} size="sm" />
+                          <AchievementBadge type="gratitude_100" isUnlocked={achievements.gratitude_100} size="sm" />
+                          <AchievementBadge type="week_warrior" isUnlocked={achievements.week_warrior} size="sm" />
+                          <AchievementBadge type="emotions_all" isUnlocked={achievements.emotions_all} size="sm" />
+                          <AchievementBadge type="mindful_soul" isUnlocked={achievements.mindful_soul} size="sm" />
+                        </>
+                      );
+                    })()}
                   </div>
-                  <p style={{
-                    fontSize: '0.75rem',
-                    color: '#7A7A7A',
-                    textAlign: 'center',
-                    marginTop: '12px',
-                    fontStyle: 'italic'
+
+                  <div className="mt-6 text-center">
+                    <p style={{
+                      fontSize: '0.75rem',
+                      color: '#7A7A7A',
+                      fontStyle: 'italic'
+                    }}>
+                      Tiếp tục hành trình để mở khóa thêm 🌟
+                    </p>
+                  </div>
+                </div>
+
+                {/* Statistics Cards Grid */}
+                <div className="space-y-3">
+                  <h3 style={{
+                    fontFamily: 'Cormorant Garamond, serif',
+                    fontSize: '1.1rem',
+                    color: '#4A4A4A',
+                    fontWeight: 600,
+                    marginBottom: '8px'
                   }}>
-                    Tiếp tục hành trình để mở khóa thêm 🌟
+                    📊 Thống kê
+                  </h3>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    {/* Emotions Card */}
+                    <div
+                      className="rounded-2xl p-4 text-center soft-shadow"
+                      style={{
+                        background: 'linear-gradient(135deg, #E6DFEF 0%, #F0EBF5 100%)',
+                        boxShadow: '0 4px 20px rgba(230, 223, 239, 0.3)'
+                      }}
+                    >
+                      <p style={{
+                        fontSize: '1.75rem',
+                        fontFamily: 'Cormorant Garamond, serif',
+                        color: '#4A4A4A',
+                        fontWeight: 600,
+                        marginBottom: '4px'
+                      }}>
+                        {getTotalByType('emotion')}
+                      </p>
+                      <p style={{
+                        fontSize: '0.7rem',
+                        color: '#7A7A7A',
+                        fontWeight: 500,
+                        letterSpacing: '0.03em'
+                      }}>
+                        Nhật ký cảm xúc
+                      </p>
+                    </div>
+
+                    {/* Tarot Card */}
+                    <div
+                      className="rounded-2xl p-4 text-center soft-shadow"
+                      style={{
+                        background: 'linear-gradient(135deg, #C9E5E9 0%, #DCF0F2 100%)',
+                        boxShadow: '0 4px 20px rgba(201, 229, 233, 0.3)'
+                      }}
+                    >
+                      <p style={{
+                        fontSize: '1.75rem',
+                        fontFamily: 'Cormorant Garamond, serif',
+                        color: '#4A4A4A',
+                        fontWeight: 600,
+                        marginBottom: '4px'
+                      }}>
+                        {getTotalByType('tarot')}
+                      </p>
+                      <p style={{
+                        fontSize: '0.7rem',
+                        color: '#7A7A7A',
+                        fontWeight: 500,
+                        letterSpacing: '0.03em'
+                      }}>
+                        Lần trải bài
+                      </p>
+                    </div>
+
+                    {/* Gratitude Card */}
+                    <div
+                      className="rounded-2xl p-4 text-center soft-shadow"
+                      style={{
+                        background: 'linear-gradient(135deg, #FBE7D5 0%, #FDFAF5 100%)',
+                        boxShadow: '0 4px 20px rgba(251, 231, 213, 0.3)'
+                      }}
+                    >
+                      <p style={{
+                        fontSize: '1.75rem',
+                        fontFamily: 'Cormorant Garamond, serif',
+                        color: '#4A4A4A',
+                        fontWeight: 600,
+                        marginBottom: '4px'
+                      }}>
+                        {getTotalByType('gratitude')}
+                      </p>
+                      <p style={{
+                        fontSize: '0.7rem',
+                        color: '#7A7A7A',
+                        fontWeight: 500,
+                        letterSpacing: '0.03em'
+                      }}>
+                        Điều biết ơn
+                      </p>
+                    </div>
+
+                    {/* Total Entries Card */}
+                    <div
+                      className="rounded-2xl p-4 text-center soft-shadow"
+                      style={{
+                        background: 'linear-gradient(135deg, #E9DFD2 0%, #F5EDE5 100%)',
+                        boxShadow: '0 4px 20px rgba(233, 223, 210, 0.3)'
+                      }}
+                    >
+                      <p style={{
+                        fontSize: '1.75rem',
+                        fontFamily: 'Cormorant Garamond, serif',
+                        color: '#4A4A4A',
+                        fontWeight: 600,
+                        marginBottom: '4px'
+                      }}>
+                        {getTotalByType('all')}
+                      </p>
+                      <p style={{
+                        fontSize: '0.7rem',
+                        color: '#7A7A7A',
+                        fontWeight: 500,
+                        letterSpacing: '0.03em'
+                      }}>
+                        Tổng ghi chép
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Affirmation */}
+                <div className="text-center py-4">
+                  <p style={{
+                    fontSize: '0.875rem',
+                    color: '#7A7A7A',
+                    fontStyle: 'italic',
+                    lineHeight: '1.6'
+                  }}>
+                    💫 Bạn đã đi được một chặng đường dài rồi 🌿
                   </p>
                 </div>
               </TabsContent>
