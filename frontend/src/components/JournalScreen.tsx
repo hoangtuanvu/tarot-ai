@@ -13,6 +13,7 @@ import {
   getTimestamp,
   formatDateRelative
 } from '../utils/timezoneUtils';
+import { useAnalytics } from '../hooks/useAnalytics';
 
 interface JournalScreenProps {
   onNavigate: (screen: string) => void;
@@ -58,6 +59,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
   const [loading, setLoading] = useState(false);
   const [loadingHistory, setLoadingHistory] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const { trackEvent } = useAnalytics();
 
   // Load entries from backend or local storage on mount
   useEffect(() => {
@@ -206,6 +208,13 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
         setShowAffirmation(false);
         setShowTarotCTA(true);
       }, 2000);
+
+      // Track event
+      trackEvent('emotion_recorded', {
+        emotion: selectedEmotion?.label,
+        has_note: !!emotionNote.trim(),
+        timestamp: new Date().toISOString()
+      });
     } catch (e) {
       console.error('Error saving entry:', e);
       alert('Không thể lưu cảm xúc. Vui lòng thử lại.');

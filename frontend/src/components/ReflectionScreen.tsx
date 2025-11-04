@@ -12,6 +12,7 @@ import {
   getTimestamp,
   formatDateRelative
 } from '../utils/timezoneUtils';
+import { useAnalytics } from '../hooks/useAnalytics';
 
 interface ReflectionScreenProps {
   onNavigate: (screen: string) => void;
@@ -46,6 +47,7 @@ const affirmations = [
 ];
 
 export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
+  const { trackEvent } = useAnalytics();
   const { updateStep } = useJourneyProgress();
   const [currentPrompt] = useState(prompts[Math.floor(Math.random() * prompts.length)]);
 
@@ -173,6 +175,11 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
   const handleSaveGratitude = async () => {
     if (!gratitudeText.trim()) return;
 
+    trackEvent('gratitude_recorded', {
+      text_length: gratitudeText.length,
+      timestamp: new Date().toISOString()
+    });
+
     setLoading(true);
     try {
       const token = localStorage.getItem(AUTH_TOKEN_KEY);
@@ -287,6 +294,14 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
     }
   };
 
+  const handleCloseDialog = (open: boolean) => {
+    if (!open) {
+      setShowWritingSpace(false);
+      setShowLanding(true);
+      setGratitudeText('');
+    }
+  };
+
   // Group entries by date
   const groupedByDate = gratitudeEntries.reduce((acc, entry) => {
     const date = entry.date || getTodayString();
@@ -382,7 +397,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
       )}
 
       {/* Writing Space Modal */}
-      <Dialog open={showWritingSpace} onOpenChange={setShowWritingSpace}>
+      <Dialog open={showWritingSpace} onOpenChange={handleCloseDialog}>
         <DialogContent
           className="mx-auto rounded-3xl border-0 p-0 overflow-hidden w-[calc(100%-2rem)] max-w-md"
           style={{

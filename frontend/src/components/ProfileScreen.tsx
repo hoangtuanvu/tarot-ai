@@ -16,6 +16,7 @@ import {
   getTimestamp,
   formatDateRelative,
 } from '../utils/timezoneUtils';
+import { useAnalytics } from '../hooks/useAnalytics';
 
 interface ProfileScreenProps {
   onNavigate: (screen: string) => void;
@@ -66,6 +67,7 @@ const AUTH_TOKEN_KEY = 'auth_token';
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:6868';
 
 export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
+  const { trackEvent } = useAnalytics();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userData, setUserData] = useState<UserData | null>(null);
   const [showLoginScreen, setShowLoginScreen] = useState(false);
@@ -451,6 +453,13 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
     if (entry.type === 'tarot' && entry.rawData) {
       loadReadingDetails(entry.id as number, entry.rawData);
       setShowReadingModal(true);
+
+      // Track event
+      trackEvent('reading_opened', {
+        reading_id: entry.id,
+        type: entry.type,
+        timestamp: new Date().toISOString()
+      });
     }
   };
 

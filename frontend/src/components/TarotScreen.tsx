@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
 import { Sparkles, ArrowRight, RotateCcw } from 'lucide-react';
 import { MarkdownContent } from './MarkdownContent';
 import { useJourneyProgress } from './contexts/JourneyContext';
+import { useAnalytics } from '../hooks/useAnalytics';
 
 interface TarotScreenProps {
   onNavigate: (screen: string) => void;
@@ -499,6 +500,7 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
   const [breathCompleted, setBreathCompleted] = useState(false);
   const [breathTimeRemaining, setBreathTimeRemaining] = useState(0);
   const [breathPhaseProgress, setBreathPhaseProgress] = useState(0);
+  const { trackEvent } = useAnalytics();
 
   const handleReadingScroll = () => {
     if (readingSliderRef.current) {
@@ -525,6 +527,13 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
 
   const handleQuestionSubmit = async () => {
     if (!question.trim() || loading) return;
+
+    // Track question submission
+    trackEvent('tarot_question_submitted', {
+      question_length: question.length,
+      has_previous_reading: !!previousReading
+    });
+
     setLoading(true);
     setLoadingMessage('Phân tích câu hỏi của bạn...');
     try {
@@ -734,6 +743,12 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
         }
       }
       setStep('summary');
+
+      trackEvent('tarot_reading_completed', {
+        spread_type: selectedSpread?.id,
+        card_count: cards.length,
+        is_follow_up: isFollowUpReading
+      });
     } catch {
       if (selectedSpread) {
         const generated = generateSynthesis(cards, selectedSpread.id);

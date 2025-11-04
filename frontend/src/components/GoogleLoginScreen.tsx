@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from './ui/button';
 import { X } from 'lucide-react';
+import { useAnalytics } from '../hooks/useAnalytics';
 
 interface GoogleLoginScreenProps {
     onLoginSuccess: (userData: { name: string; email: string; avatar: string; token: string }) => void;
@@ -17,6 +18,7 @@ declare global {
 }
 
 export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScreenProps) {
+    const { trackEvent } = useAnalytics();
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -98,6 +100,11 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
                     avatar: googleUserData.picture || '🌸'
                 }));
 
+                trackEvent('user_login_success', {
+                    email: user.email,
+                    user_id: user.id
+                });
+
 
                 onLoginSuccess({
                     name: user.name,
@@ -113,6 +120,10 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
         } catch (error) {
             console.error('Login failed:', error);
             setError('Đăng nhập thất bại. Vui lòng thử lại.');
+
+            trackEvent('user_login_failed', {
+                error_type: error.message
+            });
         } finally {
             setIsLoading(false);
         }
@@ -123,6 +134,10 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
             setError('Google SDK not loaded. Please refresh the page.');
             return;
         }
+
+        trackEvent('google_login_initiated', {
+            timestamp: new Date().toISOString()
+        });
 
         // Trigger the One Tap UI with updated callback for FedCM migration
         window.google.accounts.id.prompt((notification: any) => {

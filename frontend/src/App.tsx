@@ -35,7 +35,6 @@ export default function App() {
       setRouteParams(parsed.params);
       setShowOnboarding(false);
     } else {
-      // Fallback to home if route not found
       setCurrentRoute('home');
       setShowOnboarding(false);
     }
@@ -48,6 +47,10 @@ export default function App() {
   };
 
   const handleNavigate = (routeId: string | RouteId, params?: Record<string, string | number>) => {
+    // Don't navigate if already on this page
+    if (routeId === currentRoute) {
+      return;
+    }
     const validRouteId = routeId as RouteId;
     const path = getRoutePath(validRouteId, params);
     navigate(path);
@@ -96,8 +99,10 @@ export default function App() {
     <JourneyProvider>
       <div className="min-h-screen w-full" style={{ background: '#F9F5F1' }}>
         <div className="mx-auto max-w-md min-h-screen flex flex-col">
-          {/* Main content */}
-          {renderScreen()}
+          {/* Main content - smooth fade transition */}
+          <div style={{ flex: 1, opacity: 1, transition: 'opacity 150ms ease-in-out' }}>
+            {renderScreen()}
+          </div>
 
           {/* Bottom Nav - only show on main screens */}
           {!showOnboarding && currentRoute !== 'bai-viet-detail' && (
