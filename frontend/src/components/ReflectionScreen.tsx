@@ -582,20 +582,20 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
 
                 <div className="space-y-2">
                   <h3 style={{
-                    fontSize: '1.0625rem',
-                    color: '#747474',
+                    fontSize: '1.125rem',
+                    color: '#4A4A4A',
                     fontFamily: 'Lora, serif'
                   }}>
                     Bắt đầu ghi nhật ký biết ơn
                   </h3>
                   <p style={{
-                    fontSize: '0.8125rem',
-                    color: '#7A7A7A',
+                    fontSize: '0.875rem',
+                    color: '#999999',
                     lineHeight: '1.6',
                     maxWidth: '280px',
                     margin: '0 auto'
                   }}>
-                    Honor những khoảnh khắc đẹp, dù là điều rất nhỏ
+                    Tôn vinh những khoảnh khắc đẹp, dù là điều rất nhỏ
                   </p>
                 </div>
 

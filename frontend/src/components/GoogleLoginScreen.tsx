@@ -122,7 +122,7 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
             setError('Đăng nhập thất bại. Vui lòng thử lại.');
 
             trackEvent('user_login_failed', {
-                error_type: error.message
+                error_type: error instanceof Error ? error.message : 'unknown_error'
             });
         } finally {
             setIsLoading(false);

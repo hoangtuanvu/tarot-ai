@@ -558,7 +558,7 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
       setStep('spread-select');
     } catch (e) {
       console.error('Error fetching suggested spreads:', e);
-      setSuggestedSpreads(spreads);
+      setSuggestedSpreads(spreads as any[]);
       setStep('spread-select');
     } finally {
       setLoading(false);
@@ -855,12 +855,12 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
       } else {
         console.error('Failed to fetch clarify spreads');
         // Fallback to default spreads
-        setSuggestedClarifySpreads(spreads);
+        setSuggestedClarifySpreads(spreads as any[]);
         setStep('clarify-spread-select');
       }
     } catch (e) {
       console.error('Error fetching clarify spreads:', e);
-      setSuggestedClarifySpreads(spreads);
+      setSuggestedClarifySpreads(spreads as any[]);
       setStep('clarify-spread-select');
     } finally {
       setLoading(false);

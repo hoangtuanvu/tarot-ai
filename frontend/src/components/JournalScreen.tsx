@@ -461,7 +461,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
           {/* History Timeline */}
           <div className="space-y-4">
             <div className="flex items-center justify-between px-1">
-              <h4 style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', color: '#747474', fontWeight: 600 }}>
+              <h4 style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', color: '#4A4A4A', fontWeight: 600 }}>
                 Hôm nay
               </h4>
               {!loadingHistory && (

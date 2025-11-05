@@ -374,7 +374,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
               {healingContent.map((content, index) => (
                 <article
                   key={content.id}
-                  onClick={() => onNavigate('bai-viet-detail', { id: content.id })}
+                  onClick={() => onNavigate('bai-viet-detail', { id: content.id  })}
                   className="flex-shrink-0 w-[260px] rounded-2xl overflow-hidden soft-shadow interactive"
                   style={{
                     background: '#FEFDFB',
