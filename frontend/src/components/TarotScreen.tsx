@@ -1324,6 +1324,18 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                             fontWeight: 500,
                             fontFamily: 'Plus Jakarta Sans, sans-serif',
                             boxShadow: '0 4px 16px rgba(201, 229, 233, 0.4)',
+                            cursor: 'pointer',
+                            border: 'none'
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.background = 'linear-gradient(135deg, #B8DBE0 0%, #A8D1D8 100%)';
+                            e.currentTarget.style.boxShadow = '0 8px 24px rgba(201, 229, 233, 0.6)';
+                            e.currentTarget.style.transform = 'translateY(-2px)';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.background = 'linear-gradient(135deg, #C9E5E9 0%, #B8DBE0 100%)';
+                            e.currentTarget.style.boxShadow = '0 4px 16px rgba(201, 229, 233, 0.4)';
+                            e.currentTarget.style.transform = 'translateY(0)';
                           }}
                         >
                           Bắt đầu hít thở →
@@ -1369,29 +1381,70 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                   border: '1px solid rgba(201, 229, 233, 0.3)',
                 }}
               >
-                <Textarea
-                  value={question}
-                  onChange={(e) => {
-                    if (e.target.value.length <= 1000) {
-                      setQuestion(e.target.value);
-                    }
-                  }}
-                  placeholder="Ví dụ: Tôi nên làm gì tiếp theo với công việc hiện tại?"
-                  className="border-0 focus-visible:ring-0 px-0 resize-none relative z-10"
-                  style={{
-                    background: 'transparent',
-                    color: '#4A4A4A',
-                    lineHeight: '1.6',
-                    height: '200px',
-                    overflowY: 'auto',
-                    fontFamily: 'Plus Jakarta Sans, sans-serif',
-                    fontSize: '1rem'
-                  }}
-                  autoFocus
-                  rows={3}
-                />
+                <div className="relative">
+                  <Textarea
+                    value={question}
+                    onChange={(e) => {
+                      if (e.target.value.length <= 1000) {
+                        setQuestion(e.target.value);
+                      }
+                    }}
+                    placeholder="Ví dụ: Tôi nên làm gì tiếp theo với công việc hiện tại?"
+                    className="border-0 focus-visible:ring-0 px-0 resize-none relative z-10"
+                    style={{
+                      background: 'transparent',
+                      color: '#4A4A4A',
+                      lineHeight: '1.6',
+                      height: '200px',
+                      overflowY: 'auto',
+                      fontFamily: 'Plus Jakarta Sans, sans-serif',
+                      fontSize: '1rem',
+                      paddingRight: '0px',
+                    }}
+                    autoFocus
+                    rows={3}
+                  />
+                </div>
 
                 <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100 relative z-10">
+                  <p style={{ fontSize: '0.75rem', color: '#A89BB9' }}>
+                    {question.length > 0 ? `${question.length}/1000 ký tự` : 'Viết câu hỏi của bạn'}
+                  </p>
+                  <div className="flex items-center gap-2">
+                    {question.length > 20 && (
+                      <p style={{ fontSize: '0.75rem', color: '#C9E5E9', fontWeight: 600 }}>
+                        ✓ Tốt
+                      </p>
+                    )}
+                    {question.length > 0 && (
+                      <button
+                        onClick={() => setQuestion('')}
+                        className="interactive transition-all duration-300"
+                        style={{
+                          color: '#A89BB9',
+                          cursor: 'pointer',
+                          background: 'transparent',
+                          border: 'none',
+                          fontSize: '0.75rem',
+                          fontWeight: 500,
+                          padding: '2px 6px',
+                          textDecoration: 'underline'
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.color = '#7A7A7A';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.color = '#A89BB9';
+                        }}
+                        title="Xóa câu hỏi"
+                      >
+                        Xóa
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100 relative z-10">
                   <p style={{ fontSize: '0.75rem', color: '#A89BB9' }}>
                     {question.length > 0 ? `${question.length}/1000 ký tự` : 'Viết câu hỏi của bạn'}
                   </p>
@@ -1400,7 +1453,7 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                       ✓ Tốt
                     </p>
                   )}
-                </div>
+                </div> */}
               </div>
 
               {/* Example Questions - Quick Suggestions */}
@@ -1410,14 +1463,14 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {[
-                    'Điều gì đang chặn đường tôi?',
+                    'Ngày mới của tôi thế nào?',
                     'Tôi cần học hỏi gì?',
                     'Năng lượng nào cần hướng tới?',
                   ].map((example, idx) => (
                     <button
                       key={idx}
                       onClick={() => setQuestion(example)}
-                      className="interactive transition-all duration-300 hover:scale-[1.05]"
+                      className="interactive transition-all duration-300"
                       style={{
                         padding: '6px 14px',
                         borderRadius: '16px',
@@ -1426,6 +1479,21 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                         fontSize: '0.875rem',
                         color: '#7A7A7A',
                         transition: 'all 0.3s ease',
+                        cursor: 'pointer'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = 'rgba(230, 223, 239, 0.6)';
+                        e.currentTarget.style.borderColor = 'rgba(168, 155, 185, 0.5)';
+                        e.currentTarget.style.color = '#4A4A4A';
+                        e.currentTarget.style.transform = 'translateY(-2px)';
+                        e.currentTarget.style.boxShadow = '0 4px 12px rgba(230, 223, 239, 0.3)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = 'rgba(230, 223, 239, 0.3)';
+                        e.currentTarget.style.borderColor = 'rgba(168, 155, 185, 0.25)';
+                        e.currentTarget.style.color = '#7A7A7A';
+                        e.currentTarget.style.transform = 'translateY(0)';
+                        e.currentTarget.style.boxShadow = 'none';
                       }}
                     >
                       {example}
@@ -1450,6 +1518,18 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                   transform: question.trim() ? 'translateY(-2px)' : 'none',
                   fontWeight: 500,
                   fontSize: '0.875rem',
+                }}
+                onMouseEnter={(e) => {
+                  if (question.trim() && !loading) {
+                    e.currentTarget.style.boxShadow = '0 12px 48px rgba(201, 229, 233, 0.8)';
+                    e.currentTarget.style.transform = 'translateY(-4px)';
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (question.trim() && !loading) {
+                    e.currentTarget.style.boxShadow = '0 8px 32px rgba(201, 229, 233, 0.6)';
+                    e.currentTarget.style.transform = 'translateY(-2px)';
+                  }
                 }}
               >
                 {loading ? (
@@ -2735,6 +2815,35 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
                   <ArrowRight className="w-5 h-5 flex-shrink-0" style={{ color: '#747474' }} />
                 </div>
               </button>
+
+              <Button
+                onClick={() => setStep('summary')}
+                className="w-full h-12 rounded-xl"
+                style={{
+                  background: 'transparent',
+                  color: '#7A7A7A',
+                  border: '1px solid rgba(74, 74, 74, 0.2)',
+                  transition: 'all 180ms ease',
+                }}
+                onMouseEnter={(e: React.MouseEvent<HTMLButtonElement>) => {
+                  const el = e.currentTarget as HTMLButtonElement;
+                  el.style.background = '#F9F5F1';
+                  el.style.color = '#4A4A4A';
+                  el.style.borderColor = 'rgba(74, 74, 74, 0.35)';
+                  el.style.boxShadow = '0 6px 18px rgba(74,74,74,0.08)';
+                  el.style.transform = 'translateY(-2px)';
+                }}
+                onMouseLeave={(e: React.MouseEvent<HTMLButtonElement>) => {
+                  const el = e.currentTarget as HTMLButtonElement;
+                  el.style.background = 'transparent';
+                  el.style.color = '#7A7A7A';
+                  el.style.borderColor = '1px solid rgba(74, 74, 74, 0.2)';
+                  el.style.boxShadow = '';
+                  el.style.transform = 'translateY(0)';
+                }}
+              >
+                Quay lại
+              </Button>
             </div>
           )}
 

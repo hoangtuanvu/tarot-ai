@@ -967,7 +967,23 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                           handleBackup();
                           setShowAccountMenu(false);
                         }}
-                        className="w-full text-left px-4 py-3 interactive hover:bg-gray-50 flex items-center gap-3 transition-colors"
+                        className="w-full text-left px-4 py-3 interactive transition-all"
+                        style={{
+                          background: 'transparent',
+                          border: 'none',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '12px',
+                          cursor: 'pointer'
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = 'rgba(230, 223, 239, 0.2)';
+                          e.currentTarget.style.transform = 'translateX(4px)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = 'transparent';
+                          e.currentTarget.style.transform = 'translateX(0)';
+                        }}
                       >
                         <Download className="w-4 h-4 flex-shrink-0" style={{ color: '#7A7A7A' }} />
                         <div className="flex-1">
@@ -983,12 +999,29 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                       <button
                         onClick={handleLogout}
                         disabled={isLoggingOut}
-                        className="w-full text-left px-4 py-3 interactive border-t flex items-center gap-3 transition-all"
+                        className="w-full text-left px-4 py-3 interactive border-t transition-all"
                         style={{
                           borderTop: '1px solid rgba(230, 223, 239, 0.2)',
                           background: isLoggingOut ? 'rgba(255, 107, 107, 0.05)' : 'transparent',
+                          border: 'none',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '12px',
+                          cursor: isLoggingOut ? 'not-allowed' : 'pointer',
                           opacity: isLoggingOut ? 0.7 : 1,
                           pointerEvents: isLoggingOut ? 'none' : 'auto'
+                        }}
+                        onMouseEnter={(e) => {
+                          if (!isLoggingOut) {
+                            e.currentTarget.style.background = 'rgba(255, 107, 107, 0.08)';
+                            e.currentTarget.style.transform = 'translateX(4px)';
+                          }
+                        }}
+                        onMouseLeave={(e) => {
+                          if (!isLoggingOut) {
+                            e.currentTarget.style.background = 'transparent';
+                            e.currentTarget.style.transform = 'translateX(0)';
+                          }
                         }}
                       >
                         {isLoggingOut ? (
@@ -1022,7 +1055,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                   ) : (
                     <button
                       onClick={handleLogin}
-                      className="w-full px-4 py-3 interactive transition-all hover:bg-blue-50 active:scale-95"
+                      className="w-full px-4 py-3 interactive transition-all"
                       style={{
                         background: '#FFFFFF',
                         border: '1.5px solid #E0E0E0',
@@ -1031,6 +1064,26 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                         alignItems: 'center',
                         gap: '12px',
                         cursor: 'pointer'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = '#F8F9FA';
+                        e.currentTarget.style.borderColor = '#D0D0D0';
+                        e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.08)';
+                        e.currentTarget.style.transform = 'translateY(-2px)';
+                        const textElement = e.currentTarget.querySelector('p');
+                        if (textElement) {
+                          textElement.style.color = '#000000';
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = '#FFFFFF';
+                        e.currentTarget.style.borderColor = '#E0E0E0';
+                        e.currentTarget.style.boxShadow = 'none';
+                        e.currentTarget.style.transform = 'translateY(0)';
+                        const textElement = e.currentTarget.querySelector('p');
+                        if (textElement) {
+                          textElement.style.color = '#202124';
+                        }
                       }}
                     >
                       {/* Google Icon */}
@@ -1053,7 +1106,8 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                           fontSize: '0.9375rem',
                           color: '#202124',
                           fontWeight: 500,
-                          margin: 0
+                          margin: 0,
+                          transition: 'color 200ms ease'
                         }}>
                           Đăng nhập với Google
                         </p>
@@ -1251,20 +1305,28 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
               onValueChange={setSelectedTab}
             >
               <TabsList
-                className="grid w-full grid-cols-2 h-auto p-1 rounded-2xl"
+                className="grid w-full grid-cols-2 h-auto p-1 rounded-2xl transition-all"
                 style={{ background: '#E9DFD2' }}
               >
                 <TabsTrigger
                   value="timeline"
-                  className="rounded-xl py-2 data-[state=active]:bg-white transition-all"
-                  style={{ fontSize: '0.875rem', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                  className="rounded-xl py-2 data-[state=active]:bg-white transition-all duration-200 hover:opacity-80"
+                  style={{
+                    fontSize: '0.875rem',
+                    fontFamily: 'Plus Jakarta Sans, sans-serif',
+                    cursor: 'pointer'
+                  }}
                 >
                   Lịch sử
                 </TabsTrigger>
                 <TabsTrigger
                   value="insights"
-                  className="rounded-xl py-2 data-[state=active]:bg-white transition-all"
-                  style={{ fontSize: '0.875rem', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                  className="rounded-xl py-2 data-[state=active]:bg-white transition-all duration-200 hover:opacity-80"
+                  style={{
+                    fontSize: '0.875rem',
+                    fontFamily: 'Plus Jakarta Sans, sans-serif',
+                    cursor: 'pointer'
+                  }}
                 >
                   Thống kê
                 </TabsTrigger>
@@ -1599,21 +1661,32 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
 
 // HELPER COMPONENT
 function StatCard({ count, label, emoji, color, isActive, onClick }: { count: number; label: string; emoji: string; color: string; isActive: boolean; onClick: () => void }) {
+  const [isHovered, setIsHovered] = React.useState(false);
+
   return (
     <button
       onClick={onClick}
-      className="rounded-2xl p-4 text-center"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      className="rounded-2xl p-4 text-center transition-all duration-200"
       style={{
         background: color,
-        boxShadow: isActive ? '0 4px 16px rgba(0, 0, 0, 0.12)' : '0 2px 8px rgba(0, 0, 0, 0.04)',
-        border: isActive ? '2px solid rgba(74, 74, 74, 0.3)' : 'none',
-        transform: isActive ? 'scale(1.05)' : 'scale(1)',
-        cursor: 'pointer'
+        boxShadow: isActive
+          ? '0 4px 16px rgba(0, 0, 0, 0.12)'
+          : isHovered
+            ? '0 8px 24px rgba(0, 0, 0, 0.12)'
+            : '0 2px 8px rgba(10, 9, 9, 0.04)',
+        border: isActive ? '1px solid rgba(74, 74, 74, 0.3)' : '1px solid rgba(230, 223, 239, 0.3)',
+        transform: isActive ? 'scale(1.05)' : isHovered ? 'scale(1.03)' : 'scale(1)',
+        cursor: 'pointer',
+        opacity: isHovered ? 0.95 : 1
       }}
     >
       <p style={{
         fontSize: '1.5rem',
-        marginBottom: '4px'
+        marginBottom: '4px',
+        transition: 'transform 200ms ease',
+        transform: isHovered ? 'scale(1.1)' : 'scale(1)'
       }}>
         {emoji}
       </p>

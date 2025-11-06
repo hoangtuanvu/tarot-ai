@@ -443,7 +443,11 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
               >
                 <Textarea
                   value={gratitudeText}
-                  onChange={(e) => setGratitudeText(e.target.value)}
+                  onChange={(e) => {
+                    if (e.target.value.length <= 1000) {
+                      setGratitudeText(e.target.value);
+                    }
+                  }}
                   placeholder="Mình biết ơn vì..."
                   className="min-h-[140px] border-0 resize-none focus-visible:ring-0 p-0"
                   style={{
@@ -455,6 +459,45 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                   autoFocus
                   disabled={loading}
                 />
+
+                {/* Character Counter and Clear Button */}
+                <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
+                  <p style={{ fontSize: '0.75rem', color: '#A89BB9' }}>
+                    {gratitudeText.length > 0 ? `${gratitudeText.length}/1000 ký tự` : 'Viết biết ơn của bạn'}
+                  </p>
+                  <div className="flex items-center gap-2">
+                    {gratitudeText.length > 100 && (
+                      <p style={{ fontSize: '0.75rem', color: '#C9E5E9', fontWeight: 600 }}>
+                        ✓ Tốt
+                      </p>
+                    )}
+                    {gratitudeText.length > 0 && (
+                      <button
+                        onClick={() => setGratitudeText('')}
+                        className="interactive transition-all duration-300"
+                        style={{
+                          color: '#A89BB9',
+                          cursor: 'pointer',
+                          background: 'transparent',
+                          border: 'none',
+                          fontSize: '0.75rem',
+                          fontWeight: 500,
+                          padding: '2px 6px',
+                          textDecoration: 'underline'
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.color = '#7A7A7A';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.color = '#A89BB9';
+                        }}
+                        title="Xóa nội dung"
+                      >
+                        Xóa
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
 
               <div className="flex gap-3 px-2">
@@ -464,24 +507,58 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                     setShowLanding(true);
                     setGratitudeText('');
                   }}
-                  className="flex-1 h-12 rounded-xl interactive"
+                  className="flex-1 h-12 rounded-xl interactive transition-all duration-300"
                   style={{
                     background: 'transparent',
                     color: '#7A7A7A',
                     border: '1px solid rgba(122, 122, 122, 0.2)'
                   }}
                   disabled={loading}
+                  onMouseEnter={(e: React.MouseEvent<HTMLButtonElement>) => {
+                    const el = e.currentTarget as HTMLButtonElement;
+                    if (!loading) {
+                      el.style.background = '#F9F5F1';
+                      el.style.borderColor = 'rgba(122, 122, 122, 0.4)';
+                      el.style.color = '#4A4A4A';
+                      el.style.transform = 'translateY(-1px)';
+                    }
+                  }}
+                  onMouseLeave={(e: React.MouseEvent<HTMLButtonElement>) => {
+                    const el = e.currentTarget as HTMLButtonElement;
+                    if (!loading) {
+                      el.style.background = 'transparent';
+                      el.style.borderColor = 'rgba(122, 122, 122, 0.2)';
+                      el.style.color = '#7A7A7A';
+                      el.style.transform = 'translateY(0)';
+                    }
+                  }}
                 >
                   Đóng
                 </Button>
                 <Button
                   onClick={handleSaveGratitude}
                   disabled={!gratitudeText.trim() || loading}
-                  className="flex-1 h-12 rounded-xl soft-shadow interactive"
+                  className="flex-1 h-12 rounded-xl soft-shadow interactive transition-all duration-300"
                   style={{
                     background: gratitudeText.trim() ? '#E6DFEF' : '#E9DFD2',
                     color: '#747474',
                     opacity: gratitudeText.trim() ? 1 : 0.5
+                  }}
+                  onMouseEnter={(e: React.MouseEvent<HTMLButtonElement>) => {
+                    const el = e.currentTarget as HTMLButtonElement;
+                    if (gratitudeText.trim() && !loading) {
+                      el.style.background = '#D9CEDF';
+                      el.style.boxShadow = '0 6px 18px rgba(230, 223, 239, 0.4)';
+                      el.style.transform = 'translateY(-2px)';
+                    }
+                  }}
+                  onMouseLeave={(e: React.MouseEvent<HTMLButtonElement>) => {
+                    const el = e.currentTarget as HTMLButtonElement;
+                    if (gratitudeText.trim() && !loading) {
+                      el.style.background = '#E6DFEF';
+                      el.style.boxShadow = '';
+                      el.style.transform = 'translateY(0)';
+                    }
                   }}
                 >
                   {loading ? 'Đang lưu...' : 'Lưu lại 🌸'}
@@ -529,11 +606,23 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
             <div className="rounded-3xl p-6 soft-shadow space-y-4" style={{ background: '#FEFDFB', boxShadow: '0 8px 32px rgba(0, 0, 0, 0.08)' }}>
               <Button
                 onClick={() => handleCloseAffirmation('tarot')}
-                className="w-full h-14 rounded-xl soft-shadow button-glow interactive"
+                className="w-full h-14 rounded-xl soft-shadow button-glow interactive transition-all duration-300"
                 style={{
                   background: '#E6DFEF',
                   color: '#747474',
                   fontWeight: 500
+                }}
+                onMouseEnter={(e: React.MouseEvent<HTMLButtonElement>) => {
+                  const el = e.currentTarget as HTMLButtonElement;
+                  el.style.background = '#D9CEDF';
+                  el.style.boxShadow = '0 8px 24px rgba(230, 223, 239, 0.6)';
+                  el.style.transform = 'translateY(-2px)';
+                }}
+                onMouseLeave={(e: React.MouseEvent<HTMLButtonElement>) => {
+                  const el = e.currentTarget as HTMLButtonElement;
+                  el.style.background = '#E6DFEF';
+                  el.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.04)';
+                  el.style.transform = 'translateY(0)';
                 }}
               >
                 Soi chiếu 🔮
@@ -541,11 +630,25 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
 
               <Button
                 onClick={() => handleCloseAffirmation('continue')}
-                className="w-full h-12 rounded-xl interactive"
+                className="w-full h-12 rounded-xl interactive transition-all duration-300"
                 style={{
                   background: 'transparent',
                   color: '#7A7A7A',
                   border: '1px solid rgba(122, 122, 122, 0.2)'
+                }}
+                onMouseEnter={(e: React.MouseEvent<HTMLButtonElement>) => {
+                  const el = e.currentTarget as HTMLButtonElement;
+                  el.style.background = '#F9F5F1';
+                  el.style.borderColor = 'rgba(122, 122, 122, 0.4)';
+                  el.style.color = '#4A4A4A';
+                  el.style.transform = 'translateY(-1px)';
+                }}
+                onMouseLeave={(e: React.MouseEvent<HTMLButtonElement>) => {
+                  const el = e.currentTarget as HTMLButtonElement;
+                  el.style.background = 'transparent';
+                  el.style.borderColor = 'rgba(122, 122, 122, 0.2)';
+                  el.style.color = '#7A7A7A';
+                  el.style.transform = 'translateY(0)';
                 }}
               >
                 Về trang chủ
@@ -602,11 +705,23 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                 <div className="space-y-3 pt-2">
                   <Button
                     onClick={handleStartWithPause}
-                    className="w-full h-14 rounded-xl soft-shadow button-glow interactive"
+                    className="w-full h-14 rounded-xl soft-shadow button-glow interactive transition-all duration-300"
                     style={{
                       background: '#E6DFEF',
                       color: '#747474',
                       fontWeight: 500
+                    }}
+                    onMouseEnter={(e: React.MouseEvent<HTMLButtonElement>) => {
+                      const el = e.currentTarget as HTMLButtonElement;
+                      el.style.background = '#D9CEDF';
+                      el.style.boxShadow = '0 8px 24px rgba(230, 223, 239, 0.6)';
+                      el.style.transform = 'translateY(-2px)';
+                    }}
+                    onMouseLeave={(e: React.MouseEvent<HTMLButtonElement>) => {
+                      const el = e.currentTarget as HTMLButtonElement;
+                      el.style.background = '#E6DFEF';
+                      el.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.04)';
+                      el.style.transform = 'translateY(0)';
                     }}
                   >
                     Bắt đầu với khoảnh khắc yên tĩnh 🌸
@@ -614,12 +729,26 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
 
                   <Button
                     onClick={handleStartDirect}
-                    className="w-full h-12 rounded-xl interactive"
+                    className="w-full h-12 rounded-xl interactive transition-all duration-300"
                     style={{
                       background: 'transparent',
                       color: '#7A7A7A',
                       border: '1px solid rgba(122, 122, 122, 0.2)',
                       fontSize: '0.875rem'
+                    }}
+                    onMouseEnter={(e: React.MouseEvent<HTMLButtonElement>) => {
+                      const el = e.currentTarget as HTMLButtonElement;
+                      el.style.background = '#F9F5F1';
+                      el.style.borderColor = 'rgba(122, 122, 122, 0.4)';
+                      el.style.color = '#4A4A4A';
+                      el.style.transform = 'translateY(-1px)';
+                    }}
+                    onMouseLeave={(e: React.MouseEvent<HTMLButtonElement>) => {
+                      const el = e.currentTarget as HTMLButtonElement;
+                      el.style.background = 'transparent';
+                      el.style.borderColor = 'rgba(122, 122, 122, 0.2)';
+                      el.style.color = '#7A7A7A';
+                      el.style.transform = 'translateY(0)';
                     }}
                   >
                     Viết ngay

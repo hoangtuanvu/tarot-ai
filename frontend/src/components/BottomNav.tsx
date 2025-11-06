@@ -48,6 +48,46 @@ export function BottomNav({ currentTab, onNavigate }: BottomNavProps) {
                 cursor: 'pointer',
                 transition: 'all 0.2s ease-in-out',
               }}
+              onMouseEnter={(e: React.MouseEvent<HTMLButtonElement>) => {
+                if (!active) {
+                  const iconDiv = e.currentTarget.querySelector('div[style*="borderRadius"]') as HTMLElement;
+                  if (iconDiv) {
+                    iconDiv.style.background = 'rgba(230, 223, 239, 0.15)';
+                    iconDiv.style.borderColor = 'rgba(230, 223, 239, 0.8)';
+                    iconDiv.style.transform = 'scale(1.08)';
+                  }
+                  const icon = e.currentTarget.querySelector('svg') as SVGElement;
+                  if (icon) {
+                    icon.style.color = '#A89BB9';
+                    icon.style.stroke = '#A89BB9';
+                  }
+                  const label = e.currentTarget.querySelector('p') as HTMLElement;
+                  if (label) {
+                    label.style.color = '#4A4A4A';
+                    label.style.fontWeight = '600';
+                  }
+                }
+              }}
+              onMouseLeave={(e: React.MouseEvent<HTMLButtonElement>) => {
+                if (!active) {
+                  const iconDiv = e.currentTarget.querySelector('div[style*="borderRadius"]') as HTMLElement;
+                  if (iconDiv) {
+                    iconDiv.style.background = 'transparent';
+                    iconDiv.style.borderColor = 'rgba(230, 223, 239, 0.3)';
+                    iconDiv.style.transform = 'scale(1)';
+                  }
+                  const icon = e.currentTarget.querySelector('svg') as SVGElement;
+                  if (icon) {
+                    icon.style.color = '#999999';
+                    icon.style.stroke = '#999999';
+                  }
+                  const label = e.currentTarget.querySelector('p') as HTMLElement;
+                  if (label) {
+                    label.style.color = '#7A7A7A';
+                    label.style.fontWeight = '500';
+                  }
+                }
+              }}
             >
               <div
                 style={{

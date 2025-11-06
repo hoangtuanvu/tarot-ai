@@ -163,7 +163,13 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
                 <div className="relative text-center space-y-3">
                     <button
                         onClick={onCancel}
-                        className="absolute -right-2 -top-2 p-2 hover:bg-white rounded-full transition-colors"
+                        className="absolute right-0 top-0 p-2 hover:bg-white rounded-full transition-colors"
+                        onMouseEnter={(e) => {
+                            e.currentTarget.style.background = '#F0EBF5';
+                        }}
+                        onMouseLeave={(e) => {
+                            e.currentTarget.style.background = 'transparent';
+                        }}
                     >
                         <X className="w-5 h-5" style={{ color: '#7A7A7A' }} />
                     </button>
@@ -219,7 +225,7 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
                     <Button
                         onClick={handleGoogleLogin}
                         disabled={isLoading || !!error}
-                        className="w-full h-14 rounded-xl soft-shadow"
+                        className="w-full h-14 rounded-xl soft-shadow transition-all"
                         style={{
                             background: '#FEFDFB',
                             color: '#4A4A4A',
@@ -228,6 +234,22 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
                             fontWeight: 500,
                             cursor: isLoading || error ? 'not-allowed' : 'pointer',
                             opacity: error ? 0.6 : 1
+                        }}
+                        onMouseEnter={(e) => {
+                            if (!isLoading && !error) {
+                                e.currentTarget.style.background = '#F9F5F1';
+                                e.currentTarget.style.borderColor = '#D9CEDF';
+                                e.currentTarget.style.boxShadow = '0 6px 20px rgba(230, 223, 239, 0.3)';
+                                e.currentTarget.style.transform = 'translateY(-2px)';
+                            }
+                        }}
+                        onMouseLeave={(e) => {
+                            if (!isLoading && !error) {
+                                e.currentTarget.style.background = '#FEFDFB';
+                                e.currentTarget.style.borderColor = '#E6DFEF';
+                                e.currentTarget.style.boxShadow = '';
+                                e.currentTarget.style.transform = 'translateY(0)';
+                            }
                         }}
                     >
                         {isLoading ? (
@@ -267,11 +289,23 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
                 {/* Cancel Button */}
                 <Button
                     onClick={onCancel}
-                    className="w-full h-12 rounded-xl"
+                    className="w-full h-12 rounded-xl transition-all"
                     style={{
                         background: 'transparent',
                         color: '#7A7A7A',
                         border: '1px solid rgba(122, 122, 122, 0.2)'
+                    }}
+                    onMouseEnter={(e) => {
+                        e.currentTarget.style.background = '#F9F5F1';
+                        e.currentTarget.style.borderColor = 'rgba(122, 122, 122, 0.4)';
+                        e.currentTarget.style.color = '#4A4A4A';
+                        e.currentTarget.style.transform = 'translateY(-1px)';
+                    }}
+                    onMouseLeave={(e) => {
+                        e.currentTarget.style.background = 'transparent';
+                        e.currentTarget.style.borderColor = 'rgba(122, 122, 122, 0.2)';
+                        e.currentTarget.style.color = '#7A7A7A';
+                        e.currentTarget.style.transform = 'translateY(0)';
                     }}
                 >
                     Quay lại

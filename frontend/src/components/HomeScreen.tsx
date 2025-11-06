@@ -274,7 +274,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
                       ) : (
                         <div
                           className="transition-transform duration-300 group-hover:translate-x-1"
-                          style={{ color: '#BBB' }}
+                          style={{ color: '#7A7A7A' }}
                         >
                           →
                         </div>
