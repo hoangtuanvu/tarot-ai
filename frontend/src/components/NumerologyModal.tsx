@@ -352,7 +352,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                     border: errors.fullName ? '1px solid #E57373' : '1px solid rgba(232, 216, 177, 0.3)',
                     borderRadius: '12px',
                     padding: '12px 16px',
-                    fontSize: '0.9375rem'
+                    fontSize: '1rem'
                   }}
                 />
                 {errors.fullName && (
