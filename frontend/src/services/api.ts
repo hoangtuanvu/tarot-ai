@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:6868/api/v1/tarot-ai';
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:6868';
+const API_URL = `${API_BASE}/api/v1/tarot-ai`;
 const AUTH_TOKEN_KEY = 'auth_token';
 
 class APIClient {
