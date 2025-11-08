@@ -1,8 +1,11 @@
-from sqlalchemy.orm import Session
-from typing import Dict
 import json
-from loguru import logger
+from typing import Dict
 from typing import Any, Optional
+import asyncio
+from sqlalchemy.orm import Session
+from loguru import logger
+
+from concurrent.futures import ThreadPoolExecutor
 
 try:
     from openai import OpenAI  # OpenAI SDK v1
@@ -25,6 +28,7 @@ class AINumerologyService:
         api_key = settings.OPENAI_API_KEY
         self._model = settings.OPENAI_MODEL
         self.system_prompt = "Trả lời CHỈ MỘT DÒNG JSON hợp lệ."
+        self._executor = ThreadPoolExecutor(max_workers=3)  # For parallel LLM calls
 
         logger.debug(f"OpenAI API Key: {'set' if api_key else 'not set'}")
         logger.debug(f"Using OpenAI Model: {self._model}")
@@ -41,11 +45,11 @@ class AINumerologyService:
     # --------------------------
     # Helpers: validation & LLM call
     # --------------------------
-    def _call_llm_json(
+    def _call_llm_json_sync(
         self, system: str, user: str, max_tokens: int = 400, temp: float = 0.25
     ) -> Optional[Any]:
         """
-        Synchronous wrapper: call LLM if available, otherwise MockProvider.
+        Synchronous LLM call - to be run in executor.
         Returns parsed JSON object or None on failure.
         """
         if self._client:
@@ -78,6 +82,15 @@ class AINumerologyService:
             )
             return None
 
+    async def _call_llm_json(
+        self, system: str, user: str, max_tokens: int = 400, temp: float = 0.25
+    ) -> Optional[Any]:
+        """Async wrapper that runs sync LLM call in thread pool."""
+        loop = asyncio.get_event_loop()
+        return await loop.run_in_executor(
+            self._executor, self._call_llm_json_sync, system, user, max_tokens, temp
+        )
+
     async def generate_daily_insights(
         self,
         user_id: int,
@@ -86,19 +99,16 @@ class AINumerologyService:
         personal_month: int,
         personal_year: int,
     ) -> Dict:
-        """Generate all insights for a day using AI."""
+        """Generate all insights for a day using AI - calls all LLMs concurrently."""
 
-        # Generate day insights
-        day_insights = await self._generate_day_insights(life_path_number, personal_day)
+        # Call all three LLM functions concurrently
+        day_task = self._generate_day_insights(life_path_number, personal_day)
+        month_task = self._generate_month_insights(life_path_number, personal_month)
+        year_task = self._generate_year_insights(life_path_number, personal_year)
 
-        # Generate month insights
-        month_insights = await self._generate_month_insights(
-            life_path_number, personal_month
-        )
-
-        # Generate year insights
-        year_insights = await self._generate_year_insights(
-            life_path_number, personal_year
+        # Wait for all to complete in parallel
+        day_insights, month_insights, year_insights = await asyncio.gather(
+            day_task, month_task, year_task
         )
 
         return {**day_insights, **month_insights, **year_insights}
@@ -109,7 +119,7 @@ class AINumerologyService:
             life_path=life_path, personal_day=personal_day
         )
 
-        response = self._call_llm_json(self.system_prompt, user_prompt)
+        response = await self._call_llm_json(self.system_prompt, user_prompt)
 
         # Parse JSON response
         try:
@@ -119,10 +129,10 @@ class AINumerologyService:
                 "day_tarot_question": response.get("tarot_question"),
                 "day_primary_action": response.get("primary_action", "journal"),
             }
-        except json.JSONDecodeError:
+        except (json.JSONDecodeError, AttributeError):
             # Fallback
             return {
-                "day_insight": response[:500],
+                "day_insight": str(response) if response else None,
                 "day_journal_prompt": None,
                 "day_tarot_question": None,
                 "day_primary_action": "journal",
@@ -136,7 +146,7 @@ class AINumerologyService:
             life_path=life_path, personal_month=personal_month
         )
 
-        response = self._call_llm_json(self.system_prompt, user_prompt)
+        response = await self._call_llm_json(self.system_prompt, user_prompt)
 
         try:
             return {
@@ -144,9 +154,9 @@ class AINumerologyService:
                 "month_tarot_suggestion": response.get("tarot_suggestion"),
                 "month_journal_prompts": response.get("journal_prompts", []),
             }
-        except json.JSONDecodeError:
+        except (json.JSONDecodeError, AttributeError):
             return {
-                "month_insight": response[:400],
+                "month_insight": str(response) if response else None,
                 "month_tarot_suggestion": None,
                 "month_journal_prompts": [],
             }
@@ -158,9 +168,9 @@ class AINumerologyService:
             life_path=life_path, personal_year=personal_year
         )
 
-        response = self._call_llm_json(self.system_prompt, user_prompt)
+        response = await self._call_llm_json(self.system_prompt, user_prompt)
 
         try:
             return {"year_insight": response.get("insight")}
-        except json.JSONDecodeError:
-            return {"year_insight": response[:300]}
+        except (json.JSONDecodeError, AttributeError):
+            return {"year_insight": str(response)[:300] if response else None}
