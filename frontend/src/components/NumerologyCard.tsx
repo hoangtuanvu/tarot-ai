@@ -1,0 +1,237 @@
+import React, { useState, useEffect } from 'react';
+import { Sparkles } from 'lucide-react';
+import {
+  loadNumerologyProfile,
+  getDailyEnergy,
+  numberMeanings
+} from '../utils/numerology';
+
+interface NumerologyCardProps {
+  onOpenModal: () => void;
+}
+
+export function NumerologyCard({ onOpenModal }: NumerologyCardProps) {
+  const [profile, setProfile] = useState<ReturnType<typeof loadNumerologyProfile>>(null);
+  const [dailyEnergy, setDailyEnergy] = useState<number | null>(null);
+
+  useEffect(() => {
+    const savedProfile = loadNumerologyProfile();
+    setProfile(savedProfile);
+
+    if (savedProfile) {
+      const energy = getDailyEnergy(savedProfile.lifePathNumber);
+      setDailyEnergy(energy);
+    }
+  }, []);
+
+  // Render empty state (no profile)
+  if (!profile) {
+    return (
+      <button
+        onClick={onOpenModal}
+        className="w-full rounded-3xl p-6 text-left interactive soft-shadow"
+        style={{
+          background: 'linear-gradient(135deg, #F9F5F1 0%, #E8D8B1 100%)',
+          border: '1px solid rgba(232, 216, 177, 0.4)',
+          boxShadow: '0 4px 20px rgba(232, 216, 177, 0.2)',
+          transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)'
+        }}
+      >
+        <div className="space-y-4">
+          {/* Icon */}
+          <div
+            className="flex items-center justify-center rounded-full"
+            style={{
+              width: '56px',
+              height: '56px',
+              background: 'rgba(255, 255, 255, 0.6)',
+              backdropFilter: 'blur(8px)'
+            }}
+          >
+            <Sparkles
+              size={28}
+              style={{
+                color: '#8B7355',
+                animation: 'breathe 3s ease-in-out infinite'
+              }}
+            />
+          </div>
+
+          {/* Title */}
+          <div className="space-y-2">
+            <h3 style={{
+              fontFamily: 'Lora, serif',
+              fontSize: '1.25rem',
+              color: '#4A4A4A',
+              lineHeight: '1.3'
+            }}>
+              🌕 Khám phá năng lượng bản thân
+            </h3>
+            <p style={{
+              fontSize: '0.9375rem',
+              color: '#7A7A7A',
+              lineHeight: '1.6'
+            }}>
+              Nhập ngày sinh & họ tên để xem thông điệp riêng cho bạn
+            </p>
+          </div>
+
+          {/* CTA */}
+          <div
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl"
+            style={{
+              background: 'rgba(255, 255, 255, 0.8)',
+              fontSize: '0.875rem',
+              color: '#4A4A4A',
+              fontWeight: 500
+            }}
+          >
+            Nhập thông tin của bạn 🌿
+          </div>
+        </div>
+      </button>
+    );
+  }
+
+  // Render with profile
+  const energyMeaning = dailyEnergy ? numberMeanings[dailyEnergy] : null;
+
+  return (
+    <button
+      onClick={onOpenModal}
+      className="w-full text-left rounded-3xl p-6 soft-shadow interactive transition-all duration-300"
+      style={{
+        background: 'linear-gradient(135deg, rgba(232, 216, 177, 0.25) 0%, rgba(249, 245, 241, 0.4) 100%)',
+        border: '1.5px solid rgba(232, 216, 177, 0.3)',
+        boxShadow: '0 2px 12px rgba(232, 216, 177, 0.15)',
+        position: 'relative',
+        overflow: 'hidden',
+        cursor: 'pointer'
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.background = 'linear-gradient(135deg, rgba(232, 216, 177, 0.4) 0%, rgba(249, 245, 241, 0.6) 100%)';
+        e.currentTarget.style.borderColor = 'rgba(232, 216, 177, 0.5)';
+        e.currentTarget.style.boxShadow = '0 8px 24px rgba(232, 216, 177, 0.3)';
+        e.currentTarget.style.transform = 'translateY(-2px)';
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.background = 'linear-gradient(135deg, rgba(232, 216, 177, 0.25) 0%, rgba(249, 245, 241, 0.4) 100%)';
+        e.currentTarget.style.borderColor = 'rgba(232, 216, 177, 0.3)';
+        e.currentTarget.style.boxShadow = '0 2px 12px rgba(232, 216, 177, 0.15)';
+        e.currentTarget.style.transform = 'translateY(0)';
+      }}
+    >
+      {/* Subtle glow effect */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: 'radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.4) 0%, transparent 60%)',
+          animation: 'slowGlow 5s ease-in-out infinite'
+        }}
+      />
+
+      <div className="relative space-y-4">
+        {/* Header */}
+        <div className="flex items-start justify-between">
+          <div className="flex items-center gap-3">
+            <div
+              className="flex items-center justify-center rounded-full"
+              style={{
+                width: '52px',
+                height: '52px',
+                background: 'rgba(255, 255, 255, 0.7)',
+                backdropFilter: 'blur(8px)',
+                fontSize: '1.5rem'
+              }}
+            >
+              🌕
+            </div>
+            <div>
+              <h3 style={{
+                fontFamily: 'Lora, serif',
+                fontSize: '1.125rem',
+                color: '#4A4A4A',
+                lineHeight: '1.3',
+                marginBottom: '2px'
+              }}>
+                Năng lượng hôm nay
+              </h3>
+              <span style={{
+                fontSize: '0.75rem',
+                color: '#999',
+                fontWeight: 500,
+                letterSpacing: '0.02em'
+              }}>
+                Dành riêng cho bạn
+              </span>
+            </div>
+          </div>
+
+          {dailyEnergy && (
+            <div
+              className="flex items-center justify-center rounded-full"
+              style={{
+                width: '44px',
+                height: '44px',
+                background: 'rgba(255, 255, 255, 0.9)',
+                backdropFilter: 'blur(8px)',
+                fontSize: '1.25rem',
+                fontWeight: 600,
+                color: '#8B7355',
+                fontFamily: 'Lora, serif'
+              }}
+            >
+              {dailyEnergy}
+            </div>
+          )}
+        </div>
+
+        {/* Energy Message */}
+        {energyMeaning && (
+          <div className="space-y-2">
+            <p style={{
+              fontFamily: 'Lora, serif',
+              fontSize: '1rem',
+              color: '#4A4A4A',
+              lineHeight: '1.5',
+              fontStyle: 'italic'
+            }}>
+              "{energyMeaning.dailyMessage}"
+            </p>
+            <p style={{
+              fontSize: '0.875rem',
+              color: '#7A7A7A',
+              lineHeight: '1.5'
+            }}>
+              Số {dailyEnergy} – {energyMeaning.title}
+            </p>
+          </div>
+        )}
+
+        {/* CTA */}
+        <div
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl"
+          style={{
+            background: 'rgba(255, 255, 255, 0.8)',
+            fontSize: '0.875rem',
+            color: '#4A4A4A',
+            fontWeight: 500
+          }}
+        >
+          Xem hồ sơ năng lượng ✨
+        </div>
+      </div>
+
+      <style>{`
+        @keyframes slowGlow {
+          0%, 100% { 
+            opacity: 0.6;
+          }
+          50% { 
+            opacity: 1;
+          }
+        }
+      `}</style>
+    </button>
+  );
+}

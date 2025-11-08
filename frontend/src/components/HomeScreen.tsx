@@ -3,9 +3,11 @@ import { BottomNav } from './BottomNav';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import { ChevronRight } from 'lucide-react';
 import { useJourneyProgress } from './contexts/JourneyContext';
+import { NumerologyCard } from './NumerologyCard';
+import { NumerologyModal } from './NumerologyModal';
 
 interface HomeScreenProps {
-  onNavigate: (screen: string, articleId?: number) => void;
+  onNavigate: (screen: string, params?: any) => void; // Update signature
 }
 
 // Daily affirmations
@@ -53,6 +55,8 @@ const healingContent = [
 export function HomeScreen({ onNavigate }: HomeScreenProps) {
   const [greeting, setGreeting] = useState('');
   const [todayAffirmation, setTodayAffirmation] = useState('');
+  const [numerologyModalOpen, setNumerologyModalOpen] = useState(false);
+  const [numerologyKey, setNumerologyKey] = useState(0); // For forcing re-render
   const { journeyProgress, completedSteps } = useJourneyProgress();
 
   useEffect(() => {
@@ -117,6 +121,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
       navigate: 'biet-on'
     }
   ];
+
 
   return (
     <div
@@ -335,7 +340,19 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
             )}
           </div>
 
-          {/* 3. Content for Calm - Góc nhỏ an yên */}
+          {/* 3. Numerology Card - Năng lượng hôm nay */}
+          <div
+            className="space-y-0"
+            style={{ animation: 'fadeIn 0.9s ease-out 0.7s both' }}
+          >
+            <NumerologyCard
+              key={numerologyKey}
+              onOpenModal={() => setNumerologyModalOpen(true)}
+            />
+          </div>
+
+
+          {/* 4. Content for Calm - Góc nhỏ an yên */}
           <div
             className="space-y-4 pt-4"
             style={{ animation: 'fadeIn 0.9s ease-out 0.9s both' }}
@@ -374,7 +391,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
               {healingContent.map((content, index) => (
                 <article
                   key={content.id}
-                  onClick={() => onNavigate('bai-viet-detail', { id: content.id  })}
+                  onClick={() => onNavigate('bai-viet-detail', { id: content.id })}
                   className="flex-shrink-0 w-[260px] rounded-2xl overflow-hidden soft-shadow interactive"
                   style={{
                     background: '#FEFDFB',
@@ -452,11 +469,26 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
             </div>
           </div>
 
-          {/* 4. Breathing Space - Empty but intentional */}
+          {/* 5. Breathing Space - Empty but intentional */}
           <div style={{ height: '24px' }} />
 
         </div>
       </div>
+
+      {/* Numerology Modal */}
+      <NumerologyModal
+        open={numerologyModalOpen}
+        onOpenChange={setNumerologyModalOpen}
+        onProfileUpdate={() => setNumerologyKey(prev => prev + 1)}
+        onNavigateToJournal={() => {
+          setNumerologyModalOpen(false);
+          onNavigate('biet-on');
+        }}
+        onNavigateToTarot={(question) => {
+          setNumerologyModalOpen(false);
+          onNavigate('tarot', { prefilledQuestion: question });
+        }}
+      />
 
       {/* Bottom Navigation */}
       <BottomNav
