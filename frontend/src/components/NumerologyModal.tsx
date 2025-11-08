@@ -9,6 +9,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collap
 import { Badge } from './ui/badge';
 import { toast } from 'sonner@2.0.3';
 import { apiClient } from '../services/api';
+import { MarkdownContent } from './MarkdownContent';
 import { personalDayContent, personalMonthContent, personalYearContent } from '../utils/personalCycleContent';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:6868';
@@ -645,7 +646,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
         </div>
 
         {/* Scrollable Content */}
-        <div 
+        <div
           className="flex-1"
           style={{
             overflowY: 'auto',
@@ -709,7 +710,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                   lineHeight: '1.7',
                   marginBottom: '16px'
                 }}>
-                  {dayInsight}
+                  <MarkdownContent content={dayInsight} />
                 </p>
 
                 <div
@@ -727,7 +728,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                     lineHeight: '1.7',
                     fontStyle: 'italic'
                   }}>
-                    {dayJournalPrompt}
+                    <MarkdownContent content={dayJournalPrompt} />
                   </p>
                 </div>
 
@@ -873,7 +874,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                           color: '#4A4A4A',
                           lineHeight: '1.7',
                         }}>
-                          {monthInsight}
+                          <MarkdownContent content={monthInsight} />
                         </p>
                       </div>
                     )}
@@ -997,7 +998,11 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                         {(() => {
                           const content = yearInsight || yearContent.description;
                           const { truncated, needsTruncation } = truncateText(content, 150);
-                          return yearContentExpanded ? content : truncated;
+                          return yearContentExpanded ? (
+                            <MarkdownContent content={content} />
+                          ) : (
+                            <MarkdownContent content={truncated} />
+                          );
                         })()}
                       </p>
                       {truncateText(yearInsight || yearContent.description, 150).needsTruncation && (
