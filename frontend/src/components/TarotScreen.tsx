@@ -3,7 +3,7 @@ import { BottomNav } from './BottomNav';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
-import { Sparkles, ArrowRight, RotateCcw } from 'lucide-react';
+import { Sparkles, ArrowRight, RotateCcw, ArrowLeft } from 'lucide-react';
 import { MarkdownContent } from './MarkdownContent';
 import { useJourneyProgress } from './contexts/JourneyContext';
 import { useAnalytics } from '../hooks/useAnalytics';
@@ -1712,12 +1712,45 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
           {/* Step 3: Card Reading */}
           {step === 'reading' && (
             <div className="space-y-6">
+              {/* ENHANCED Progress Header - Always visible */}
+              <div
+                className="sticky top-0 z-20 rounded-2xl p-4 mb-4"
+                style={{
+                  background: 'rgba(255, 255, 255, 0.95)',
+                  backdropFilter: 'blur(12px)',
+                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08)',
+                }}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <p style={{ fontSize: '0.875rem', color: '#5D4E75', fontWeight: 500 }}>
+                    Lá bài {cards.filter(c => c.revealed).length}/{cards.length} đã mở
+                  </p>
+                  <p className="affirmation" style={{ fontSize: '0.75rem' }}>
+                    {cards.filter(c => c.revealed).length === cards.length
+                      ? '✨ Hoàn thành'
+                      : 'Chạm để mở lá tiếp theo'}
+                  </p>
+                </div>
+
+                {/* Visual Progress Bar */}
+                <div
+                  className="h-2 rounded-full overflow-hidden"
+                  style={{ background: 'rgba(168, 155, 185, 0.2)' }}
+                >
+                  <div
+                    className="h-full transition-all duration-500 rounded-full"
+                    style={{
+                      width: `${(cards.filter(c => c.revealed).length / cards.length) * 100}%`,
+                      background: 'linear-gradient(90deg, #76D1CC 0%, #E6DFEF 100%)',
+                      boxShadow: '0 0 8px rgba(118, 209, 204, 0.4)'
+                    }}
+                  />
+                </div>
+              </div>
+
               <div className="text-center space-y-2">
                 <p className="affirmation">
                   Chạm vào từng lá bài để mở
-                </p>
-                <p className="text-sm text-gray-600">
-                  Lá bài {currentReadingCardIndex + 1} / {cards.length}
                 </p>
               </div>
 
@@ -1988,12 +2021,25 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                       </div>
                     </div>
                   ))}
-
                 </div>
+              </div>
 
-                {/* Pagination Dots */}
-                <div className="flex justify-center gap-2 mt-8">
-                  {cards.map((_, index) => (
+              <div
+                className="sticky z-20 flex justify-center gap-3 py-4"
+                style={{
+                  pointerEvents: 'none',
+                }}
+              >
+                <div
+                  className="rounded-full px-4 py-2 flex gap-3"
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.9)',
+                    backdropFilter: 'blur(8px)',
+                    boxShadow: '0 2px 12px rgba(0, 0, 0, 0.1)',
+                    pointerEvents: 'auto',
+                  }}
+                >
+                  {cards.map((card, index) => (
                     <button
                       key={index}
                       onClick={() => {
@@ -2004,42 +2050,72 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                           });
                         }
                       }}
-                      className="transition-all duration-300"
+                      className="transition-all duration-300 relative"
                       style={{
-                        width: currentReadingCardIndex === index ? '28px' : '8px',
-                        height: '8px',
-                        borderRadius: '4px',
-                        background: currentReadingCardIndex === index ? '#76D1CC' : 'rgba(168, 155, 185, 0.3)',
+                        width: currentReadingCardIndex === index ? '32px' : '10px',
+                        height: '10px',
+                        borderRadius: '5px',
+                        background: card.revealed
+                          ? (currentReadingCardIndex === index ? '#76D1CC' : '#8B7AA8')
+                          : (currentReadingCardIndex === index ? 'rgba(118, 209, 204, 0.4)' : 'rgba(168, 155, 185, 0.3)'),
+                        cursor: 'pointer',
+                        boxShadow: currentReadingCardIndex === index
+                          ? '0 0 8px rgba(118, 209, 204, 0.6)'
+                          : 'none',
                       }}
-                    />
+                      title={`${card.position}${card.revealed ? ' ✓' : ''}`}
+                    >
+                      {/* Checkmark for revealed cards */}
+                      {card.revealed && currentReadingCardIndex !== index && (
+                        <div
+                          className="absolute inset-0 flex items-center justify-center"
+                          style={{ fontSize: '6px' }}
+                        >
+                          ✓
+                        </div>
+                      )}
+                    </button>
                   ))}
                 </div>
               </div>
 
               {allCardsRevealed && (
-                <div className="flex justify-center pt-4">
+                <div
+                  className="sticky bottom-4 z-20 flex justify-center pt-4"
+                  style={{
+                    background: 'linear-gradient(to top, rgba(212, 197, 232, 0.95) 0%, transparent 100%)',
+                  }}
+                >
                   <Button
                     onClick={handleRequestSummary}
                     disabled={isSummarizing}
-                    className="w-full max-w-xs h-14 rounded-2xl soft-shadow interactive relative overflow-hidden"
+                    className="w-full max-w-xs h-16 rounded-2xl soft-shadow interactive relative overflow-hidden"
                     style={{
-                      background: isSummarizing ? '#E9DFD2' : 'linear-gradient(135deg, #E6DFEF 0%, #76D1CC 100%)',
+                      background: isSummarizing
+                        ? '#E9DFD2'
+                        : 'linear-gradient(135deg, #76D1CC 0%, #E6DFEF 100%)',
                       color: '#2D2438',
-                      fontSize: 'r0.875rem',
-                      fontWeight: 500,
-                      opacity: isSummarizing ? 0.7 : 1
+                      fontSize: '1rem',
+                      fontWeight: 600,
+                      opacity: isSummarizing ? 0.7 : 1,
+                      boxShadow: '0 8px 32px rgba(118, 209, 204, 0.5)',
                     }}
                   >
-                    <div className="flex items-center justify-center gap-2">
+                    <div className="flex items-center justify-center gap-3">
                       {isSummarizing ? (
                         <>
-                          <div className="w-4 h-4 rounded-full border-2 border-transparent border-t-current animate-spin" />
+                          <div className="w-5 h-5 rounded-full border-2 border-transparent border-t-current animate-spin" />
                           <span>Đang tổng hợp...</span>
                         </>
                       ) : (
                         <>
-                          <span>✨</span>
-                          <span>Tổng kết & Lời khuyên</span>
+                          <span className="text-2xl">✨</span>
+                          <div className="text-left">
+                            <div>Tổng kết & Lời khuyên</div>
+                            <div style={{ fontSize: '0.75rem', opacity: 0.8 }}>
+                              Tất cả lá bài đã được mở
+                            </div>
+                          </div>
                         </>
                       )}
                     </div>
