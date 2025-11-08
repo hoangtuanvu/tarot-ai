@@ -36,8 +36,8 @@ const achievements = {
     icon: BookHeart,
     title: 'Nhật ký đầu tiên',
     emoji: '📖',
-    color: '#E6DFEF',
-    background: 'linear-gradient(135deg, #E6DFEF 0%, #F0EBF5 100%)',
+    color: '#8B7AA8',
+    background: 'linear-gradient(135deg, #D4C5E8 0%, #F9F5F1 100%)',
     description: 'Ghi lại cảm xúc đầu tiên'
   },
   first_tarot: {

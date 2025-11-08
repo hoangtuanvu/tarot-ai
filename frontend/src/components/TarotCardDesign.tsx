@@ -118,7 +118,7 @@ export function TarotCardDesign({ emoji, title, position, isFlipped, onClick }: 
 
           {/* Card Title */}
           <p style={{
-            fontFamily: 'Cormorant Garamond, serif',
+            fontFamily: 'Lora, serif',
             fontSize: '1.125rem',
             color: '#4A4A4A',
             textAlign: 'center',

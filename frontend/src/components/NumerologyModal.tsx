@@ -574,6 +574,54 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
           </DialogDescription>
         </VisuallyHidden>
 
+        {/* NEW FEATURE Celebration Banner */}
+        <div
+          style={{
+            background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 50%, #E6DFEF 100%)',
+            backgroundSize: '200% 200%',
+            animation: 'gradientShift 4s ease infinite',
+            padding: '12px 24px',
+            textAlign: 'center',
+            borderBottom: '2px solid rgba(255, 255, 255, 0.6)',
+            position: 'relative',
+            overflow: 'hidden'
+          }}
+        >
+          {/* Animated sparkles background */}
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: 'radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.3) 0%, transparent 50%), radial-gradient(circle at 80% 50%, rgba(255, 255, 255, 0.3) 0%, transparent 50%)',
+              animation: 'sparkleMove 3s ease-in-out infinite',
+              pointerEvents: 'none'
+            }}
+          />
+          
+          <div
+            className="relative flex items-center justify-center gap-2"
+            style={{
+              animation: 'bounceIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55) both'
+            }}
+          >
+            <span style={{ fontSize: '1.25rem', animation: 'rotate360 3s linear infinite' }}>🎉</span>
+            <span
+              style={{
+                fontFamily: 'Lora, serif',
+                fontSize: '0.9375rem',
+                fontWeight: 700,
+                color: '#fff',
+                textShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+                letterSpacing: '0.5px',
+                textTransform: 'uppercase'
+              }}
+            >
+              Tính năng mới
+            </span>
+            <span style={{ fontSize: '1.25rem', animation: 'rotate360 3s linear infinite reverse' }}>✨</span>
+          </div>
+        </div>
+
         {/* Sticky Header with Backdrop Blur */}
         <div
           className="flex-shrink-0"
@@ -659,6 +707,52 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
             /* Hide scrollbar for Chrome, Safari and Opera */
             .flex-1::-webkit-scrollbar {
               display: none;
+            }
+
+            @keyframes gradientShift {
+              0%, 100% {
+                background-position: 0% 50%;
+              }
+              50% {
+                background-position: 100% 50%;
+              }
+            }
+
+            @keyframes sparkleMove {
+              0%, 100% {
+                transform: translateX(0) scale(1);
+                opacity: 0.5;
+              }
+              50% {
+                transform: translateX(10px) scale(1.1);
+                opacity: 0.8;
+              }
+            }
+
+            @keyframes bounceIn {
+              0% {
+                transform: scale(0.3);
+                opacity: 0;
+              }
+              50% {
+                transform: scale(1.05);
+              }
+              70% {
+                transform: scale(0.9);
+              }
+              100% {
+                transform: scale(1);
+                opacity: 1;
+              }
+            }
+
+            @keyframes rotate360 {
+              from {
+                transform: rotate(0deg);
+              }
+              to {
+                transform: rotate(360deg);
+              }
             }
           `}</style>
 

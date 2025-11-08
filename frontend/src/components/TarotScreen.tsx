@@ -265,9 +265,9 @@ function LoadingSpinner() {
         <div
           className="absolute inset-0 rounded-full"
           style={{
-            background: 'conic-gradient(from 0deg, #C9E5E9 0%, #E6DFEF 50%, #FBE7D5 100%)',
+            background: 'conic-gradient(from 0deg, #9FD8D6 0%, #C5B8E0 50%, #FFCFC9 100%)',
+            boxShadow: '0 0 28px rgba(160, 135, 198, 0.7)',
             animation: 'spin 3s linear infinite',
-            boxShadow: '0 0 24px rgba(201, 229, 233, 0.6)',
           }}
         />
 
@@ -297,7 +297,7 @@ function LoadingSpinner() {
         <p
           style={{
             fontSize: '0.9375rem',
-            color: '#4A4A4A',
+            color: '#2D2438',
             fontWeight: 500,
             fontFamily: 'Plus Jakarta Sans, sans-serif',
             letterSpacing: '0.02em'
@@ -308,7 +308,7 @@ function LoadingSpinner() {
         <p
           style={{
             fontSize: '0.75rem',
-            color: '#A89BB9',
+            color: '#8B7AA8',
             fontStyle: 'italic',
             animation: 'fade-pulse 2s ease-in-out infinite',
           }}
@@ -326,7 +326,7 @@ function LoadingSpinner() {
               width: '6px',
               height: '6px',
               borderRadius: '50%',
-              background: '#C9E5E9',
+              background: '#76D1CC',
               animation: `bounce-dot 1.4s ease-in-out infinite`,
               animationDelay: `${i * 0.2}s`,
             }}
@@ -1055,7 +1055,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
             className="absolute top-4 right-4 w-10 h-10 rounded-full flex items-center justify-center interactive"
             style={{
               background: 'rgba(255, 255, 255, 0.9)',
-              color: '#4A4A4A',
+              color: '#2D2438',
               fontSize: '1.5rem',
               zIndex: 10,
             }}
@@ -1074,14 +1074,14 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
   }, [prefilledQuestion]);
 
   return (
-    <div className="relative flex flex-col min-h-screen page-transition" style={{ background: '#E6DFEF' }}>
+    <div className="relative flex flex-col min-h-screen page-transition" style={{ background: 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)' }}>
       {/* Loading Overlay */}
       {loading && (
         <div
           className="fixed inset-0 z-40 flex items-center justify-center"
           style={{
-            background: 'rgba(230, 223, 239, 0.85)',
-            backdropFilter: 'blur(4px)',
+            background: 'rgba(212, 197, 232, 0.90)',
+            backdropFilter: 'blur(8px)',
           }}
         >
           <div className="text-center">
@@ -1089,7 +1089,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
             {loadingMessage && (
               <p style={{
                 fontSize: '0.875rem',
-                color: '#7A7A7A',
+                color: '#5D4E75',
                 marginTop: '8px'
               }}>
                 {loadingMessage}
@@ -1104,7 +1104,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
         <div
           className="fixed inset-0 z-50 flex items-center justify-center breathing-overlay"
           style={{
-            background: 'rgba(230, 223, 239, 0.95)',
+            background: 'rgba(212, 197, 232, 0.95)',
           }}
         >
           <div className="text-center space-y-4 px-8 affirmation-enter">
@@ -1128,12 +1128,12 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
               {isFollowUpReading ? 'Làm rõ hơn 🔮' : 'Trải bài hôm nay 🔮'}
             </h2>
             {step === 'input' && !isFollowUpReading && (
-              <p className="affirmation" style={{ color: '#7A7A7A' }}>
+              <p className="affirmation" style={{ color: '#5D4E75' }}>
                 Hãy đặt câu hỏi từ trái tim bạn
               </p>
             )}
             {step === 'spread-select' && (
-              <p className="affirmation" style={{ color: '#7A7A7A' }}>
+              <p className="affirmation" style={{ color: '#5D4E75' }}>
                 Chọn cách trải bài phù hợp với bạn
               </p>
             )}
@@ -1141,15 +1141,15 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
               <div
                 className="mx-auto max-w-sm rounded-2xl p-4 mt-4 relative z-10"
                 style={{
-                  background: 'rgba(230, 223, 239, 0.3)',
+                  background: 'rgba(212, 197, 232, 0.25)',
                   backdropFilter: 'blur(12px)',
-                  border: '1px solid rgba(168, 155, 185, 0.2)',
+                  border: '1px solid rgba(139, 122, 168, 0.3)',
                 }}
               >
-                <p style={{ fontSize: '0.75rem', color: '#A89BB9', marginBottom: '6px', fontWeight: 500, letterSpacing: '0.3px' }}>
+                <p style={{ fontSize: '0.75rem', color: '#8B7AA8', marginBottom: '6px', fontWeight: 500, letterSpacing: '0.3px' }}>
                   Tiếp tục từ:
                 </p>
-                <p style={{ fontSize: '0.875rem', color: '#4A4A4A', fontStyle: 'italic', lineHeight: '1.5' }}>
+                <p style={{ fontSize: '0.875rem', color: '#2D2438', fontStyle: 'italic', lineHeight: '1.5' }}>
                   "{previousReading.question}"
                 </p>
               </div>
@@ -1162,11 +1162,11 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
               {/* ENHANCED Breathing Exercise Section */}
               {!breathCompleted && (
                 <div
-                  className="rounded-3xl p-6 relative overflow-hidden"
+                  className="rounded-3xl p-6 soft-shadow relative overflow-hidden"
                   style={{
                     background: '#FFFFFF',
-                    boxShadow: '0 8px 32px rgba(168, 155, 185, 0.15)',
-                    border: '1px solid rgba(230, 223, 239, 0.4)',
+                    boxShadow: '0 12px 48px rgba(139, 122, 168, 0.15)',
+                    border: '2px solid rgba(184, 229, 232, 0.4)'
                   }}
                 >
                   {/* Animated background gradient */}
@@ -1175,10 +1175,10 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                       className="absolute inset-0 opacity-10 breathe"
                       style={{
                         background: breathPhase === 'inhale'
-                          ? 'radial-gradient(circle, #C9E5E9, transparent)'
+                          ? 'radial-gradient(circle, rgba(184, 229, 232, 0.6), rgba(184, 229, 232, 0))'
                           : breathPhase === 'hold'
-                            ? 'radial-gradient(circle, #E6DFEF, transparent)'
-                            : 'radial-gradient(circle, #FBE7D5, transparent)',
+                            ? 'radial-gradient(circle, rgba(212, 197, 232, 0.6), rgba(212, 197, 232, 0))'
+                            : 'radial-gradient(circle, rgba(250, 218, 221, 0.6), rgba(250, 218, 221, 0))',
                         animation: `pulse-bg 2s ease-in-out infinite`,
                       }}
                     />
@@ -1214,7 +1214,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                           )}
                         </div>
                         {isBreathing && (
-                          <p style={{ fontSize: '0.688rem', color: '#C9E5E9', fontWeight: 500, marginTop: '2px', fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                          <p style={{ fontSize: '0.688rem', color: '#76D1CC', fontWeight: 500, marginTop: '2px', fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                             {breathTimeRemaining}s
                           </p>
                         )}
@@ -1246,10 +1246,10 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                             width: breathPhase === 'inhale' ? '120px' : breathPhase === 'hold' ? '120px' : '80px',
                             height: breathPhase === 'inhale' ? '120px' : breathPhase === 'hold' ? '120px' : '80px',
                             background: breathPhase === 'inhale'
-                              ? 'linear-gradient(135deg, rgba(201, 229, 233, 0.8), rgba(201, 229, 233, 0.5))'
+                              ? 'linear-gradient(135deg, #B8E5E8 0%, #D4C5E8 100%)'
                               : breathPhase === 'hold'
-                                ? 'linear-gradient(135deg, rgba(230, 223, 239, 0.8), rgba(230, 223, 239, 0.5))'
-                                : 'linear-gradient(135deg, rgba(251, 231, 213, 0.8), rgba(251, 231, 213, 0.5))',
+                                ? 'linear-gradient(135deg, #D4C5E8 0%, #8B7AA8 100%)'
+                                : 'linear-gradient(135deg, #FADADD 0%, #F4A896 100%)',
                             boxShadow: breathPhase === 'inhale'
                               ? '0 0 40px rgba(201, 229, 233, 0.9), inset -2px -2px 8px rgba(255, 255, 255, 0.4)'
                               : breathPhase === 'hold'
@@ -1260,7 +1260,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                           }}
                         >
                           <div className="text-center">
-                            <p style={{ fontSize: '0.875rem', color: '#4A4A4A', fontWeight: 600, marginTop: '8px' }}>
+                            <p style={{ fontSize: '0.875rem', color: '#2D2438', fontWeight: 600, marginTop: '8px' }}>
                               {breathTimeRemaining}s
                             </p>
                           </div>
@@ -1282,9 +1282,9 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                             style={{
                               width: `${breathPhaseProgress}%`,
                               background: breathPhase === 'inhale'
-                                ? 'linear-gradient(90deg, #C9E5E9 0%, #E6DFEF 100%)'
+                                ? 'linear-gradient(90deg, #76D1CC 0%, #E6DFEF 100%)'
                                 : breathPhase === 'hold'
-                                  ? 'linear-gradient(90deg, #E6DFEF 0%, #C9E5E9 100%)'
+                                  ? 'linear-gradient(90deg, #E6DFEF 0%, #76D1CC 100%)'
                                   : 'linear-gradient(90deg, #FBE7D5 0%, #E9DFD2 100%)',
                               boxShadow: breathPhase === 'inhale'
                                 ? '0 0 12px rgba(201, 229, 233, 0.6)'
@@ -1306,9 +1306,9 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                                 height: '8px',
                                 borderRadius: '4px',
                                 background: cycle < breathCycle
-                                  ? '#C9E5E9'
+                                  ? '#76D1CC'
                                   : cycle === breathCycle
-                                    ? 'linear-gradient(90deg, #C9E5E9 0%, #E6DFEF 100%)'
+                                    ? 'linear-gradient(90deg, #76D1CC 0%, #E6DFEF 100%)'
                                     : 'rgba(168, 155, 185, 0.2)',
                                 boxShadow: cycle === breathCycle ? '0 0 8px rgba(201, 229, 233, 0.6)' : 'none',
                               }}
@@ -1325,7 +1325,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                           onClick={startBreathing}
                           className="w-full py-3 rounded-2xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
                           style={{
-                            background: 'linear-gradient(135deg, #C9E5E9 0%, #B8DBE0 100%)',
+                            background: 'linear-gradient(135deg, #76D1CC 0%, #B8DBE0 100%)',
                             color: '#747474',
                             fontSize: '0.875rem',
                             fontWeight: 500,
@@ -1340,7 +1340,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                             e.currentTarget.style.transform = 'translateY(-2px)';
                           }}
                           onMouseLeave={(e) => {
-                            e.currentTarget.style.background = 'linear-gradient(135deg, #C9E5E9 0%, #B8DBE0 100%)';
+                            e.currentTarget.style.background = 'linear-gradient(135deg, #76D1CC 0%, #B8DBE0 100%)';
                             e.currentTarget.style.boxShadow = '0 4px 16px rgba(201, 229, 233, 0.4)';
                             e.currentTarget.style.transform = 'translateY(0)';
                           }}
@@ -1351,7 +1351,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                         {/* Info text */}
                         <p style={{
                           fontSize: '0.75rem',
-                          color: '#A89BB9',
+                          color: '#8B7AA8',
                           textAlign: 'center',
                           lineHeight: '1.5',
                           fontStyle: 'italic'
@@ -1366,11 +1366,11 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                       <div
                         className="text-center p-4 rounded-2xl fade-in"
                         style={{
-                          background: 'rgba(201, 229, 233, 0.15)',
-                          border: '1px solid rgba(201, 229, 233, 0.3)',
+                          background: 'linear-gradient(135deg, rgba(184, 229, 232, 0.2) 0%, rgba(212, 197, 232, 0.15) 100%)',
+                          border: '1px solid rgba(184, 229, 232, 0.4)',
                         }}
                       >
-                        <p style={{ fontSize: '0.875rem', color: '#4A4A4A', fontWeight: 500 }}>
+                        <p style={{ fontSize: '0.875rem', color: '#2D2438', fontWeight: 500 }}>
                           ✨ Bạn đã chuẩn bị tâm trí. Năng lượng của bạn sẵn sàng.
                         </p>
                       </div>
@@ -1384,8 +1384,8 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                 className="rounded-3xl p-6 relative overflow-hidden"
                 style={{
                   background: '#FFFFFF',
-                  boxShadow: '0 12px 48px rgba(74, 74, 74, 0.12)',
-                  border: '1px solid rgba(201, 229, 233, 0.3)',
+                  boxShadow: '0 12px 48px rgba(139, 122, 168, 0.12)',
+                  border: '1.5px solid rgba(184, 229, 232, 0.3)',
                 }}
               >
                 <div className="relative">
@@ -1400,7 +1400,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                     className="border-0 focus-visible:ring-0 px-0 resize-none relative z-10"
                     style={{
                       background: 'transparent',
-                      color: '#4A4A4A',
+                      color: '#2D2438',
                       lineHeight: '1.6',
                       height: '200px',
                       overflowY: 'auto',
@@ -1414,12 +1414,12 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                 </div>
 
                 <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100 relative z-10">
-                  <p style={{ fontSize: '0.75rem', color: '#A89BB9' }}>
+                  <p style={{ fontSize: '0.75rem', color: '#8B7AA8' }}>
                     {question.length > 0 ? `${question.length}/1000 ký tự` : 'Viết câu hỏi của bạn'}
                   </p>
                   <div className="flex items-center gap-2">
                     {question.length > 20 && (
-                      <p style={{ fontSize: '0.75rem', color: '#C9E5E9', fontWeight: 600 }}>
+                      <p style={{ fontSize: '0.75rem', color: '#76D1CC', fontWeight: 600 }}>
                         ✓ Tốt
                       </p>
                     )}
@@ -1428,7 +1428,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                         onClick={() => setQuestion('')}
                         className="interactive transition-all duration-300"
                         style={{
-                          color: '#A89BB9',
+                          color: '#8B7AA8',
                           cursor: 'pointer',
                           background: 'transparent',
                           border: 'none',
@@ -1438,10 +1438,10 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                           textDecoration: 'underline'
                         }}
                         onMouseEnter={(e) => {
-                          e.currentTarget.style.color = '#7A7A7A';
+                          e.currentTarget.style.color = '#5D4E75';
                         }}
                         onMouseLeave={(e) => {
-                          e.currentTarget.style.color = '#A89BB9';
+                          e.currentTarget.style.color = '#8B7AA8';
                         }}
                         title="Xóa câu hỏi"
                       >
@@ -1450,22 +1450,11 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                     )}
                   </div>
                 </div>
-
-                {/* <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100 relative z-10">
-                  <p style={{ fontSize: '0.75rem', color: '#A89BB9' }}>
-                    {question.length > 0 ? `${question.length}/1000 ký tự` : 'Viết câu hỏi của bạn'}
-                  </p>
-                  {question.length > 20 && (
-                    <p style={{ fontSize: '0.75rem', color: '#C9E5E9', fontWeight: 600 }}>
-                      ✓ Tốt
-                    </p>
-                  )}
-                </div> */}
               </div>
 
               {/* Example Questions - Quick Suggestions */}
               <div className="space-y-2">
-                <p style={{ fontSize: '0.875rem', color: '#7A7A7A', fontWeight: 500 }}>
+                <p style={{ fontSize: '0.875rem', color: '#5D4E75', fontWeight: 500 }}>
                   💭 Gợi ý câu hỏi:
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -1484,21 +1473,21 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                         background: 'rgba(230, 223, 239, 0.3)',
                         border: '1px solid rgba(168, 155, 185, 0.25)',
                         fontSize: '0.875rem',
-                        color: '#7A7A7A',
+                        color: '#5D4E75',
                         transition: 'all 0.3s ease',
                         cursor: 'pointer'
                       }}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.background = 'rgba(230, 223, 239, 0.6)';
                         e.currentTarget.style.borderColor = 'rgba(168, 155, 185, 0.5)';
-                        e.currentTarget.style.color = '#4A4A4A';
+                        e.currentTarget.style.color = '#2D2438';
                         e.currentTarget.style.transform = 'translateY(-2px)';
                         e.currentTarget.style.boxShadow = '0 4px 12px rgba(230, 223, 239, 0.3)';
                       }}
                       onMouseLeave={(e) => {
                         e.currentTarget.style.background = 'rgba(230, 223, 239, 0.3)';
                         e.currentTarget.style.borderColor = 'rgba(168, 155, 185, 0.25)';
-                        e.currentTarget.style.color = '#7A7A7A';
+                        e.currentTarget.style.color = '#5D4E75';
                         e.currentTarget.style.transform = 'translateY(0)';
                         e.currentTarget.style.boxShadow = 'none';
                       }}
@@ -1516,26 +1505,28 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                 className="w-full h-14 rounded-2xl transition-all duration-500"
                 style={{
                   background: question.trim()
-                    ? 'linear-gradient(135deg, #C9E5E9 0%, #E6DFEF 100%)'
-                    : '#E0E0E0',
-                  color: question.trim() ? '#747474' : '#9E9E9E',
-                  boxShadow: question.trim()
-                    ? '0 8px 32px rgba(201, 229, 233, 0.6)'
-                    : 'none',
-                  transform: question.trim() ? 'translateY(-2px)' : 'none',
+                    ? 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)' // Lavender → Aqua
+                    : 'rgba(230, 223, 239, 0.3)', // Soft lavender
+                  color: question.trim() ? '#2D2438' : '#A89BB9', // Dark purple text
                   fontWeight: 500,
-                  fontSize: '0.875rem',
+                  boxShadow: question.trim()
+                    ? '0 6px 24px rgba(159, 216, 214, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.3) inset' // Aqua glow
+                    : 'none',
                 }}
                 onMouseEnter={(e) => {
                   if (question.trim() && !loading) {
-                    e.currentTarget.style.boxShadow = '0 12px 48px rgba(201, 229, 233, 0.8)';
-                    e.currentTarget.style.transform = 'translateY(-4px)';
+                    e.currentTarget.style.background = 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)'; // Lighter on hover
+                    e.currentTarget.style.boxShadow = '0 8px 32px rgba(159, 216, 214, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.4) inset';
+                    e.currentTarget.style.transform = 'translateY(-3px)';
+                    e.currentTarget.style.color = '#1F1833'; // Slightly darker on hover
                   }
                 }}
                 onMouseLeave={(e) => {
                   if (question.trim() && !loading) {
-                    e.currentTarget.style.boxShadow = '0 8px 32px rgba(201, 229, 233, 0.6)';
-                    e.currentTarget.style.transform = 'translateY(-2px)';
+                    e.currentTarget.style.background = 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)';
+                    e.currentTarget.style.boxShadow = '0 6px 24px rgba(159, 216, 214, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.3) inset';
+                    e.currentTarget.style.transform = 'translateY(0)';
+                    e.currentTarget.style.color = '#2D2438';
                   }
                 }}
               >
@@ -1558,7 +1549,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                 <div className="text-4xl">✨</div>
                 <p style={{
                   fontSize: '0.875rem',
-                  color: '#7A7A7A',
+                  color: '#5D4E75',
                   lineHeight: '1.7'
                 }}>
                   Câu hỏi của bạn: <span style={{ fontStyle: 'italic' }}>"{question}"</span>
@@ -1575,16 +1566,20 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                       className="w-full text-left rounded-3xl p-6 soft-shadow card-hover interactive transition-all"
                       style={{
                         background: 'linear-gradient(135deg, #FFFFFF 0%, #F9F5F1 100%)',
-                        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
-                        border: '2px solid rgba(230, 223, 239, 0.3)',
-                        cursor: 'pointer'
+                        boxShadow: '0 4px 20px rgba(139, 122, 168, 0.08)',
+                        border: '2px solid rgba(212, 197, 232, 0.3)', // mystic-lavender border
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = 'linear-gradient(135deg, #C5B8E0 0%, #F0EBF5 100%)';
+                        e.currentTarget.style.borderColor = 'rgba(139, 122, 168, 0.6)';
+                        e.currentTarget.style.boxShadow = '0 12px 40px rgba(139, 122, 168, 0.25)';
                       }}
                     >
                       <div className="space-y-3">
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex-1 space-y-2">
                             <h4 style={{
-                              color: '#4A4A4A',
+                              color: '#2D2438',
                               fontFamily: 'Lora, serif',
                               fontSize: '1.125rem',
                               fontWeight: 600
@@ -1593,7 +1588,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                             </h4>
                             <p style={{
                               fontSize: '0.875rem',
-                              color: '#7A7A7A',
+                              color: '#5D4E75',
                               lineHeight: '1.6'
                             }}>
                               {spread.description}
@@ -1603,19 +1598,19 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                               className="rounded-lg p-2 mt-2"
                               style={{
                                 background: 'rgba(201, 229, 233, 0.2)',
-                                borderLeft: '3px solid #C9E5E9'
+                                borderLeft: '3px solid #76D1CC'
                               }}
                             >
                               <p style={{
                                 fontSize: '0.75rem',
-                                color: '#7A7A7A',
+                                color: '#5D4E75',
                                 fontStyle: 'italic'
                               }}>
                                 💡 {spread.reason}
                               </p>
                             </div>
                           </div>
-                          <ArrowRight className="w-5 h-5 flex-shrink-0" style={{ color: '#C9E5E9' }} />
+                          <ArrowRight className="w-5 h-5 flex-shrink-0" style={{ color: '#76D1CC' }} />
                         </div>
 
                         {/* Position cards preview */}
@@ -1627,8 +1622,8 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                               style={{
                                 width: '32px',
                                 height: '48px',
-                                background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
-                                opacity: 0.6
+                                background: 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)',
+                                opacity: 0.8
                               }}
                             />
                           ))}
@@ -1645,16 +1640,20 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                       className="w-full text-left rounded-3xl p-6 soft-shadow card-hover interactive transition-all"
                       style={{
                         background: 'linear-gradient(135deg, #FFFFFF 0%, #F9F5F1 100%)',
-                        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
-                        border: '2px solid rgba(230, 223, 239, 0.3)',
-                        cursor: 'pointer'
+                        boxShadow: '0 4px 20px rgba(139, 122, 168, 0.08)',
+                        border: '2px solid rgba(212, 197, 232, 0.3)', // mystic-lavender border
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = 'linear-gradient(135deg, #D4C5E8 0%, #F9F5F1 100%)';
+                        e.currentTarget.style.borderColor = 'rgba(139, 122, 168, 0.5)';
+                        e.currentTarget.style.boxShadow = '0 8px 32px rgba(139, 122, 168, 0.2)';
                       }}
                     >
                       <div className="space-y-3">
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex-1 space-y-2">
                             <h4 style={{
-                              color: '#4A4A4A',
+                              color: '#2D2438',
                               fontFamily: 'Lora, serif',
                               fontSize: '1.125rem',
                               fontWeight: 600
@@ -1663,13 +1662,13 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                             </h4>
                             <p style={{
                               fontSize: '0.875rem',
-                              color: '#7A7A7A',
+                              color: '#5D4E75',
                               lineHeight: '1.6'
                             }}>
                               {spread.description}
                             </p>
                           </div>
-                          <ArrowRight className="w-5 h-5 flex-shrink-0" style={{ color: '#C9E5E9' }} />
+                          <ArrowRight className="w-5 h-5 flex-shrink-0" style={{ color: '#76D1CC' }} />
                         </div>
 
                         <div className="flex gap-2 pt-2">
@@ -1680,7 +1679,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                               style={{
                                 width: '32px',
                                 height: '48px',
-                                background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
+                                background: 'linear-gradient(135deg, #E6DFEF 0%, #76D1CC 100%)',
                                 opacity: 0.6
                               }}
                             />
@@ -1701,7 +1700,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                 className="w-full h-12 rounded-xl"
                 style={{
                   background: 'transparent',
-                  color: '#7A7A7A',
+                  color: '#5D4E75',
                   border: '1px solid rgba(74, 74, 74, 0.2)'
                 }}
               >
@@ -1759,9 +1758,9 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                               <span
                                 className="inline-block rounded-full px-5 py-2.5"
                                 style={{
-                                  background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
+                                  background: 'linear-gradient(135deg, #E6DFEF 0%, #76D1CC 100%)',
                                   fontSize: '0.7rem',
-                                  color: '#4A4A4A',
+                                  color: '#2D2438',
                                   fontWeight: 600,
                                   textTransform: 'uppercase',
                                   letterSpacing: '0.08em',
@@ -1805,7 +1804,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                                     </div>
                                     <p style={{
                                       fontSize: '0.75rem',
-                                      color: '#7A7A7A',
+                                      color: '#5D4E75',
                                       fontStyle: 'italic',
                                       textAlign: 'center'
                                     }}>
@@ -1833,8 +1832,8 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                                     width: '100%',
                                     height: '100%',
                                     backfaceVisibility: 'hidden',
-                                    background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
-                                    boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)',
+                                    background: 'linear-gradient(135deg, #5D4E75 0%, #8B7AA8 50%, #C5B8E0 100%)',
+                                    boxShadow: '0 8px 32px rgba(93, 78, 117, 0.4)',
                                     overflow: 'hidden',
                                   }}
                                 >
@@ -1851,7 +1850,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                                     backfaceVisibility: 'hidden',
                                     transform: 'rotateY(180deg)',
                                     background: 'linear-gradient(135deg, #FEFDFB 0%, #F9F5F1 100%)',
-                                    boxShadow: '0 0 24px rgba(201, 229, 233, 0.5)',
+                                    boxShadow: '0 0 32px rgba(184, 229, 232, 0.6)', // aqua-mist glow
                                     overflow: 'hidden',
                                     padding: '8px',
                                   }}
@@ -1874,7 +1873,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                             <div className="text-center">
                               <p style={{
                                 fontSize: '0.875rem',
-                                color: '#7A7A7A',
+                                color: '#5D4E75',
                                 fontStyle: 'italic'
                               }}>
                                 Chạm để mở lá bài
@@ -1891,13 +1890,13 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                               <span
                                 className="inline-block rounded-full px-5 py-2.5"
                                 style={{
-                                  background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
                                   fontSize: '0.7rem',
-                                  color: '#4A4A4A',
                                   fontWeight: 600,
                                   textTransform: 'uppercase',
                                   letterSpacing: '0.08em',
-                                  boxShadow: '0 2px 8px rgba(201, 229, 233, 0.3)'
+                                  background: 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)',
+                                  boxShadow: '0 4px 12px rgba(160, 135, 198, 0.4)',
+                                  color: '#3A2F52'
                                 }}
                               >
                                 ✨ {card.position}
@@ -1939,7 +1938,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                               <h3 style={{
                                 fontSize: '1.375rem',
                                 fontWeight: 700,
-                                color: '#4A4A4A',
+                                color: '#2D2438',
                                 fontFamily: 'Lora, serif',
                               }}>
                                 {card.name}
@@ -1957,7 +1956,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                               <div
                                 style={{
                                   fontSize: '0.9rem',
-                                  color: '#4A4A4A',
+                                  color: '#2D2438',
                                   lineHeight: '1.8',
                                 }}
                               >
@@ -1969,14 +1968,14 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                             <div
                               className="rounded-2xl p-4 text-center"
                               style={{
-                                background: 'linear-gradient(135deg, #FBE7D5 0%, #FEFDFB 100%)',
-                                borderLeft: '4px solid #E9DFD2',
+                                background: 'linear-gradient(135deg, #FADADD 0%, #FEFDFB 100%)',
+                                borderLeft: '4px solid #F4A896',
                               }}
                             >
                               <p
                                 style={{
                                   fontSize: '0.875rem',
-                                  color: '#4A4A4A',
+                                  color: '#2D2438',
                                   lineHeight: '1.7',
                                   fontStyle: 'italic',
                                 }}
@@ -2010,7 +2009,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                         width: currentReadingCardIndex === index ? '28px' : '8px',
                         height: '8px',
                         borderRadius: '4px',
-                        background: currentReadingCardIndex === index ? '#C9E5E9' : 'rgba(168, 155, 185, 0.3)',
+                        background: currentReadingCardIndex === index ? '#76D1CC' : 'rgba(168, 155, 185, 0.3)',
                       }}
                     />
                   ))}
@@ -2024,8 +2023,8 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                     disabled={isSummarizing}
                     className="w-full max-w-xs h-14 rounded-2xl soft-shadow interactive relative overflow-hidden"
                     style={{
-                      background: isSummarizing ? '#E9DFD2' : 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
-                      color: '#4A4A4A',
+                      background: isSummarizing ? '#E9DFD2' : 'linear-gradient(135deg, #E6DFEF 0%, #76D1CC 100%)',
+                      color: '#2D2438',
                       fontSize: 'r0.875rem',
                       fontWeight: 500,
                       opacity: isSummarizing ? 0.7 : 1
@@ -2098,9 +2097,9 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                               <span
                                 className="inline-block rounded-full px-5 py-2.5"
                                 style={{
-                                  background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
+                                  background: 'linear-gradient(135deg, #E6DFEF 0%, #76D1CC 100%)',
                                   fontSize: '0.7rem',
-                                  color: '#4A4A4A',
+                                  color: '#2D2438',
                                   fontWeight: 600,
                                   textTransform: 'uppercase',
                                   letterSpacing: '0.08em',
@@ -2144,7 +2143,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                                     </div>
                                     <p style={{
                                       fontSize: '0.75rem',
-                                      color: '#7A7A7A',
+                                      color: '#5D4E75',
                                       fontStyle: 'italic',
                                       textAlign: 'center'
                                     }}>
@@ -2172,8 +2171,8 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                                     width: '100%',
                                     height: '100%',
                                     backfaceVisibility: 'hidden',
-                                    background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
-                                    boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)',
+                                    background: 'linear-gradient(135deg, #5D4E75 0%, #8B7AA8 50%, #C5B8E0 100%)',
+                                    boxShadow: '0 8px 32px rgba(93, 78, 117, 0.4)',
                                     overflow: 'hidden',
                                   }}
                                 >
@@ -2190,7 +2189,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                                     backfaceVisibility: 'hidden',
                                     transform: 'rotateY(180deg)',
                                     background: 'linear-gradient(135deg, #FEFDFB 0%, #F9F5F1 100%)',
-                                    boxShadow: '0 0 24px rgba(201, 229, 233, 0.5)',
+                                    boxShadow: '0 0 32px rgba(184, 229, 232, 0.6)', // aqua-mist glow
                                     overflow: 'hidden',
                                     padding: '8px',
                                   }}
@@ -2213,7 +2212,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                             <div className="text-center">
                               <p style={{
                                 fontSize: '0.875rem',
-                                color: '#7A7A7A',
+                                color: '#5D4E75',
                                 fontStyle: 'italic'
                               }}>
                                 Chạm để mở lá bài
@@ -2230,13 +2229,13 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                               <span
                                 className="inline-block rounded-full px-5 py-2.5"
                                 style={{
-                                  background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
                                   fontSize: '0.7rem',
-                                  color: '#4A4A4A',
+                                  color: '#2D2438',
                                   fontWeight: 600,
                                   textTransform: 'uppercase',
                                   letterSpacing: '0.08em',
-                                  boxShadow: '0 2px 8px rgba(201, 229, 233, 0.3)'
+                                  background: 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)', // mystic-lavender → aqua-mist
+                                  boxShadow: '0 2px 8px rgba(139, 122, 168, 0.3)',
                                 }}
                               >
                                 ✨ {card.position}
@@ -2278,7 +2277,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                               <h3 style={{
                                 fontSize: '1.375rem',
                                 fontWeight: 700,
-                                color: '#4A4A4A',
+                                color: '#2D2438',
                                 fontFamily: 'Lora, serif',
                               }}>
                                 {card.name}
@@ -2296,7 +2295,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                               <div
                                 style={{
                                   fontSize: '0.9rem',
-                                  color: '#4A4A4A',
+                                  color: '#2D2438',
                                   lineHeight: '1.8',
                                 }}
                               >
@@ -2308,14 +2307,14 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                             <div
                               className="rounded-2xl p-4 text-center"
                               style={{
-                                background: 'linear-gradient(135deg, #FBE7D5 0%, #FEFDFB 100%)',
-                                borderLeft: '4px solid #E9DFD2',
+                                background: 'linear-gradient(135deg, #FADADD 0%, #FEFDFB 100%)', // rose-quartz → cream
+                                borderLeft: '4px solid #F4A896', // sunset-coral
                               }}
                             >
                               <p
                                 style={{
                                   fontSize: '0.875rem',
-                                  color: '#4A4A4A',
+                                  color: '#2D2438',
                                   lineHeight: '1.7',
                                   fontStyle: 'italic',
                                 }}
@@ -2349,7 +2348,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                         width: currentReadingCardIndex === index ? '28px' : '8px',
                         height: '8px',
                         borderRadius: '4px',
-                        background: currentReadingCardIndex === index ? '#C9E5E9' : 'rgba(168, 155, 185, 0.3)',
+                        background: currentReadingCardIndex === index ? '#76D1CC' : 'rgba(168, 155, 185, 0.3)',
                       }}
                     />
                   ))}
@@ -2364,8 +2363,8 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                     disabled={isSummarizing}
                     className="w-full max-w-xs h-14 rounded-2xl soft-shadow interactive relative overflow-hidden"
                     style={{
-                      background: isSummarizing ? '#E9DFD2' : 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
-                      color: '#4A4A4A',
+                      background: isSummarizing ? '#E9DFD2' : 'linear-gradient(135deg, #E6DFEF 0%, #76D1CC 100%)',
+                      color: '#2D2438',
                       fontSize: '1rem',
                       fontWeight: 600,
                       opacity: isSummarizing ? 0.7 : 1
@@ -2397,57 +2396,56 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
               <div
                 className="rounded-3xl p-6 soft-shadow text-center space-y-4"
                 style={{
-                  background: 'linear-gradient(135deg, #FFFFFF 0%, #FBE7D5 100%)',
-                  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)'
+                  background: 'linear-gradient(135deg, #FFE5EC 0%, #FFF5E6 100%)',
+                  border: '2px solid rgba(255, 182, 193, 0.4)',
+                  boxShadow: '0 6px 24px rgba(255, 182, 193, 0.25)'
                 }}
               >
                 <div className="text-5xl breathe">✨</div>
-                <p className="affirmation" style={{ fontSize: '1.125rem' }}>
+                <h3 style={{
+                  fontFamily: 'Lora, serif',
+                  fontSize: '1.5rem',
+                  color: '#2D2438'
+                }}>
                   Thông điệp từ vũ trụ
-                </p>
+                </h3>
                 <div style={{
-                  fontSize: '0.875rem',
-                  color: '#4A4A4A',
-                  lineHeight: '1.7',
-                  textAlign: 'left'
+                  fontSize: '1rem',
+                  color: '#2D2438',
+                  lineHeight: '1.8'
                 }}>
                   <MarkdownContent content={synthesis.overallMessage} />
                 </div>
               </div>
 
-              {/* Guidance Section */}
+              {/* Advice - Mystic Wisdom */}
               <div
                 className="rounded-3xl p-6 soft-shadow space-y-4"
                 style={{
-                  background: 'linear-gradient(135deg, #E6DFEF 0%, #F0EBF5 100%)',
-                  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)'
+                  background: 'linear-gradient(135deg, #C5B8E0 0%, #E8DFF5 100%)',
+                  border: '2px solid rgba(160, 135, 198, 0.35)',
+                  boxShadow: '0 6px 24px rgba(160, 135, 198, 0.2)'
                 }}
               >
                 <div className="flex items-center gap-2">
                   <div className="text-2xl">🌟</div>
                   <h4 style={{
                     fontFamily: 'Lora, serif',
-                    color: '#4A4A4A'
+                    color: '#2D2438'
                   }}>
                     Lời khuyên từ năng lượng vũ trụ
                   </h4>
                 </div>
-
                 <div className="space-y-3">
                   {synthesis.advice.map((item, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-start gap-3"
-                      style={{
-                        background: 'rgba(255, 255, 255, 0.6)',
-                        padding: '12px',
-                        borderRadius: '12px'
-                      }}
-                    >
+                    <div key={idx} className="flex items-start gap-3" style={{
+                      background: 'rgba(255, 255, 255, 0.6)',
+                      padding: '12px',
+                      borderRadius: '12px'
+                    }}>
                       <div style={{
-                        color: '#C9E5E9',
+                        color: '#8B7AA8',
                         fontSize: '1.25rem',
-                        lineHeight: '1',
                         flexShrink: 0
                       }}>
                         ✓
@@ -2464,35 +2462,29 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
               <div
                 className="rounded-3xl p-6 soft-shadow space-y-4"
                 style={{
-                  background: 'linear-gradient(135deg, #FBE7D5 0%, #FFFFFF 100%)',
-                  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)'
+                  background: 'linear-gradient(135deg, #FFCFC9 0%, #FFE5E0 100%)',
+                  border: '2px solid rgba(255, 160, 150, 0.3)'
                 }}
               >
                 <div className="flex items-center gap-2">
                   <div className="text-2xl">🌙</div>
                   <h4 style={{
                     fontFamily: 'Lora, serif',
-                    color: '#4A4A4A'
+                    color: '#2D2438'
                   }}>
                     Điều cần lưu ý
                   </h4>
                 </div>
-
                 <div className="space-y-3">
                   {synthesis.cautions.map((item, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-start gap-3"
-                      style={{
-                        background: 'rgba(255, 255, 255, 0.6)',
-                        padding: '12px',
-                        borderRadius: '12px'
-                      }}
-                    >
+                    <div key={idx} className="flex items-start gap-3" style={{
+                      background: 'rgba(255, 255, 255, 0.6)',
+                      padding: '12px',
+                      borderRadius: '12px'
+                    }}>
                       <div style={{
-                        color: '#E9DFD2',
+                        color: '#5D5B7E',
                         fontSize: '1.25rem',
-                        lineHeight: '1',
                         flexShrink: 0
                       }}>
                         ⚠
@@ -2509,22 +2501,23 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
               <div
                 className="rounded-3xl p-6 soft-shadow space-y-3"
                 style={{
-                  background: 'linear-gradient(135deg, #C9E5E9 0%, #DCF0F2 100%)',
-                  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)'
+                  background: 'linear-gradient(135deg, #9FD8D6 0%, #D4F1EF 100%)',
+                  border: '2px solid rgba(118, 209, 204, 0.35)',
+                  boxShadow: '0 6px 24px rgba(118, 209, 204, 0.2)'
                 }}
               >
                 <div className="flex items-center gap-2">
                   <div className="text-2xl">🔮</div>
                   <h4 style={{
                     fontFamily: 'Lora, serif',
-                    color: '#4A4A4A'
+                    color: '#2D2438'
                   }}>
                     Cách align với năng lượng hiện tại
                   </h4>
                 </div>
                 <div style={{
                   fontSize: '0.875rem',
-                  color: '#4A4A4A',
+                  color: '#2D2438',
                   lineHeight: '1.7'
                 }}>
                   <MarkdownContent content={synthesis.energyAlignment} />
@@ -2537,8 +2530,9 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                   onClick={handleProceedToFollowUp}
                   className="w-full h-14 rounded-xl soft-shadow"
                   style={{
-                    background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
-                    color: '#4A4A4A'
+                    background: 'linear-gradient(135deg, #8B7AA8 0%, #D4C5E8 100%)',
+                    color: '#FFFFFF',
+                    boxShadow: '0 8px 24px rgba(139, 122, 168, 0.3)',
                   }}
                 >
                   <div className="flex items-center justify-center gap-2">
@@ -2554,7 +2548,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                   className="cursor-pointer text-center py-3 rounded-xl"
                   style={{
                     background: 'rgba(255, 255, 255, 0.6)',
-                    color: '#7A7A7A',
+                    color: '#5D4E75',
                     fontSize: '0.875rem'
                   }}
                 >
@@ -2585,9 +2579,9 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                             <span
                               className="inline-block rounded-full px-5 py-2.5"
                               style={{
-                                background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
+                                background: 'linear-gradient(135deg, #E6DFEF 0%, #76D1CC 100%)',
                                 fontSize: '0.7rem',
-                                color: '#4A4A4A',
+                                color: '#2D2438',
                                 fontWeight: 600,
                                 textTransform: 'uppercase',
                                 letterSpacing: '0.08em',
@@ -2633,7 +2627,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                             <h3 style={{
                               fontSize: '1.375rem',
                               fontWeight: 700,
-                              color: '#4A4A4A',
+                              color: '#2D2438',
                               fontFamily: 'Lora, serif',
                             }}>
                               {card.name}
@@ -2651,7 +2645,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                             <div
                               style={{
                                 fontSize: '0.9rem',
-                                color: '#4A4A4A',
+                                color: '#2D2438',
                                 lineHeight: '1.8',
                               }}
                             >
@@ -2663,14 +2657,14 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                           <div
                             className="rounded-2xl p-4 text-center"
                             style={{
-                              background: 'linear-gradient(135deg, #FBE7D5 0%, #FEFDFB 100%)',
-                              borderLeft: '4px solid #E9DFD2',
+                              background: 'linear-gradient(135deg, #FADADD 0%, #FEFDFB 100%)', // rose-quartz → cream
+                              borderLeft: '4px solid #F4A896', // sunset-coral
                             }}
                           >
                             <p
                               style={{
                                 fontSize: '0.875rem',
-                                color: '#4A4A4A',
+                                color: '#2D2438',
                                 lineHeight: '1.7',
                                 fontStyle: 'italic',
                               }}
@@ -2695,14 +2689,14 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                 <div className="text-5xl breathe">🌟</div>
                 <h3 style={{
                   fontFamily: 'Lora, serif',
-                  color: '#4A4A4A',
+                  color: '#2D2438',
                   fontSize: '1.5rem'
                 }}>
                   Bạn muốn khám phá thêm không?
                 </h3>
                 <p style={{
                   fontSize: '0.875rem',
-                  color: '#7A7A7A',
+                  color: '#5D4E75',
                   lineHeight: '1.7',
                   maxWidth: '320px',
                   margin: '0 auto'
@@ -2720,17 +2714,21 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                     }}
                     className="w-full text-left rounded-3xl p-6 soft-shadow card-hover interactive"
                     style={{
-                      background: 'linear-gradient(135deg, #E6DFEF 0%, #F0EBF5 100%)',
-                      boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',
-                      border: '2px solid rgba(230, 223, 239, 0.5)'
+                      background: 'linear-gradient(135deg, #C5B8E0 0%, #E8DFF5 100%)',
+                      boxShadow: '0 4px 20px rgba(139, 122, 168, 0.1)',
+                      border: '2px solid rgba(139, 122, 168, 0.3)',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = 'linear-gradient(135deg, #8B7AA8 0%, #D4C5E8 100%)';
+                      e.currentTarget.style.borderColor = 'rgba(139, 122, 168, 0.6)';
                     }}
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex-1 space-y-2">
                         <div className="flex items-center gap-2">
-                          <Sparkles className="w-5 h-5" style={{ color: '#C9E5E9' }} />
+                          <Sparkles className="w-5 h-5" style={{ color: '#76D1CC' }} />
                           <h4 style={{
-                            color: '#4A4A4A',
+                            color: '#2D2438',
                             fontFamily: 'Plus Jakarta Sans, sans-serif',
                             fontWeight: 600,
                             fontSize: '1rem'
@@ -2740,7 +2738,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                         </div>
                         <p style={{
                           fontSize: '0.875rem',
-                          color: '#7A7A7A',
+                          color: '#5D4E75',
                           lineHeight: '1.6'
                         }}>
                           Hệ thống gợi ý trải bài phù hợp để làm rõ hơn
@@ -2760,8 +2758,9 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                 }}
                 className="w-full text-left rounded-3xl p-6 soft-shadow card-hover interactive"
                 style={{
-                  background: '#FBE7D5',
-                  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)'
+                  background: 'linear-gradient(135deg, #FFCFC9 0%, #FFE5E0 100%)',
+                  boxShadow: '0 4px 20px rgba(244, 168, 150, 0.1)',
+                  border: '2px solid rgba(244, 168, 150, 0.25)',
                 }}
               >
                 <div className="flex items-center justify-between gap-3">
@@ -2769,7 +2768,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                     <div className="flex items-center gap-2">
                       <div className="text-xl">💭</div>
                       <h4 style={{
-                        color: '#4A4A4A',
+                        color: '#2D2438',
                         fontFamily: 'Plus Jakarta Sans, sans-serif',
                         fontWeight: 500,
                         fontSize: '1rem'
@@ -2779,7 +2778,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                     </div>
                     <p style={{
                       fontSize: '0.875rem',
-                      color: '#7A7A7A',
+                      color: '#5D4E75',
                       lineHeight: '1.6'
                     }}>
                       Có điều gì bạn muốn làm rõ hơn từ lần đọc này?
@@ -2794,8 +2793,9 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                 onClick={handleCompleteNewReading}
                 className="w-full text-left rounded-3xl p-6 soft-shadow card-hover interactive"
                 style={{
-                  background: '#C9E5E9',
-                  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)'
+                  background: 'linear-gradient(135deg, #9FD8D6 0%, #D4F1EF 100%)',
+                  boxShadow: '0 4px 20px rgba(74, 145, 153, 0.1)',
+                  border: '2px solid rgba(74, 145, 153, 0.25)',
                 }}
               >
                 <div className="flex items-center justify-between gap-3">
@@ -2803,7 +2803,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                     <div className="flex items-center gap-2">
                       <RotateCcw className="w-4 h-4" style={{ color: '#FFFFFF' }} />
                       <h4 style={{
-                        color: '#4A4A4A',
+                        color: '#2D2438',
                         fontFamily: 'Plus Jakarta Sans, sans-serif',
                         fontWeight: 500,
                         fontSize: '1rem'
@@ -2813,7 +2813,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                     </div>
                     <p style={{
                       fontSize: '0.875rem',
-                      color: '#4A4A4A',
+                      color: '#2D2438',
                       lineHeight: '1.6'
                     }}>
                       Chủ đề khác, năng lượng mới, câu hỏi khác
@@ -2828,14 +2828,14 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                 className="w-full h-12 rounded-xl"
                 style={{
                   background: 'transparent',
-                  color: '#7A7A7A',
+                  color: '#5D4E75',
                   border: '1px solid rgba(74, 74, 74, 0.2)',
                   transition: 'all 180ms ease',
                 }}
                 onMouseEnter={(e: React.MouseEvent<HTMLButtonElement>) => {
                   const el = e.currentTarget as HTMLButtonElement;
                   el.style.background = '#F9F5F1';
-                  el.style.color = '#4A4A4A';
+                  el.style.color = '#2D2438';
                   el.style.borderColor = 'rgba(74, 74, 74, 0.35)';
                   el.style.boxShadow = '0 6px 18px rgba(74,74,74,0.08)';
                   el.style.transform = 'translateY(-2px)';
@@ -2843,7 +2843,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                 onMouseLeave={(e: React.MouseEvent<HTMLButtonElement>) => {
                   const el = e.currentTarget as HTMLButtonElement;
                   el.style.background = 'transparent';
-                  el.style.color = '#7A7A7A';
+                  el.style.color = '#5D4E75';
                   el.style.borderColor = '1px solid rgba(74, 74, 74, 0.2)';
                   el.style.boxShadow = '';
                   el.style.transform = 'translateY(0)';
@@ -2862,14 +2862,14 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                 <div className="text-5xl breathe">🌟</div>
                 <h3 style={{
                   fontFamily: 'Lora, serif',
-                  color: '#4A4A4A',
+                  color: '#2D2438',
                   fontSize: '1.5rem'
                 }}>
                   Chọn cách trải bài làm rõ
                 </h3>
                 <p style={{
                   fontSize: '0.875rem',
-                  color: '#7A7A7A',
+                  color: '#5D4E75',
                   lineHeight: '1.7',
                   maxWidth: '320px',
                   margin: '0 auto'
@@ -2896,7 +2896,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                   </p>
                   <p style={{
                     fontSize: '0.875rem',
-                    color: '#4A4A4A',
+                    color: '#2D2438',
                     fontStyle: 'italic'
                   }}>
                     "{previousReading.question}"
@@ -2921,16 +2921,21 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                       }}
                       className="w-full text-left rounded-3xl p-6 soft-shadow card-hover interactive transition-all"
                       style={{
-                        background: 'linear-gradient(135deg, #E6DFEF 0%, #F0EBF5 100%)',
-                        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
-                        border: '2px solid rgba(230, 223, 239, 0.5)',
+                        background: 'linear-gradient(135deg, #FFFFFF 0%, #F9F5F1 100%)',
+                        boxShadow: '0 4px 20px rgba(139, 122, 168, 0.08)',
+                        border: '2px solid rgba(212, 197, 232, 0.3)', // mystic-lavender border
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = 'linear-gradient(135deg, #D4C5E8 0%, #F9F5F1 100%)';
+                        e.currentTarget.style.borderColor = 'rgba(139, 122, 168, 0.5)';
+                        e.currentTarget.style.boxShadow = '0 8px 32px rgba(139, 122, 168, 0.2)';
                       }}
                     >
                       <div className="space-y-3">
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex-1 space-y-2">
                             <h4 style={{
-                              color: '#4A4A4A',
+                              color: '#2D2438',
                               fontFamily: 'Lora, serif',
                               fontSize: '1.125rem',
                               fontWeight: 600
@@ -2939,7 +2944,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                             </h4>
                             <p style={{
                               fontSize: '0.875rem',
-                              color: '#7A7A7A',
+                              color: '#5D4E75',
                               lineHeight: '1.6'
                             }}>
                               {spread.description}
@@ -2949,12 +2954,12 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                                 className="rounded-lg p-2 mt-2"
                                 style={{
                                   background: 'rgba(201, 229, 233, 0.2)',
-                                  borderLeft: '3px solid #C9E5E9'
+                                  borderLeft: '3px solid #76D1CC'
                                 }}
                               >
                                 <p style={{
                                   fontSize: '0.75rem',
-                                  color: '#7A7A7A',
+                                  color: '#5D4E75',
                                   fontStyle: 'italic'
                                 }}>
                                   💡 {spread.reason}
@@ -2962,7 +2967,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                               </div>
                             )}
                           </div>
-                          <ArrowRight className="w-5 h-5 flex-shrink-0" style={{ color: '#C9E5E9' }} />
+                          <ArrowRight className="w-5 h-5 flex-shrink-0" style={{ color: '#76D1CC' }} />
                         </div>
 
                         <div className="flex gap-2 pt-2">
@@ -2973,8 +2978,8 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                               style={{
                                 width: '32px',
                                 height: '48px',
-                                background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
-                                opacity: 0.6
+                                background: 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)', // mystic-lavender → aqua-mist
+                                opacity: 0.8
                               }}
                             />
                           ))}
@@ -2991,7 +2996,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                 className="w-full h-12 rounded-xl"
                 style={{
                   background: 'transparent',
-                  color: '#7A7A7A',
+                  color: '#5D4E75',
                   border: '1px solid rgba(74, 74, 74, 0.2)'
                 }}
               >
@@ -3009,7 +3014,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                 <div className="text-5xl breathe">💭</div>
                 <h3 style={{
                   fontFamily: 'Lora, serif',
-                  color: '#4A4A4A',
+                  color: '#2D2438',
                   fontSize: '1.5rem'
                 }}>
                   Hãy đặt câu hỏi làm rõ
@@ -3034,7 +3039,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                   </p>
                   <p style={{
                     fontSize: '0.875rem',
-                    color: '#4A4A4A',
+                    color: '#2D2438',
                     fontStyle: 'italic'
                   }}>
                     "{previousReading.question}"
@@ -3061,7 +3066,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                   className="border-0 focus-visible:ring-0 px-0 resize-none relative z-10"
                   style={{
                     background: 'transparent',
-                    color: '#4A4A4A',
+                    color: '#2D2438',
                     lineHeight: '1.6',
                     height: '200px',
                     overflowY: 'auto',
@@ -3073,11 +3078,11 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                 />
 
                 <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100 relative z-10">
-                  <p style={{ fontSize: '0.75rem', color: '#A89BB9' }}>
+                  <p style={{ fontSize: '0.75rem', color: '#8B7AA8' }}>
                     {question.length > 0 ? `${question.length}/1000 ký tự` : 'Viết câu hỏi của bạn'}
                   </p>
                   {question.length > 20 && (
-                    <p style={{ fontSize: '0.75rem', color: '#C9E5E9', fontWeight: 600 }}>
+                    <p style={{ fontSize: '0.75rem', color: '#76D1CC', fontWeight: 600 }}>
                       ✓ Tốt
                     </p>
                   )}
@@ -3086,7 +3091,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
 
               {/* Suggested Questions */}
               {/* <div className="space-y-2">
-                <p style={{ fontSize: '0.75rem', color: '#7A7A7A', fontWeight: 500 }}>
+                <p style={{ fontSize: '0.75rem', color: '#5D4E75', fontWeight: 500 }}>
                   💭 Gợi ý câu hỏi:
                 </p>
 
@@ -3102,7 +3107,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                         background: 'rgba(230, 223, 239, 0.3)',
                         border: '1px solid rgba(168, 155, 185, 0.25)',
                         fontSize: '0.75rem',
-                        color: '#7A7A7A',
+                        color: '#5D4E75',
                         transition: 'all 0.3s ease',
                       }}
                     >
@@ -3119,7 +3124,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                   className="flex-1 h-12 rounded-xl"
                   style={{
                     background: 'transparent',
-                    color: '#7A7A7A',
+                    color: '#5D4E75',
                     border: '1px solid rgba(74, 74, 74, 0.2)'
                   }}
                 >
@@ -3135,7 +3140,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                   className="flex-1 h-12 rounded-xl transition-all duration-500"
                   style={{
                     background: question.trim()
-                      ? 'linear-gradient(135deg, #C9E5E9 0%, #E6DFEF 100%)'
+                      ? 'linear-gradient(135deg, #76D1CC 0%, #E6DFEF 100%)'
                       : '#E0E0E0',
                     color: question.trim() ? '#747474' : '#9E9E9E',
                     boxShadow: question.trim()
@@ -3171,7 +3176,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                 className="text-center"
                 style={{
                   fontFamily: 'Lora, serif',
-                  color: '#4A4A4A'
+                  color: '#2D2438'
                 }}
               >
                 Cảm nhận của bạn
@@ -3195,7 +3200,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                     background: 'transparent',
                     fontSize: '0.875rem',
                     lineHeight: '1.7',
-                    color: '#4A4A4A'
+                    color: '#2D2438'
                   }}
                 />
               </div>
@@ -3205,7 +3210,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                 className="w-full h-12 rounded-xl soft-shadow"
                 style={{
                   background: '#E6DFEF',
-                  color: '#4A4A4A'
+                  color: '#2D2438'
                 }}
               >
                 Lưu lại suy nghĩ 💫

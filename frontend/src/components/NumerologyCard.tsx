@@ -44,14 +44,15 @@ export function NumerologyCard({ onOpenModal }: NumerologyCardProps) {
             style={{
               width: '56px',
               height: '56px',
-              background: 'rgba(255, 255, 255, 0.6)',
-              backdropFilter: 'blur(8px)'
+              background: 'rgba(255, 248, 220, 0.7)',
+              backdropFilter: 'blur(8px)',
+              boxShadow: '0 2px 8px rgba(212, 175, 55, 0.15)'
             }}
           >
             <Sparkles
               size={28}
               style={{
-                color: '#8B7355',
+                color: '#B8860B',
                 animation: 'breathe 3s ease-in-out infinite'
               }}
             />
@@ -80,10 +81,11 @@ export function NumerologyCard({ onOpenModal }: NumerologyCardProps) {
           <div
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl"
             style={{
-              background: 'rgba(255, 255, 255, 0.8)',
+              background: 'linear-gradient(135deg, rgba(255, 248, 220, 0.9) 0%, rgba(245, 230, 211, 0.9) 100%)',
               fontSize: '0.875rem',
-              color: '#4A4A4A',
-              fontWeight: 500
+              color: '#6B5B45',
+              fontWeight: 600,
+              boxShadow: '0 2px 8px rgba(212, 175, 55, 0.2)'
             }}
           >
             Nhập thông tin của bạn 🌿
@@ -99,25 +101,25 @@ export function NumerologyCard({ onOpenModal }: NumerologyCardProps) {
   return (
     <button
       onClick={onOpenModal}
-      className="w-full text-left rounded-3xl p-6 soft-shadow interactive transition-all duration-300"
+      className="linear-gradient(135deg, rgba(212, 197, 232, 0.3) 0%, rgba(184, 229, 232, 0.2) 50%, rgba(249, 245, 241, 0.4) 100%)"
       style={{
-        background: 'linear-gradient(135deg, rgba(232, 216, 177, 0.25) 0%, rgba(249, 245, 241, 0.4) 100%)',
-        border: '1.5px solid rgba(232, 216, 177, 0.3)',
-        boxShadow: '0 2px 12px rgba(232, 216, 177, 0.15)',
+        background: 'linear-gradient(135deg, rgba(245, 230, 211, 0.4) 0%, rgba(232, 216, 177, 0.3) 50%, rgba(212, 197, 170, 0.25) 100%)', // Richer golden gradient
+        border: '1.5px solid rgba(212, 175, 55, 0.35)', // Golden border
+        boxShadow: '0 4px 20px rgba(212, 175, 55, 0.25), 0 0 12px rgba(245, 230, 211, 0.15)',
         position: 'relative',
         overflow: 'hidden',
         cursor: 'pointer'
       }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.background = 'linear-gradient(135deg, rgba(232, 216, 177, 0.4) 0%, rgba(249, 245, 241, 0.6) 100%)';
-        e.currentTarget.style.borderColor = 'rgba(232, 216, 177, 0.5)';
-        e.currentTarget.style.boxShadow = '0 8px 24px rgba(232, 216, 177, 0.3)';
+        e.currentTarget.style.background = 'linear-gradient(135deg, rgba(245, 230, 211, 0.6) 0%, rgba(232, 216, 177, 0.5) 50%, rgba(212, 197, 170, 0.4) 100%)';
+        e.currentTarget.style.borderColor = 'rgba(212, 175, 55, 0.5)';
+        e.currentTarget.style.boxShadow = '0 8px 28px rgba(212, 175, 55, 0.35), 0 0 20px rgba(245, 230, 211, 0.25)';
         e.currentTarget.style.transform = 'translateY(-2px)';
       }}
       onMouseLeave={(e) => {
-        e.currentTarget.style.background = 'linear-gradient(135deg, rgba(232, 216, 177, 0.25) 0%, rgba(249, 245, 241, 0.4) 100%)';
-        e.currentTarget.style.borderColor = 'rgba(232, 216, 177, 0.3)';
-        e.currentTarget.style.boxShadow = '0 2px 12px rgba(232, 216, 177, 0.15)';
+        e.currentTarget.style.background = 'linear-gradient(135deg, rgba(245, 230, 211, 0.4) 0%, rgba(232, 216, 177, 0.3) 50%, rgba(212, 197, 170, 0.25) 100%)';
+        e.currentTarget.style.borderColor = 'rgba(212, 175, 55, 0.35)';
+        e.currentTarget.style.boxShadow = '0 4px 20px rgba(212, 175, 55, 0.25), 0 0 12px rgba(245, 230, 211, 0.15)';
         e.currentTarget.style.transform = 'translateY(0)';
       }}
     >
@@ -125,7 +127,7 @@ export function NumerologyCard({ onOpenModal }: NumerologyCardProps) {
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: 'radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.4) 0%, transparent 60%)',
+          background: 'radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.2) 0%, transparent 60%)', // Golden glow
           animation: 'slowGlow 5s ease-in-out infinite'
         }}
       />
@@ -139,9 +141,10 @@ export function NumerologyCard({ onOpenModal }: NumerologyCardProps) {
               style={{
                 width: '52px',
                 height: '52px',
-                background: 'rgba(255, 255, 255, 0.7)',
+                background: 'linear-gradient(135deg, rgba(255, 248, 220, 0.8) 0%, rgba(245, 230, 211, 0.7) 100%)', // Golden gradient
                 backdropFilter: 'blur(8px)',
-                fontSize: '1.5rem'
+                fontSize: '1.5rem',
+                boxShadow: '0 2px 12px rgba(212, 175, 55, 0.2)' // Golden shadow
               }}
             >
               🌕
@@ -173,12 +176,14 @@ export function NumerologyCard({ onOpenModal }: NumerologyCardProps) {
               style={{
                 width: '44px',
                 height: '44px',
-                background: 'rgba(255, 255, 255, 0.9)',
+                background: 'linear-gradient(135deg, #FFF8DC 0%, #F5E6D3 100%)', // Light golden gradient
                 backdropFilter: 'blur(8px)',
                 fontSize: '1.25rem',
-                fontWeight: 600,
-                color: '#8B7355',
-                fontFamily: 'Lora, serif'
+                fontWeight: 700, // Bolder
+                color: '#B8860B', // DarkGoldenrod
+                fontFamily: 'Lora, serif',
+                border: '1.5px solid rgba(212, 175, 55, 0.3)',
+                boxShadow: 'inset 0 1px 2px rgba(255, 255, 255, 0.5), 0 2px 8px rgba(212, 175, 55, 0.25)'
               }}
             >
               {dailyEnergy}
@@ -212,10 +217,11 @@ export function NumerologyCard({ onOpenModal }: NumerologyCardProps) {
         <div
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl"
           style={{
-            background: 'rgba(255, 255, 255, 0.8)',
+            background: 'linear-gradient(135deg, rgba(255, 248, 220, 0.95) 0%, rgba(245, 230, 211, 0.9) 100%)',
             fontSize: '0.875rem',
-            color: '#4A4A4A',
-            fontWeight: 500
+            color: '#6B5B45',
+            fontWeight: 600,
+            boxShadow: '0 2px 8px rgba(212, 175, 55, 0.25)'
           }}
         >
           Xem hồ sơ năng lượng ✨

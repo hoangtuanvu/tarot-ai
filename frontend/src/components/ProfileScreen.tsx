@@ -426,13 +426,13 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
   const getEntryColor = (type: 'emotion' | 'tarot' | 'gratitude') => {
     switch (type) {
       case 'emotion':
-        return '#E9DFD2';
+        return 'linear-gradient(180deg, #F9F5F1 0%, #EDE8E3 50%, #E8E3E0 100%)';
       case 'tarot':
-        return '#C9E5E9';
+        return 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)';
       case 'gratitude':
-        return '#FBE7D5';
+        return 'linear-gradient(180deg, #F9F5F1 0%, #ffeae2ff 100%)';
       default:
-        return '#E9DFD2';
+        return '#F9F5F1';
     }
   };
 
@@ -527,11 +527,11 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
               <DialogHeader>
                 <div className="space-y-2">
                   <div className="flex items-center justify-center gap-2 mb-4">
-                    <Sparkles className="w-5 h-5" style={{ color: '#7A7A7A' }} />
+                    <Sparkles className="w-5 h-5" style={{ color: '#8B7AA8' }} />
                     <DialogTitle
                       style={{
                         fontFamily: 'Cormorant Garamond, serif',
-                        color: '#4A4A4A',
+                        color: '#2D2438',
                         fontSize: '1.5rem',
                         margin: 0
                       }}
@@ -548,7 +548,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                   <div
                     className="rounded-2xl p-4"
                     style={{
-                      background: '#E6DFEF',
+                      background: 'linear-gradient(135deg, #FFE5EC 0%, #FFF5E6 100%)',
                       border: '1px solid rgba(74, 74, 74, 0.1)'
                     }}
                   >
@@ -562,7 +562,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                       Câu hỏi
                     </p>
                     <p style={{
-                      color: '#4A4A4A',
+                      color: '#2D2438',
                       lineHeight: '1.6',
                       fontFamily: 'DM Sans, sans-serif'
                     }}>
@@ -619,13 +619,13 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                           <span
                             className="inline-block rounded-full px-5 py-2.5"
                             style={{
-                              background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
+                              background: 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)',
                               fontSize: '0.7rem',
-                              color: '#4A4A4A',
+                              color: '#3A2F52',
                               fontWeight: 600,
                               textTransform: 'uppercase',
                               letterSpacing: '0.08em',
-                              boxShadow: '0 2px 8px rgba(201, 229, 233, 0.3)'
+                              boxShadow: '0 4px 12px rgba(160, 135, 198, 0.4)'
                             }}
                           >
                             ✨ {card.position}
@@ -694,8 +694,8 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                         <div
                           className="rounded-2xl p-4 text-center"
                           style={{
-                            background: 'linear-gradient(135deg, #FBE7D5 0%, #FEFDFB 100%)',
-                            borderLeft: '4px solid #E9DFD2',
+                            background: 'linear-gradient(135deg, #FADADD 0%, #FEFDFB 100%)',
+                            borderLeft: '4px solid #F4A896',
                           }}
                         >
                           <p
@@ -720,13 +720,13 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                 <div
                   className="rounded-2xl p-4"
                   style={{
-                    background: '#E6DFEF',
-                    border: '1px solid rgba(74, 74, 74, 0.1)'
+                    background: 'linear-gradient(135deg, #C5B8E0 0%, #E8DFF5 100%)',
+                    border: '2px solid rgba(160, 135, 198, 0.35)'
                   }}
                 >
                   <p style={{
                     fontSize: '0.75rem',
-                    color: '#7A7A7A',
+                    color: '#5D4E75',
                     marginBottom: '8px',
                     textTransform: 'uppercase',
                     letterSpacing: '0.05em',
@@ -738,7 +738,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                     {selectedReading.recommendations.map((rec, idx) => (
                       <li key={idx} style={{
                         fontSize: '0.875rem',
-                        color: '#4A4A4A',
+                        color: '#2D2438',
                         lineHeight: '1.6',
                         marginBottom: '4px'
                       }}>
@@ -754,13 +754,13 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                 <div
                   className="rounded-2xl p-4"
                   style={{
-                    background: '#FBE7D5',
-                    border: '1px solid rgba(74, 74, 74, 0.1)'
+                    background: 'linear-gradient(135deg, #FFCFC9 0%, #FFE5E0 100%)',
+                    border: '2px solid rgba(255, 160, 150, 0.3)'
                   }}
                 >
                   <p style={{
                     fontSize: '0.75rem',
-                    color: '#7A7A7A',
+                    color: '#5D5B7E',
                     marginBottom: '8px',
                     textTransform: 'uppercase',
                     letterSpacing: '0.05em',
@@ -772,7 +772,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                     {selectedReading.cautions.map((cau, idx) => (
                       <li key={idx} style={{
                         fontSize: '0.875rem',
-                        color: '#4A4A4A',
+                        color: '#2D2438',
                         lineHeight: '1.6',
                         marginBottom: '4px'
                       }}>
@@ -788,13 +788,13 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                 <div
                   className="rounded-2xl p-4"
                   style={{
-                    background: '#C9E5E9',
-                    border: '1px solid rgba(74, 74, 74, 0.1)'
+                    background: 'linear-gradient(135deg, #9FD8D6 0%, #D4F1EF 100%)',
+                    border: '2px solid rgba(118, 209, 204, 0.35)'
                   }}
                 >
                   <p style={{
                     fontSize: '0.75rem',
-                    color: '#7A7A7A',
+                    color: '#2D2438',
                     marginBottom: '8px',
                     textTransform: 'uppercase',
                     letterSpacing: '0.05em',
@@ -804,7 +804,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                   </p>
                   <p style={{
                     fontSize: '0.875rem',
-                    color: '#4A4A4A',
+                    color: '#2D2438',
                     lineHeight: '1.6',
                     fontStyle: 'italic'
                   }}>
@@ -818,11 +818,12 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                 onClick={() => setShowReadingModal(false)}
                 className="w-full rounded-full py-6"
                 style={{
-                  background: '#E6DFEF',
-                  color: '#4A4A4A',
+                  background: 'linear-gradient(135deg, #C5B8E0 0%, #E8DFF5 100%)',
+                  color: '#2D2438',
                   fontFamily: 'DM Sans, sans-serif',
                   fontWeight: 500,
-                  border: 'none'
+                  border: 'none',
+                  boxShadow: '0 4px 16px rgba(160, 135, 198, 0.25)'
                 }}
               >
                 Đóng
@@ -1228,7 +1229,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                 count={getTotalByType('emotion')}
                 label="Cảm xúc"
                 emoji="💭"
-                color="#E9DFD2"
+                color="linear-gradient(180deg, #F9F5F1 0%, #EDE8E3 50%, #E8E3E0 100%)"
                 isActive={selectedFilter === 'emotion'}
                 onClick={() => {
                   setSelectedFilter(selectedFilter === 'emotion' ? null : 'emotion');
@@ -1239,7 +1240,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                 count={getTotalByType('gratitude')}
                 label="Biết ơn"
                 emoji="🌸"
-                color="#FBE7D5"
+                color='linear-gradient(180deg, #F9F5F1 0%, #ffeae2ff 100%)'
                 isActive={selectedFilter === 'gratitude'}
                 onClick={() => {
                   setSelectedFilter(selectedFilter === 'gratitude' ? null : 'gratitude');
@@ -1250,7 +1251,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                 count={getTotalByType('tarot')}
                 label="Tarot"
                 emoji="🔮"
-                color="#C9E5E9"
+                color="linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)"
                 isActive={selectedFilter === 'tarot'}
                 onClick={() => {
                   setSelectedFilter(selectedFilter === 'tarot' ? null : 'tarot');
@@ -1516,8 +1517,8 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                     <div
                       className="rounded-2xl p-4 text-center soft-shadow"
                       style={{
-                        background: 'linear-gradient(135deg, #E6DFEF 0%, #F0EBF5 100%)',
-                        boxShadow: '0 4px 20px rgba(230, 223, 239, 0.3)'
+                        background: 'linear-gradient(180deg, #F9F5F1 0%, #EDE8E3 50%, #E8E3E0 100%)',
+                        boxShadow: '0 4px 20px rgba(232, 227, 237, 0.3)'
                       }}
                     >
                       <p style={{
@@ -1543,8 +1544,8 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                     <div
                       className="rounded-2xl p-4 text-center soft-shadow"
                       style={{
-                        background: 'linear-gradient(135deg, #C9E5E9 0%, #DCF0F2 100%)',
-                        boxShadow: '0 4px 20px rgba(201, 229, 233, 0.3)'
+                        background: 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)',
+                        boxShadow: '0 4px 20px rgba(217, 236, 232, 0.3)'
                       }}
                     >
                       <p style={{
@@ -1570,8 +1571,8 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                     <div
                       className="rounded-2xl p-4 text-center soft-shadow"
                       style={{
-                        background: 'linear-gradient(135deg, #FBE7D5 0%, #FDFAF5 100%)',
-                        boxShadow: '0 4px 20px rgba(251, 231, 213, 0.3)'
+                        background: 'linear-gradient(180deg, #F9F5F1 0%, #ffeae2ff 100%)',
+                        boxShadow: '0 4px 20px rgba(245, 232, 221, 0.3)'
                       }}
                     >
                       <p style={{
@@ -1597,8 +1598,8 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                     <div
                       className="rounded-2xl p-4 text-center soft-shadow"
                       style={{
-                        background: 'linear-gradient(135deg, #E9DFD2 0%, #F5EDE5 100%)',
-                        boxShadow: '0 4px 20px rgba(233, 223, 210, 0.3)'
+                        background: 'linear-gradient(135deg, #D9E8D8 0%, #C3D9C2 100%)',
+                        boxShadow: '0 4px 20px rgba(217, 232, 216, 0.3)'
                       }}
                     >
                       <p style={{

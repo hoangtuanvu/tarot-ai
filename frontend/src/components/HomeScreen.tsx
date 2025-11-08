@@ -5,6 +5,7 @@ import { ChevronRight } from 'lucide-react';
 import { useJourneyProgress } from './contexts/JourneyContext';
 import { NumerologyCard } from './NumerologyCard';
 import { NumerologyModal } from './NumerologyModal';
+import { Badge } from './ui/badge';
 
 interface HomeScreenProps {
   onNavigate: (screen: string, params?: any) => void; // Update signature
@@ -86,10 +87,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
       label: 'Cảm xúc hôm nay',
       completedState: journeyProgress.feel ? '😇 Bình yên - êm ái' : null,
       completed: journeyProgress.feel,
-      gradient: 'linear-gradient(135deg, rgba(251, 231, 213, 0.4) 0%, rgba(249, 245, 241, 0.6) 100%)',
-      completedGradient: 'linear-gradient(135deg, rgba(251, 231, 213, 0.6) 0%, rgba(249, 245, 241, 0.8) 100%)',
-      borderColor: 'rgba(251, 231, 213, 0.5)',
-      accentColor: '#FBE7D5',
+      gradient: 'linear-gradient(180deg, #F9F5F1 0%, #EDE8E3 50%, #E8E3E0 100%)',
       navigate: 'cam-xuc'
     },
     {
@@ -100,10 +98,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
       label: 'Tarot soi chiếu',
       completedState: journeyProgress.heal ? 'The Star - Hi vọng' : null,
       completed: journeyProgress.heal,
-      gradient: 'linear-gradient(135deg, rgba(230, 223, 239, 0.4) 0%, rgba(249, 245, 241, 0.6) 100%)',
-      completedGradient: 'linear-gradient(135deg, rgba(230, 223, 239, 0.6) 0%, rgba(249, 245, 241, 0.8) 100%)',
-      borderColor: 'rgba(230, 223, 239, 0.5)',
-      accentColor: '#E6DFEF',
+      gradient: 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)',
       navigate: 'tarot'
     },
     {
@@ -114,10 +109,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
       label: 'Biết ơn',
       completedState: journeyProgress.reflect ? '3 khoảnh khắc biết ơn' : null,
       completed: journeyProgress.reflect,
-      gradient: 'linear-gradient(135deg, rgba(201, 229, 233, 0.4) 0%, rgba(249, 245, 241, 0.6) 100%)',
-      completedGradient: 'linear-gradient(135deg, rgba(201, 229, 233, 0.6) 0%, rgba(249, 245, 241, 0.8) 100%)',
-      borderColor: 'rgba(201, 229, 233, 0.5)',
-      accentColor: '#C9E5E9',
+      gradient: 'linear-gradient(180deg, #F9F5F1 0%, #ffeae2ff 100%)',
       navigate: 'biet-on'
     }
   ];
@@ -342,9 +334,103 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
 
           {/* 3. Numerology Card - Năng lượng hôm nay */}
           <div
-            className="space-y-0"
+            className="space-y-0 relative"
             style={{ animation: 'fadeIn 0.9s ease-out 0.7s both' }}
           >
+            {/* Floating NEW Badge with Enhanced Effects */}
+            <div
+              className="absolute -top-3 -right-2 z-20 pointer-events-none"
+              style={{
+                animation: 'float 3s ease-in-out infinite'
+              }}
+            >
+              {/* Glow rings */}
+              <div
+                className="absolute inset-0"
+                style={{
+                  animation: 'ping 2s cubic-bezier(0, 0, 0.2, 1) infinite'
+                }}
+              >
+                <div
+                  style={{
+                    width: '90px',
+                    height: '90px',
+                    borderRadius: '50%',
+                    background: 'radial-gradient(circle, rgba(212, 175, 55, 0.3) 0%, transparent 70%)', // Golden glow
+                    filter: 'blur(12px)',
+                    position: 'absolute',
+                    top: '50%',
+                    left: '50%',
+                    transform: 'translate(-50%, -50%)'
+                  }}
+                />
+              </div>
+
+              {/* Main badge */}
+              <div
+                className="relative"
+                style={{
+                  background: 'linear-gradient(135deg, #F5E6D3 0%, #D4AF37 100%)', // Cream → True Gold
+                  backgroundSize: '200% 200%',
+                  animation: 'gradientShift 3s ease infinite, popIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) 1s both',
+                  padding: '8px 16px',
+                  borderRadius: '20px',
+                  boxShadow: '0 8px 24px rgba(212, 175, 55, 0.5), 0 0 20px rgba(245, 230, 211, 0.4), inset 0 1px 2px rgba(255, 255, 255, 0.9)', // Golden glow
+                  border: '2px solid rgba(255, 248, 220, 0.95)', // Light golden border
+                  backdropFilter: 'blur(10px)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px'
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: '0.75rem',
+                    fontWeight: 900,
+                    letterSpacing: '0.8px',
+                    textTransform: 'uppercase',
+                    background: 'linear-gradient(135deg, #8B7355 0%, #6B5B45 100%)', // Rich brown gradient
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
+                    filter: 'drop-shadow(0 1px 3px rgba(212, 175, 55, 0.3))'
+                  }}
+                >
+                  NEW
+                </span>
+                <span
+                  style={{
+                    fontSize: '1rem',
+                    animation: 'sparkle 1.5s ease-in-out infinite',
+                    filter: 'drop-shadow(0 0 4px rgba(212, 175, 55, 0.5))'
+                  }}
+                >
+                  ✨
+                </span>
+              </div>
+
+              {/* Decorative sparkles */}
+              <div
+                className="absolute -top-1 -left-1"
+                style={{
+                  fontSize: '0.625rem',
+                  animation: 'twinkle 2s ease-in-out infinite',
+                  animationDelay: '0s'
+                }}
+              >
+                ⭐
+              </div>
+              <div
+                className="absolute -bottom-1 -right-1"
+                style={{
+                  fontSize: '0.5rem',
+                  animation: 'twinkle 2s ease-in-out infinite',
+                  animationDelay: '0.7s'
+                }}
+              >
+                💫
+              </div>
+            </div>
+
             <NumerologyCard
               key={numerologyKey}
               onOpenModal={() => setNumerologyModalOpen(true)}
@@ -516,6 +602,74 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
           to { 
             opacity: 1;
             transform: translateY(0);
+          }
+        }
+
+        @keyframes float {
+          0%, 100% {
+            transform: translateY(0px) rotate(-3deg);
+          }
+          50% {
+            transform: translateY(-8px) rotate(3deg);
+          }
+        }
+
+        @keyframes popIn {
+          0% {
+            transform: scale(0) rotate(-180deg);
+            opacity: 0;
+          }
+          70% {
+            transform: scale(1.1) rotate(10deg);
+          }
+          100% {
+            transform: scale(1) rotate(0deg);
+            opacity: 1;
+          }
+        }
+
+        @keyframes ping {
+          0% {
+            opacity: 1;
+            transform: scale(0.8);
+          }
+          50% {
+            opacity: 0.5;
+          }
+          100% {
+            opacity: 0;
+            transform: scale(1.4);
+          }
+        }
+
+        @keyframes gradientShift {
+          0%, 100% {
+            background-position: 0% 50%;
+          }
+          50% {
+            background-position: 100% 50%;
+          }
+        }
+
+        @keyframes sparkle {
+          0%, 100% {
+            opacity: 1;
+            transform: scale(1) rotate(0deg);
+          }
+          50% {
+            opacity: 0.7;
+            transform: scale(1.2) rotate(180deg);
+          }
+        }
+
+        @keyframes twinkle {
+          0%, 100% {
+            opacity: 0.3;
+            transform: scale(0.8) rotate(0deg);
+          }
+          50% {
+            opacity: 1;
+            transform: scale(1.2) rotate(180deg);
           }
         }
 

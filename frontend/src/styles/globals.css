@@ -3,15 +3,82 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Healing Minimal Color Palette */
-  --pastel-beige: #F9F5F1;
-  --blush-rose: #FBE7D5;
-  --lilac: #E6DFEF;
-  --celeste-blue: #C9E5E9;
-  --soft-sand: #E9DFD2;
-  --text-primary: #4A4A4A;
-  --text-secondary: #7A7A7A;
-  
+  /* HEALING FOUNDATION */
+  /* === HEALING FOUNDATIONS === */
+  --healing-cream: #F9F5F1;
+  --soft-white: #FEFDFB;
+
+  /* === HARMONIOUS ACCENT FAMILIES === */
+
+  /* Warm Family (Gratitude, Joy) */
+  --peach-glow: #FFD4C4;
+  --rose-blush: #FFD6E0;
+  --coral-warmth: #FFBFA8;
+  --sunset-coral: #E89B8F;
+
+  /* Cool Family (Reflection, Calm) */
+  --lavender-mist: #D4C5E8;
+  --periwinkle-soft: #C9B8E8;
+  --aqua-dream: #A8E6E3;
+  --teal-depth: #7BB8B5;
+
+  /* Earth Family (Grounding, Stability) */
+  --mint-whisper: #C8E6C9;
+  --forest-sage: #7A9D7A;
+  --golden-sand: #E8D4BA;
+  --taupe-calm: #D9C8B8;
+
+  /* Emotion-Specific (Harmonized) */
+  --soft-blue: #A8B8D8;
+  /* Sadness */
+  --pale-lavender: #E8D4F0;
+  /* Fragile */
+  --soft-coral: #FFB8A8;
+  /* Anger (muted) */
+  --deep-lavender: #D8C8E8;
+  /* Overwhelm */
+
+  /* === DEPTH & MYSTERY === */
+  --twilight-indigo: #7B68A6;
+  --midnight-plum: #6B5B7E;
+
+  /* === TEXT === */
+  --charcoal-soft: #4A4A4A;
+  --stone-gray: #7A7A7A;
+  --mist-gray: #A0A0A0;
+
+  /* HEALING PASTELS - More saturated, more distinctive */
+  --rose-blush: #FFD6E0;
+  /* Warmer, more vibrant pink */
+  --lavender-mist: #D4C5E8;
+  /* Keep - this works well */
+  --aqua-dream: #A8E6E3;
+  /* More saturated aqua */
+  --peach-glow: #FFD4C4;
+  /* Warmer than current golden-sand */
+  --mint-whisper: #C8E6C9;
+  /* NEW - adds green to palette */
+
+  /* MYSTICAL DEPTHS - For contrast and mystery */
+  --twilight-indigo: #7B68A6;
+  /* Deeper than current purple */
+  --ocean-teal: #4A9199;
+  /* Keep - good depth */
+  --rose-coral: #E89B8F;
+  /* Deeper than sunset-coral */
+  --forest-sage: #7A9D7A;
+  /* NEW - grounding earth tone */
+  --midnight-plum: #6B5B7E;
+  /* NEW - mysterious depth */
+
+  /* TEXT & SHADOWS */
+  --charcoal-soft: #4A4A4A;
+  /* Keep - perfect for text */
+  --stone-gray: #7A7A7A;
+  /* Keep - perfect for secondary */
+  --shadow-mist: rgba(0, 0, 0, 0.08);
+  /* Subtle shadows */
+
   /* Design System Tokens */
   --font-size: 16px;
   --background: #F9F5F1;
@@ -51,7 +118,7 @@
   --sidebar-accent-foreground: #4A4A4A;
   --sidebar-border: rgba(74, 74, 74, 0.08);
   --sidebar-ring: #E6DFEF;
-  
+
   /* Custom Typography Sizes */
   --text-2xl: 2rem;
   --text-xl: 1.5rem;
@@ -206,7 +273,8 @@
       line-height: 1.5;
     }
 
-    input, textarea {
+    input,
+    textarea {
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: var(--text-base);
       font-weight: var(--font-weight-normal);
@@ -227,6 +295,7 @@ html {
     opacity: 0;
     transform: translateY(8px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -237,6 +306,7 @@ html {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -244,10 +314,13 @@ html {
 
 /* Breathing & Pulsing */
 @keyframes breathe {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: scale(1);
     opacity: 0.8;
   }
+
   50% {
     transform: scale(1.05);
     opacity: 1;
@@ -255,10 +328,13 @@ html {
 }
 
 @keyframes breathingOverlay {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.95;
     transform: scale(1);
   }
+
   50% {
     opacity: 1;
     transform: scale(1.02);
@@ -266,9 +342,12 @@ html {
 }
 
 @keyframes gentlePulse {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.6;
   }
+
   50% {
     opacity: 1;
   }
@@ -280,6 +359,7 @@ html {
     opacity: 0;
     transform: scale(0.95) translateY(10px);
   }
+
   100% {
     opacity: 1;
     transform: scale(1) translateY(0);
@@ -291,6 +371,7 @@ html {
     opacity: 1;
     transform: scale(1) translateY(0);
   }
+
   100% {
     opacity: 0;
     transform: scale(0.95) translateY(-10px);
@@ -299,24 +380,32 @@ html {
 
 /* Emoji & Icon Interactions */
 @keyframes emojiTap {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: scale(1);
   }
+
   50% {
     transform: scale(1.1);
   }
 }
 
 @keyframes bounce {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: scale(1);
   }
+
   25% {
     transform: scale(1.1);
   }
+
   50% {
     transform: scale(0.95);
   }
+
   75% {
     transform: scale(1.05);
   }
@@ -327,6 +416,7 @@ html {
   0% {
     transform: perspective(1000px) rotateY(0deg);
   }
+
   100% {
     transform: perspective(1000px) rotateY(180deg);
   }
@@ -337,9 +427,11 @@ html {
     transform: perspective(1000px) rotateY(180deg);
     opacity: 0;
   }
+
   50% {
     opacity: 0.5;
   }
+
   100% {
     transform: perspective(1000px) rotateY(0deg);
     opacity: 1;

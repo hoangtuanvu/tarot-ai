@@ -30,18 +30,18 @@ interface EmotionEntry {
 }
 
 const emotions = [
-  { emoji: '😇', label: 'Bình yên', id: 'binh-yen' },
-  { emoji: '😍', label: 'Hạnh phúc', id: 'hanh-phuc' },
-  { emoji: '😔', label: 'Buồn bã', id: 'buon-ba' },
-  { emoji: '😰', label: 'Lo lắng', id: 'lo-lang' },
-  { emoji: '😠', label: 'Tức giận', id: 'tuc-gian' },
-  { emoji: '🥺', label: 'Mong manh', id: 'mong-manh' },
-  { emoji: '🤯', label: 'Choáng ngợp', id: 'choang-ngop' },
-  { emoji: '😖', label: 'Stress', id: 'stress' },
-  { emoji: '💭', label: 'Suy tư', id: 'suy-tu' },
-  { emoji: '🤔', label: 'Bối rối', id: 'boi-roi' },
-  { emoji: '💪', label: 'Mạnh mẽ', id: 'manh-me' },
-  { emoji: '🌸', label: 'Bình an', id: 'binh-an' },
+  { emoji: '😇', label: 'Bình yên', id: 'binh-yen', color: '#FFD6E0' },
+  { emoji: '😍', label: 'Hạnh phúc', id: 'hanh-phuc', color: '#D4C5E8' },
+  { emoji: '😔', label: 'Buồn bã', id: 'buon-ba', color: '#A8B8D8' },
+  { emoji: '😰', label: 'Lo lắng', id: 'lo-lang', color: '#E8D4BA' },
+  { emoji: '😠', label: 'Tức giận', id: 'tuc-gian', color: '#FFB8A8' },
+  { emoji: '🥺', label: 'Mong manh', id: 'mong-manh', color: '#E8D4F0' },
+  { emoji: '🤯', label: 'Choáng ngợp', id: 'choang-ngop', color: '#D8C8E8' },
+  { emoji: '😖', label: 'Stress', id: 'stress', color: '#E89B8F' },
+  { emoji: '💭', label: 'Suy tư', id: 'suy-tu', color: '#A8E6E3' },
+  { emoji: '🤔', label: 'Bối rối', id: 'boi-roi', color: '#D9C8B8' },
+  { emoji: '💪', label: 'Mạnh mẽ', id: 'manh-me', color: '#7A9D7A' },
+  { emoji: '🌸', label: 'Bình an', id: 'binh-an', color: '#C8E6C9' },
 ];
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:6868';
@@ -329,7 +329,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
   const formatDate = (dateStr: string): string => formatDateRelative(dateStr);
 
   return (
-    <div className="relative flex flex-col min-h-screen page-transition" style={{ background: '#E9DFD2' }}>
+    <div className="relative flex flex-col min-h-screen page-transition" style={{ background: 'linear-gradient(180deg, #F9F5F1 0%, #EDE8E3 50%, #E8E3E0 100%)' }}>
       {/* Affirmation Overlay */}
       {showAffirmation && (
         <div
@@ -440,6 +440,15 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
                   className="flex flex-col items-center justify-center p-4 rounded-2xl card-hover interactive disabled:opacity-50"
                   style={{
                     background: '#F9F5F1',
+                    transition: 'all 200ms ease',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = 'scale(1.05)';
+                    e.currentTarget.style.boxShadow = `0 8px 24px ${emotion.color}80`; // 50% opacity
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = 'scale(1)';
+                    e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.05)';
                   }}
                 >
                   <div className={`text-4xl mb-2 emoji-tap ${bounceEmoji === emotion.emoji ? 'bounce-animation' : ''}`}>
@@ -541,7 +550,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
                               key={entry.id || index}
                               className="rounded-2xl p-4 soft-shadow fade-in"
                               style={{
-                                background: '#FEFDFB',
+                                background: '#F9F5F1',
                                 boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
                                 animationDelay: `${index * 0.1}s`,
                                 border: '1px solid rgba(233, 223, 210, 0.5)'

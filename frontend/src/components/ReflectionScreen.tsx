@@ -320,7 +320,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
   return (
     <div className="relative flex flex-col min-h-screen page-transition"
       style={{
-        background: 'linear-gradient(180deg, #F9F5F1 0%, #FBE7D5 100%)'
+        background: 'linear-gradient(180deg, #F9F5F1 0%, #ffeae2ff 100%)'
       }}>
       {/* Pause Moment - Guided Breathing */}
       {showPauseMoment && (
@@ -338,7 +338,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                 style={{
                   width: breathingPhase === 'inhale' ? '140px' : '100px',
                   height: breathingPhase === 'inhale' ? '140px' : '100px',
-                  background: 'radial-gradient(circle, rgba(230, 223, 239, 0.4) 0%, rgba(201, 229, 233, 0.2) 100%)',
+                  background: 'linear-gradient(135deg, #F9F5F1 0%, #FFBFA8 100%)',
                   transition: 'all 3s cubic-bezier(0.4, 0, 0.2, 1)',
                   boxShadow: breathingPhase === 'inhale'
                     ? '0 0 60px rgba(230, 223, 239, 0.5)'
@@ -361,6 +361,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
               <p
                 key={breathingPhase}
                 style={{
+                  background: 'radial-gradient(circle, rgba(255, 191, 168, 0.4) 0%, rgba(255, 212, 196, 0.2) 100%)',
                   fontSize: '1.25rem',
                   color: '#747474',
                   fontFamily: 'Lora, serif',
