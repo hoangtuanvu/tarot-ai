@@ -195,11 +195,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
                   onClick={() => onNavigate(action.navigate)}
                   className="group relative w-full rounded-3xl p-6 text-left interactive"
                   style={{
-                    background: action.completed ? action.completedGradient : action.gradient,
-                    border: `1.5px solid ${action.borderColor}`,
-                    boxShadow: action.completed
-                      ? `0 4px 20px ${action.accentColor}40, 0 1px 3px rgba(0,0,0,0.05)`
-                      : '0 1px 3px rgba(0,0,0,0.05)',
+                    background: action.gradient,
                     animation: `slideUp 0.6s ease-out ${0.3 + index * 0.1}s both`,
                     transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)'
                   }}
@@ -219,7 +215,6 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
                           backdropFilter: 'blur(8px)',
                           fontSize: '1.5rem',
                           transition: 'all 0.3s ease',
-                          border: action.completed ? `1.5px solid ${action.borderColor}` : 'none'
                         }}
                       >
                         {action.emoji}
