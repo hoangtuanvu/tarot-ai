@@ -4,26 +4,17 @@ import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
-import { Sparkles, Calendar, Heart, User, Compass, ChevronLeft, Edit3, BookOpen, ChevronDown } from 'lucide-react';
+import { Sparkles, Edit3, BookOpen, ChevronDown } from 'lucide-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
 import { Badge } from './ui/badge';
 import { toast } from 'sonner@2.0.3';
-import {
-  loadNumerologyProfile,
-  saveNumerologyProfile,
-  clearNumerologyProfile,
-  calculateFullProfile,
-  getDailyEnergy,
-  numberMeanings,
-  calculatePersonalDay,
-  calculatePersonalMonth,
-  calculatePersonalYear,
-  type NumerologyProfile
-} from '../utils/numerology';
-import { contextualNumberContent } from '../utils/numerologyContextContent';
-import { personalDayContent, personalMonthContent, personalYearContent } from '../utils/personalCycleContent';
 import { apiClient } from '../services/api';
+import { personalDayContent, personalMonthContent, personalYearContent } from '../utils/personalCycleContent';
+
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:6868';
+const STORAGE_KEY = 'numerology_profile_local';
+const AUTH_TOKEN_KEY = 'auth_token';
+const USER_DATA_KEY = 'user_data';
 
 interface NumerologyModalProps {
   open: boolean;
@@ -33,19 +24,47 @@ interface NumerologyModalProps {
   onNavigateToTarot?: (prefillQuestion?: string) => void;
 }
 
-type ViewState = 'overview' | 'detail';
-type NumberType = 'lifePathNumber' | 'destinyNumber' | 'soulNumber' | 'personalityNumber' | 'dailyEnergy';
+interface NumerologyProfile {
+  id: number;
+  full_name: string;
+  birth_date: string;
+  life_path_number: number;
+  destiny_number: number;
+  soul_number: number;
+  personality_number: number;
+  created_at: string;
+  updated_at: string;
+}
+
+interface DailyReading {
+  id: number;
+  reading_date: string;
+  personal_day_number: number;
+  personal_month_number: number;
+  personal_year_number: number;
+  day_insight?: string;
+  day_journal_prompt?: string;
+  day_tarot_question?: string;
+  day_primary_action?: string;
+  month_insight?: string;
+  month_tarot_suggestion?: string;
+  month_journal_prompts?: string[];
+  year_insight?: string;
+}
+
+interface FullNumerologyData {
+  profile: NumerologyProfile;
+  today_reading: DailyReading;
+}
 
 export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigateToJournal, onNavigateToTarot }: NumerologyModalProps) {
   const [profile, setProfile] = useState<NumerologyProfile | null>(null);
+  const [todayReading, setTodayReading] = useState<DailyReading | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
-
-  // Navigation state
-  const [viewState, setViewState] = useState<ViewState>('overview');
-  const [selectedNumber, setSelectedNumber] = useState<number | null>(null);
-  const [selectedType, setSelectedType] = useState<NumberType | null>(null);
-  const [activeTab, setActiveTab] = useState('overview');
+  const [isLoading, setIsLoading] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [userName, setUserName] = useState<string>('');
 
   // Collapsible states
   const [monthOpen, setMonthOpen] = useState(false);
@@ -62,12 +81,77 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
   });
   const [errors, setErrors] = useState<{ fullName?: string; birthDate?: string }>({});
 
+  // Load profile on mount
   useEffect(() => {
-    const loadedProfile = loadNumerologyProfile();
-    if (loadedProfile) {
-      setProfile(loadedProfile);
+    if (open) {
+      loadUserNameFromStorage();
+      checkAuthAndLoadProfile();
     }
-  }, []);
+  }, [open]);
+
+  const loadUserNameFromStorage = () => {
+    try {
+      const userData = localStorage.getItem(USER_DATA_KEY);
+      if (userData) {
+        const parsed = JSON.parse(userData);
+        if (parsed.name) {
+          setUserName(parsed.name);
+          // Pre-fill form if no profile exists yet and form is empty
+          if (!profile && !formData.fullName) {
+            setFormData(prev => ({
+              ...prev,
+              fullName: parsed.name
+            }));
+          }
+        }
+      }
+    } catch (e) {
+      console.error('Error loading user data:', e);
+    }
+  };
+
+  const checkAuthAndLoadProfile = async () => {
+    const token = localStorage.getItem(AUTH_TOKEN_KEY);
+    setIsAuthenticated(!!token);
+
+    if (token) {
+      await loadProfile();
+    } else {
+      loadLocalProfile();
+    }
+  };
+
+  const loadProfile = async () => {
+    setIsLoading(true);
+    try {
+      const data = await apiClient.get<FullNumerologyData>('/numerology/full');
+      setProfile(data.profile);
+      setTodayReading(data.today_reading);
+    } catch (error: any) {
+      // Profile doesn't exist yet - this is fine for first time users
+      if (error.response?.status !== 404) {
+        console.error('Error loading profile:', error);
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const loadLocalProfile = () => {
+    setIsLoading(true);
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        const data = JSON.parse(stored);
+        setProfile(data.profile);
+        setTodayReading(data.today_reading);
+      }
+    } catch (e) {
+      console.error('Error loading local profile:', e);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const validateForm = () => {
     const newErrors: { fullName?: string; birthDate?: string } = {};
@@ -94,24 +178,50 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
 
     setIsCalculating(true);
     try {
-      const response = await apiClient.post('/numerology/profile', {
-        full_name: formData.fullName,
-        birth_date: formData.birthDate
-      });
-      
-      // Fetch full data including today's reading
-      const fullData = await apiClient.get('/numerology/full');
-      
-      setProfile(fullData.profile);
-      // Store AI-generated insights for display
-      setIsCalculating(false);
+      const token = localStorage.getItem(AUTH_TOKEN_KEY);
+
+      if (token && isAuthenticated) {
+        // Save to backend
+        await apiClient.post('/numerology/profile', {
+          full_name: formData.fullName,
+          birth_date: formData.birthDate
+        });
+
+        // Fetch full data including today's reading
+        const fullData = await apiClient.get<FullNumerologyData>('/numerology/full');
+
+        setProfile(fullData.profile);
+        setTodayReading(fullData.today_reading);
+      } else {
+        // Save to local storage
+        // Note: For local storage, we need to calculate numbers client-side
+        // or call a public endpoint. For now, just save basic info.
+        const localData = {
+          profile: {
+            id: Date.now(),
+            full_name: formData.fullName,
+            birth_date: formData.birthDate,
+            life_path_number: 1, // Placeholder - would need client-side calculation
+            destiny_number: 1,
+            soul_number: 1,
+            personality_number: 1,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString()
+          },
+          today_reading: null // Would need client-side calculation
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(localData));
+        setProfile(localData.profile as NumerologyProfile);
+      }
+
       setIsEditing(false);
       onProfileUpdate?.();
-      
-      toast.success('Đã tạo hồ sơ thành công ✨');
+
+      toast.success(isEditing ? 'Đã cập nhật hồ sơ thành công ✨' : 'Đã tạo hồ sơ thành công ✨');
     } catch (error) {
-      console.error('Error creating profile:', error);
-      toast.error('Không thể tạo hồ sơ. Vui lòng thử lại.');
+      console.error('Error creating/updating profile:', error);
+      toast.error('Không thể lưu hồ sơ. Vui lòng thử lại.');
+    } finally {
       setIsCalculating(false);
     }
   };
@@ -119,12 +229,13 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
   // Track action when user clicks CTAs
   const trackNumerologyAction = async (
     action_type: string,
-    action_context: string,
-    reading_id: number
+    action_context: string
   ) => {
+    if (!todayReading || !isAuthenticated) return;
+
     try {
       await apiClient.post('/numerology/action', {
-        reading_id,
+        reading_id: todayReading.id,
         action_type,
         action_context
       });
@@ -136,33 +247,22 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
   const handleEdit = () => {
     if (profile) {
       setFormData({
-        fullName: profile.fullName,
-        birthDate: profile.birthDate
+        fullName: profile.full_name,
+        birthDate: profile.birth_date
       });
+    } else if (userName && !formData.fullName) {
+      // Pre-fill with user's name if available
+      setFormData(prev => ({
+        ...prev,
+        fullName: userName
+      }));
     }
     setIsEditing(true);
   };
 
-  const handleNumberClick = (number: number, type: NumberType) => {
-    setSelectedNumber(number);
-    setSelectedType(type);
-    setViewState('detail');
-    setActiveTab('overview');
-  };
-
   const handleClose = () => {
-    // When truly closing (from overview), reset everything
-    setViewState('overview');
-    setSelectedNumber(null);
-    setSelectedType(null);
     setIsEditing(false);
     onOpenChange(false);
-  };
-
-  const handleBackToOverview = () => {
-    setViewState('overview');
-    setSelectedNumber(null);
-    setSelectedType(null);
   };
 
   const formatDate = (dateString: string) => {
@@ -173,23 +273,16 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
   // Reset view when modal opens/closes
   useEffect(() => {
     if (!open) {
-      setViewState('overview');
       setIsEditing(false);
     }
   }, [open]);
 
-  // Intercept close: if in detail view, go back to overview instead
+  // Intercept close: if in edit mode, go back to overview
   const handleModalClose = (shouldClose: boolean) => {
     if (!shouldClose) {
-      // User wants to close
-      if (viewState === 'detail') {
-        // In detail view → go back to overview instead
-        handleBackToOverview();
-      } else if (isEditing) {
-        // In edit mode → cancel editing
+      if (isEditing) {
         setIsEditing(false);
       } else {
-        // In overview → actually close modal
         handleClose();
       }
     }
@@ -247,7 +340,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                 </Label>
                 <Input
                   id="fullName"
-                  placeholder="Nguyễn Văn A"
+                  placeholder={userName || "Nguyễn Văn A"}
                   value={formData.fullName}
                   onChange={(e) => {
                     setFormData({ ...formData, fullName: e.target.value });
@@ -300,11 +393,29 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
               <Button
                 onClick={handleCalculate}
                 disabled={isCalculating}
-                className="w-full h-12 rounded-xl"
+                className="w-full h-12 rounded-xl transition-all duration-300"
                 style={{
                   background: 'linear-gradient(135deg, rgba(232, 216, 177, 0.4) 0%, rgba(249, 245, 241, 0.6) 100%)',
                   color: '#4A4A4A',
-                  border: '1px solid rgba(232, 216, 177, 0.4)'
+                  border: '1px solid rgba(232, 216, 177, 0.4)',
+                  cursor: isCalculating ? 'not-allowed' : 'pointer',
+                  opacity: isCalculating ? 0.7 : 1
+                }}
+                onMouseEnter={(e) => {
+                  if (!isCalculating) {
+                    e.currentTarget.style.background = 'linear-gradient(135deg, rgba(232, 216, 177, 0.6) 0%, rgba(249, 245, 241, 0.8) 100%)';
+                    e.currentTarget.style.boxShadow = '0 8px 24px rgba(232, 216, 177, 0.4)';
+                    e.currentTarget.style.transform = 'translateY(-2px)';
+                    e.currentTarget.style.borderColor = 'rgba(232, 216, 177, 0.6)';
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (!isCalculating) {
+                    e.currentTarget.style.background = 'linear-gradient(135deg, rgba(232, 216, 177, 0.4) 0%, rgba(249, 245, 241, 0.6) 100%)';
+                    e.currentTarget.style.boxShadow = 'none';
+                    e.currentTarget.style.transform = 'translateY(0)';
+                    e.currentTarget.style.borderColor = 'rgba(232, 216, 177, 0.4)';
+                  }
                 }}
               >
                 {isCalculating ? '✨ Đang tính toán...' : (isEditing ? 'Cập nhật 🌟' : 'Khám phá ngay ✨')}
@@ -313,11 +424,21 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
               {isEditing && (
                 <Button
                   onClick={() => setIsEditing(false)}
-                  className="w-full h-12 rounded-xl"
+                  className="w-full h-12 rounded-xl transition-all duration-300"
                   style={{
                     background: 'rgba(255, 255, 255, 0.6)',
                     color: '#7A7A7A',
                     border: '1px solid rgba(232, 216, 177, 0.2)'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.9)';
+                    e.currentTarget.style.borderColor = 'rgba(232, 216, 177, 0.4)';
+                    e.currentTarget.style.transform = 'translateY(-1px)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.6)';
+                    e.currentTarget.style.borderColor = 'rgba(232, 216, 177, 0.2)';
+                    e.currentTarget.style.transform = 'translateY(0)';
                   }}
                 >
                   Hủy
@@ -330,13 +451,40 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
     );
   }
 
-  const personalDay = calculatePersonalDay(profile.birthDate);
-  const personalMonth = calculatePersonalMonth(profile.birthDate);
-  const personalYear = calculatePersonalYear(profile.birthDate);
+  if (isLoading) {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="mx-auto rounded-3xl border-0 p-0 overflow-hidden w-[calc(100%-2rem)] max-w-md">
+          <div className="p-12 text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-400 mx-auto mb-4"></div>
+            <p style={{ fontSize: '0.9375rem', color: '#7A7A7A' }}>Đang tải...</p>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
+  const personalDay = todayReading?.personal_day_number || 1;
+  const personalMonth = todayReading?.personal_month_number || 1;
+  const personalYear = todayReading?.personal_year_number || 1;
 
   const dayContent = personalDayContent[personalDay];
   const monthContent = personalMonthContent[personalMonth];
   const yearContent = personalYearContent[personalYear];
+
+  // Use AI-generated content if available, otherwise use static content
+  const dayInsight = todayReading?.day_insight || dayContent.description;
+  const dayJournalPrompt = todayReading?.day_journal_prompt || dayContent.journalPrompt;
+  const dayTarotQuestion = todayReading?.day_tarot_question || dayContent.tarotQuestion;
+  const dayPrimaryAction = todayReading?.day_primary_action || dayContent.primaryAction;
+
+  // Month AI content
+  const monthInsight = todayReading?.month_insight;
+  const monthTarotSuggestion = todayReading?.month_tarot_suggestion || monthContent.tarotSuggestion;
+  const monthJournalPrompts = todayReading?.month_journal_prompts || monthContent.journalPrompts;
+
+  // Year AI content
+  const yearInsight = todayReading?.year_insight;
 
   // Helper to truncate text to word limit
   const truncateText = (text: string, wordLimit: number = 150): { truncated: string; needsTruncation: boolean } => {
@@ -404,282 +552,334 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
     }
   };
 
-  // Overview View - New Design
-  if (viewState === 'overview') {
-    return (
-      <Dialog open={open} onOpenChange={handleModalClose}>
-        <DialogContent
-          className="mx-auto rounded-3xl border-0 p-0 overflow-hidden w-[calc(100%-2rem)] max-w-md max-h-[90vh] flex flex-col"
+  // Main Overview View
+  return (
+    <Dialog open={open} onOpenChange={handleModalClose}>
+      <DialogContent
+        className="mx-auto rounded-3xl border-0 p-0 overflow-hidden w-[calc(100%-2rem)] max-w-md"
+        style={{
+          background: '#FAF6F2',
+          boxShadow: '0 8px 24px rgba(0,0,0,0.1)',
+          maxHeight: '90vh',
+          display: 'flex',
+          flexDirection: 'column'
+        }}
+      >
+        {/* Accessibility - Hidden but present for screen readers */}
+        <VisuallyHidden>
+          <DialogTitle>Phân tích năng lượng của bạn</DialogTitle>
+          <DialogDescription>
+            Xem phân tích năng lượng Personal Day, Month và Year của bạn theo thần số học
+          </DialogDescription>
+        </VisuallyHidden>
+
+        {/* Sticky Header with Backdrop Blur */}
+        <div
+          className="flex-shrink-0"
           style={{
-            background: '#FAF6F2',
-            boxShadow: '0 8px 24px rgba(0,0,0,0.1)'
+            background: 'rgba(250, 246, 242, 0.95)',
+            backdropFilter: 'blur(12px)',
+            borderBottom: '1px solid rgba(233, 223, 210, 0.6)',
+            padding: '20px 24px'
           }}
         >
-          {/* Accessibility - Hidden but present for screen readers */}
-          <VisuallyHidden>
-            <DialogTitle>Phân tích năng lượng của bạn</DialogTitle>
-            <DialogDescription>
-              Xem phân tích năng lượng Personal Day, Month và Year của bạn theo thần số học
-            </DialogDescription>
-          </VisuallyHidden>
-
-          {/* Sticky Header with Backdrop Blur */}
-          <div
-            className="sticky top-0 z-10"
-            style={{
-              background: 'rgba(250, 246, 242, 0.8)',
-              backdropFilter: 'blur(12px)',
-              borderBottom: '1px solid rgba(233, 223, 210, 0.6)',
-              padding: '20px 24px'
-            }}
-          >
-            <div>
-              <h2 style={{
-                fontFamily: 'Lora, serif',
-                fontSize: '1.25rem',
-                color: '#4A4A4A',
-                fontWeight: 600,
-                marginBottom: '8px'
-              }}>
-                Phân tích năng lượng của bạn
-              </h2>
-              <div style={{
+          <div>
+            <h2 style={{
+              fontFamily: 'Lora, serif',
+              fontSize: '1.25rem',
+              color: '#4A4A4A',
+              fontWeight: 600,
+              marginBottom: '8px'
+            }}>
+              Phân tích năng lượng của bạn
+            </h2>
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px'
+            }}>
+              <p style={{
+                fontSize: '0.875rem',
+                color: '#999',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '10px'
+                gap: '8px',
+                flex: 1
               }}>
-                <p style={{
-                  fontSize: '0.875rem',
-                  color: '#999',
+                <span>{profile?.full_name}</span>
+                <span>•</span>
+                <span>{profile?.birth_date && formatDate(profile.birth_date)}</span>
+              </p>
+              <button
+                onClick={handleEdit}
+                className="interactive"
+                style={{
+                  padding: '8px 10px',
+                  borderRadius: '8px',
+                  color: '#8B7355',
+                  background: 'rgba(232, 216, 177, 0.25)',
+                  border: '1px solid rgba(232, 216, 177, 0.4)',
+                  minWidth: '36px',
+                  minHeight: '36px',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '8px',
-                  flex: 1
-                }}>
-                  <span>{profile.fullName}</span>
-                  <span>•</span>
-                  <span>{formatDate(profile.birthDate)}</span>
-                </p>
-                <button
-                  onClick={handleEdit}
-                  className="interactive"
-                  style={{
-                    padding: '6px',
-                    borderRadius: '8px',
-                    color: '#8B7355',
-                    background: 'rgba(232, 216, 177, 0.15)',
-                    border: '1px solid rgba(232, 216, 177, 0.25)',
-                    minWidth: '32px',
-                    minHeight: '32px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0
-                  }}
-                  aria-label="Chỉnh sửa thông tin"
-                >
-                  <Edit3 size={14} />
-                </button>
-              </div>
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                  cursor: 'pointer',
+                  transition: 'all 0.2s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = 'rgba(232, 216, 177, 0.4)';
+                  e.currentTarget.style.borderColor = 'rgba(232, 216, 177, 0.6)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'rgba(232, 216, 177, 0.25)';
+                  e.currentTarget.style.borderColor = 'rgba(232, 216, 177, 0.4)';
+                }}
+                aria-label="Chỉnh sửa thông tin"
+              >
+                <Edit3 size={16} />
+              </button>
             </div>
           </div>
+        </div>
 
-          {/* Scrollable Content */}
-          <div className="overflow-y-auto scrollbar-hide flex-1">
-            <div className="p-6 space-y-6">
-              {/* Section A: Personal Day - Open by default */}
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 mb-3">
-                  <Badge
-                    variant="secondary"
-                    style={{
-                      background: 'rgba(232, 216, 177, 0.2)',
-                      color: '#8B7355',
-                      border: '1px solid rgba(232, 216, 177, 0.3)',
-                      fontSize: '0.6875rem',
-                      fontWeight: 600,
-                      letterSpacing: '0.5px',
-                      textTransform: 'uppercase'
-                    }}
-                  >
-                    Hôm nay
-                  </Badge>
-                </div>
+        {/* Scrollable Content */}
+        <div 
+          className="flex-1"
+          style={{
+            overflowY: 'auto',
+            WebkitOverflowScrolling: 'touch',
+            scrollbarWidth: 'none', // Firefox
+            msOverflowStyle: 'none', // IE/Edge
+          }}
+        >
+          <style>{`
+            /* Hide scrollbar for Chrome, Safari and Opera */
+            .flex-1::-webkit-scrollbar {
+              display: none;
+            }
+          `}</style>
 
-                <div
-                  className="rounded-2xl p-5"
+          <div className="p-6 space-y-6">
+            {/* Personal Day Section - Use AI-generated content */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 mb-3">
+                <Badge
+                  variant="secondary"
                   style={{
-                    background: 'linear-gradient(135deg, rgba(232, 216, 177, 0.15) 0%, rgba(249, 245, 241, 0.25) 100%)',
+                    background: 'rgba(232, 216, 177, 0.2)',
+                    color: '#8B7355',
                     border: '1px solid rgba(232, 216, 177, 0.3)',
-                    boxShadow: '0 2px 8px rgba(139, 115, 85, 0.08)'
+                    fontSize: '0.6875rem',
+                    fontWeight: 600,
+                    letterSpacing: '0.5px',
+                    textTransform: 'uppercase'
                   }}
                 >
-                  <h3 style={{
-                    fontFamily: 'Lora, serif',
-                    fontSize: '1.125rem',
-                    color: '#4A4A4A',
-                    fontWeight: 600,
-                    marginBottom: '12px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px'
-                  }}>
-                    <span>Số {personalDay} – {dayContent.title}</span>
-                    <span style={{ fontSize: '1.25rem' }}>{dayContent.emoji}</span>
-                  </h3>
-
-                  <p style={{
-                    fontSize: '0.9375rem',
-                    color: '#4A4A4A',
-                    lineHeight: '1.7',
-                    marginBottom: '16px'
-                  }}>
-                    {dayContent.description}
-                  </p>
-
-                  <div
-                    className="mb-4"
-                    style={{
-                      borderLeft: '3px solid rgba(232, 216, 177, 0.5)',
-                      paddingLeft: '16px',
-                      paddingTop: '4px',
-                      paddingBottom: '4px'
-                    }}
-                  >
-                    <p style={{
-                      fontSize: '0.9375rem',
-                      color: '#999',
-                      lineHeight: '1.7',
-                      fontStyle: 'italic'
-                    }}>
-                      {dayContent.journalPrompt}
-                    </p>
-                  </div>
-
-                  {/* CTAs */}
-                  <div className="space-y-2">
-                    {dayContent.primaryAction === 'journal' ? (
-                      <>
-                        <Button
-                          onClick={() => {
-                            onNavigateToJournal?.();
-                            onOpenChange(false);
-                          }}
-                          className="w-full h-11 rounded-xl"
-                          style={{
-                            background: 'linear-gradient(135deg, rgba(232, 216, 177, 0.4) 0%, rgba(249, 245, 241, 0.6) 100%)',
-                            color: '#4A4A4A',
-                            border: '1px solid rgba(232, 216, 177, 0.4)',
-                            fontWeight: 600
-                          }}
-                        >
-                          <BookOpen size={16} style={{ marginRight: '8px' }} />
-                          Viết nhật ký ngay
-                        </Button>
-                        <Button
-                          onClick={() => {
-                            onNavigateToTarot?.(dayContent.tarotQuestion);
-                            onOpenChange(false);
-                          }}
-                          className="w-full h-11 rounded-xl"
-                          variant="ghost"
-                          style={{
-                            color: '#7A7A7A',
-                            border: '1px solid rgba(232, 216, 177, 0.2)'
-                          }}
-                        >
-                          <Sparkles size={16} style={{ marginRight: '8px' }} />
-                          Rút 1 lá Tarot phù hợp
-                        </Button>
-                      </>
-                    ) : (
-                      <>
-                        <Button
-                          onClick={() => {
-                            onNavigateToTarot?.(dayContent.tarotQuestion);
-                            onOpenChange(false);
-                          }}
-                          className="w-full h-11 rounded-xl"
-                          style={{
-                            background: 'linear-gradient(135deg, rgba(232, 216, 177, 0.4) 0%, rgba(249, 245, 241, 0.6) 100%)',
-                            color: '#4A4A4A',
-                            border: '1px solid rgba(232, 216, 177, 0.4)',
-                            fontWeight: 600
-                          }}
-                        >
-                          <Sparkles size={16} style={{ marginRight: '8px' }} />
-                          Rút 1 lá Tarot phù hợp
-                        </Button>
-                        <Button
-                          onClick={() => {
-                            onNavigateToJournal?.();
-                            onOpenChange(false);
-                          }}
-                          className="w-full h-11 rounded-xl"
-                          variant="ghost"
-                          style={{
-                            color: '#7A7A7A',
-                            border: '1px solid rgba(232, 216, 177, 0.2)'
-                          }}
-                        >
-                          <BookOpen size={16} style={{ marginRight: '8px' }} />
-                          Viết nhật ký ngay
-                        </Button>
-                      </>
-                    )}
-                  </div>
-                </div>
+                  Hôm nay
+                </Badge>
               </div>
 
-              {/* Section B: Personal Month - Collapsed */}
-              <Collapsible open={monthOpen} onOpenChange={setMonthOpen}>
+              <div
+                className="rounded-2xl p-5"
+                style={{
+                  background: 'linear-gradient(135deg, rgba(232, 216, 177, 0.15) 0%, rgba(249, 245, 241, 0.25) 100%)',
+                  border: '1px solid rgba(232, 216, 177, 0.3)',
+                  boxShadow: '0 2px 8px rgba(139, 115, 85, 0.08)'
+                }}
+              >
+                <h3 style={{
+                  fontFamily: 'Lora, serif',
+                  fontSize: '1.125rem',
+                  color: '#4A4A4A',
+                  fontWeight: 600,
+                  marginBottom: '12px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px'
+                }}>
+                  <span>Số {personalDay} – {dayContent.title}</span>
+                  <span style={{ fontSize: '1.25rem' }}>{dayContent.emoji}</span>
+                </h3>
+
+                <p style={{
+                  fontSize: '0.9375rem',
+                  color: '#4A4A4A',
+                  lineHeight: '1.7',
+                  marginBottom: '16px'
+                }}>
+                  {dayInsight}
+                </p>
+
                 <div
-                  className="rounded-2xl overflow-hidden"
+                  className="mb-4"
                   style={{
-                    background: 'rgba(255, 255, 255, 0.4)',
-                    border: '1px solid rgba(232, 216, 177, 0.25)'
+                    borderLeft: '3px solid rgba(232, 216, 177, 0.5)',
+                    paddingLeft: '16px',
+                    paddingTop: '4px',
+                    paddingBottom: '4px'
                   }}
                 >
-                  <CollapsibleTrigger asChild>
-                    <button
-                      className="w-full p-4 flex items-center justify-between interactive"
-                      style={{ textAlign: 'left' }}
-                    >
-                      <div className="flex items-center gap-3">
-                        <Badge
-                          variant="outline"
-                          style={{
-                            borderColor: 'rgba(232, 216, 177, 0.4)',
-                            color: '#8B7355',
-                            fontSize: '0.6875rem',
-                            fontWeight: 600
-                          }}
-                        >
-                          Tháng này
-                        </Badge>
-                        <span style={{
-                          fontFamily: 'Lora, serif',
-                          fontSize: '1rem',
-                          color: '#4A4A4A',
-                          fontWeight: 600
-                        }}>
-                          Số {personalMonth} – {monthContent.title}
-                        </span>
-                        <span>{monthContent.emoji}</span>
-                      </div>
-                      <ChevronDown
-                        size={18}
-                        style={{
-                          color: '#999',
-                          transform: monthOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                          transition: 'transform 0.2s'
-                        }}
-                      />
-                    </button>
-                  </CollapsibleTrigger>
+                  <p style={{
+                    fontSize: '0.9375rem',
+                    color: '#999',
+                    lineHeight: '1.7',
+                    fontStyle: 'italic'
+                  }}>
+                    {dayJournalPrompt}
+                  </p>
+                </div>
 
-                  <CollapsibleContent>
-                    <div className="px-4 pb-4 space-y-4">
+                {/* CTAs */}
+                <div className="space-y-2">
+                  {dayPrimaryAction === 'journal' ? (
+                    <>
+                      <Button
+                        onClick={() => {
+                          trackNumerologyAction('journal_click', 'personal_day');
+                          onNavigateToJournal?.();
+                          onOpenChange(false);
+                        }}
+                        className="w-full h-11 rounded-xl"
+                        style={{
+                          background: 'linear-gradient(135deg, rgba(232, 216, 177, 0.4) 0%, rgba(249, 245, 241, 0.6) 100%)',
+                          color: '#4A4A4A',
+                          border: '1px solid rgba(232, 216, 177, 0.4)',
+                          fontWeight: 600
+                        }}
+                      >
+                        <BookOpen size={16} style={{ marginRight: '8px' }} />
+                        Viết nhật ký ngay
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          trackNumerologyAction('tarot_click', 'personal_day');
+                          onNavigateToTarot?.(dayTarotQuestion); // Pass the tarot question
+                          onOpenChange(false);
+                        }}
+                        className="w-full h-11 rounded-xl"
+                        variant="ghost"
+                        style={{
+                          color: '#7A7A7A',
+                          border: '1px solid rgba(232, 216, 177, 0.2)'
+                        }}
+                      >
+                        <Sparkles size={16} style={{ marginRight: '8px' }} />
+                        Rút 1 lá Tarot phù hợp
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <Button
+                        onClick={() => {
+                          trackNumerologyAction('tarot_click', 'personal_day');
+                          onNavigateToTarot?.(dayTarotQuestion); // Pass the tarot question
+                          onOpenChange(false);
+                        }}
+                        className="w-full h-11 rounded-xl"
+                        style={{
+                          background: 'linear-gradient(135deg, rgba(232, 216, 177, 0.4) 0%, rgba(249, 245, 241, 0.6) 100%)',
+                          color: '#4A4A4A',
+                          border: '1px solid rgba(232, 216, 177, 0.4)',
+                          fontWeight: 600
+                        }}
+                      >
+                        <Sparkles size={16} style={{ marginRight: '8px' }} />
+                        Rút 1 lá Tarot phù hợp
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          trackNumerologyAction('journal_click', 'personal_day');
+                          onNavigateToJournal?.();
+                          onOpenChange(false);
+                        }}
+                        className="w-full h-11 rounded-xl"
+                        variant="ghost"
+                        style={{
+                          color: '#7A7A7A',
+                          border: '1px solid rgba(232, 216, 177, 0.2)'
+                        }}
+                      >
+                        <BookOpen size={16} style={{ marginRight: '8px' }} />
+                        Viết nhật ký ngay
+                      </Button>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Section B: Personal Month - Collapsed */}
+            <Collapsible open={monthOpen} onOpenChange={setMonthOpen}>
+              <div
+                className="rounded-2xl overflow-hidden"
+                style={{
+                  background: 'rgba(255, 255, 255, 0.4)',
+                  border: '1px solid rgba(232, 216, 177, 0.25)'
+                }}
+              >
+                <CollapsibleTrigger asChild>
+                  <button
+                    className="w-full p-4 flex items-center justify-between interactive"
+                    style={{ textAlign: 'left' }}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Badge
+                        variant="outline"
+                        style={{
+                          borderColor: 'rgba(232, 216, 177, 0.4)',
+                          color: '#8B7355',
+                          fontSize: '0.6875rem',
+                          fontWeight: 600
+                        }}
+                      >
+                        Tháng này
+                      </Badge>
+                      <span style={{
+                        fontFamily: 'Lora, serif',
+                        fontSize: '1rem',
+                        color: '#4A4A4A',
+                        fontWeight: 600
+                      }}>
+                        Số {personalMonth} – {monthContent.title}
+                      </span>
+                      <span>{monthContent.emoji}</span>
+                    </div>
+                    <ChevronDown
+                      size={18}
+                      style={{
+                        color: '#999',
+                        transform: monthOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                        transition: 'transform 0.2s'
+                      }}
+                    />
+                  </button>
+                </CollapsibleTrigger>
+
+                <CollapsibleContent>
+                  <div className="px-4 pb-4 space-y-4">
+                    {/* AI-generated Month Insight */}
+                    {monthInsight && (
+                      <div
+                        className="rounded-xl p-4"
+                        style={{
+                          background: 'linear-gradient(135deg, rgba(232, 216, 177, 0.12) 0%, rgba(249, 245, 241, 0.2) 100%)',
+                          border: '1px solid rgba(232, 216, 177, 0.25)'
+                        }}
+                      >
+                        <p style={{
+                          fontSize: '0.9375rem',
+                          color: '#4A4A4A',
+                          lineHeight: '1.7',
+                        }}>
+                          {monthInsight}
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Supporting bullets - Show when no AI insight or as additional info */}
+                    {!monthInsight && monthContent.bullets && monthContent.bullets.length > 0 && (
                       <div
                         className="rounded-xl p-4"
                         style={{
@@ -688,536 +888,175 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                         }}
                       >
                         <ul className="space-y-2">
-                          {(() => {
-                            const bulletsToShow = monthContentExpanded
-                              ? monthContent.bullets
-                              : monthContent.bullets.slice(0, 3);
-                            return bulletsToShow.map((bullet, idx) => (
-                              <li
-                                key={idx}
-                                style={{
-                                  fontSize: '0.875rem',
-                                  color: '#4A4A4A',
-                                  lineHeight: '1.6',
-                                  paddingLeft: '4px'
-                                }}
-                              >
-                                • {bullet}
-                              </li>
-                            ));
-                          })()}
-                        </ul>
-                        {monthContent.bullets.length > 3 && (
-                          <button
-                            onClick={() => setMonthContentExpanded(!monthContentExpanded)}
-                            className="interactive mt-3"
-                            style={{
-                              fontSize: '0.8125rem',
-                              color: '#8B7355',
-                              fontStyle: 'italic',
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '4px'
-                            }}
-                          >
-                            {monthContentExpanded ? (
-                              <>Thu gọn <ChevronDown size={14} style={{ transform: 'rotate(180deg)' }} /></>
-                            ) : (
-                              <>Đọc thêm <ChevronDown size={14} /></>
-                            )}
-                          </button>
-                        )}
-                      </div>
-
-                      <div className="space-y-2">
-                        <Button
-                          onClick={() => {
-                            onNavigateToTarot?.(monthContent.tarotSuggestion);
-                            onOpenChange(false);
-                          }}
-                          className="w-full h-10 rounded-xl"
-                          variant="ghost"
-                          style={{
-                            color: '#7A7A7A',
-                            border: '1px solid rgba(232, 216, 177, 0.2)',
-                            fontSize: '0.875rem',
-                            justifyContent: 'flex-start'
-                          }}
-                        >
-                          <Sparkles size={14} style={{ marginRight: '8px' }} />
-                          {monthContent.tarotSuggestion}
-                        </Button>
-                        <Button
-                          onClick={() => {
-                            const prompts = monthContent.journalPrompts.join('\n');
-                            copyToClipboard(prompts);
-                          }}
-                          className="w-full h-10 rounded-xl"
-                          variant="ghost"
-                          style={{
-                            color: '#7A7A7A',
-                            border: '1px solid rgba(232, 216, 177, 0.2)',
-                            fontSize: '0.875rem',
-                            justifyContent: 'flex-start'
-                          }}
-                        >
-                          <BookOpen size={14} style={{ marginRight: '8px' }} />
-                          Gợi ý 3 câu hỏi journal cho tháng này
-                        </Button>
-                      </div>
-                    </div>
-                  </CollapsibleContent>
-                </div>
-              </Collapsible>
-
-              {/* Section C: Personal Year - Collapsed */}
-              <Collapsible open={yearOpen} onOpenChange={setYearOpen}>
-                <div
-                  className="rounded-2xl overflow-hidden"
-                  style={{
-                    background: 'rgba(255, 255, 255, 0.4)',
-                    border: '1px solid rgba(232, 216, 177, 0.25)'
-                  }}
-                >
-                  <CollapsibleTrigger asChild>
-                    <button
-                      className="w-full p-4 flex items-center justify-between interactive"
-                      style={{ textAlign: 'left' }}
-                    >
-                      <div className="flex items-center gap-3">
-                        <Badge
-                          variant="outline"
-                          style={{
-                            borderColor: 'rgba(232, 216, 177, 0.4)',
-                            color: '#8B7355',
-                            fontSize: '0.6875rem',
-                            fontWeight: 600
-                          }}
-                        >
-                          Năm nay
-                        </Badge>
-                        <span style={{
-                          fontFamily: 'Lora, serif',
-                          fontSize: '1rem',
-                          color: '#4A4A4A',
-                          fontWeight: 600
-                        }}>
-                          Số {personalYear} – {yearContent.title}
-                        </span>
-                        <span>{yearContent.emoji}</span>
-                      </div>
-                      <ChevronDown
-                        size={18}
-                        style={{
-                          color: '#999',
-                          transform: yearOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                          transition: 'transform 0.2s'
-                        }}
-                      />
-                    </button>
-                  </CollapsibleTrigger>
-
-                  <CollapsibleContent>
-                    <div className="px-4 pb-4 space-y-4">
-                      <div>
-                        <p style={{
-                          fontSize: '0.9375rem',
-                          color: '#4A4A4A',
-                          lineHeight: '1.7'
-                        }}>
-                          {(() => {
-                            const { truncated, needsTruncation } = truncateText(yearContent.description, 150);
-                            return yearContentExpanded ? yearContent.description : truncated;
-                          })()}
-                        </p>
-                        {truncateText(yearContent.description, 150).needsTruncation && (
-                          <button
-                            onClick={() => setYearContentExpanded(!yearContentExpanded)}
-                            className="interactive mt-3"
-                            style={{
-                              fontSize: '0.8125rem',
-                              color: '#8B7355',
-                              fontStyle: 'italic',
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '4px'
-                            }}
-                          >
-                            {yearContentExpanded ? (
-                              <>Thu gọn <ChevronDown size={14} style={{ transform: 'rotate(180deg)' }} /></>
-                            ) : (
-                              <>Đọc thêm <ChevronDown size={14} /></>
-                            )}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </CollapsibleContent>
-                </div>
-              </Collapsible>
-
-              {/* Footer */}
-              <div
-                className="text-center py-6"
-                style={{
-                  borderTop: '1px solid rgba(233, 223, 210, 0.3)'
-                }}
-              >
-                <p style={{
-                  fontSize: '0.875rem',
-                  color: '#7A7A7A',
-                  lineHeight: '1.6',
-                  fontStyle: 'italic',
-                  marginBottom: '16px'
-                }}>
-                  Năng lượng chỉ là chiếc la bàn — bạn là người cầm lái. 🌿
-                </p>
-                <Button
-                  onClick={() => onOpenChange(false)}
-                  className="rounded-xl px-6"
-                  variant="ghost"
-                  style={{
-                    color: '#999',
-                    fontSize: '0.875rem'
-                  }}
-                >
-                  Đóng
-                </Button>
-              </div>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-    );
-  }
-
-  // Detail View - Context-specific content
-  if (viewState === 'detail' && selectedNumber !== null && selectedType !== null) {
-    const contextContent = contextualNumberContent[selectedNumber];
-    if (!contextContent) {
-      // Fallback if number not implemented yet
-      handleBackToOverview();
-      return null;
-    }
-
-    const detail = contextContent[selectedType];
-
-    return (
-      <Dialog open={open} onOpenChange={handleModalClose}>
-        <DialogContent
-          className="mx-auto rounded-3xl border-0 p-0 overflow-hidden w-[calc(100%-2rem)] max-w-md max-h-[90vh] flex flex-col"
-          style={{
-            background: '#FAF6F2',
-            boxShadow: '0 8px 24px rgba(0,0,0,0.1)'
-          }}
-        >
-          <div className="flex flex-col h-full overflow-hidden">
-            {/* Header with Back Button */}
-            <div
-              className="flex items-center gap-3 p-4"
-              style={{
-                borderBottom: '1px solid rgba(232, 216, 177, 0.2)',
-                background: 'rgba(255, 255, 255, 0.4)'
-              }}
-            >
-              <button
-                onClick={handleBackToOverview}
-                className="interactive"
-                style={{
-                  padding: '8px 12px',
-                  borderRadius: '12px',
-                  background: 'rgba(255, 255, 255, 0.8)',
-                  border: '1px solid rgba(232, 216, 177, 0.3)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px'
-                }}
-                aria-label="Quay lại tổng quan"
-              >
-                <ChevronLeft size={18} style={{ color: '#4A4A4A' }} />
-                <span style={{
-                  fontSize: '0.8125rem',
-                  color: '#4A4A4A',
-                  fontWeight: 500
-                }}>
-                  Quay lại
-                </span>
-              </button>
-              <div className="flex-1">
-                <h2 style={{
-                  fontFamily: 'Lora, serif',
-                  fontSize: '1.0625rem',
-                  color: '#4A4A4A',
-                  fontWeight: 600
-                }}>
-                  Số {selectedNumber} – {detail.title}
-                </h2>
-                <p style={{
-                  fontSize: '0.6875rem',
-                  color: '#999',
-                  marginTop: '2px'
-                }}>
-                  {detail.contextTitle}
-                </p>
-              </div>
-            </div>
-
-            {/* Tabs */}
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden">
-              <TabsList
-                className="grid w-full grid-cols-3"
-                style={{
-                  background: 'rgba(255, 255, 255, 0.4)',
-                  padding: '4px',
-                  gap: '4px',
-                  borderBottom: '1px solid rgba(232, 216, 177, 0.2)'
-                }}
-              >
-                <TabsTrigger
-                  value="overview"
-                  style={{
-                    fontSize: '0.8125rem',
-                    padding: '8px 12px',
-                    borderRadius: '8px',
-                    transition: 'all 0.2s'
-                  }}
-                >
-                  Khái quát
-                </TabsTrigger>
-                <TabsTrigger
-                  value="today"
-                  style={{
-                    fontSize: '0.8125rem',
-                    padding: '8px 12px',
-                    borderRadius: '8px'
-                  }}
-                >
-                  Hôm nay
-                </TabsTrigger>
-                <TabsTrigger
-                  value="deeper"
-                  style={{
-                    fontSize: '0.8125rem',
-                    padding: '8px 12px',
-                    borderRadius: '8px'
-                  }}
-                >
-                  Sâu hơn
-                </TabsTrigger>
-              </TabsList>
-
-              {/* Tab Content - Scrollable */}
-              <div className="flex-1 overflow-y-auto scrollbar-hide">
-                {/* Overview Tab */}
-                <TabsContent value="overview" className="m-0">
-                  <div className="p-6 space-y-6">
-                    <div>
-                      <p style={{
-                        fontSize: '0.9375rem',
-                        color: '#4A4A4A',
-                        lineHeight: '1.7',
-                        fontStyle: 'italic'
-                      }}>
-                        {detail.coreMessage}
-                      </p>
-                    </div>
-
-                    {detail.strengths && detail.strengths.length > 0 && (
-                      <div>
-                        <h3 style={{
-                          fontSize: '0.875rem',
-                          color: '#8B7355',
-                          fontWeight: 600,
-                          marginBottom: '12px',
-                          textTransform: 'uppercase',
-                          letterSpacing: '0.5px'
-                        }}>
-                          ✨ Điểm mạnh
-                        </h3>
-                        <div className="space-y-2">
-                          {detail.strengths.map((strength, idx) => (
-                            <div
+                          {monthContent.bullets.map((bullet, idx) => (
+                            <li
                               key={idx}
                               style={{
-                                padding: '12px',
-                                background: 'rgba(232, 216, 177, 0.1)',
-                                borderRadius: '12px',
-                                fontSize: '0.875rem',
-                                color: '#4A4A4A',
-                                lineHeight: '1.6'
-                              }}
-                            >
-                              • {strength}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </TabsContent>
-
-                {/* Today Tab */}
-                <TabsContent value="today" className="m-0">
-                  <div className="p-6 space-y-6">
-                    <div
-                      style={{
-                        padding: '16px',
-                        background: 'linear-gradient(135deg, rgba(232, 216, 177, 0.15) 0%, rgba(249, 245, 241, 0.3) 100%)',
-                        borderRadius: '16px',
-                        border: '1px solid rgba(232, 216, 177, 0.3)'
-                      }}
-                    >
-                      <p style={{
-                        fontSize: '0.9375rem',
-                        color: '#4A4A4A',
-                        lineHeight: '1.7',
-                        fontStyle: 'italic'
-                      }}>
-                        {detail.dailyGuidance}
-                      </p>
-                    </div>
-
-                    {detail.practices && detail.practices.length > 0 && (
-                      <div>
-                        <h3 style={{
-                          fontSize: '0.875rem',
-                          color: '#8B7355',
-                          fontWeight: 600,
-                          marginBottom: '12px',
-                          textTransform: 'uppercase',
-                          letterSpacing: '0.5px'
-                        }}>
-                          🌱 Thực hành hôm nay
-                        </h3>
-                        <div className="space-y-2">
-                          {detail.practices.map((practice, idx) => (
-                            <div
-                              key={idx}
-                              style={{
-                                padding: '12px',
-                                background: 'rgba(255, 255, 255, 0.6)',
-                                borderRadius: '12px',
                                 fontSize: '0.875rem',
                                 color: '#4A4A4A',
                                 lineHeight: '1.6',
-                                border: '1px solid rgba(232, 216, 177, 0.2)'
+                                paddingLeft: '4px'
                               }}
                             >
-                              {idx + 1}. {practice}
-                            </div>
+                              • {bullet}
+                            </li>
                           ))}
-                        </div>
+                        </ul>
                       </div>
                     )}
-                  </div>
-                </TabsContent>
 
-                {/* Deeper Tab */}
-                <TabsContent value="deeper" className="m-0">
-                  <div className="p-6 space-y-6">
-                    {/* Affirmation */}
-                    <div
-                      style={{
-                        padding: '20px',
-                        background: 'linear-gradient(135deg, rgba(232, 216, 177, 0.2) 0%, rgba(249, 245, 241, 0.4) 100%)',
-                        borderRadius: '16px',
-                        border: '1px solid rgba(232, 216, 177, 0.4)',
-                        textAlign: 'center'
-                      }}
-                    >
-                      <span style={{ fontSize: '1.5rem', marginBottom: '12px', display: 'block' }}>💫</span>
-                      <p style={{
-                        fontFamily: 'Lora, serif',
-                        fontSize: '1.0625rem',
-                        color: '#4A4A4A',
-                        lineHeight: '1.6',
-                        fontStyle: 'italic'
-                      }}>
-                        "{detail.affirmation}"
-                      </p>
-                    </div>
-
-                    {/* Journal Prompt */}
-                    <div>
-                      <h3 style={{
-                        fontSize: '0.875rem',
-                        color: '#8B7355',
-                        fontWeight: 600,
-                        marginBottom: '12px',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.5px'
-                      }}>
-                        📔 Câu hỏi suy ngẫm
-                      </h3>
-                      <div
+                    <div className="space-y-2">
+                      <Button
+                        onClick={() => {
+                          trackNumerologyAction('tarot_click', 'personal_month');
+                          onNavigateToTarot?.(monthTarotSuggestion); // Pass month tarot suggestion
+                          onOpenChange(false);
+                        }}
+                        className="w-full rounded-xl"
+                        variant="ghost"
                         style={{
-                          padding: '16px',
-                          background: 'rgba(255, 255, 255, 0.6)',
-                          borderRadius: '12px',
-                          fontSize: '0.875rem',
-                          color: '#4A4A4A',
-                          lineHeight: '1.6',
+                          color: '#7A7A7A',
                           border: '1px solid rgba(232, 216, 177, 0.2)',
-                          fontStyle: 'italic'
+                          fontSize: '0.875rem',
+                          justifyContent: 'flex-start',
+                          height: 'auto',
+                          minHeight: '40px',
+                          padding: '10px 12px',
+                          textAlign: 'left',
+                          whiteSpace: 'normal',
+                          lineHeight: '1.4',
+                          display: 'flex',
+                          alignItems: 'flex-start'
                         }}
                       >
-                        {detail.journalPrompt}
-                      </div>
-                    </div>
-
-                    {/* Bridge Actions */}
-                    <div className="space-y-3">
-                      <h3 style={{
-                        fontSize: '0.875rem',
-                        color: '#8B7355',
-                        fontWeight: 600,
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.5px'
-                      }}>
-                        🌿 Hành động tiếp theo
-                      </h3>
-                      <Button
-                        onClick={() => {
-                          onNavigateToJournal?.();
-                          onOpenChange(false);
-                        }}
-                        className="w-full h-12 rounded-xl flex items-center justify-between"
-                        style={{
-                          background: 'rgba(255, 255, 255, 0.8)',
-                          color: '#4A4A4A',
-                          border: '1px solid rgba(232, 216, 177, 0.3)',
-                          padding: '0 16px'
-                        }}
-                      >
-                        <span>Viết nhật ký về điều này</span>
-                        <span style={{ fontSize: '1.125rem' }}>📝</span>
-                      </Button>
-                      <Button
-                        onClick={() => {
-                          onNavigateToTarot?.();
-                          onOpenChange(false);
-                        }}
-                        className="w-full h-12 rounded-xl flex items-center justify-between"
-                        style={{
-                          background: 'rgba(255, 255, 255, 0.8)',
-                          color: '#4A4A4A',
-                          border: '1px solid rgba(232, 216, 177, 0.3)',
-                          padding: '0 16px'
-                        }}
-                      >
-                        <span>Rút bài Tarot liên quan</span>
-                        <span style={{ fontSize: '1.125rem' }}>🔮</span>
+                        <Sparkles size={14} style={{ marginRight: '8px', flexShrink: 0, marginTop: '2px' }} />
+                        <span style={{ flex: 1 }}>{monthTarotSuggestion}</span>
                       </Button>
                     </div>
                   </div>
-                </TabsContent>
+                </CollapsibleContent>
               </div>
-            </Tabs>
-          </div>
-        </DialogContent>
-      </Dialog>
-    );
-  }
+            </Collapsible>
 
-  return null;
+            {/* Section C: Personal Year - Collapsed */}
+            <Collapsible open={yearOpen} onOpenChange={setYearOpen}>
+              <div
+                className="rounded-2xl overflow-hidden"
+                style={{
+                  background: 'rgba(255, 255, 255, 0.4)',
+                  border: '1px solid rgba(232, 216, 177, 0.25)'
+                }}
+              >
+                <CollapsibleTrigger asChild>
+                  <button
+                    className="w-full p-4 flex items-center justify-between interactive"
+                    style={{ textAlign: 'left' }}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Badge
+                        variant="outline"
+                        style={{
+                          borderColor: 'rgba(232, 216, 177, 0.4)',
+                          color: '#8B7355',
+                          fontSize: '0.6875rem',
+                          fontWeight: 600
+                        }}
+                      >
+                        Năm nay
+                      </Badge>
+                      <span style={{
+                        fontFamily: 'Lora, serif',
+                        fontSize: '1rem',
+                        color: '#4A4A4A',
+                        fontWeight: 600
+                      }}>
+                        Số {personalYear} – {yearContent.title}
+                      </span>
+                      <span>{yearContent.emoji}</span>
+                    </div>
+                    <ChevronDown
+                      size={18}
+                      style={{
+                        color: '#999',
+                        transform: yearOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                        transition: 'transform 0.2s'
+                      }}
+                    />
+                  </button>
+                </CollapsibleTrigger>
+
+                <CollapsibleContent>
+                  <div className="px-4 pb-4 space-y-4">
+                    <div>
+                      {/* Show AI insight if available, otherwise static content */}
+                      <p style={{
+                        fontSize: '0.9375rem',
+                        color: '#4A4A4A',
+                        lineHeight: '1.7'
+                      }}>
+                        {(() => {
+                          const content = yearInsight || yearContent.description;
+                          const { truncated, needsTruncation } = truncateText(content, 150);
+                          return yearContentExpanded ? content : truncated;
+                        })()}
+                      </p>
+                      {truncateText(yearInsight || yearContent.description, 150).needsTruncation && (
+                        <button
+                          onClick={() => setYearContentExpanded(!yearContentExpanded)}
+                          className="interactive mt-3"
+                          style={{
+                            fontSize: '0.8125rem',
+                            color: '#8B7355',
+                            fontStyle: 'italic',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px'
+                          }}
+                        >
+                          {yearContentExpanded ? (
+                            <>Thu gọn <ChevronDown size={14} style={{ transform: 'rotate(180deg)' }} /></>
+                          ) : (
+                            <>Đọc thêm <ChevronDown size={14} /></>
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </CollapsibleContent>
+              </div>
+            </Collapsible>
+
+            {/* Footer */}
+            <div
+              className="text-center py-6"
+              style={{
+                borderTop: '1px solid rgba(233, 223, 210, 0.3)'
+              }}
+            >
+              <p style={{
+                fontSize: '0.875rem',
+                color: '#7A7A7A',
+                lineHeight: '1.6',
+                fontStyle: 'italic',
+                marginBottom: '16px'
+              }}>
+                Năng lượng chỉ là chiếc la bàn — bạn là người cầm lái. 🌿
+              </p>
+              <Button
+                onClick={() => onOpenChange(false)}
+                className="rounded-xl px-6"
+                variant="ghost"
+                style={{
+                  color: '#999',
+                  fontSize: '0.875rem'
+                }}
+              >
+                Đóng
+              </Button>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
 }

@@ -7,7 +7,7 @@ import { NumerologyCard } from './NumerologyCard';
 import { NumerologyModal } from './NumerologyModal';
 
 interface HomeScreenProps {
-  onNavigate: (screen: string, articleId?: number) => void;
+  onNavigate: (screen: string, params?: any) => void; // Update signature
 }
 
 // Daily affirmations
@@ -122,13 +122,6 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
     }
   ];
 
-  const handleBackendNumerologyNavigate = (action: string, question?: string) => {
-    if (action === 'journal') {
-      onNavigate('cam-xuc');
-    } else if (action === 'tarot') {
-      onNavigate('tarot', undefined, question);
-    }
-  };
 
   return (
     <div
@@ -489,11 +482,11 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
         onProfileUpdate={() => setNumerologyKey(prev => prev + 1)}
         onNavigateToJournal={() => {
           setNumerologyModalOpen(false);
-          onNavigate('cam-xuc');
+          onNavigate('biet-on');
         }}
         onNavigateToTarot={(question) => {
           setNumerologyModalOpen(false);
-          onNavigate('tarot', undefined, question);
+          onNavigate('tarot', { prefilledQuestion: question });
         }}
       />
 

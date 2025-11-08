@@ -46,12 +46,21 @@ export default function App() {
     navigate('/');
   };
 
-  const handleNavigate = (routeId: string | RouteId, params?: Record<string, string | number>) => {
+  const handleNavigate = (screen: string, params?: any) => {
+    setCurrentScreen(screen);
+
+    // Store params for the target screen
+    if (screen === 'tarot' && params?.prefilledQuestion) {
+      setTarotPrefilledQuestion(params.prefilledQuestion);
+    } else if (screen !== 'tarot') {
+      setTarotPrefilledQuestion(undefined);
+    }
+
     // Don't navigate if already on this page
-    if (routeId === currentRoute) {
+    if (screen === currentRoute) {
       return;
     }
-    const validRouteId = routeId as RouteId;
+    const validRouteId = screen as RouteId;
     const path = getRoutePath(validRouteId, params);
     navigate(path);
   };
@@ -63,7 +72,12 @@ export default function App() {
       case 'cam-xuc':
         return <JournalScreen onNavigate={handleNavigate} />;
       case 'tarot':
-        return <TarotScreen onNavigate={handleNavigate} />;
+        return (
+          <TarotScreen
+            onNavigate={handleNavigate}
+            prefilledQuestion={tarotPrefilledQuestion}
+          />
+        );
       case 'biet-on':
         return <ReflectionScreen onNavigate={handleNavigate} />;
       case 'ca-nhan':
@@ -82,6 +96,9 @@ export default function App() {
         return <HomeScreen onNavigate={handleNavigate} />;
     }
   };
+
+  const [currentScreen, setCurrentScreen] = useState('home');
+  const [tarotPrefilledQuestion, setTarotPrefilledQuestion] = useState<string | undefined>(undefined);
 
   if (showOnboarding) {
     return (

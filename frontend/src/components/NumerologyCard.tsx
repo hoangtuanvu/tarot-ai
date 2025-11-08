@@ -99,14 +99,26 @@ export function NumerologyCard({ onOpenModal }: NumerologyCardProps) {
   return (
     <button
       onClick={onOpenModal}
-      className="w-full rounded-3xl p-6 text-left interactive soft-shadow"
+      className="w-full text-left rounded-3xl p-6 soft-shadow interactive transition-all duration-300"
       style={{
-        background: 'linear-gradient(135deg, #F9F5F1 0%, #E8D8B1 100%)',
-        border: '1px solid rgba(232, 216, 177, 0.4)',
-        boxShadow: '0 4px 20px rgba(232, 216, 177, 0.2)',
+        background: 'linear-gradient(135deg, rgba(232, 216, 177, 0.25) 0%, rgba(249, 245, 241, 0.4) 100%)',
+        border: '1.5px solid rgba(232, 216, 177, 0.3)',
+        boxShadow: '0 2px 12px rgba(232, 216, 177, 0.15)',
         position: 'relative',
         overflow: 'hidden',
-        transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)'
+        cursor: 'pointer'
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.background = 'linear-gradient(135deg, rgba(232, 216, 177, 0.4) 0%, rgba(249, 245, 241, 0.6) 100%)';
+        e.currentTarget.style.borderColor = 'rgba(232, 216, 177, 0.5)';
+        e.currentTarget.style.boxShadow = '0 8px 24px rgba(232, 216, 177, 0.3)';
+        e.currentTarget.style.transform = 'translateY(-2px)';
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.background = 'linear-gradient(135deg, rgba(232, 216, 177, 0.25) 0%, rgba(249, 245, 241, 0.4) 100%)';
+        e.currentTarget.style.borderColor = 'rgba(232, 216, 177, 0.3)';
+        e.currentTarget.style.boxShadow = '0 2px 12px rgba(232, 216, 177, 0.15)';
+        e.currentTarget.style.transform = 'translateY(0)';
       }}
     >
       {/* Subtle glow effect */}

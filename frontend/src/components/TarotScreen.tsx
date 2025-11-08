@@ -10,6 +10,7 @@ import { useAnalytics } from '../hooks/useAnalytics';
 
 interface TarotScreenProps {
   onNavigate: (screen: string) => void;
+  prefilledQuestion?: string; // NEW: Accept prefilled question
 }
 
 interface TarotCard {
@@ -442,7 +443,7 @@ function LoadingSpinner() {
   );
 }
 
-export function TarotScreen({ onNavigate }: TarotScreenProps) {
+export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps) {
   const [parentReadingId, setParentReadingId] = useState<number | null>(null);
   const [isClarificationReading, setIsClarificationReading] = useState(false);
   const [suggestedClarifyQuestions, setSuggestedClarifyQuestions] = useState<string[]>([]);
@@ -1065,6 +1066,12 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
       </div>
     );
   }
+
+  useEffect(() => {
+    if (prefilledQuestion && prefilledQuestion.trim()) {
+      setQuestion(prefilledQuestion);
+    }
+  }, [prefilledQuestion]);
 
   return (
     <div className="relative flex flex-col min-h-screen page-transition" style={{ background: '#E6DFEF' }}>
@@ -3311,6 +3318,21 @@ export function TarotScreen({ onNavigate }: TarotScreenProps) {
             transform: scale(1.2);
             opacity: 0.7;
           }
+        }
+
+        @keyframes gentle-pulse {
+          0%, 100% { transform: scale(1); opacity: 1; }
+          50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        
+        @keyframes fade-pulse {
+          0%, 100% { opacity: 0.6; }
+          50% { opacity: 1; }
+        }
+        
+        @keyframes bounce-dot {
+          0%, 100% { transform: translateY(0); opacity: 0.4; }
+          50% { transform: translateY(-8px); opacity: 1; }
         }
 
         .animate-bounce {

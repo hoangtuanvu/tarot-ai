@@ -15,6 +15,7 @@ from app.api.v1.card import router as card_router
 from app.api.v1.journal import router as journal_router
 from app.api.v1.gratitude import router as gratitude_router
 from app.api.v1.readings import router as readings_router
+from app.api.v1.numerology import router as numerology
 from app.core.config import settings
 from app.core.logger import configure_logging
 from app.core.cache import cache
@@ -95,6 +96,9 @@ app.include_router(
 )
 app.include_router(
     readings_router, prefix=f"{settings.API_V1_STR}/readings", tags=["readings"]
+)
+app.include_router(
+    numerology, prefix=f"{settings.API_V1_STR}/numerology", tags=["numerology"]
 )
 
 
