@@ -1711,7 +1711,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
 
           {/* Step 3: Card Reading */}
           {step === 'reading' && (
-            <div className="space-y-6">
+            <div className="space-y-4">
               {/* ENHANCED Progress Header - Always visible */}
               <div
                 className="sticky top-0 z-20 rounded-2xl p-4 mb-4"
@@ -1728,7 +1728,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                   <p className="affirmation" style={{ fontSize: '0.75rem' }}>
                     {cards.filter(c => c.revealed).length === cards.length
                       ? '✨ Hoàn thành'
-                      : 'Chạm để mở lá tiếp theo'}
+                      : 'Vuốt sang phải để mở lá tiếp theo'}
                   </p>
                 </div>
 
@@ -1756,10 +1756,11 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
 
               {/* Slider */}
               <div className="relative">
+                {/* Cards Slider */}
                 <div
                   ref={readingSliderRef}
                   onScroll={handleReadingScroll}
-                  className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide"
+                  className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-2"
                   style={{
                     scrollBehavior: 'smooth',
                     WebkitOverflowScrolling: 'touch',
@@ -1770,41 +1771,38 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                   {cards.map((card) => (
                     <div
                       key={card.id}
-                      className="flex-shrink-0 w-full snap-center px-2 flex items-center justify-center"
-                      style={{
-                        minHeight: card.revealed ? '620px' : '380px',
-                      }}
+                      className="flex-shrink-0 w-full snap-center px-1"
                     >
                       <div
-                        className="rounded-3xl p-6 soft-shadow w-full transition-all duration-500"
+                        className="rounded-2xl p-5 soft-shadow w-full max-w-md mx-auto transition-all duration-500"
                         style={{
-                          background: 'rgba(255, 255, 255, 0.85)',
+                          background: 'rgba(255, 255, 255, 0.9)',
                           backdropFilter: 'blur(12px)',
-                          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.08)',
+                          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.06)',
                         }}
                       >
                         {/* Compact closed state */}
                         {!card.revealed && (
-                          <div className="space-y-4">
-                            {/* Position badge at top */}
-                            <div className="flex justify-center">
+                          <div className="space-y-3">
+                            {/* Position badge - smaller */}
+                            <div className="flex items-center justify-between gap-2">
                               <span
-                                className="inline-block rounded-full px-5 py-2.5"
+                                className="inline-block rounded-full px-3 py-1"
                                 style={{
-                                  background: 'linear-gradient(135deg, #E6DFEF 0%, #76D1CC 100%)',
-                                  fontSize: '0.7rem',
-                                  color: '#2D2438',
+                                  fontSize: '0.625rem',
                                   fontWeight: 600,
                                   textTransform: 'uppercase',
-                                  letterSpacing: '0.08em',
-                                  boxShadow: '0 2px 8px rgba(201, 229, 233, 0.3)'
+                                  letterSpacing: '0.05em',
+                                  background: 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)',
+                                  boxShadow: '0 4px 12px rgba(160, 135, 198, 0.4)',
+                                  color: '#3A2F52'
                                 }}
                               >
                                 ✨ {card.position}
                               </span>
                             </div>
 
-                            {/* Card flip button */}
+                            {/* Card flip button - reduced height */}
                             <button
                               onClick={() => !card.revealed && handleCardFlip(card.id)}
                               disabled={card.revealed || flippingCardId === card.id}
@@ -1814,34 +1812,31 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                                 height: '200px',
                               }}
                             >
-                              {/* Card Flip Loading Overlay */}
                               {flippingCardId === card.id && (
                                 <div
-                                  className="absolute inset-0 z-10 flex items-center justify-center rounded-3xl"
+                                  className="absolute inset-0 z-10 flex items-center justify-center rounded-2xl"
                                   style={{
                                     background: 'rgba(230, 223, 239, 0.95)',
                                     backdropFilter: 'blur(8px)',
                                   }}
                                 >
-                                  <div className="flex flex-col items-center gap-3">
-                                    <div className="relative w-16 h-16">
+                                  <div className="flex flex-col items-center gap-2">
+                                    <div className="relative w-12 h-12">
                                       <div className="card-reveal-orbit">
                                         <div className="card-reveal-particle" style={{ '--delay': '0s' } as React.CSSProperties}>✨</div>
                                         <div className="card-reveal-particle" style={{ '--delay': '-0.4s' } as React.CSSProperties}>🌙</div>
                                         <div className="card-reveal-particle" style={{ '--delay': '-0.8s' } as React.CSSProperties}>⭐</div>
-                                        <div className="card-reveal-particle" style={{ '--delay': '-1.2s' } as React.CSSProperties}>💫</div>
                                       </div>
                                       <div className="absolute inset-0 flex items-center justify-center">
-                                        <div className="text-2xl card-reveal-pulse">🔮</div>
+                                        <div className="text-xl card-reveal-pulse">🔮</div>
                                       </div>
                                     </div>
                                     <p style={{
-                                      fontSize: '0.75rem',
+                                      fontSize: '0.688rem',
                                       color: '#5D4E75',
                                       fontStyle: 'italic',
-                                      textAlign: 'center'
                                     }}>
-                                      Khai mở trí tuệ...
+                                      Khai mở...
                                     </p>
                                   </div>
                                 </div>
@@ -1859,23 +1854,22 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                               >
                                 {/* Card Back */}
                                 <div
-                                  className="card-face card-back rounded-3xl soft-shadow flex items-center justify-center card-hover"
+                                  className="card-face card-back rounded-2xl soft-shadow flex items-center justify-center card-hover"
                                   style={{
                                     position: 'absolute',
                                     width: '100%',
                                     height: '100%',
                                     backfaceVisibility: 'hidden',
                                     background: 'linear-gradient(135deg, #5D4E75 0%, #8B7AA8 50%, #C5B8E0 100%)',
-                                    boxShadow: '0 8px 32px rgba(93, 78, 117, 0.4)',
-                                    overflow: 'hidden',
+                                    boxShadow: '0 4px 20px rgba(93, 78, 117, 0.3)',
                                   }}
                                 >
-                                  <div className="text-6xl gentle-pulse emoji-tap">🎴</div>
+                                  <div className="text-5xl gentle-pulse emoji-tap">🎴</div>
                                 </div>
 
                                 {/* Card Front */}
                                 <div
-                                  className="card-face card-front rounded-3xl soft-shadow flex items-center justify-center"
+                                  className="card-face card-front rounded-2xl soft-shadow flex items-center justify-center"
                                   style={{
                                     position: 'absolute',
                                     width: '100%',
@@ -1883,133 +1877,139 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                                     backfaceVisibility: 'hidden',
                                     transform: 'rotateY(180deg)',
                                     background: 'linear-gradient(135deg, #FEFDFB 0%, #F9F5F1 100%)',
-                                    boxShadow: '0 0 32px rgba(184, 229, 232, 0.6)', // aqua-mist glow
-                                    overflow: 'hidden',
-                                    padding: '8px',
+                                    boxShadow: '0 0 24px rgba(184, 229, 232, 0.5)',
+                                    padding: '6px',
                                   }}
                                 >
                                   {card.imageUrl ? (
                                     <img
                                       src={card.imageUrl}
                                       alt={card.name}
-                                      className="w-full h-full object-cover rounded-2xl"
+                                      className="w-full h-full object-cover rounded-xl"
                                       loading="lazy"
                                     />
                                   ) : (
-                                    <div className="text-4xl">🎴</div>
+                                    <div className="text-3xl">🎴</div>
                                   )}
                                 </div>
                               </div>
                             </button>
 
-                            {/* CTA Text */}
+                            {/* CTA Text - smaller */}
                             <div className="text-center">
                               <p style={{
-                                fontSize: '0.875rem',
+                                fontSize: '0.8125rem',
                                 color: '#5D4E75',
                                 fontStyle: 'italic'
                               }}>
-                                Chạm để mở lá bài
+                                Chạm để mở
                               </p>
                             </div>
                           </div>
                         )}
 
-                        {/* Expanded revealed state */}
+                        {/* OPTIMIZED Revealed state - Compact */}
                         {card.revealed && (
-                          <div className="space-y-5 fade-in">
-                            {/* Position badge */}
-                            <div className="flex justify-center">
+                          <div className="space-y-3 fade-in">
+                            {/* Header row: Position + Reversed indicator */}
+                            <div className="flex items-center justify-between gap-2">
                               <span
-                                className="inline-block rounded-full px-5 py-2.5"
+                                className="inline-block rounded-full px-3 py-1"
                                 style={{
-                                  fontSize: '0.7rem',
+                                  fontSize: '0.625rem',
                                   fontWeight: 600,
                                   textTransform: 'uppercase',
-                                  letterSpacing: '0.08em',
+                                  letterSpacing: '0.05em',
                                   background: 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)',
                                   boxShadow: '0 4px 12px rgba(160, 135, 198, 0.4)',
                                   color: '#3A2F52'
                                 }}
                               >
                                 ✨ {card.position}
-                                {card.reversed && ' (Lá bài ngược)'}
                               </span>
+
+                              {card.reversed && (
+                                <span
+                                  className="inline-block rounded-full px-2 py-0.5"
+                                  style={{
+                                    fontSize: '0.625rem',
+                                    background: 'rgba(244, 168, 150, 0.2)',
+                                    color: '#F4A896',
+                                    fontWeight: 500
+                                  }}
+                                >
+                                  ↻ Ngược
+                                </span>
+                              )}
                             </div>
 
-                            {/* Card Image - Small in revealed state */}
-                            {card.imageUrl && (
-                              <button
-                                onClick={() => setExpandedCardImage(card.imageUrl!)}
-                                className="rounded-2xl overflow-hidden mx-auto interactive hover:scale-110 transition-transform"
-                                style={{
-                                  width: '100px',
-                                  height: '150px',
-                                  background: '#F0F0F0',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  border: '2px solid rgba(201, 229, 233, 0.3)',
-                                  cursor: 'pointer',
-                                }}
-                              >
-                                <img
-                                  src={card.imageUrl}
-                                  alt={card.name}
-                                  className="w-full h-full object-contain"
-                                  style={{
-                                    transform: card.reversed ? 'rotate(180deg)' : 'none',
-                                    transformOrigin: 'center',
-                                    transition: 'transform 200ms ease'
-                                  }}
-                                />
-                              </button>
-                            )}
-
-                            {/* Card Title */}
+                            {/* Card Title - Compact */}
                             <div className="text-center">
                               <h3 style={{
-                                fontSize: '1.375rem',
+                                fontSize: '1.25rem',
                                 fontWeight: 700,
                                 color: '#2D2438',
                                 fontFamily: 'Lora, serif',
+                                lineHeight: '1.2'
                               }}>
                                 {card.name}
                               </h3>
                             </div>
 
-                            {/* Card Meaning - Full width */}
-                            <div
-                              className="rounded-2xl p-4"
-                              style={{
-                                background: 'rgba(230, 223, 239, 0.15)',
-                                border: '1px solid rgba(230, 223, 239, 0.3)',
-                              }}
-                            >
-                              <div
-                                style={{
-                                  fontSize: '0.9rem',
-                                  color: '#2D2438',
-                                  lineHeight: '1.8',
-                                }}
-                              >
-                                <MarkdownContent content={card.meaning} />
+                            {/* Image + Meaning: Side-by-side on all screens */}
+                            <div className="flex gap-3 items-start">
+                              {/* Image - Smaller, always left */}
+                              {card.imageUrl && (
+                                <button
+                                  onClick={() => setExpandedCardImage(card.imageUrl!)}
+                                  className="rounded-lg overflow-hidden interactive hover:scale-105 transition-all flex-shrink-0"
+                                  style={{
+                                    width: '70px',
+                                    height: '105px',
+                                    background: 'linear-gradient(135deg, #F9F5F1 0%, #FEFDFB 100%)',
+                                    border: '1px solid rgba(230, 223, 239, 0.4)',
+                                    cursor: 'pointer',
+                                    boxShadow: '0 2px 6px rgba(0, 0, 0, 0.04)'
+                                  }}
+                                >
+                                  <img
+                                    src={card.imageUrl}
+                                    alt={card.name}
+                                    className="w-full h-full object-contain"
+                                    style={{
+                                      transform: card.reversed ? 'rotate(180deg)' : 'none',
+                                    }}
+                                  />
+                                </button>
+                              )}
+
+                              {/* Meaning - Compact text */}
+                              <div className="flex-1 min-w-0">
+                                <div
+                                  style={{
+                                    fontSize: '0.8125rem',
+                                    color: '#2D2438',
+                                    lineHeight: '1.6',
+                                  }}
+                                >
+                                  <MarkdownContent content={card.meaning} />
+                                </div>
                               </div>
                             </div>
 
-                            {/* Healing Message */}
+                            {/* Healing Message - Ultra compact */}
                             <div
-                              className="rounded-2xl p-4 text-center"
+                              className="rounded-lg px-3 py-2 text-center"
                               style={{
                                 background: 'linear-gradient(135deg, #FADADD 0%, #FEFDFB 100%)',
-                                borderLeft: '4px solid #F4A896',
+                                borderLeft: '2px solid #F4A896',
                               }}
                             >
                               <p
                                 style={{
-                                  fontSize: '0.875rem',
-                                  color: '#2D2438',
-                                  lineHeight: '1.7',
+                                  fontSize: '0.75rem',
+                                  color: '#5D4E75',
+                                  lineHeight: '1.5',
                                   fontStyle: 'italic',
                                 }}
                               >
@@ -2025,7 +2025,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
               </div>
 
               <div
-                className="sticky z-20 flex justify-center gap-3 py-4"
+                className="sticky z-20 flex justify-center"
                 style={{
                   pointerEvents: 'none',
                 }}
@@ -2082,39 +2082,47 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
               {allCardsRevealed && (
                 <div
                   className="sticky bottom-4 z-20 flex justify-center pt-4"
-                  style={{
-                    background: 'linear-gradient(to top, rgba(212, 197, 232, 0.95) 0%, transparent 100%)',
-                  }}
                 >
                   <Button
                     onClick={handleRequestSummary}
                     disabled={isSummarizing}
                     className="w-full max-w-xs h-16 rounded-2xl soft-shadow interactive relative overflow-hidden"
                     style={{
-                      background: isSummarizing
-                        ? '#E9DFD2'
-                        : 'linear-gradient(135deg, #76D1CC 0%, #E6DFEF 100%)',
+                      background: 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)',
                       color: '#2D2438',
                       fontSize: '1rem',
                       fontWeight: 600,
                       opacity: isSummarizing ? 0.7 : 1,
                       boxShadow: '0 8px 32px rgba(118, 209, 204, 0.5)',
                     }}
+                    onMouseEnter={(e) => {
+                      if (question.trim() && !loading) {
+                        e.currentTarget.style.background = 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)';
+                        e.currentTarget.style.boxShadow = '0 8px 32px rgba(159, 216, 214, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.4) inset';
+                        e.currentTarget.style.transform = 'translateY(-3px)';
+                        e.currentTarget.style.color = '#1F1833';
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (question.trim() && !loading) {
+                        e.currentTarget.style.background = 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)';
+                        e.currentTarget.style.boxShadow = '0 6px 24px rgba(159, 216, 214, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.3) inset';
+                        e.currentTarget.style.transform = 'translateY(0)';
+                        e.currentTarget.style.color = '#2D2438';
+                      }
+                    }}
                   >
                     <div className="flex items-center justify-center gap-3">
                       {isSummarizing ? (
                         <>
-                          <div className="w-5 h-5 rounded-full border-2 border-transparent border-t-current animate-spin" />
+                          <div className="w-4 h-4 rounded-full border-2 border-transparent border-t-current animate-spin" />
                           <span>Đang tổng hợp...</span>
                         </>
                       ) : (
                         <>
-                          <span className="text-2xl">✨</span>
+                          <span className="text-xl">✨</span>
                           <div className="text-left">
                             <div>Tổng kết & Lời khuyên</div>
-                            <div style={{ fontSize: '0.75rem', opacity: 0.8 }}>
-                              Tất cả lá bài đã được mở
-                            </div>
                           </div>
                         </>
                       )}
@@ -2127,13 +2135,45 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
 
           {/* Step: Clarify Reading Display (same as normal reading) */}
           {step === 'clarify-reading' && (
-            <div className="space-y-6">
+            <div className="space-y-4">
+              <div
+                className="sticky top-0 z-20 rounded-2xl p-4 mb-4"
+                style={{
+                  background: 'rgba(255, 255, 255, 0.95)',
+                  backdropFilter: 'blur(12px)',
+                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08)',
+                }}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <p style={{ fontSize: '0.875rem', color: '#5D4E75', fontWeight: 500 }}>
+                    Lá bài {cards.filter(c => c.revealed).length}/{cards.length} đã mở
+                  </p>
+                  <p className="affirmation" style={{ fontSize: '0.75rem' }}>
+                    {cards.filter(c => c.revealed).length === cards.length
+                      ? '✨ Hoàn thành'
+                      : 'Vuốt sang phải để mở lá tiếp theo'}
+                  </p>
+                </div>
+
+                {/* Visual Progress Bar */}
+                <div
+                  className="h-2 rounded-full overflow-hidden"
+                  style={{ background: 'rgba(168, 155, 185, 0.2)' }}
+                >
+                  <div
+                    className="h-full transition-all duration-500 rounded-full"
+                    style={{
+                      width: `${(cards.filter(c => c.revealed).length / cards.length) * 100}%`,
+                      background: 'linear-gradient(90deg, #76D1CC 0%, #E6DFEF 100%)',
+                      boxShadow: '0 0 8px rgba(118, 209, 204, 0.4)'
+                    }}
+                  />
+                </div>
+              </div>
+
               <div className="text-center space-y-2">
                 <p className="affirmation">
                   Chạm vào từng lá bài để mở
-                </p>
-                <p className="text-sm text-gray-600">
-                  Lá bài {currentReadingCardIndex + 1} / {cards.length}
                 </p>
               </div>
 
@@ -2141,7 +2181,7 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                 <div
                   ref={readingSliderRef}
                   onScroll={handleReadingScroll}
-                  className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide"
+                  className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-2"
                   style={{
                     scrollBehavior: 'smooth',
                     WebkitOverflowScrolling: 'touch',
@@ -2152,34 +2192,31 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                   {cards.map((card) => (
                     <div
                       key={card.id}
-                      className="flex-shrink-0 w-full snap-center px-2 flex items-center justify-center"
-                      style={{
-                        minHeight: card.revealed ? '620px' : '380px',
-                      }}
+                      className="flex-shrink-0 w-full snap-center px-1"
                     >
                       <div
-                        className="rounded-3xl p-6 soft-shadow w-full transition-all duration-500"
+                        className="rounded-2xl p-5 soft-shadow w-full max-w-md mx-auto transition-all duration-500"
                         style={{
-                          background: 'rgba(255, 255, 255, 0.85)',
+                          background: 'rgba(255, 255, 255, 0.9)',
                           backdropFilter: 'blur(12px)',
-                          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.08)',
+                          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.06)',
                         }}
                       >
                         {/* Compact closed state */}
                         {!card.revealed && (
-                          <div className="space-y-4">
+                          <div className="space-y-3">
                             {/* Position badge at top */}
-                            <div className="flex justify-center">
+                            <div className="flex items-center justify-between gap-2">
                               <span
-                                className="inline-block rounded-full px-5 py-2.5"
+                                className="inline-block rounded-full px-3 py-1"
                                 style={{
-                                  background: 'linear-gradient(135deg, #E6DFEF 0%, #76D1CC 100%)',
-                                  fontSize: '0.7rem',
-                                  color: '#2D2438',
+                                  fontSize: '0.625rem',
                                   fontWeight: 600,
                                   textTransform: 'uppercase',
-                                  letterSpacing: '0.08em',
-                                  boxShadow: '0 2px 8px rgba(201, 229, 233, 0.3)'
+                                  letterSpacing: '0.05em',
+                                  background: 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)',
+                                  boxShadow: '0 4px 12px rgba(160, 135, 198, 0.4)',
+                                  color: '#3A2F52'
                                 }}
                               >
                                 ✨ {card.position}
@@ -2199,31 +2236,29 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                               {/* Card Flip Loading Overlay */}
                               {flippingCardId === card.id && (
                                 <div
-                                  className="absolute inset-0 z-10 flex items-center justify-center rounded-3xl"
+                                  className="absolute inset-0 z-10 flex items-center justify-center rounded-2xl"
                                   style={{
                                     background: 'rgba(230, 223, 239, 0.95)',
                                     backdropFilter: 'blur(8px)',
                                   }}
                                 >
-                                  <div className="flex flex-col items-center gap-3">
-                                    <div className="relative w-16 h-16">
+                                  <div className="flex flex-col items-center gap-2">
+                                    <div className="relative w-12 h-12">
                                       <div className="card-reveal-orbit">
                                         <div className="card-reveal-particle" style={{ '--delay': '0s' } as React.CSSProperties}>✨</div>
                                         <div className="card-reveal-particle" style={{ '--delay': '-0.4s' } as React.CSSProperties}>🌙</div>
                                         <div className="card-reveal-particle" style={{ '--delay': '-0.8s' } as React.CSSProperties}>⭐</div>
-                                        <div className="card-reveal-particle" style={{ '--delay': '-1.2s' } as React.CSSProperties}>💫</div>
                                       </div>
                                       <div className="absolute inset-0 flex items-center justify-center">
-                                        <div className="text-2xl card-reveal-pulse">🔮</div>
+                                        <div className="text-xl card-reveal-pulse">🔮</div>
                                       </div>
                                     </div>
                                     <p style={{
-                                      fontSize: '0.75rem',
+                                      fontSize: '0.688rem',
                                       color: '#5D4E75',
                                       fontStyle: 'italic',
-                                      textAlign: 'center'
                                     }}>
-                                      Khai mở trí tuệ...
+                                      Khai mở...
                                     </p>
                                   </div>
                                 </div>
@@ -2241,23 +2276,22 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                               >
                                 {/* Card Back */}
                                 <div
-                                  className="card-face card-back rounded-3xl soft-shadow flex items-center justify-center card-hover"
+                                  className="card-face card-back rounded-2xl soft-shadow flex items-center justify-center card-hover"
                                   style={{
                                     position: 'absolute',
                                     width: '100%',
                                     height: '100%',
                                     backfaceVisibility: 'hidden',
                                     background: 'linear-gradient(135deg, #5D4E75 0%, #8B7AA8 50%, #C5B8E0 100%)',
-                                    boxShadow: '0 8px 32px rgba(93, 78, 117, 0.4)',
-                                    overflow: 'hidden',
+                                    boxShadow: '0 4px 20px rgba(93, 78, 117, 0.3)',
                                   }}
                                 >
-                                  <div className="text-6xl gentle-pulse emoji-tap">🎴</div>
+                                  <div className="text-5xl gentle-pulse emoji-tap">🎴</div>
                                 </div>
 
                                 {/* Card Front */}
                                 <div
-                                  className="card-face card-front rounded-3xl soft-shadow flex items-center justify-center"
+                                  className="card-face card-front rounded-2xl soft-shadow flex items-center justify-center"
                                   style={{
                                     position: 'absolute',
                                     width: '100%',
@@ -2265,20 +2299,19 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                                     backfaceVisibility: 'hidden',
                                     transform: 'rotateY(180deg)',
                                     background: 'linear-gradient(135deg, #FEFDFB 0%, #F9F5F1 100%)',
-                                    boxShadow: '0 0 32px rgba(184, 229, 232, 0.6)', // aqua-mist glow
-                                    overflow: 'hidden',
-                                    padding: '8px',
+                                    boxShadow: '0 0 24px rgba(184, 229, 232, 0.5)',
+                                    padding: '6px',
                                   }}
                                 >
                                   {card.imageUrl ? (
                                     <img
                                       src={card.imageUrl}
                                       alt={card.name}
-                                      className="w-full h-full object-cover rounded-2xl"
+                                      className="w-full h-full object-cover rounded-xl"
                                       loading="lazy"
                                     />
                                   ) : (
-                                    <div className="text-4xl">🎴</div>
+                                    <div className="text-3xl">🎴</div>
                                   )}
                                 </div>
                               </div>
@@ -2287,11 +2320,11 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                             {/* CTA Text */}
                             <div className="text-center">
                               <p style={{
-                                fontSize: '0.875rem',
+                                fontSize: '0.8125rem',
                                 color: '#5D4E75',
                                 fontStyle: 'italic'
                               }}>
-                                Chạm để mở lá bài
+                                Chạm để mở
                               </p>
                             </div>
                           </div>
@@ -2299,99 +2332,106 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
 
                         {/* Expanded revealed state */}
                         {card.revealed && (
-                          <div className="space-y-5 fade-in">
-                            {/* Position badge */}
-                            <div className="flex justify-center">
+                          <div className="space-y-3 fade-in">
+                            {/* Header row: Position + Reversed indicator */}
+                            <div className="flex items-center justify-between gap-2">
                               <span
-                                className="inline-block rounded-full px-5 py-2.5"
+                                className="inline-block rounded-full px-3 py-1"
                                 style={{
-                                  fontSize: '0.7rem',
-                                  color: '#2D2438',
+                                  fontSize: '0.625rem',
                                   fontWeight: 600,
                                   textTransform: 'uppercase',
-                                  letterSpacing: '0.08em',
-                                  background: 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)', // mystic-lavender → aqua-mist
-                                  boxShadow: '0 2px 8px rgba(139, 122, 168, 0.3)',
+                                  letterSpacing: '0.05em',
+                                  background: 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)',
+                                  boxShadow: '0 4px 12px rgba(160, 135, 198, 0.4)',
+                                  color: '#3A2F52'
                                 }}
                               >
                                 ✨ {card.position}
-                                {card.reversed && ' (Lá bài ngược)'}
                               </span>
+
+                              {card.reversed && (
+                                <span
+                                  className="inline-block rounded-full px-2 py-0.5"
+                                  style={{
+                                    fontSize: '0.625rem',
+                                    background: 'rgba(244, 168, 150, 0.2)',
+                                    color: '#F4A896',
+                                    fontWeight: 500
+                                  }}
+                                >
+                                  ↻ Ngược
+                                </span>
+                              )}
                             </div>
 
-                            {/* Card Image - Small in revealed state */}
-                            {card.imageUrl && (
-                              <button
-                                onClick={() => setExpandedCardImage(card.imageUrl!)}
-                                className="rounded-2xl overflow-hidden mx-auto interactive hover:scale-110 transition-transform"
-                                style={{
-                                  width: '100px',
-                                  height: '150px',
-                                  background: '#F0F0F0',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  border: '2px solid rgba(201, 229, 233, 0.3)',
-                                  cursor: 'pointer',
-                                }}
-                              >
-                                <img
-                                  src={card.imageUrl}
-                                  alt={card.name}
-                                  className="w-full h-full object-contain"
-                                  style={{
-                                    transform: card.reversed ? 'rotate(180deg)' : 'none',
-                                    transformOrigin: 'center',
-                                    transition: 'transform 200ms ease'
-                                  }}
-                                />
-                              </button>
-                            )}
-
-                            {/* Card Title */}
+                            {/* Card Title - Compact */}
                             <div className="text-center">
                               <h3 style={{
-                                fontSize: '1.375rem',
+                                fontSize: '1.25rem',
                                 fontWeight: 700,
                                 color: '#2D2438',
                                 fontFamily: 'Lora, serif',
+                                lineHeight: '1.2'
                               }}>
                                 {card.name}
                               </h3>
                             </div>
 
-                            {/* Card Meaning - Full width */}
-                            <div
-                              className="rounded-2xl p-4"
-                              style={{
-                                background: 'rgba(230, 223, 239, 0.15)',
-                                border: '1px solid rgba(230, 223, 239, 0.3)',
-                              }}
-                            >
-                              <div
-                                style={{
-                                  fontSize: '0.9rem',
-                                  color: '#2D2438',
-                                  lineHeight: '1.8',
-                                }}
-                              >
-                                <MarkdownContent content={card.meaning} />
+                            {/* Image + Meaning: Side-by-side on all screens */}
+                            <div className="flex gap-3 items-start">
+                              {/* Image - Smaller, always left */}
+                              {card.imageUrl && (
+                                <button
+                                  onClick={() => setExpandedCardImage(card.imageUrl!)}
+                                  className="rounded-lg overflow-hidden interactive hover:scale-105 transition-all flex-shrink-0"
+                                  style={{
+                                    width: '70px',
+                                    height: '105px',
+                                    background: 'linear-gradient(135deg, #F9F5F1 0%, #FEFDFB 100%)',
+                                    border: '1px solid rgba(230, 223, 239, 0.4)',
+                                    cursor: 'pointer',
+                                    boxShadow: '0 2px 6px rgba(0, 0, 0, 0.04)'
+                                  }}
+                                >
+                                  <img
+                                    src={card.imageUrl}
+                                    alt={card.name}
+                                    className="w-full h-full object-contain"
+                                    style={{
+                                      transform: card.reversed ? 'rotate(180deg)' : 'none',
+                                    }}
+                                  />
+                                </button>
+                              )}
+
+                              {/* Meaning - Compact text */}
+                              <div className="flex-1 min-w-0">
+                                <div
+                                  style={{
+                                    fontSize: '0.8125rem',
+                                    color: '#2D2438',
+                                    lineHeight: '1.6',
+                                  }}
+                                >
+                                  <MarkdownContent content={card.meaning} />
+                                </div>
                               </div>
                             </div>
 
-                            {/* Healing Message */}
+                            {/* Healing Message - Ultra compact */}
                             <div
-                              className="rounded-2xl p-4 text-center"
+                              className="rounded-lg px-3 py-2 text-center"
                               style={{
-                                background: 'linear-gradient(135deg, #FADADD 0%, #FEFDFB 100%)', // rose-quartz → cream
-                                borderLeft: '4px solid #F4A896', // sunset-coral
+                                background: 'linear-gradient(135deg, #FADADD 0%, #FEFDFB 100%)',
+                                borderLeft: '2px solid #F4A896',
                               }}
                             >
                               <p
                                 style={{
-                                  fontSize: '0.875rem',
-                                  color: '#2D2438',
-                                  lineHeight: '1.7',
+                                  fontSize: '0.75rem',
+                                  color: '#5D4E75',
+                                  lineHeight: '1.5',
                                   fontStyle: 'italic',
                                 }}
                               >
@@ -2403,12 +2443,25 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                       </div>
                     </div>
                   ))}
-
                 </div>
+              </div>
 
-                {/* Pagination Dots */}
-                <div className="flex justify-center gap-2 mt-8">
-                  {cards.map((_, index) => (
+              <div
+                className="sticky z-20 flex justify-center"
+                style={{
+                  pointerEvents: 'none',
+                }}
+              >
+                <div
+                  className="rounded-full px-4 py-2 flex gap-3"
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.9)',
+                    backdropFilter: 'blur(8px)',
+                    boxShadow: '0 2px 12px rgba(0, 0, 0, 0.1)',
+                    pointerEvents: 'auto',
+                  }}
+                >
+                  {cards.map((card, index) => (
                     <button
                       key={index}
                       onClick={() => {
@@ -2419,34 +2472,70 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                           });
                         }
                       }}
-                      className="transition-all duration-300"
+                      className="transition-all duration-300 relative"
                       style={{
-                        width: currentReadingCardIndex === index ? '28px' : '8px',
-                        height: '8px',
-                        borderRadius: '4px',
-                        background: currentReadingCardIndex === index ? '#76D1CC' : 'rgba(168, 155, 185, 0.3)',
+                        width: currentReadingCardIndex === index ? '32px' : '10px',
+                        height: '10px',
+                        borderRadius: '5px',
+                        background: card.revealed
+                          ? (currentReadingCardIndex === index ? '#76D1CC' : '#8B7AA8')
+                          : (currentReadingCardIndex === index ? 'rgba(118, 209, 204, 0.4)' : 'rgba(168, 155, 185, 0.3)'),
+                        cursor: 'pointer',
+                        boxShadow: currentReadingCardIndex === index
+                          ? '0 0 8px rgba(118, 209, 204, 0.6)'
+                          : 'none',
                       }}
-                    />
+                      title={`${card.position}${card.revealed ? ' ✓' : ''}`}
+                    >
+                      {/* Checkmark for revealed cards */}
+                      {card.revealed && currentReadingCardIndex !== index && (
+                        <div
+                          className="absolute inset-0 flex items-center justify-center"
+                          style={{ fontSize: '6px' }}
+                        >
+                          ✓
+                        </div>
+                      )}
+                    </button>
                   ))}
                 </div>
               </div>
 
               {/* After all cards revealed, show clarification summary button */}
               {allCardsRevealed && (
-                <div className="flex justify-center pt-4">
+                <div
+                  className="sticky bottom-4 z-20 flex justify-center pt-4"
+                >
                   <Button
                     onClick={handleRequestSummary}
                     disabled={isSummarizing}
-                    className="w-full max-w-xs h-14 rounded-2xl soft-shadow interactive relative overflow-hidden"
+                    className="w-full max-w-xs h-16 rounded-2xl soft-shadow interactive relative overflow-hidden"
                     style={{
-                      background: isSummarizing ? '#E9DFD2' : 'linear-gradient(135deg, #E6DFEF 0%, #76D1CC 100%)',
+                      background: 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)',
                       color: '#2D2438',
                       fontSize: '1rem',
                       fontWeight: 600,
-                      opacity: isSummarizing ? 0.7 : 1
+                      opacity: isSummarizing ? 0.7 : 1,
+                      boxShadow: '0 8px 32px rgba(118, 209, 204, 0.5)',
+                    }}
+                    onMouseEnter={(e) => {
+                      if (question.trim() && !loading) {
+                        e.currentTarget.style.background = 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)';
+                        e.currentTarget.style.boxShadow = '0 8px 32px rgba(159, 216, 214, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.4) inset';
+                        e.currentTarget.style.transform = 'translateY(-3px)';
+                        e.currentTarget.style.color = '#1F1833';
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (question.trim() && !loading) {
+                        e.currentTarget.style.background = 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)';
+                        e.currentTarget.style.boxShadow = '0 6px 24px rgba(159, 216, 214, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.3) inset';
+                        e.currentTarget.style.transform = 'translateY(0)';
+                        e.currentTarget.style.color = '#2D2438';
+                      }
                     }}
                   >
-                    <div className="flex items-center justify-center gap-2">
+                    <div className="flex items-center justify-center gap-3">
                       {isSummarizing ? (
                         <>
                           <div className="w-4 h-4 rounded-full border-2 border-transparent border-t-current animate-spin" />
@@ -2454,8 +2543,10 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                         </>
                       ) : (
                         <>
-                          <span>✨</span>
-                          <span>Xem Kết quả Làm rõ</span>
+                          <span className="text-xl">✨</span>
+                          <div className="text-left">
+                            <div>Tổng kết & Lời khuyên</div>
+                          </div>
                         </>
                       )}
                     </div>
@@ -2651,17 +2742,17 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                       >
                         <div className="space-y-4">
                           {/* Card Position Badge */}
-                          <div className="flex justify-center">
+                          <div className="flex items-center justify-between gap-2">
                             <span
-                              className="inline-block rounded-full px-5 py-2.5"
+                              className="inline-block rounded-full px-3 py-1"
                               style={{
-                                background: 'linear-gradient(135deg, #E6DFEF 0%, #76D1CC 100%)',
-                                fontSize: '0.7rem',
-                                color: '#2D2438',
+                                fontSize: '0.625rem',
                                 fontWeight: 600,
                                 textTransform: 'uppercase',
-                                letterSpacing: '0.08em',
-                                boxShadow: '0 2px 8px rgba(201, 229, 233, 0.3)'
+                                letterSpacing: '0.05em',
+                                background: 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)',
+                                boxShadow: '0 4px 12px rgba(160, 135, 198, 0.4)',
+                                color: '#3A2F52'
                               }}
                             >
                               ✨ {card.position}
@@ -3216,18 +3307,39 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                   className="flex-1 h-12 rounded-xl transition-all duration-500"
                   style={{
                     background: question.trim()
-                      ? 'linear-gradient(135deg, #76D1CC 0%, #E6DFEF 100%)'
-                      : '#E0E0E0',
-                    color: question.trim() ? '#747474' : '#9E9E9E',
-                    boxShadow: question.trim()
-                      ? '0 8px 32px rgba(201, 229, 233, 0.6)'
-                      : 'none',
-                    transform: question.trim() ? 'translateY(-2px)' : 'none',
+                      ? 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)'
+                      : 'rgba(230, 223, 239, 0.3)',
+                    color: question.trim() ? '#2D2438' : '#A89BB9',
                     fontWeight: 500,
-                    fontSize: '0.875rem',
+                    boxShadow: question.trim()
+                      ? '0 6px 24px rgba(159, 216, 214, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.3) inset'
+                      : 'none',
+                  }}
+                  onMouseEnter={(e) => {
+                    if (question.trim() && !loading) {
+                      e.currentTarget.style.background = 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)';
+                      e.currentTarget.style.boxShadow = '0 8px 32px rgba(159, 216, 214, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.4) inset';
+                      e.currentTarget.style.transform = 'translateY(-3px)';
+                      e.currentTarget.style.color = '#1F1833';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (question.trim() && !loading) {
+                      e.currentTarget.style.background = 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)';
+                      e.currentTarget.style.boxShadow = '0 6px 24px rgba(159, 216, 214, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.3) inset';
+                      e.currentTarget.style.transform = 'translateY(0)';
+                      e.currentTarget.style.color = '#2D2438';
+                    }
                   }}
                 >
-                  {question.trim() ? 'Bắt đầu trải bài ✨' : 'Nhập câu hỏi để tiếp tục'}
+                  {loading ? (
+                    <div className="flex items-center justify-center gap-2">
+                      <div className="w-4 h-4 rounded-full border-2 border-transparent border-t-current animate-spin" />
+                      Đang phân tích...
+                    </div>
+                  ) : (
+                    question.trim() ? 'Bắt đầu trải bài ✨' : 'Nhập câu hỏi để tiếp tục'
+                  )}
                 </Button>
               </div>
             </div>
