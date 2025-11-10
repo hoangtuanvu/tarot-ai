@@ -8,7 +8,7 @@ import { AchievementBadge } from './AchievementBadge';
 import { MoodInsights } from './MoodInsights';
 import { Calendar, Download, LogOut, User, TrendingUp, Sparkles, LogIn, ChevronDown } from 'lucide-react';
 import { MarkdownContent } from './MarkdownContent';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, MessageCircle } from 'lucide-react';
 import {
   formatUTCTime,
   formatUTCDate,
@@ -17,6 +17,7 @@ import {
   formatDateRelative,
 } from '../utils/timezoneUtils';
 import { useAnalytics } from '../hooks/useAnalytics';
+import { FeedbackDialog } from './FeedbackDialog';
 
 interface ProfileScreenProps {
   onNavigate: (screen: string) => void;
@@ -80,6 +81,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
   const [showAccountMenu, setShowAccountMenu] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState<'emotion' | 'tarot' | 'gratitude' | null>(null);
+  const [feedbackDialogOpen, setFeedbackDialogOpen] = useState(false);
   const formatDate = (dateStr: string): string => formatDateRelative(dateStr);
   const today = getTodayString();
 
@@ -998,6 +1000,41 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                       </button>
 
                       <button
+                        onClick={() => {
+                          setFeedbackDialogOpen(true);
+                          setShowAccountMenu(false);
+                        }}
+                        className="w-full text-left px-4 py-3 interactive transition-all border-t"
+                        style={{
+                          borderTop: '1px solid rgba(230, 223, 239, 0.2)',
+                          background: 'transparent',
+                          border: 'none',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '12px',
+                          cursor: 'pointer'
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = 'rgba(230, 223, 239, 0.2)';
+                          e.currentTarget.style.transform = 'translateX(4px)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = 'transparent';
+                          e.currentTarget.style.transform = 'translateX(0)';
+                        }}
+                      >
+                        <MessageCircle className="w-4 h-4 flex-shrink-0" style={{ color: '#7A7A7A' }} />
+                        <div className="flex-1">
+                          <p style={{ fontSize: '0.875rem', color: '#4A4A4A', fontWeight: 500 }}>
+                            Giúp chúng tôi tốt hơn
+                          </p>
+                          <p style={{ fontSize: '0.65rem', color: '#A0A0A0' }}>
+                            Gửi phản hồi
+                          </p>
+                        </div>
+                      </button>
+
+                      <button
                         onClick={handleLogout}
                         disabled={isLoggingOut}
                         className="w-full text-left px-4 py-3 interactive border-t transition-all"
@@ -1210,6 +1247,64 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
               }}>
                 💡 Dữ liệu cục bộ của bạn vẫn an toàn nếu bạn chọn không đăng nhập
               </p>
+            </div>
+
+            {/* Feedback Section - For non-logged in users */}
+            <div
+              className="rounded-3xl p-6 soft-shadow interactive group"
+              onClick={() => setFeedbackDialogOpen(true)}
+              style={{
+                background: 'linear-gradient(180deg, #F9F5F1 0%, #EDE8E3 50%, #E8E3E0 100%)',
+                cursor: 'pointer',
+                transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.boxShadow = '0 12px 24px rgba(230, 223, 239, 0.3)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '';
+              }}
+            >
+              <div className="flex items-start gap-4">
+                {/* Icon */}
+                <div
+                  className="flex-shrink-0 rounded-2xl p-3 transition-all duration-300"
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.8)',
+                    boxShadow: '0 4px 16px rgba(255, 255, 255, 0.4)',
+                  }}
+                >
+                  <MessageCircle size={22} style={{ color: '#2C2C2C' }} />
+                </div>
+
+                {/* Content */}
+                <div className="flex-1 space-y-1.5">
+                  <h4 style={{
+                    fontFamily: 'Lora, serif',
+                    fontSize: '1rem',
+                    color: '#2C2C2C',
+                    fontWeight: 600,
+                    letterSpacing: '0.01em',
+                  }}>
+                    Giúp chúng tôi tốt hơn
+                  </h4>
+                  <p style={{
+                    fontSize: '0.8125rem',
+                    color: '#3A3A3A',
+                    lineHeight: '1.6',
+                    opacity: 0.9,
+                  }}>
+                    Mỗi góp ý đều giúp Healing Minimal ý nghĩa hơn
+                  </p>
+                </div>
+
+                {/* Arrow */}
+                <div className="flex-shrink-0 pt-1 transition-transform duration-300 group-hover:translate-x-1">
+                  <ChevronRight size={18} style={{ color: '#2C2C2C', opacity: 0.6 }} />
+                </div>
+              </div>
             </div>
           </div>
         ) : (
@@ -1655,6 +1750,14 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
         )}
       </div>
 
+      {/* Feedback Dialog */}
+      <FeedbackDialog
+        open={feedbackDialogOpen}
+        onOpenChange={setFeedbackDialogOpen}
+        context={{ screen: 'profile' }}
+      />
+
+      {/* Bottom Navigation */}
       <BottomNav currentTab="ca-nhan" onNavigate={onNavigate} />
     </div>
   );

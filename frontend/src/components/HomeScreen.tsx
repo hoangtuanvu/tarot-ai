@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { BottomNav } from './BottomNav';
 import { ImageWithFallback } from './figma/ImageWithFallback';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, MessageCircle } from 'lucide-react';
 import { useJourneyProgress } from './contexts/JourneyContext';
 import { NumerologyCard } from './NumerologyCard';
 import { NumerologyModal } from './NumerologyModal';
 import { Badge } from './ui/badge';
+import { FeedbackDialog } from './FeedbackDialog';
 
 interface HomeScreenProps {
   onNavigate: (screen: string, params?: any) => void; // Update signature
@@ -59,6 +60,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
   const [numerologyModalOpen, setNumerologyModalOpen] = useState(false);
   const [numerologyKey, setNumerologyKey] = useState(0); // For forcing re-render
   const { journeyProgress, completedSteps } = useJourneyProgress();
+  const [feedbackDialogOpen, setFeedbackDialogOpen] = useState(false);
 
   useEffect(() => {
     // Get time-based greeting
@@ -332,100 +334,6 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
             className="space-y-0 relative"
             style={{ animation: 'fadeIn 0.9s ease-out 0.7s both' }}
           >
-            {/* Floating NEW Badge with Enhanced Effects */}
-            <div
-              className="absolute -top-3 -right-2 z-20 pointer-events-none"
-              style={{
-                animation: 'float 3s ease-in-out infinite'
-              }}
-            >
-              {/* Glow rings */}
-              <div
-                className="absolute inset-0"
-                style={{
-                  animation: 'ping 2s cubic-bezier(0, 0, 0.2, 1) infinite'
-                }}
-              >
-                <div
-                  style={{
-                    width: '90px',
-                    height: '90px',
-                    borderRadius: '50%',
-                    background: 'radial-gradient(circle, rgba(212, 175, 55, 0.3) 0%, transparent 70%)', // Golden glow
-                    filter: 'blur(12px)',
-                    position: 'absolute',
-                    top: '50%',
-                    left: '50%',
-                    transform: 'translate(-50%, -50%)'
-                  }}
-                />
-              </div>
-
-              {/* Main badge */}
-              <div
-                className="relative"
-                style={{
-                  background: 'linear-gradient(135deg, #F5E6D3 0%, #D4AF37 100%)', // Cream → True Gold
-                  backgroundSize: '200% 200%',
-                  animation: 'gradientShift 3s ease infinite, popIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) 1s both',
-                  padding: '8px 16px',
-                  borderRadius: '20px',
-                  boxShadow: '0 8px 24px rgba(212, 175, 55, 0.5), 0 0 20px rgba(245, 230, 211, 0.4), inset 0 1px 2px rgba(255, 255, 255, 0.9)', // Golden glow
-                  border: '2px solid rgba(255, 248, 220, 0.95)', // Light golden border
-                  backdropFilter: 'blur(10px)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px'
-                }}
-              >
-                <span
-                  style={{
-                    fontSize: '0.75rem',
-                    fontWeight: 900,
-                    letterSpacing: '0.8px',
-                    textTransform: 'uppercase',
-                    background: 'linear-gradient(135deg, #8B7355 0%, #6B5B45 100%)', // Rich brown gradient
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                    filter: 'drop-shadow(0 1px 3px rgba(212, 175, 55, 0.3))'
-                  }}
-                >
-                  NEW
-                </span>
-                <span
-                  style={{
-                    fontSize: '1rem',
-                    animation: 'sparkle 1.5s ease-in-out infinite',
-                    filter: 'drop-shadow(0 0 4px rgba(212, 175, 55, 0.5))'
-                  }}
-                >
-                  ✨
-                </span>
-              </div>
-
-              {/* Decorative sparkles */}
-              <div
-                className="absolute -top-1 -left-1"
-                style={{
-                  fontSize: '0.625rem',
-                  animation: 'twinkle 2s ease-in-out infinite',
-                  animationDelay: '0s'
-                }}
-              >
-                ⭐
-              </div>
-              <div
-                className="absolute -bottom-1 -right-1"
-                style={{
-                  fontSize: '0.5rem',
-                  animation: 'twinkle 2s ease-in-out infinite',
-                  animationDelay: '0.7s'
-                }}
-              >
-                💫
-              </div>
-            </div>
-
             <NumerologyCard
               key={numerologyKey}
               onOpenModal={() => setNumerologyModalOpen(true)}
@@ -550,7 +458,71 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
             </div>
           </div>
 
-          {/* 5. Breathing Space - Empty but intentional */}
+          {/* 5. Feedback Section - Easy Access */}
+          <div
+            className="space-y-3 pt-2"
+            style={{ animation: 'fadeIn 0.9s ease-out 1s both' }}
+          >
+            <div
+              onClick={() => setFeedbackDialogOpen(true)}
+              className="rounded-3xl p-6 soft-shadow interactive group"
+              style={{
+                background: 'linear-gradient(180deg, #F9F5F1 0%, #EDE8E3 50%, #E8E3E0 100%)',
+                backdropFilter: 'blur(10px)',
+                cursor: 'pointer',
+                transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.boxShadow = '0 12px 24px rgba(230, 223, 239, 0.3)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '';
+              }}
+            >
+              <div className="flex items-start gap-4">
+                {/* Icon */}
+                <div
+                  className="flex-shrink-0 rounded-2xl p-3 transition-all duration-300"
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.8)',
+                    boxShadow: '0 4px 16px rgba(255, 255, 255, 0.4)',
+                  }}
+                >
+                  <MessageCircle size={22} style={{ color: '#2C2C2C' }} />
+                </div>
+
+                {/* Content */}
+                <div className="flex-1 space-y-1.5">
+                  <h4 style={{
+                    fontFamily: 'Lora, serif',
+                    fontSize: '1rem',
+                    color: '#2C2C2C',
+                    fontWeight: 600,
+                    letterSpacing: '0.01em',
+                  }}>
+                    Giúp chúng tôi tốt hơn
+                  </h4>
+                  <p style={{
+                    fontSize: '0.8125rem',
+                    color: '#3A3A3A',
+                    lineHeight: '1.6',
+                    opacity: 0.9,
+                  }}>
+                    Mỗi góp ý đều giúp Healing Minimal ý nghĩa hơn
+                  </p>
+                </div>
+
+                {/* Arrow */}
+                <div className="flex-shrink-0 pt-1 transition-transform duration-300 group-hover:translate-x-1">
+                  <ChevronRight size={18} style={{ color: '#2C2C2C', opacity: 0.6 }} />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 6. Breathing Space - Empty but intentional */}
           <div style={{ height: '24px' }} />
 
         </div>
@@ -569,6 +541,13 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
           setNumerologyModalOpen(false);
           onNavigate('tarot', { prefilledQuestion: question });
         }}
+      />
+
+      {/* Feedback Dialog */}
+      <FeedbackDialog
+        open={feedbackDialogOpen}
+        onOpenChange={setFeedbackDialogOpen}
+        context={{ screen: 'home' }}
       />
 
       {/* Bottom Navigation */}

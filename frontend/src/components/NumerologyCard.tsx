@@ -73,7 +73,7 @@ export function NumerologyCard({ onOpenModal }: NumerologyCardProps) {
               color: '#7A7A7A',
               lineHeight: '1.6'
             }}>
-              Nhập ngày sinh & họ tên để xem thông điệp riêng cho bạn
+              Nhập ngày sinh để xem thông điệp Thần số học cá nhân hàng ngày của bạn.
             </p>
           </div>
 
