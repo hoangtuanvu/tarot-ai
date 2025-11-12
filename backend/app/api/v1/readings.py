@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Query, Depends, Request
+from fastapi import APIRouter, HTTPException, Query, Depends
 from datetime import datetime, timedelta, timezone
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_
@@ -15,8 +15,11 @@ from app.schemas.reading import (
 )
 from app.models.reading import Reading
 from app.models.reading_card import ReadingCard
+from app.models.reading_share import ReadingShare
+from app.schemas.reading_share import ShareLinkResponse, SharedReadingResponse
 from app.db.models import get_db
 from app.core.security import get_current_user_id
+from app.core.config import settings
 
 router = APIRouter()
 
@@ -404,15 +407,19 @@ async def get_reading_summary(
                     "position": card.position,
                     "reversed": card.reversed,
                     "content": card.content,
-                    "card": {
-                        "id": card.card.id,
-                        "code": card.card.code,
-                        "name": card.card.name,
-                        "keywords": card.card.keywords,
-                        "meaning_short": card.card.meaning_short,
-                        "meaning_long": card.card.meaning_long,
-                        "image_url": card.card.image_url,
-                    } if card.card else None,
+                    "card": (
+                        {
+                            "id": card.card.id,
+                            "code": card.card.code,
+                            "name": card.card.name,
+                            "keywords": card.card.keywords,
+                            "meaning_short": card.card.meaning_short,
+                            "meaning_long": card.card.meaning_long,
+                            "image_url": card.card.image_url,
+                        }
+                        if card.card
+                        else None
+                    ),
                 }
                 for card in reading_cards
             ],
@@ -422,4 +429,144 @@ async def get_reading_summary(
         raise
     except Exception as e:
         logger.error(f"Error fetching reading summary {reading_id}: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/{reading_id}/share", response_model=ShareLinkResponse)
+async def create_share_link(
+    reading_id: int,
+    db: AsyncSession = Depends(get_db),
+    user_id: Optional[int] = Depends(get_current_user_id),
+):
+    """Create a shareable link for a tarot reading"""
+    logger.info(f"Creating share link for reading {reading_id}, user_id: {user_id}")
+
+    if not user_id:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
+    try:
+        # Verify reading exists and user owns it
+        reading_query = select(Reading).where(
+            and_(Reading.id == reading_id, Reading.user_id == user_id)
+        )
+        reading_result = await db.execute(reading_query)
+        reading = reading_result.scalar_one_or_none()
+
+        if not reading:
+            raise HTTPException(status_code=404, detail="Reading not found")
+
+        # Generate unique token
+        share_token = ReadingShare.generate_token()
+        expires_at = ReadingShare.get_expiry_date(days=365)
+
+        # Create share record
+        share = ReadingShare(
+            reading_id=reading_id,
+            share_token=share_token,
+            created_at=datetime.utcnow(),
+            expires_at=expires_at,
+        )
+
+        db.add(share)
+        await db.commit()
+        await db.refresh(share)
+
+        logger.info(f"Share link created successfully: {share_token}")
+
+        return ShareLinkResponse(
+            share_token=share_token,
+            share_url=f"{settings.FRONTEND_URL}/tarot/share/{share_token}",
+            expires_at=expires_at,
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        await db.rollback()
+        logger.error(f"Error creating share link for reading {reading_id}: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/share/{share_token}", response_model=SharedReadingResponse)
+async def get_shared_reading(
+    share_token: str,
+    db: AsyncSession = Depends(get_db),
+):
+    """Get a shared reading by token (public, no auth required)"""
+    logger.info(f"Fetching shared reading with token: {share_token[:8]}...")
+
+    try:
+        # Find valid share link
+        share_query = select(ReadingShare).where(
+            and_(
+                ReadingShare.share_token == share_token,
+                ReadingShare.expires_at > datetime.utcnow(),
+            )
+        )
+        share_result = await db.execute(share_query)
+        share = share_result.scalar_one_or_none()
+
+        if not share:
+            raise HTTPException(
+                status_code=404, detail="Share link expired or not found"
+            )
+
+        # Fetch reading with cards
+        reading_query = select(Reading).where(Reading.id == share.reading_id)
+        reading_result = await db.execute(reading_query)
+        reading = reading_result.scalar_one_or_none()
+
+        if not reading:
+            raise HTTPException(status_code=404, detail="Reading not found")
+
+        # Fetch all cards with card details
+        cards_query = (
+            select(ReadingCard)
+            .where(ReadingCard.reading_id == reading.id)
+            .options(joinedload(ReadingCard.card))
+            .order_by(ReadingCard.id)
+        )
+
+        cards_result = await db.execute(cards_query)
+        reading_cards = cards_result.unique().scalars().all()
+
+        # Format cards
+        formatted_cards = []
+        for card in reading_cards:
+            card_data = {
+                "position": card.position,
+                "name": card.card.name if card.card else "Unknown",
+                "meaning": card.content,
+                "reversed": card.reversed,
+                "image_url": (
+                    f"{settings.FRONTEND_URL}/{card.card.image_url}"
+                    if card.card and card.card.image_url
+                    else None
+                ),
+            }
+            formatted_cards.append(card_data)
+            logger.debug(
+                f"Card {card.position}: {card.card.name if card.card else 'No card'}, image_url: {card_data['image_url']}"
+            )
+
+        # Increment view count
+        share.view_count = (share.view_count or 0) + 1
+        await db.commit()
+
+        logger.info(
+            f"Shared reading retrieved: {reading.id}, views: {share.view_count}, cards: {len(formatted_cards)}"
+        )
+
+        return SharedReadingResponse(
+            id=reading.id,
+            question=reading.question or "No question",
+            spread=reading.spread,
+            created_at=reading.created_at,
+            reading_text=reading.reading_text or "",
+            cards=formatted_cards,
+            is_shared=True,
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error fetching shared reading: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))

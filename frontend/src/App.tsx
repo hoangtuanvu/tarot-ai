@@ -8,6 +8,7 @@ import { TarotScreen } from './components/TarotScreen';
 import { ProfileScreen } from './components/ProfileScreen';
 import { ArticlesScreen } from './components/ArticlesScreen';
 import { ArticleDetailScreen } from './components/ArticleDetailScreen';
+import { TarotShareScreen } from './components/TarotShareScreen';
 import { JourneyProvider } from './components/contexts/JourneyContext';
 import { parsePathToRoute, getRoutePath, RouteId } from './router/routes';
 import { BottomNav } from './components/BottomNav';
@@ -21,6 +22,8 @@ export default function App() {
 
   const [currentRoute, setCurrentRoute] = useState<RouteId>('home');
   const [routeParams, setRouteParams] = useState<Record<string, string>>({});
+  const [currentScreen, setCurrentScreen] = useState('home');
+  const [tarotPrefilledQuestion, setTarotPrefilledQuestion] = useState<string | undefined>(undefined);
 
   // Parse URL on mount and location change
   useEffect(() => {
@@ -62,6 +65,7 @@ export default function App() {
     if (screen === currentRoute) {
       return;
     }
+
     const validRouteId = screen as RouteId;
     const path = getRoutePath(validRouteId, params);
     navigate(path);
@@ -94,13 +98,17 @@ export default function App() {
             fromScreen="bai-viet"
           />
         );
+      case 'tarot-share':
+        return (
+          <TarotShareScreen
+            shareToken={routeParams.shareToken || ''}
+            onBack={() => navigate('/')}
+          />
+        );
       default:
         return <HomeScreen onNavigate={handleNavigate} />;
     }
   };
-
-  const [currentScreen, setCurrentScreen] = useState('home');
-  const [tarotPrefilledQuestion, setTarotPrefilledQuestion] = useState<string | undefined>(undefined);
 
   if (showOnboarding) {
     return (
@@ -123,10 +131,10 @@ export default function App() {
           <div
             className="w-full flex flex-col"
             style={{
-              maxWidth: '480px', // Standard mobile width
+              maxWidth: '480px',
               minHeight: '100vh',
               background: '#F9F5F1',
-              boxShadow: 'rgba(0, 0, 0, 0.1) 0px 20px 60px', // Subtle shadow on desktop
+              boxShadow: currentRoute === 'tarot-share' ? undefined : 'rgba(0, 0, 0, 0.1) 0px 20px 60px',
             }}
           >
             {/* Main content - smooth fade transition */}
@@ -135,7 +143,7 @@ export default function App() {
             </div>
 
             {/* Bottom Nav - only show on main screens */}
-            {!showOnboarding && currentRoute !== 'bai-viet-detail' && (
+            {!showOnboarding && currentRoute !== 'bai-viet-detail' && currentRoute !== 'tarot-share' && (
               <BottomNav
                 currentTab={currentRoute}
                 onNavigate={handleNavigate}

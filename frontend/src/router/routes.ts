@@ -6,7 +6,8 @@ export type RouteId =
     | 'ca-nhan'
     | 'bai-viet'
     | 'bai-viet-detail'
-    | 'onboarding';
+    | 'onboarding'
+    | 'tarot-share';
 
 export interface RouteConfig {
     id: RouteId;
@@ -108,6 +109,16 @@ export const routes: Record<RouteId, RouteConfig> = {
         requiresAuth: false,
         description: 'Hướng dẫn khởi động',
     },
+    'tarot-share': {
+        id: 'tarot-share',
+        path: '/tarot/share/:shareToken',
+        label: 'Chia sẻ Tarot',
+        icon: '🔗',
+        gradient: 'linear-gradient(135deg, #E6DFEF 0%, #F0EBF5 100%)',
+        category: 'util',
+        requiresAuth: false,
+        description: 'Xem bài Tarot được chia sẻ'
+    }
 };
 
 export const getRoutePath = (routeId: RouteId, params?: Record<string, string | number>): string => {
@@ -123,6 +134,11 @@ export const getRoutePath = (routeId: RouteId, params?: Record<string, string | 
             path = path.replace(`:${key}`, String(value));
         });
     }
+
+    if (routeId === 'tarot-share' && params?.shareToken) {
+        return `/tarot/share/${params.shareToken}`;
+    }
+
     return path;
 };
 
@@ -165,6 +181,15 @@ export const parsePathToRoute = (path: string): { routeId: RouteId; params: Reco
                 params: match.groups || {},
             };
         }
+    }
+
+    // Add this pattern matching
+    const shareMatch = cleanPath.match(/^\/tarot\/share\/([a-zA-Z0-9_-]+)$/);
+    if (shareMatch) {
+        return {
+            routeId: 'tarot-share' as RouteId,
+            params: { shareToken: shareMatch[1] }
+        };
     }
 
     return null;

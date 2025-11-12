@@ -6,7 +6,7 @@ import { Button } from './ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from './ui/dialog';
 import { AchievementBadge } from './AchievementBadge';
 import { MoodInsights } from './MoodInsights';
-import { Calendar, Download, LogOut, User, TrendingUp, Sparkles, LogIn, ChevronDown } from 'lucide-react';
+import { Calendar, Download, LogOut, User, TrendingUp, Sparkles, LogIn, ChevronDown, Share2 } from 'lucide-react';
 import { MarkdownContent } from './MarkdownContent';
 import { ChevronRight, MessageCircle } from 'lucide-react';
 import {
@@ -18,6 +18,7 @@ import {
 } from '../utils/timezoneUtils';
 import { useAnalytics } from '../hooks/useAnalytics';
 import { FeedbackDialog } from './FeedbackDialog';
+import { ShareDialog } from './ShareDialog';
 
 interface ProfileScreenProps {
   onNavigate: (screen: string) => void;
@@ -82,6 +83,8 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState<'emotion' | 'tarot' | 'gratitude' | null>(null);
   const [feedbackDialogOpen, setFeedbackDialogOpen] = useState(false);
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [shareUrl, setShareUrl] = useState('');
   const formatDate = (dateStr: string): string => formatDateRelative(dateStr);
   const today = getTodayString();
 
@@ -190,6 +193,37 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
       console.error('Error loading entries:', e);
     } finally {
       setLoadingEntries(false);
+    }
+  };
+
+  const handleCreateShareLink = async (readingId: number) => {
+    const token = localStorage.getItem(AUTH_TOKEN_KEY);
+
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/tarot-ai/readings/${readingId}/share`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!res.ok) throw new Error('Failed to create share link');
+
+      const data = await res.json();
+
+      // Open share dialog instead of alert
+      setShareUrl(data.share_url);
+      setShareDialogOpen(true);
+
+      trackEvent('reading_share_link_created', {
+        reading_id: readingId,
+        share_url: data.share_url,
+        timestamp: new Date().toISOString()
+      });
+    } catch (e) {
+      console.error('Error creating share link:', e);
+      alert('Lỗi khi tạo liên kết chia sẻ');
     }
   };
 
@@ -528,18 +562,55 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
               {/* Header */}
               <DialogHeader>
                 <div className="space-y-2">
-                  <div className="flex items-center justify-center gap-2 mb-4">
-                    <Sparkles className="w-5 h-5" style={{ color: '#8B7AA8' }} />
-                    <DialogTitle
+                  <div className="flex items-center justify-between gap-2 mb-4">
+                    <div className="flex items-center gap-2 flex-1">
+                      <Sparkles className="w-5 h-5" style={{ color: '#8B7AA8' }} />
+                      <DialogTitle
+                        style={{
+                          fontFamily: 'Cormorant Garamond, serif',
+                          color: '#2D2438',
+                          fontSize: '1.5rem',
+                          margin: 0,
+                          fontWeight: 600
+                        }}
+                      >
+                        Trải bài của bạn
+                      </DialogTitle>
+                    </div>
+
+                    <button
+                      onClick={() => {
+                        if (selectedReading?.id) {
+                          handleCreateShareLink(selectedReading.id as number);
+                        }
+                      }}
+                      className="interactive rounded-xl px-3 py-2 transition-all flex items-center gap-2"
                       style={{
-                        fontFamily: 'Cormorant Garamond, serif',
-                        color: '#2D2438',
-                        fontSize: '1.5rem',
-                        margin: 0
+                        background: 'linear-gradient(135deg, #9FD8D6 0%, #D4F1EF 100%)',
+                        border: 'none',
+                        cursor: 'pointer',
+                        boxShadow: '0 2px 8px rgba(159, 216, 214, 0.3)'
+                      }}
+                      title="Tạo liên kết chia sẻ"
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.transform = 'scale(1.05)';
+                        e.currentTarget.style.boxShadow = '0 4px 12px rgba(159, 216, 214, 0.4)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.transform = 'scale(1)';
+                        e.currentTarget.style.boxShadow = '0 2px 8px rgba(159, 216, 214, 0.3)';
                       }}
                     >
-                      Trải bài của bạn
-                    </DialogTitle>
+                      <Share2 className="w-4 h-4" style={{ color: '#2D2438' }} />
+                      <span style={{
+                        fontSize: '0.875rem',
+                        color: '#2D2438',
+                        fontWeight: 500,
+                        fontFamily: 'DM Sans, sans-serif'
+                      }}>
+                        Chia sẻ
+                      </span>
+                    </button>
                   </div>
 
                   <DialogDescription style={{ display: 'none' }}>
@@ -834,6 +905,15 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
           ) : null}
         </DialogContent>
       </Dialog>
+
+      {/* Share Dialog */}
+      <ShareDialog
+        open={shareDialogOpen}
+        onOpenChange={setShareDialogOpen}
+        shareUrl={shareUrl}
+        title="Kết quả trải bài Tarot"
+        text={selectedReading?.question || 'Kết quả trải bài Tarot của tôi'}
+      />
 
       <div className="flex-1 px-6 pt-6 pb-24 overflow-y-auto space-y-6">
         {/* STICKY HEADER - Always Visible */}

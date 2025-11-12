@@ -3,10 +3,11 @@ import { BottomNav } from './BottomNav';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
-import { Sparkles, ArrowRight, RotateCcw, ArrowLeft } from 'lucide-react';
+import { Sparkles, ArrowRight, RotateCcw, ArrowLeft, Share2 } from 'lucide-react';
 import { MarkdownContent } from './MarkdownContent';
 import { useJourneyProgress } from './contexts/JourneyContext';
 import { useAnalytics } from '../hooks/useAnalytics';
+import { ShareDialog } from './ShareDialog';
 
 interface TarotScreenProps {
   onNavigate: (screen: string) => void;
@@ -445,10 +446,14 @@ function LoadingSpinner() {
 
 export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps) {
   const [parentReadingId, setParentReadingId] = useState<number | null>(null);
+  const [readingId, setReadingId] = useState<number | null>(null);
   const [isClarificationReading, setIsClarificationReading] = useState(false);
   const [suggestedClarifyQuestions, setSuggestedClarifyQuestions] = useState<string[]>([]);
   const [suggestedClarifySpreads, setSuggestedClarifySpreads] = useState<SuggestedSpreadResponse[]>([]);
   const [clarificationRound, setClarificationRound] = useState(0);
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [shareUrl, setShareUrl] = useState('');
+
 
   const { updateStep } = useJourneyProgress();
   const [step, setStep] = useState<
@@ -502,6 +507,41 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
   const [breathTimeRemaining, setBreathTimeRemaining] = useState(0);
   const [breathPhaseProgress, setBreathPhaseProgress] = useState(0);
   const { trackEvent } = useAnalytics();
+
+  const handleCreateShareLink = async () => {
+    if (!readingId) {
+      alert('Chưa có bài đọc để chia sẻ');
+      return;
+    }
+
+    const token = localStorage.getItem(AUTH_TOKEN_KEY);
+
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/tarot-ai/readings/${readingId}/share`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!res.ok) throw new Error('Failed to create share link');
+
+      const data = await res.json();
+
+      setShareUrl(data.share_url);
+      setShareDialogOpen(true);
+
+      trackEvent('reading_share_link_created', {
+        reading_id: readingId,
+        share_url: data.share_url,
+        timestamp: new Date().toISOString()
+      });
+    } catch (e) {
+      console.error('Error creating share link:', e);
+      alert('Lỗi khi tạo liên kết chia sẻ');
+    }
+  };
 
   const handleReadingScroll = () => {
     if (readingSliderRef.current) {
@@ -723,11 +763,15 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
       if (finRes.ok) {
         const finData: AgentFinalizeResponse = await finRes.json();
 
-        // Store parent reading ID for future clarifications
-        // Assuming finData has reading_id (you may need to add this to backend response)
-        if (!parentReadingId) {
-          // Extract from session or response
-          setParentReadingId(finData.reading_id as any); // Replace with actual reading_id from response
+        if (finData.reading_id) {
+          setReadingId(finData.reading_id);
+
+          // Store parent reading ID for future clarifications
+          // Assuming finData has reading_id (you may need to add this to backend response)
+          if (!parentReadingId) {
+            // Extract from session or response
+            setParentReadingId(finData.reading_id as any); // Replace with actual reading_id from response
+          }
         }
 
         const generated = generateSynthesis(cards, selectedSpread?.id || (cards.length === 1 ? 'single-card' : cards.length === 5 ? 'five-card' : 'three-card'));
@@ -748,7 +792,8 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
       trackEvent('tarot_reading_completed', {
         spread_type: selectedSpread?.id,
         card_count: cards.length,
-        is_follow_up: isFollowUpReading
+        is_follow_up: isFollowUpReading,
+        reading_id: readingId
       });
     } catch {
       if (selectedSpread) {
@@ -1075,6 +1120,15 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
 
   return (
     <div className="relative flex flex-col min-h-screen page-transition" style={{ background: 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)' }}>
+      {/* Share Dialog */}
+      <ShareDialog
+        open={shareDialogOpen}
+        onOpenChange={setShareDialogOpen}
+        shareUrl={shareUrl}
+        title="Kết quả trải bài Tarot"
+        text={question || 'Kết quả trải bài Tarot của tôi'}
+      />
+
       {/* Loading Overlay */}
       {loading && (
         <div
@@ -1119,14 +1173,58 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
       {/* Main Content */}
       <div className="flex-1 px-6 pt-6 pb-24 overflow-y-auto">
         <div className="space-y-8 fade-in">
-          {/* REDESIGNED Header - Enhanced with Decorative Elements */}
           <div className="text-center space-y-2 relative py-4">
             <div className="absolute top-0 left-1/4 text-xl breathe opacity-40">✨</div>
             <div className="absolute top-2 right-1/4 text-lg breathe opacity-30">🌙</div>
 
-            <h2 style={{ fontFamily: 'Lora, serif', color: '#747474', fontSize: '1.5rem', position: 'relative', zIndex: 10 }}>
-              {isFollowUpReading ? 'Làm rõ hơn 🔮' : 'Trải bài hôm nay 🔮'}
-            </h2>
+            {/* Main header row - Title centered with Share button on right */}
+            <div className="relative flex items-center justify-center">
+              {/* Title - Centered */}
+              <h2 style={{
+                fontFamily: 'Lora, serif',
+                color: '#747474',
+                fontSize: '1.5rem',
+                flex: '0 0 auto'
+              }}>
+                {isFollowUpReading ? 'Làm rõ hơn' : 'Trải bài hôm nay'}
+              </h2>
+
+              {/* Share Button - Absolute positioned to right */}
+              {step === 'summary' && readingId && (
+                <button
+                  onClick={handleCreateShareLink}
+                  className="absolute right-0 top-1/2 -translate-y-1/2 interactive rounded-xl px-3 py-2 transition-all flex items-center gap-2"
+                  style={{
+                    background: 'linear-gradient(135deg, #9FD8D6 0%, #D4F1EF 100%)',
+                    border: 'none',
+                    cursor: 'pointer',
+                    boxShadow: '0 2px 8px rgba(159, 216, 214, 0.3)',
+                    zIndex: 10
+                  }}
+                  title="Chia sẻ kết quả"
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = 'scale(1.05) translateY(-50%)';
+                    e.currentTarget.style.boxShadow = '0 4px 12px rgba(159, 216, 214, 0.4)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = 'scale(1) translateY(-50%)';
+                    e.currentTarget.style.boxShadow = '0 2px 8px rgba(159, 216, 214, 0.3)';
+                  }}
+                >
+                  <Share2 className="w-4 h-4" style={{ color: '#2D2438' }} />
+                  <span style={{
+                    fontSize: '0.875rem',
+                    color: '#2D2438',
+                    fontWeight: 500,
+                    fontFamily: 'DM Sans, sans-serif'
+                  }}>
+                    Chia sẻ
+                  </span>
+                </button>
+              )}
+            </div>
+
+            {/* Subtitle section */}
             {step === 'input' && !isFollowUpReading && (
               <p className="affirmation" style={{ color: '#5D4E75' }}>
                 Hãy đặt câu hỏi từ trái tim bạn
@@ -1137,9 +1235,11 @@ export function TarotScreen({ onNavigate, prefilledQuestion }: TarotScreenProps)
                 Chọn cách trải bài phù hợp với bạn
               </p>
             )}
+
+            {/* Previous reading context */}
             {isFollowUpReading && previousReading && step === 'reading' && (
               <div
-                className="mx-auto max-w-sm rounded-2xl p-4 mt-4 relative z-10"
+                className="mx-auto max-w-sm rounded-2xl p-4 mt-4"
                 style={{
                   background: 'rgba(212, 197, 232, 0.25)',
                   backdropFilter: 'blur(12px)',
