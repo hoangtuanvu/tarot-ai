@@ -494,12 +494,12 @@ export function FeedbackDialog({ open, onOpenChange, context, defaultType = 'gen
                       ? '0 4px 16px rgba(201, 229, 233, 0.4)'
                       : 'none',
                 }}
-                onMouseEnter={(e) => {
+                onMouseEnter={(e: React.MouseEvent<HTMLButtonElement>) => {
                   if (message.trim().length >= 10 && !isSubmitting) {
                     e.currentTarget.style.transform = 'translateY(-2px)';
                   }
                 }}
-                onMouseLeave={(e) => {
+                onMouseLeave={(e: React.MouseEvent<HTMLButtonElement>) => {
                   e.currentTarget.style.transform = 'translateY(0)';
                 }}
               >

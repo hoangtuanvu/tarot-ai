@@ -9,8 +9,10 @@ import { ProfileScreen } from './components/ProfileScreen';
 import { ArticlesScreen } from './components/ArticlesScreen';
 import { ArticleDetailScreen } from './components/ArticleDetailScreen';
 import { JourneyProvider } from './components/contexts/JourneyContext';
-import { parsePathToRoute, getRoutePath, RouteId, getRouteConfig } from './router/routes';
+import { parsePathToRoute, getRoutePath, RouteId } from './router/routes';
 import { BottomNav } from './components/BottomNav';
+import { Toaster, toast } from 'sonner';
+
 
 export default function App() {
   const [showOnboarding, setShowOnboarding] = useState(true);
@@ -115,6 +117,7 @@ export default function App() {
   return (
     <JourneyProvider>
       <div className="min-h-screen w-full" style={{ background: '#F9F5F1' }}>
+        <Toaster />
         <div className="mx-auto max-w-md min-h-screen flex flex-col">
           {/* Main content - smooth fade transition */}
           <div style={{ flex: 1, opacity: 1, transition: 'opacity 150ms ease-in-out' }}>

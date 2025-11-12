@@ -235,7 +235,7 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
                             cursor: isLoading || error ? 'not-allowed' : 'pointer',
                             opacity: error ? 0.6 : 1
                         }}
-                        onMouseEnter={(e) => {
+                        onMouseEnter={(e: React.MouseEvent<HTMLButtonElement>) => {
                             if (!isLoading && !error) {
                                 e.currentTarget.style.background = '#F9F5F1';
                                 e.currentTarget.style.borderColor = '#D9CEDF';
@@ -243,7 +243,7 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
                                 e.currentTarget.style.transform = 'translateY(-2px)';
                             }
                         }}
-                        onMouseLeave={(e) => {
+                        onMouseLeave={(e: React.MouseEvent<HTMLButtonElement>) => {
                             if (!isLoading && !error) {
                                 e.currentTarget.style.background = '#FEFDFB';
                                 e.currentTarget.style.borderColor = '#E6DFEF';
@@ -295,13 +295,13 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
                         color: '#7A7A7A',
                         border: '1px solid rgba(122, 122, 122, 0.2)'
                     }}
-                    onMouseEnter={(e) => {
+                    onMouseEnter={(e: React.MouseEvent<HTMLButtonElement>) => {
                         e.currentTarget.style.background = '#F9F5F1';
                         e.currentTarget.style.borderColor = 'rgba(122, 122, 122, 0.4)';
                         e.currentTarget.style.color = '#4A4A4A';
                         e.currentTarget.style.transform = 'translateY(-1px)';
                     }}
-                    onMouseLeave={(e) => {
+                    onMouseLeave={(e: React.MouseEvent<HTMLButtonElement>) => {
                         e.currentTarget.style.background = 'transparent';
                         e.currentTarget.style.borderColor = 'rgba(122, 122, 122, 0.2)';
                         e.currentTarget.style.color = '#7A7A7A';

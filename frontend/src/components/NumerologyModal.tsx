@@ -7,7 +7,7 @@ import { Label } from './ui/label';
 import { Sparkles, Edit3, BookOpen, ChevronDown } from 'lucide-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
 import { Badge } from './ui/badge';
-import { toast } from 'sonner@2.0.3';
+import { toast } from 'sonner';
 import { apiClient } from '../services/api';
 import { MarkdownContent } from './MarkdownContent';
 import { personalDayContent, personalMonthContent, personalYearContent } from '../utils/personalCycleContent';
@@ -181,44 +181,25 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
     try {
       const token = localStorage.getItem(AUTH_TOKEN_KEY);
 
-      if (token && isAuthenticated) {
-        // Save to backend
-        await apiClient.post('/numerology/profile', {
-          full_name: formData.fullName,
-          birth_date: formData.birthDate
+      if (!token) {
+        // For non-logged-in users, they should log in first to get results
+        toast.info('Vui lòng đăng nhập để xem kết quả chi tiết 🔐', {
+          duration: 3000,
         });
-
-        // Fetch full data including today's reading
-        const fullData = await apiClient.get<FullNumerologyData>('/numerology/full');
-
-        setProfile(fullData.profile);
-        setTodayReading(fullData.today_reading);
-      } else {
-        // Save to local storage
-        // Note: For local storage, we need to calculate numbers client-side
-        // or call a public endpoint. For now, just save basic info.
-        const localData = {
-          profile: {
-            id: Date.now(),
-            full_name: formData.fullName,
-            birth_date: formData.birthDate,
-            life_path_number: 1, // Placeholder - would need client-side calculation
-            destiny_number: 1,
-            soul_number: 1,
-            personality_number: 1,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString()
-          },
-          today_reading: null // Would need client-side calculation
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(localData));
-        setProfile(localData.profile as NumerologyProfile);
+        setIsCalculating(false);
+        return;
       }
+
+      // Token exists, proceed with backend save
+      await apiClient.post('/numerology/profile', {
+        full_name: formData.fullName,
+        birth_date: formData.birthDate
+      });
 
       setIsEditing(false);
       onProfileUpdate?.();
 
-      toast.success(isEditing ? 'Đã cập nhật hồ sơ thành công ✨' : 'Đã tạo hồ sơ thành công ✨');
+      toast.success('Đã tạo hồ sơ thành công ✨');
     } catch (error) {
       console.error('Error creating/updating profile:', error);
       toast.error('Không thể lưu hồ sơ. Vui lòng thử lại.');
@@ -289,7 +270,114 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
     }
   };
 
-  // Render input form
+  // Show loading state FIRST before checking profile
+  if (isLoading) {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="mx-auto rounded-3xl border-0 p-0 overflow-hidden w-[calc(100%-2rem)] max-w-md">
+          <div className="p-12 text-center space-y-6">
+            <div
+              className="flex items-center justify-center rounded-full mx-auto"
+              style={{
+                width: '80px',
+                height: '80px',
+                background: 'linear-gradient(135deg, rgba(232, 216, 177, 0.3) 0%, rgba(249, 245, 241, 0.5) 100%)',
+                animation: 'rotate360 2s linear infinite'
+              }}
+            >
+              <span style={{ fontSize: '2.5rem', animation: 'sparkleMove 2s ease-in-out infinite' }}>✨</span>
+            </div>
+
+            <div className="space-y-3">
+              <h3 style={{
+                fontFamily: 'Lora, serif',
+                fontSize: '1.25rem',
+                color: '#4A4A4A',
+                fontWeight: 600
+              }}>
+                Đang tính toán năng lượng của bạn
+              </h3>
+              <p style={{
+                fontSize: '0.9375rem',
+                color: '#7A7A7A',
+                lineHeight: '1.6',
+                fontStyle: 'italic'
+              }}>
+                Chúng tôi đang phân tích các con số may mắn cho ngày hôm nay...
+              </p>
+            </div>
+
+            <div className="flex items-center justify-center gap-1">
+              <div
+                style={{
+                  width: '8px',
+                  height: '8px',
+                  borderRadius: '50%',
+                  background: 'rgba(232, 216, 177, 0.8)',
+                  animation: 'bounce 1.4s infinite'
+                }}
+              />
+              <div
+                style={{
+                  width: '8px',
+                  height: '8px',
+                  borderRadius: '50%',
+                  background: 'rgba(232, 216, 177, 0.8)',
+                  animation: 'bounce 1.4s infinite',
+                  animationDelay: '0.2s'
+                }}
+              />
+              <div
+                style={{
+                  width: '8px',
+                  height: '8px',
+                  borderRadius: '50%',
+                  background: 'rgba(232, 216, 177, 0.8)',
+                  animation: 'bounce 1.4s infinite',
+                  animationDelay: '0.4s'
+                }}
+              />
+            </div>
+
+            <style>{`
+              @keyframes rotate360 {
+                from {
+                  transform: rotate(0deg);
+                }
+                to {
+                  transform: rotate(360deg);
+                }
+              }
+
+              @keyframes sparkleMove {
+                0%, 100% {
+                  transform: scale(1);
+                  opacity: 0.8;
+                }
+                50% {
+                  transform: scale(1.1);
+                  opacity: 1;
+                }
+              }
+
+              @keyframes bounce {
+                0%, 80%, 100% {
+                  transform: translateY(0);
+                  opacity: 0.5;
+                }
+                40% {
+                  transform: translateY(-10px);
+                  opacity: 1;
+                }
+              }
+            `}</style>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
+  // Then show form if no profile or editing
   if (!profile || isEditing) {
     return (
       <Dialog open={open} onOpenChange={handleModalClose}>
@@ -402,7 +490,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                   cursor: isCalculating ? 'not-allowed' : 'pointer',
                   opacity: isCalculating ? 0.7 : 1
                 }}
-                onMouseEnter={(e) => {
+                onMouseEnter={(e: React.MouseEvent<HTMLButtonElement>) => {
                   if (!isCalculating) {
                     e.currentTarget.style.background = 'linear-gradient(135deg, rgba(232, 216, 177, 0.6) 0%, rgba(249, 245, 241, 0.8) 100%)';
                     e.currentTarget.style.boxShadow = '0 8px 24px rgba(232, 216, 177, 0.4)';
@@ -410,7 +498,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                     e.currentTarget.style.borderColor = 'rgba(232, 216, 177, 0.6)';
                   }
                 }}
-                onMouseLeave={(e) => {
+                onMouseLeave={(e: React.MouseEvent<HTMLButtonElement>) => {
                   if (!isCalculating) {
                     e.currentTarget.style.background = 'linear-gradient(135deg, rgba(232, 216, 177, 0.4) 0%, rgba(249, 245, 241, 0.6) 100%)';
                     e.currentTarget.style.boxShadow = 'none';
@@ -431,12 +519,12 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                     color: '#7A7A7A',
                     border: '1px solid rgba(232, 216, 177, 0.2)'
                   }}
-                  onMouseEnter={(e) => {
+                  onMouseEnter={(e: React.MouseEvent<HTMLButtonElement>) => {
                     e.currentTarget.style.background = 'rgba(255, 255, 255, 0.9)';
                     e.currentTarget.style.borderColor = 'rgba(232, 216, 177, 0.4)';
                     e.currentTarget.style.transform = 'translateY(-1px)';
                   }}
-                  onMouseLeave={(e) => {
+                  onMouseLeave={(e: React.MouseEvent<HTMLButtonElement>) => {
                     e.currentTarget.style.background = 'rgba(255, 255, 255, 0.6)';
                     e.currentTarget.style.borderColor = 'rgba(232, 216, 177, 0.2)';
                     e.currentTarget.style.transform = 'translateY(0)';
@@ -452,13 +540,107 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
     );
   }
 
+  // Finally show overview
   if (isLoading) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="mx-auto rounded-3xl border-0 p-0 overflow-hidden w-[calc(100%-2rem)] max-w-md">
-          <div className="p-12 text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-400 mx-auto mb-4"></div>
-            <p style={{ fontSize: '0.9375rem', color: '#7A7A7A' }}>Đang tải...</p>
+          <div className="p-12 text-center space-y-6">
+            <div
+              className="flex items-center justify-center rounded-full mx-auto"
+              style={{
+                width: '80px',
+                height: '80px',
+                background: 'linear-gradient(135deg, rgba(232, 216, 177, 0.3) 0%, rgba(249, 245, 241, 0.5) 100%)',
+                animation: 'rotate360 2s linear infinite'
+              }}
+            >
+              <span style={{ fontSize: '2.5rem', animation: 'sparkleMove 2s ease-in-out infinite' }}>✨</span>
+            </div>
+
+            <div className="space-y-3">
+              <h3 style={{
+                fontFamily: 'Lora, serif',
+                fontSize: '1.25rem',
+                color: '#4A4A4A',
+                fontWeight: 600
+              }}>
+                Đang tính toán năng lượng của bạn
+              </h3>
+              <p style={{
+                fontSize: '0.9375rem',
+                color: '#7A7A7A',
+                lineHeight: '1.6',
+                fontStyle: 'italic'
+              }}>
+                Chúng tôi đang phân tích các con số may mắn cho ngày hôm nay...
+              </p>
+            </div>
+
+            <div className="flex items-center justify-center gap-1">
+              <div
+                style={{
+                  width: '8px',
+                  height: '8px',
+                  borderRadius: '50%',
+                  background: 'rgba(232, 216, 177, 0.8)',
+                  animation: 'bounce 1.4s infinite'
+                }}
+              />
+              <div
+                style={{
+                  width: '8px',
+                  height: '8px',
+                  borderRadius: '50%',
+                  background: 'rgba(232, 216, 177, 0.8)',
+                  animation: 'bounce 1.4s infinite',
+                  animationDelay: '0.2s'
+                }}
+              />
+              <div
+                style={{
+                  width: '8px',
+                  height: '8px',
+                  borderRadius: '50%',
+                  background: 'rgba(232, 216, 177, 0.8)',
+                  animation: 'bounce 1.4s infinite',
+                  animationDelay: '0.4s'
+                }}
+              />
+            </div>
+
+            <style>{`
+              @keyframes rotate360 {
+                from {
+                  transform: rotate(0deg);
+                }
+                to {
+                  transform: rotate(360deg);
+                }
+              }
+
+              @keyframes sparkleMove {
+                0%, 100% {
+                  transform: scale(1);
+                  opacity: 0.8;
+                }
+                50% {
+                  transform: scale(1.1);
+                  opacity: 1;
+                }
+              }
+
+              @keyframes bounce {
+                0%, 80%, 100% {
+                  transform: translateY(0);
+                  opacity: 0.5;
+                }
+                40% {
+                  transform: translateY(-10px);
+                  opacity: 1;
+                }
+              }
+            `}</style>
           </div>
         </DialogContent>
       </Dialog>
