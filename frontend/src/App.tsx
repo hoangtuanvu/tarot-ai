@@ -89,7 +89,7 @@ export default function App() {
       case 'bai-viet-detail':
         return (
           <ArticleDetailScreen
-            articleId={parseInt(routeParams.id || '0')}
+            articleId={routeParams.id || ''}
             onNavigate={handleNavigate}
             fromScreen="bai-viet"
           />

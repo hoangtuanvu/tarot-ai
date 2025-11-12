@@ -26,29 +26,29 @@ const affirmations = [
 // Healing content
 const healingContent = [
   {
-    id: 1,
+    id: "nghe-thuat-tho-de-tim-lai-binh-yen",
     title: 'Nghệ thuật thở để tìm lại bình yên',
     description: 'Kỹ thuật 4-7-8 giúp bạn trở về với giây phút hiện tại',
     image: 'https://images.unsplash.com/photo-1627586718259-20c7fc926a01?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjYWxtJTIwbWVkaXRhdGlvbiUyMG1vcm5pbmd8ZW58MXx8fHwxNzYxNDk0MTI2fDA&ixlib=rb-4.1.0&q=80&w=1080',
-    tag: 'Mindfulness',
+    tag: 'Chánh niệm',
     readTime: '4 phút',
     color: 'rgba(230, 223, 239, 0.3)'
   },
   {
-    id: 2,
+    id: "viet-nhat-ky-khong-de-nho-ma-de-tha",
     title: 'Viết nhật ký - không để nhớ mà để thả',
     description: 'Để buông. Để không còn mang nặng trong lòng nữa',
     image: 'https://images.unsplash.com/photo-1601128688653-7dc405e3ac4d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwZWFjZWZ1bCUyMGpvdXJuYWxpbmclMjB0aGVyYXB5fGVufDF8fHx8MTc2MTQ5NDEyN3ww&ixlib=rb-4.1.0&q=80&w=1080',
-    tag: 'Self-care',
+    tag: 'Tự chăm sóc',
     readTime: '5 phút',
     color: 'rgba(251, 231, 213, 0.3)'
   },
   {
-    id: 3,
+    id: 'yeu-ban-than-moi-ngay-khong-can-tien',
     title: 'Yêu bản thân mỗi ngày không cần tiền',
     description: 'Những hành động nhỏ nhặt mà bạn có thể làm ngay',
     image: 'https://images.unsplash.com/photo-1755344339841-d34979cbfd10?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnZW50bGUlMjBzZWxmJTIwY2FyZSUyMHdlbGxuZXNzfGVufDF8fHx8MTc2MTQ5NDEyN3ww&ixlib=rb-4.1.0&q=80&w=1080',
-    tag: 'Healing',
+    tag: 'Chữa lành',
     readTime: '6 phút',
     color: 'rgba(201, 229, 233, 0.3)'
   }
@@ -387,6 +387,18 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
                     border: '1px solid rgba(230, 223, 239, 0.2)',
                     animation: `slideUp 0.5s ease-out ${1 + index * 0.1}s both`,
                     cursor: 'pointer'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = '#F9F5F1';
+                    e.currentTarget.style.borderColor = 'rgba(230, 223, 239, 0.4)';
+                    e.currentTarget.style.boxShadow = '0 8px 24px rgba(230, 223, 239, 0.25)';
+                    e.currentTarget.style.transform = 'translateY(-4px)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = '#FEFDFB';
+                    e.currentTarget.style.borderColor = '1px solid rgba(230, 223, 239, 0.2)';
+                    e.currentTarget.style.boxShadow = '';
+                    e.currentTarget.style.transform = 'translateY(0)';
                   }}
                 >
                   {/* Image - Compact */}

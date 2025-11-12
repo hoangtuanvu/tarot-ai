@@ -3,19 +3,19 @@ import { ImageWithFallback } from './figma/ImageWithFallback';
 import { ArrowLeft, Bookmark, Share2 } from 'lucide-react';
 
 interface ArticleDetailScreenProps {
-    articleId: number;
-    onNavigate: (screen: string, articleId?: number) => void;
+    articleId: string;
+    onNavigate: (screen: string, articleId?: string) => void;
     fromScreen?: 'home' | 'articles';
 }
 
 // Full article data with detailed content
 const articlesData = {
-    1: {
-        id: 1,
+    "nghe-thuat-tho-de-tim-lai-binh-yen": {
+        id: "nghe-thuat-tho-de-tim-lai-binh-yen",
         title: 'Nghệ thuật thở để tìm lại bình yên',
         description: 'Kỹ thuật 4-7-8 giúp bạn trở về với giây phút hiện tại',
         image: 'https://images.unsplash.com/photo-1627586718259-20c7fc926a01?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjYWxtJTIwbWVkaXRhdGlvbiUyMG1vcm5pbmd8ZW58MXx8fHwxNzYxNDk0MTI2fDA&ixlib=rb-4.1.0&q=80&w=1080',
-        tag: 'Mindfulness',
+        tag: 'Chánh niệm',
         category: 'mindfulness',
         readTime: '4 phút',
         date: 'Hôm nay',
@@ -72,12 +72,12 @@ const articlesData = {
             }
         ]
     },
-    2: {
-        id: 2,
+    '5-phut-thien-moi-sang-thay-doi-ca-ngay': {
+        id: "5-phut-thien-moi-sang-thay-doi-ca-ngay",
         title: '5 phút thiền mỗi sáng thay đổi cả ngày',
         description: 'Bắt đầu ngày mới với sự tỉnh thức và bình yên',
         image: 'https://images.unsplash.com/photo-1758272422634-e8ed8e252a14?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtaW5kZnVsJTIwYnJlYXRoaW5nJTIwcGVhY2V8ZW58MXx8fHwxNzYxNDk0NDg0fDA&ixlib=rb-4.1.0&q=80&w=1080',
-        tag: 'Mindfulness',
+        tag: 'Chánh niệm',
         category: 'mindfulness',
         readTime: '5 phút',
         date: 'Hôm nay',
@@ -118,12 +118,12 @@ const articlesData = {
             }
         ]
     },
-    3: {
-        id: 3,
+    'chanh-niem-trong-an-uong': {
+        id: "chanh-niem-trong-an-uong",
         title: 'Chánh niệm trong ăn uống',
         description: 'Biến mỗi bữa ăn thành một thiền định nhỏ',
         image: 'https://images.unsplash.com/photo-1635725277998-6c8ffdfb6b1b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxoZWFsaW5nJTIwbWVkaXRhdGlvbiUyMGNhbG18ZW58MXx8fHwxNzYxNDk0NDg1fDA&ixlib=rb-4.1.0&q=80&w=1080',
-        tag: 'Mindfulness',
+        tag: 'Chánh niệm',
         category: 'mindfulness',
         readTime: '6 phút',
         date: 'Hôm nay',
@@ -161,12 +161,12 @@ const articlesData = {
             }
         ]
     },
-    5: {
-        id: 5,
+    'viet-nhat-ky-khong-de-nho-ma-de-tha': {
+        id: "viet-nhat-ky-khong-de-nho-ma-de-tha",
         title: 'Viết nhật ký - không để nhớ mà để thả',
         description: 'Để buông. Để không còn mang nặng trong lòng nữa',
         image: 'https://images.unsplash.com/photo-1601128688653-7dc405e3ac4d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwZWFjZWZ1bCUyMGpvdXJuYWxpbmclMjB0aGVyYXB5fGVufDF8fHx8MTc2MTQ5NDEyN3ww&ixlib=rb-4.1.0&q=80&w=1080',
-        tag: 'Self-care',
+        tag: 'Tự chăm sóc',
         category: 'self-care',
         readTime: '5 phút',
         date: 'Hôm nay',
@@ -208,12 +208,12 @@ const articlesData = {
             }
         ]
     },
-    9: {
-        id: 9,
+    'yeu-ban-than-moi-ngay-khong-can-tien': {
+        id: "yeu-ban-than-moi-ngay-khong-can-tien",
         title: 'Yêu bản thân mỗi ngày không cần tiền',
         description: 'Những hành động nhỏ nhặt mà bạn có thể làm ngay',
         image: 'https://images.unsplash.com/photo-1755344339841-d34979cbfd10?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnZW50bGUlMjBzZWxmJTIwY2FyZSUyMHdlbGxuZXNzfGVufDF8fHx8MTc2MTQ5NDEyN3ww&ixlib=rb-4.1.0&q=80&w=1080',
-        tag: 'Healing',
+        tag: 'Chữa lành',
         category: 'healing',
         readTime: '6 phút',
         date: 'Hôm nay',
@@ -243,12 +243,452 @@ const articlesData = {
             },
             {
                 type: 'quote',
-                text: 'Self-care is not selfish. You cannot serve from an empty vessel.',
+                text: 'Tự chăm sóc is not selfish. You cannot serve from an empty vessel.',
                 author: 'Eleanor Brown'
             },
             {
                 type: 'paragraph',
                 text: 'Bắt đầu với 1-2 thói quen nhỏ. Không cần làm tất cả cùng lúc. Chỉ cần kiên trì, và bạn sẽ nhận ra: yêu thương bản thân không cần hoành tráng, chỉ cần chân thành.'
+            }
+        ]
+    },
+    'walking-meditation-thien-di-bo': {
+        id: "walking-meditation-thien-di-bo",
+        title: 'Walking meditation - thiền đi bộ',
+        description: 'Mỗi bước chân là một cơ hội để về với hiện tại',
+        image: 'https://images.unsplash.com/photo-1760017769227-a4409f936677?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwZWFjZWZ1bCUyMG5hdHVyZSUyMHRoZXJhcHl8ZW58MXx8fHwxNzYxNDkyNDg1fDA&ixlib=rb-4.1.0&q=80&w=1080',
+        tag: 'Chánh niệm',
+        category: 'mindfulness',
+        readTime: '5 phút',
+        date: 'Hôm nay',
+        content: [
+            {
+                type: 'paragraph',
+                text: 'Thiền đi bộ không phải là tập thể dục, cũng không phải là đi dạo bình thường. Nó là một hình thức thiền định - nơi bạn đi với sự nhận biết đầy đủ về mỗi bước chân, mỗi hơi thở, và khoảnh khắc hiện tại.'
+            },
+            {
+                type: 'heading',
+                text: 'Tại sao thiền đi bộ lại đặc biệt?'
+            },
+            {
+                type: 'paragraph',
+                text: 'Khác với thiền ngồi yên, thiền đi bộ cho phép bạn tích hợp chánh niệm vào hoạt động hàng ngày. Nó là cầu nối giữa tĩnh lặng và hành động, giữa sự nhận biết và cuộc sống thực tế.'
+            },
+            {
+                type: 'quote',
+                text: 'The mind can go in a thousand directions, but on this beautiful path, I take a gentle walk.',
+                author: 'Thích Nhất Hạnh'
+            },
+            {
+                type: 'heading',
+                text: 'Hướng dẫn thiền đi bộ 10 phút'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Chọn một con đường yên tĩnh - công viên, rừng hoặc thậm chí là nhà của bạn',
+                    'Đứng thẳng, hai tay thả lỏng, tập trung vào hơi thở',
+                    'Bắt đầu đi chậm - chậm hơn tốc độ bình thường của bạn',
+                    'Cảm nhận mỗi bước: gót chân chạm đất trước, sau đó là phần giữa bàn chân, rồi mũi chân',
+                    'Khi tâm trí lạc, nhẹ nhàng đưa nó quay lại bước chân của bạn',
+                    'Tiếp tục trong 10 phút hoặc lâu hơn nếu bạn muốn'
+                ]
+            },
+            {
+                type: 'paragraph',
+                text: 'Lợi ích của thiền đi bộ không chỉ dừng lại ở tâm trí. Nó cải thiện cân bằng, giảm lo âu, và giúp bạn reconnect với cơ thể của mình theo cách êm ái và tự nhiên.'
+            },
+            {
+                type: 'heading',
+                text: 'Mẹo nhỏ'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Không bao giờ quá sớm để bắt đầu - ngay cả trong nhà cũng được',
+                    'Hãy thử vào các thời gian khác nhau để cảm nhận sự khác biệt',
+                    'Kết hợp với thiền đi bộ ngoài trời để kết nối với tự nhiên',
+                    'Không cần phải hoàn hảo - chỉ cần hiện diện là đủ'
+                ]
+            }
+        ]
+    },
+    'morning-routine-cho-nguoi-ban-ron': {
+        id: "morning-routine-cho-nguoi-ban-ron",
+        title: 'Morning routine cho người bận rộn',
+        description: '15 phút tự chăm sóc bản thân trước khi bắt đầu ngày',
+        image: 'https://images.unsplash.com/photo-1541044824061-afc156516935?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxqb3VybmFsaW5nJTIwbWVudGFsJTIwaGVhbHRofGVufDF8fHx8MTc2MTQ5NDQ4NHww&ixlib=rb-4.1.0&q=80&w=1080',
+        tag: 'Tự chăm sóc',
+        category: 'self-care',
+        readTime: '7 phút',
+        date: 'Hôm nay',
+        content: [
+            {
+                type: 'paragraph',
+                text: 'Bạn không cần 2 giờ để có một buổi sáng đẹp. 15 phút - đó là tất cả những gì bạn cần để đặt nền tảng cho một ngày đầy năng lượng và bình yên.'
+            },
+            {
+                type: 'heading',
+                text: 'Tại sao buổi sáng lại quan trọng?'
+            },
+            {
+                type: 'paragraph',
+                text: 'Cách bạn bắt đầu buổi sáng sẽ quyết định tâm trạng của bạn suốt cả ngày. Một buổi sáng chậm rãi sẽ tạo ra một ngày chậm rãi. Một buổi sáng tự chăm sóc sẽ tạo ra một ngày yêu thương chính mình.'
+            },
+            {
+                type: 'heading',
+                text: '15 phút tối ưu'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Phút 1-2: Thức dậy từ từ - không vội, không nhìn điện thoại',
+                    'Phút 3-4: Uống nước ấm hoặc trà - hydrate và ban đầu cho cơ thể',
+                    'Phút 5-8: Thiền hoặc hít thở - 5 phút để trở nên tỉnh thức',
+                    'Phút 9-12: Tự chăm sóc - tắm rửa, thay quần áo, chải tóc',
+                    'Phút 13-15: Ý định - viết 1-2 ý định cho ngày hôm nay'
+                ]
+            },
+            {
+                type: 'quote',
+                text: 'How you start your day determines how you spend your day. How you spend your days determines how you spend your life.',
+                author: 'Unknown'
+            },
+            {
+                type: 'heading',
+                text: 'Những nguyên tắc vàng'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Không kiểm tra điện thoại trong 30 phút đầu tiên',
+                    'Uống nước trước cà phê - cơ thể bạn sẽ biết ơn',
+                    'Di chuyển cơ thể - duỗi người, vẫy tay, cảm nhận sự sống',
+                    'Tạo một không gian yên tĩnh - không nhạc sôi động, không tin tức',
+                    'Hãy nhẹ nhàng với bản thân nếu bạn tỉnh trễ - hôm nay vẫn có cơ hội'
+                ]
+            },
+            {
+                type: 'paragraph',
+                text: 'Sau 2 tuần thực hành, bạn sẽ nhận thấy rằng bộ não của bạn sẽ tự động kích hoạt các thói quen này. Morning routine không phải là xa xỉ - nó là quản lý cuộc sống của chính mình.'
+            }
+        ]
+    },
+    'thiet-lap-ranh-gioi-lanh-manh': {
+        id: "thiet-lap-ranh-gioi-lanh-manh",
+        title: 'Thiết lập ranh giới lành mạnh',
+        description: 'Nói "không" là một hình thức yêu thương bản thân',
+        image: 'https://images.unsplash.com/photo-1535007829477-d13662ffb714?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxzZWxmJTIwY2FyZSUyMHdlbGxuZXNzfGVufDF8fHx8MTc2MTQ1MTMzM3ww&ixlib=rb-4.1.0&q=80&w=1080',
+        tag: 'Tự chăm sóc',
+        category: 'self-care',
+        readTime: '6 phút',
+        date: 'Hôm nay',
+        content: [
+            {
+                type: 'paragraph',
+                text: 'Ranh giới không phải về việc bảo vệ bản thân khỏi người khác. Nó về việc bảo vệ năng lượng của bạn - để có đủ tình yêu, sự chú ý, và thời gian cho chính mình.'
+            },
+            {
+                type: 'heading',
+                text: 'Ranh giới là một hình thức yêu thương'
+            },
+            {
+                type: 'paragraph',
+                text: 'Khi bạn nói "không", bạn đang nói "có" với bản thân. Bạn đang gửi thông điệp rằng bạn xứng đáng được tôn trọng, bạn xứng đáng có thời gian cho chính mình, và bạn xứng đáng sống một cuộc sống phù hợp với giá trị của mình.'
+            },
+            {
+                type: 'heading',
+                text: '5 loại ranh giới quan trọng'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Ranh giới thời gian: Có những giờ khi bạn không làm việc, không xem tin nhắn',
+                    'Ranh giới cảm xúc: Không quá thâu thập cảm xúc của người khác',
+                    'Ranh giới vật lý: Không ai có quyền chạm vào bạn mà không có sự đồng ý',
+                    'Ranh giới trí tuệ: Bạn có quyền không đồng ý, ngay cả với người bạn yêu',
+                    'Ranh giới tài chính: Tiền của bạn là tài sản của bạn, bạn có quyền quyết định'
+                ]
+            },
+            {
+                type: 'quote',
+                text: 'Setting boundaries is a form of self-respect and an act of self-love.',
+                author: 'Unknown'
+            },
+            {
+                type: 'heading',
+                text: 'Cách nói "không" một cách nhẹ nhàng'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Không cần giải thích dài - một câu "Tôi không thể" là đủ',
+                    '"Tôi cần suy nghĩ" - bạn không cần trả lời ngay lập tức',
+                    '"Điều này không phù hợp với tôi lúc này" - đơn giản và trung thực',
+                    '"Tôi cần ưu tiên chăm sóc bản thân" - lý do hợp lệ và xứng đáng',
+                    'Lặp lại nếu cần - ranh giới đôi khi cần phải nhắc lại'
+                ]
+            },
+            {
+                type: 'paragraph',
+                text: 'Thiết lập ranh giới có thể khó lúc đầu, nhất là nếu bạn đã quen với việc ưu tiên nhu cầu của người khác. Nhưng hãy nhớ: bạn không thể yêu thương ai nếu bạn không yêu thương chính mình trước tiên.'
+            }
+        ]
+    },
+    'digital-detox-cuoi-tuan': {
+        id: "digital-detox-cuoi-tuan",
+        title: 'Digital detox cuối tuần',
+        description: 'Ngắt kết nối để kết nối lại với chính mình',
+        image: 'https://images.unsplash.com/photo-1616402378722-404ecee7a596?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxncmF0aXR1ZGUlMjBtaW5kZnVsbmVzc3xlbnwxfHx8fDE3NjE0OTQ0ODV8MA&ixlib=rb-4.1.0&q=80&w=1080',
+        tag: 'Tự chăm sóc',
+        category: 'self-care',
+        readTime: '5 phút',
+        date: 'Hôm nay',
+        content: [
+            {
+                type: 'paragraph',
+                text: 'Cuối tuần không phải để cuộn theo tin tức, media xã hội, hay công việc. Cuối tuần là để tái tạo - để kết nối lại với những gì có ý nghĩa thực sự.'
+            },
+            {
+                type: 'heading',
+                text: 'Tại sao digital detox cuối tuần?'
+            },
+            {
+                type: 'paragraph',
+                text: 'Tuần là lúc bộ não bạn bị cuốn hút bởi vô số kích thích từ công nghệ. Cuối tuần là lúc để nhả lỏng - để đọc một cuốn sách, trò chuyện với bạn bè, hoặc đơn giản là ngồi trong êm ái.'
+            },
+            {
+                type: 'heading',
+                text: '24 giờ Digital Detox - Kế hoạch'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Sáng thứ bảy: Đặt điện thoại vào một hộp, đặt hộp ở một nơi không nhìn thấy',
+                    'Sáng: Tắm nước nóng, ăn sáng chậm rãi, uống trà',
+                    'Trưa: Đọc, viết, thiền, hoặc làm một việc yêu thích',
+                    'Chiều: Ra ngoài, tự nhiên, tập thể dục hoặc đi dạo',
+                    'Tối: Nấu ăn, ăn cùng gia đình, nói chuyện, chơi trò chơi',
+                    'Sáng chủ nhật: Kiểm tra một lần duy nhất (tin nhắn quan trọng)',
+                    'Còn lại chủ nhật: Tiếp tục detox, bắt đầu tuần mới với tâm trí sạch sẽ'
+                ]
+            },
+            {
+                type: 'quote',
+                text: 'The purpose of a vacation is not to abandon your responsibilities, but to abandon your distractions.',
+                author: 'Unknown'
+            },
+            {
+                type: 'heading',
+                text: 'Lợi ích bạn sẽ cảm nhận'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Giấc ngủ sâu hơn - không ánh sáng xanh trước khi ngủ',
+                    'Sáng tạo tăng - tâm trí được nghỉ ngơi sẽ sáng tạo hơn',
+                    'Kết nối con người tốt hơn - cuộc trò chuyện thực sự',
+                    'Sự hiện diện - bạn ở đây, thực sự ở đây',
+                    'Giảm lo âu - không kiểm tra tin tức liên tục'
+                ]
+            },
+            {
+                type: 'paragraph',
+                text: 'Digital detox không cần phải hoàn hảo. Nếu bạn buộc phải kiểm tra điện thoại một lần, cũng không sao. Mục tiêu là tạo ra một không gian - thậm chí chỉ 24 giờ - nơi bạn là ưu tiên, không phải các thông báo.'
+            }
+        ]
+    },
+    'chua-lanh-inner-child': {
+        id: "chua-lanh-inner-child",
+        title: 'Chữa lành inner child',
+        description: 'Ôm lấy và an ủi đứa trẻ bên trong bạn',
+        image: 'https://images.unsplash.com/photo-1627586718259-20c7fc926a01?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjYWxtJTIwbWVkaXRhdGlvbiUyMG1vcm5pbmd8ZW58MXx8fHwxNzYxNDk0MTI2fDA&ixlib=rb-4.1.0&q=80&w=1080',
+        tag: 'Chữa lành',
+        category: 'healing',
+        readTime: '8 phút',
+        date: 'Hôm nay',
+        content: [
+            {
+                type: 'paragraph',
+                text: 'Bên trong mỗi người lớn là một đứa trẻ - đứa trẻ vẫn chưa chữa lành từ những câu chuyện nó nghe, những lần bị phơi bày, hoặc những thứ nó không bao giờ nhận được.'
+            },
+            {
+                type: 'heading',
+                text: 'Inner child là gì?'
+            },
+            {
+                type: 'paragraph',
+                text: 'Inner child là phần của bạn vẫn còn đó những cảm xúc, nhu cầu, và mong muốn từ tuổi thơ. Nó là phần vẫn cần được yêu thương vô điều kiện, được thấu hiểu, và được an ủi.'
+            },
+            {
+                type: 'heading',
+                text: 'Dấu hiệu inner child chưa chữa lành'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Bạn có xu hướng tự phê bình quá khắt khe',
+                    'Bạn khó chấp nhận lỗi lầm của mình hoặc người khác',
+                    'Bạn cảm thấy thiếu thốn yêu thương, ngay cả khi được yêu',
+                    'Bạn có nhu cầu quá mức để được chứng minh hoặc công nhận',
+                    'Bạn thường cảm thấy "không đủ" dù bạn đã cố gắng rất nhiều'
+                ]
+            },
+            {
+                type: 'heading',
+                text: 'Cách chữa lành inner child'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Nói chuyện với inner child - hãy tưởng tượng bạn là một đứa trẻ nhỏ',
+                    'Viết thư cho inner child - những gì bạn muốn nghe lúc bé',
+                    'Chơi - làm những thứ bạn yêu thích mà không có mục đích',
+                    'Sáng tạo - vẽ, viết, múa - những cách bé bé có thể tự biểu hiện',
+                    'Ôm bản thân - nắm hai tay lại trước ngực, như đang ôm một đứa trẻ'
+                ]
+            },
+            {
+                type: 'quote',
+                text: 'Healing your inner child is not indulgent. It is essential. It is the most important work you can do.',
+                author: 'Unknown'
+            },
+            {
+                type: 'heading',
+                text: 'Một bài tập chữa lành 5 phút'
+            },
+            {
+                type: 'paragraph',
+                text: 'Tìm một nơi yên tĩnh. Đóng mắt. Tưởng tượng bạn nhìn thấy một đứa trẻ nhỏ - đó chính là bạn lúc còn bé. Điều gì mà nó đang cần? Hãy tiến lại gần, ôm nó, thì thầm những lời cần nghe. "Tôi ở đây. Tôi yêu bạn. Bạn an toàn rồi."'
+            },
+            {
+                type: 'paragraph',
+                text: 'Chữa lành inner child không phải là một thứ được làm xong và qua đi. Nó là một mối quan hệ liên tục - cách bạn học để yêu thương chính mình theo cách bạn từng cần được yêu thương.'
+            }
+        ]
+    },
+    'buong-bo-khong-phai-quen-di': {
+        id: "buong-bo-khong-phai-quen-di",
+        title: 'Buông bỏ - không phải quên đi',
+        description: 'Nghệ thuật thả lỏng những gì không còn phục vụ bạn',
+        image: 'https://images.unsplash.com/photo-1601128688653-7dc405e3ac4d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwZWFjZWZ1bCUyMGpvdXJuYWxpbmclMjB0aGVyYXB5fGVufDF8fHx8MTc2MTQ5NDEyN3ww&ixlib=rb-4.1.0&q=80&w=1080',
+        tag: 'Chữa lành',
+        category: 'healing',
+        readTime: '7 phút',
+        date: 'Hôm nay',
+        content: [
+            {
+                type: 'paragraph',
+                text: 'Buông bỏ không phải quên đi. Nó là sự công nhận - công nhận rằng một số thứ đã hoàn thành vai trò của nó trong cuộc sống của bạn, và bây giờ là lúc để thả lỏng để tìm kiếm những điều mới.'
+            },
+            {
+                type: 'heading',
+                text: 'Những gì chúng ta cầm giữ'
+            },
+            {
+                type: 'paragraph',
+                text: 'Bạn buông bỏ mối quan hệ từ lâu đã chết. Bạn buông bỏ hình ảnh của bản thân mà bạn không còn là. Bạn buông bỏ những tổn thương từ những người không xin lỗi. Bạn buông bỏ hy vọng rằng quá khứ sẽ khác - nhưng nó sẽ không.'
+            },
+            {
+                type: 'heading',
+                text: 'Làm sao để biết khi nào cần buông bỏ'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Nó khiến bạn cảm thấy kiệt sức thay vì bổ sung',
+                    'Nó giữ bạn ở quá khứ thay vì mở ra tương lai',
+                    'Nó đến lúc này không còn là thứ bạn cần',
+                    'Nó ngăn bạn phát triển hoặc chữa lành',
+                    'Bạn cảm thấy có thể như hít thở nếu không còn nó nữa'
+                ]
+            },
+            {
+                type: 'quote',
+                text: 'Letting go does not mean you stop caring. It means you stop carrying.',
+                author: 'Warrick Brown'
+            },
+            {
+                type: 'heading',
+                text: 'Quy trình buông bỏ'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Công nhận: Chấp nhận rằng bạn đã giữ nó đủ lâu',
+                    'Cảm ơn: Cảm ơn nó vì những gì nó đã dạy bạn',
+                    'Buông bỏ: Nói "Tôi buông bỏ bạn bây giờ"',
+                    'Đánh giá: Tìm cách để làm điều này - viết, đốt, thiền',
+                    'Tiếp tục: Hãy yêu thương những gì bạn có ngay bây giờ'
+                ]
+            },
+            {
+                type: 'paragraph',
+                text: 'Buông bỏ là một hành động dũng cảm. Nó yêu cầu bạn tin tưởng rằng bạn sẽ ổn - thực sự ổn - mà không nó. Và bạn sẽ.'
+            }
+        ]
+    },
+    'tu-thuong-hai-khong-phai-tu-thuong-cam': {
+        id: "tu-thuong-hai-khong-phai-tu-thuong-cam",
+        title: 'Tự thương hại - không phải tự thương cảm',
+        description: 'Self-compassion là chìa khóa của sự chữa lành',
+        image: 'https://images.unsplash.com/photo-1635725277998-6c8ffdfb6b1b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxoZWFsaW5nJTIwbWVkaXRhdGlvbiUyMGNhbG18ZW58MXx8fHwxNzYxNDk0NDg1fDA&ixlib=rb-4.1.0&q=80&w=1080',
+        tag: 'Chữa lành',
+        category: 'healing',
+        readTime: '6 phút',
+        date: 'Hôm nay',
+        content: [
+            {
+                type: 'paragraph',
+                text: 'Tự thương cảm là trạng thái của nạn nhân - nó khiến bạn cảm thấy yếu đuối và mắc kẹt. Tự thương hại là trạng thái của một chiến binh - nó khiến bạn có thể đứng dậy và yêu thương bản thân một cách mạnh mẽ.'
+            },
+            {
+                type: 'heading',
+                text: 'Sự khác biệt'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Tự thương cảm: "Cơ thể tôi tệ thế" → Tự thương hại: "Tôi chăm sóc cơ thể tôi như một bạn"',
+                    'Tự thương cảm: "Tôi thất bại lại" → Tự thương hại: "Mọi người đều thất bại, tôi sẽ cố gắng lại"',
+                    'Tự thương cảm: "Không ai hiểu tôi" → Tự thương hại: "Tôi hiểu mình, đó là đủ"',
+                    'Tự thương cảm: "Tại sao tôi?" → Tự thương hại: "Tôi cân đang đi qua điều này"'
+                ]
+            },
+            {
+                type: 'heading',
+                text: '3 cột của Self-compassion'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Chánh niệm: Nhận biết đau khổ mà không bị ngập chìm bởi nó',
+                    'Common humanity: Nhận ra rằng mọi người đều đau khổ - bạn không đơn độc',
+                    'Self-kindness: Nói với bản thân những điều bạn sẽ nói với một người bạn yêu thương'
+                ]
+            },
+            {
+                type: 'quote',
+                text: 'Self-compassion is not self-pity. It is recognizing your pain, connecting it to the human experience, and responding with kindness.',
+                author: 'Kristin Neff'
+            },
+            {
+                type: 'heading',
+                text: 'Thực hành Self-compassion'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Khi bạn cảm thấy khó khăn: Dừng, nhận biết, và nói "Đây là một lúc khó khăn"',
+                    'Hãy nhắc nhở bản thân: "Tôi không đơn độc trong điều này"',
+                    'Đặt tay trên trái tim: Cảm nhận sự chăm sóc của cơ thể bạn',
+                    'Nói những từ yêu thương: "Tôi yêu thương bản thân mình, ngay cả lúc này"',
+                    'Hành động với tình yêu: Uống nước, đi bộ, yêu cầu giúp đỡ'
+                ]
+            },
+            {
+                type: 'paragraph',
+                text: 'Self-compassion không phải là một tính năng bạn hoặc không có. Nó là một kỹ năng - một thứ bạn có thể học, thực hành, và phát triển mỗi ngày.'
             }
         ]
     }
@@ -267,13 +707,20 @@ const defaultContent = [
 ];
 
 // Related articles logic
-const getRelatedArticles = (currentId: number, category: string) => {
+const getRelatedArticles = (currentId: string, category: string) => {
     const allArticles = [
-        { id: 1, title: 'Nghệ thuật thở để tìm lại bình yên', category: 'mindfulness', image: 'https://images.unsplash.com/photo-1627586718259-20c7fc926a01?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjYWxtJTIwbWVkaXRhdGlvbiUyMG1vcm5pbmd8ZW58MXx8fHwxNzYxNDk0MTI2fDA&ixlib=rb-4.1.0&q=80&w=1080' },
-        { id: 2, title: '5 phút thiền mỗi sáng thay đổi cả ngày', category: 'mindfulness', image: 'https://images.unsplash.com/photo-1758272422634-e8ed8e252a14?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtaW5kZnVsJTIwYnJlYXRoaW5nJTIwcGVhY2V8ZW58MXx8fHwxNzYxNDk0NDg0fDA&ixlib=rb-4.1.0&q=80&w=1080' },
-        { id: 3, title: 'Chánh niệm trong ăn uống', category: 'mindfulness', image: 'https://images.unsplash.com/photo-1635725277998-6c8ffdfb6b1b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxoZWFsaW5nJTIwbWVkaXRhdGlvbiUyMGNhbG18ZW58MXx8fHwxNzYxNDk0NDg1fDA&ixlib=rb-4.1.0&q=80&w=1080' },
-        { id: 5, title: 'Viết nhật ký - không để nhớ mà để thả', category: 'self-care', image: 'https://images.unsplash.com/photo-1601128688653-7dc405e3ac4d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwZWFjZWZ1bCUyMGpvdXJuYWxpbmclMjB0aGVyYXB5fGVufDF8fHx8MTc2MTQ5NDEyN3ww&ixlib=rb-4.1.0&q=80&w=1080' },
-        { id: 9, title: 'Yêu bản thân mỗi ngày không cần tiền', category: 'healing', image: 'https://images.unsplash.com/photo-1755344339841-d34979cbfd10?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnZW50bGUlMjBzZWxmJTIwY2FyZSUyMHdlbGxuZXNzfGVufDF8fHx8MTc2MTQ5NDEyN3ww&ixlib=rb-4.1.0&q=80&w=1080' },
+        { id: 'nghe-thuat-tho-de-tim-lai-binh-yen', title: 'Nghệ thuật thở để tìm lại bình yên', category: 'mindfulness', image: 'https://images.unsplash.com/photo-1627586718259-20c7fc926a01?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjYWxtJTIwbWVkaXRhdGlvbiUyMG1vcm5pbmd8ZW58MXx8fHwxNzYxNDk0MTI2fDA&ixlib=rb-4.1.0&q=80&w=1080' },
+        { id: '5-phut-thien-moi-sang-thay-doi-ca-ngay', title: '5 phút thiền mỗi sáng thay đổi cả ngày', category: 'mindfulness', image: 'https://images.unsplash.com/photo-1758272422634-e8ed8e252a14?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtaW5kZnVsJTIwYnJlYXRoaW5nJTIwcGVhY2V8ZW58MXx8fHwxNzYxNDk0NDg0fDA&ixlib=rb-4.1.0&q=80&w=1080' },
+        { id: 'chanh-niem-trong-an-uong', title: 'Chánh niệm trong ăn uống', category: 'mindfulness', image: 'https://images.unsplash.com/photo-1635725277998-6c8ffdfb6b1b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxoZWFsaW5nJTIwbWVkaXRhdGlvbiUyMGNhbG18ZW58MXx8fHwxNzYxNDk0NDg1fDA&ixlib=rb-4.1.0&q=80&w=1080' },
+        { id: 'viet-nhat-ky-khong-de-nho-ma-de-tha', title: 'Viết nhật ký - không để nhớ mà để thả', category: 'self-care', image: 'https://images.unsplash.com/photo-1601128688653-7dc405e3ac4d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwZWFjZWZ1bCUyMGpvdXJuYWxpbmclMjB0aGVyYXB5fGVufDF8fHx8MTc2MTQ5NDEyN3ww&ixlib=rb-4.1.0&q=80&w=1080' },
+        { id: 'yeu-ban-than-moi-ngay-khong-can-tien', title: 'Yêu bản thân mỗi ngày không cần tiền', category: 'healing', image: 'https://images.unsplash.com/photo-1755344339841-d34979cbfd10?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnZW50bGUlMjBzZWxmJTIwY2FyZSUyMHdlbGxuZXNzfGVufDF8fHx8MTc2MTQ5NDEyN3ww&ixlib=rb-4.1.0&q=80&w=1080' },
+        { id: 'walking-meditation-thien-di-bo', title: 'Walking meditation - thiền đi bộ', category: 'mindfulness', image: 'https://images.unsplash.com/photo-1760017769227-a4409f936677?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwZWFjZWZ1bCUyMG5hdHVyZSUyMHRoZXJhcHl8ZW58MXx8fHwxNzYxNDkyNDg1fDA&ixlib=rb-4.1.0&q=80&w=1080' },
+        { id: 'morning-routine-cho-nguoi-ban-ron', title: 'Morning routine cho người bận rộn', category: 'self-care', image: 'https://images.unsplash.com/photo-1541044824061-afc156516935?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxqb3VybmFsaW5nJTIwbWVudGFsJTIwaGVhbHRofGVufDF8fHx8MTc2MTQ5NDQ4NHww&ixlib=rb-4.1.0&q=80&w=1080' },
+        { id: 'thiet-lap-ranh-gioi-lanh-manh', title: 'Thiết lập ranh giới lành mạnh', category: 'self-care', image: 'https://images.unsplash.com/photo-1535007829477-d13662ffb714?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxzZWxmJTIwY2FyZSUyMHdlbGxuZXNzfGVufDF8fHx8MTc2MTQ1MTMzM3ww&ixlib=rb-4.1.0&q=80&w=1080' },
+        { id: 'digital-detox-cuoi-tuan', title: 'Digital detox cuối tuần', category: 'self-care', image: 'https://images.unsplash.com/photo-1616402378722-404ecee7a596?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxncmF0aXR1ZGUlMjBtaW5kZnVsbmVzc3xlbnwxfHx8fDE3NjE0OTQ0ODV8MA&ixlib=rb-4.1.0&q=80&w=1080' },
+        { id: 'chua-lanh-inner-child', title: 'Chữa lành inner child', category: 'healing', image: 'https://images.unsplash.com/photo-1627586718259-20c7fc926a01?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjYWxtJTIwbWVkaXRhdGlvbiUyMG1vcm5pbmd8ZW58MXx8fHwxNzYxNDk0MTI2fDA&ixlib=rb-4.1.0&q=80&w=1080' },
+        { id: 'buong-bo-khong-phai-quen-di', title: 'Buông bỏ - không phải quên đi', category: 'healing', image: 'https://images.unsplash.com/photo-1601128688653-7dc405e3ac4d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwZWFjZWZ1bCUyMGpvdXJuYWxpbmclMjB0aGVyYXB5fGVufDF8fHx8MTc2MTQ5NDEyN3ww&ixlib=rb-4.1.0&q=80&w=1080' },
+        { id: 'tu-thuong-hai-khong-phai-tu-thuong-cam', title: 'Tự thương hại - không phải tự thương cảm', category: 'healing', image: 'https://images.unsplash.com/photo-1635725277998-6c8ffdfb6b1b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxoZWFsaW5nJTIwbWVkaXRhdGlvbiUyMGNhbG18ZW58MXx8fHwxNzYxNDk0NDg1fDA&ixlib=rb-4.1.0&q=80&w=1080' },
     ];
 
     return allArticles
@@ -602,6 +1049,18 @@ export function ArticleDetailScreen({ articleId, onNavigate, fromScreen = 'home'
                                         border: '1px solid rgba(230, 223, 239, 0.2)',
                                         textAlign: 'left',
                                         animation: `slideUp 0.4s ease-out ${index * 0.1}s both`
+                                    }}
+                                    onMouseEnter={(e) => {
+                                        e.currentTarget.style.background = '#F9F5F1';
+                                        e.currentTarget.style.borderColor = 'rgba(230, 223, 239, 0.4)';
+                                        e.currentTarget.style.boxShadow = '0 4px 12px rgba(230, 223, 239, 0.2)';
+                                        e.currentTarget.style.transform = 'translateY(-2px)';
+                                    }}
+                                    onMouseLeave={(e) => {
+                                        e.currentTarget.style.background = '#FEFDFB';
+                                        e.currentTarget.style.borderColor = 'rgba(230, 223, 239, 0.2)';
+                                        e.currentTarget.style.boxShadow = 'none';
+                                        e.currentTarget.style.transform = 'translateY(0)';
                                     }}
                                 >
                                     <div
