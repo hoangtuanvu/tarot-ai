@@ -118,19 +118,30 @@ export default function App() {
     <JourneyProvider>
       <div className="min-h-screen w-full" style={{ background: '#F9F5F1' }}>
         <Toaster />
-        <div className="mx-auto max-w-md min-h-screen flex flex-col">
-          {/* Main content - smooth fade transition */}
-          <div style={{ flex: 1, opacity: 1, transition: 'opacity 150ms ease-in-out' }}>
-            {renderScreen()}
-          </div>
+        {/* Web-responsive container */}
+        <div className="flex items-center justify-center min-h-screen px-4">
+          <div
+            className="w-full flex flex-col"
+            style={{
+              maxWidth: '480px', // Standard mobile width
+              minHeight: '100vh',
+              background: '#F9F5F1',
+              boxShadow: 'rgba(0, 0, 0, 0.1) 0px 20px 60px', // Subtle shadow on desktop
+            }}
+          >
+            {/* Main content - smooth fade transition */}
+            <div style={{ flex: 1, opacity: 1, transition: 'opacity 150ms ease-in-out' }}>
+              {renderScreen()}
+            </div>
 
-          {/* Bottom Nav - only show on main screens */}
-          {!showOnboarding && currentRoute !== 'bai-viet-detail' && (
-            <BottomNav
-              currentTab={currentRoute}
-              onNavigate={handleNavigate}
-            />
-          )}
+            {/* Bottom Nav - only show on main screens */}
+            {!showOnboarding && currentRoute !== 'bai-viet-detail' && (
+              <BottomNav
+                currentTab={currentRoute}
+                onNavigate={handleNavigate}
+              />
+            )}
+          </div>
         </div>
       </div>
     </JourneyProvider>

@@ -190,6 +190,11 @@ const articlesData = {
             {
                 type: 'paragraph',
                 text: 'Mỗi lá bài là một lời nhắc nhở nhỏ từ vũ trụ – rằng bạn đang làm tốt hơn mình tưởng 🌿'
+            },
+            {
+                type: 'cta',
+                text: '🌸 Hãy rút lá bài Tarot hôm nay – và xem thông điệp dịu dàng nào đang chờ bạn.',
+                action: 'tarot'
             }
         ]
     },
@@ -1211,6 +1216,42 @@ export function ArticleDetailScreen({ articleId, onNavigate, fromScreen = 'home'
                                             </p>
                                         )}
                                     </div>
+                                );
+                            }
+
+                            if (block.type === 'cta') {
+                                return (
+                                    <button
+                                        key={index}
+                                        onClick={() => onNavigate(block.action || 'tarot')}
+                                        className="w-full mt-8 mb-6 p-6 rounded-2xl interactive group"
+                                        style={{
+                                            background: 'linear-gradient(135deg, #E6DFEF 0%, #C9E5E9 100%)',
+                                            border: '1px solid rgba(230, 223, 239, 0.4)',
+                                            animation: `fadeIn 0.5s ease-out ${0.2 + index * 0.05}s both`,
+                                            boxShadow: '0 4px 16px rgba(230, 223, 239, 0.2)'
+                                        }}
+                                        onMouseEnter={(e) => {
+                                            e.currentTarget.style.boxShadow = '0 8px 24px rgba(230, 223, 239, 0.3)';
+                                            e.currentTarget.style.transform = 'translateY(-2px)';
+                                        }}
+                                        onMouseLeave={(e) => {
+                                            e.currentTarget.style.boxShadow = '0 4px 16px rgba(230, 223, 239, 0.2)';
+                                            e.currentTarget.style.transform = 'translateY(0)';
+                                        }}
+                                    >
+                                        <p
+                                            style={{
+                                                fontFamily: 'Lora, serif',
+                                                fontSize: '1.0625rem',
+                                                lineHeight: '1.6',
+                                                color: '#4A4A4A',
+                                                fontWeight: 500
+                                            }}
+                                        >
+                                            <MarkdownContent content={block.text} />
+                                        </p>
+                                    </button>
                                 );
                             }
 
