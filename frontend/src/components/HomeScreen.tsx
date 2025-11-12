@@ -26,6 +26,16 @@ const affirmations = [
 // Healing content
 const healingContent = [
   {
+    id: "tarot-hang-ngay",
+    title: 'Tarot của ngày – Thông điệp cảm xúc bạn cần hôm nay',
+    description: 'Rút 1 lá bài để hiểu điều bạn đang cần đối diện, buông bỏ hoặc chữa lành',
+    image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx0YXJvdCUyMGNhcmRzJTIwbWlzdHljJTIwbXlzdGVyeXxlbnwxfHx8fDE3NjE0OTQ0ODV8MA&ixlib=rb-4.1.0&q=80&w=1080',
+    tag: 'Tarot',
+    category: 'tarot',
+    readTime: '8 phút',
+    color: 'rgba(201, 229, 233, 0.3)'
+  },
+  {
     id: "nghe-thuat-tho-de-tim-lai-binh-yen",
     title: 'Nghệ thuật thở để tìm lại bình yên',
     description: 'Kỹ thuật 4-7-8 giúp bạn trở về với giây phút hiện tại',

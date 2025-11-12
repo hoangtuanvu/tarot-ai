@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import { ArrowLeft, Bookmark, Share2 } from 'lucide-react';
+import { MarkdownContent } from './MarkdownContent';
 
 interface ArticleDetailScreenProps {
     articleId: string;
@@ -10,6 +11,188 @@ interface ArticleDetailScreenProps {
 
 // Full article data with detailed content
 const articlesData = {
+    "tarot-hang-ngay":
+    {
+        id: "tarot-hang-ngay",
+        title: 'Tarot của ngày – Thông điệp cảm xúc bạn cần hôm nay',
+        description: 'Rút 1 lá bài để hiểu điều bạn đang cần đối diện, buông bỏ hoặc chữa lành',
+        image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx0YXJvdCUyMGNhcmRzJTIwbWlzdHljJTIwbXlzdGVyeXxlbnwxfHx8fDE3NjE0OTQ0ODV8MA&ixlib=rb-4.1.0&q=80&w=1080',
+        tag: 'Tarot',
+        category: 'tarot',
+        readTime: '12 phút',
+        date: 'Hôm nay',
+        color: 'rgba(201, 229, 233, 0.3)',
+        content: [
+            {
+                type: 'heading',
+                level: 2,
+                text: '🌙 Tarot của ngày là gì?'
+            },
+            {
+                type: 'paragraph',
+                text: '"Tarot của ngày" là một nghi thức nhỏ để bạn dừng lại vài phút, hỏi mình: "Hôm nay, mình cần hiểu điều gì?" \n\nBạn rút 1 lá bài — không để tiên đoán tương lai, mà để hiểu sâu hơn điều tâm trí đang muốn nói. Đó là một hình thức self-reflection (tự phản chiếu), giúp bạn kết nối với cảm xúc ẩn sâu bên trong.'
+            },
+            {
+                type: 'heading',
+                level: 2,
+                text: '✨ Vì sao Tarot có thể giúp bạn chữa lành?'
+            },
+            {
+                type: 'paragraph',
+                text: 'Tarot không thần bí. Tarot là ngôn ngữ của hình ảnh và biểu tượng, đánh thức phần trực giác trong bạn – phần thường bị lấn át bởi lý trí và lo toan hàng ngày.\n\nKhi bạn nhìn vào một lá bài, não bộ bắt đầu kích hoạt vùng cảm xúc, khiến những điều bạn chôn giấu được "trồi lên" nhẹ nhàng, an toàn.'
+            },
+            {
+                type: 'quote',
+                text: 'Tarot không cho bạn biết tương lai – Tarot giúp bạn hiểu hiện tại.'
+            },
+            {
+                type: 'heading',
+                level: 2,
+                text: '🕯️ Cách rút Tarot của ngày đúng cách'
+            },
+            {
+                type: 'heading',
+                level: 3,
+                text: 'Chuẩn bị'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Chọn thời điểm yên tĩnh (sáng sớm hoặc tối muộn)',
+                    'Hít sâu 3 lần',
+                    'Đặt tay lên tim và hỏi: "Mình cần thông điệp nào cho hôm nay?"'
+                ]
+            },
+            {
+                type: 'heading',
+                level: 3,
+                text: 'Rút bài'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Chọn 1 lá theo trực giác đầu tiên',
+                    'Không cần hiểu nghĩa bài — hãy nhìn hình ảnh: màu sắc, cảm xúc, ánh sáng'
+                ]
+            },
+            {
+                type: 'heading',
+                level: 3,
+                text: 'Viết lại cảm nhận đầu tiên'
+            },
+            {
+                type: 'list',
+                items: [
+                    '"Tôi thấy lá này khiến mình cảm thấy…?"',
+                    '"Điều này nhắc mình nhớ đến…?"'
+                ]
+            },
+            {
+                type: 'paragraph',
+                text: 'Bạn vừa thực hiện xong một phiên micro journaling — nhẹ nhàng mà sâu.'
+            },
+            {
+                type: 'heading',
+                level: 2,
+                text: '🌿 Ý nghĩa 5 nhóm bài phổ biến trong Tarot'
+            },
+            {
+                type: 'table',
+                headers: ['Nhóm', 'Biểu tượng', 'Thông điệp cảm xúc chính'],
+                rows: [
+                    ['Major Arcana', '🌿', 'Bước ngoặt, nhận thức mới'],
+                    ['Cups', '❤️', 'Lắng nghe trái tim, chữa lành kết nối'],
+                    ['Wands', '🔥', 'Dám bước ra, khơi lại năng lượng'],
+                    ['Pentacles', '💰', 'Tập trung chăm sóc cơ thể, công việc'],
+                    ['Swords', '💨', 'Buông suy nghĩ tiêu cực, cân bằng lý trí']
+                ]
+            },
+            {
+                type: 'heading',
+                level: 2,
+                text: '💭 Cách đọc thông điệp cảm xúc qua 1 lá bài'
+            },
+            {
+                type: 'heading',
+                level: 3,
+                text: 'Bước 1 – Nhìn hình'
+            },
+            {
+                type: 'paragraph',
+                text: 'Đừng đọc nghĩa – chỉ nhìn hình. Hỏi: "Cảm giác đầu tiên của mình là gì?" Có thể là bình yên, lo lắng, ánh sáng, bóng tối…'
+            },
+            {
+                type: 'heading',
+                level: 3,
+                text: 'Bước 2 – Gọi tên cảm xúc'
+            },
+            {
+                type: 'paragraph',
+                text: 'Cảm xúc này phản chiếu điều gì trong bạn? Có đang buồn, sợ, hay cần được yêu thương?'
+            },
+            {
+                type: 'heading',
+                level: 3,
+                text: 'Bước 3 – Viết 2–3 dòng lại'
+            },
+            {
+                type: 'quote',
+                text: '"Lá bài hôm nay khiến mình thấy…\nCó lẽ mình đang cần học cách…\nMình biết mình đã đi được xa hơn mình nghĩ."\n\nViệc ghi lại chính là cách "giữ" lại năng lượng chữa lành của Tarot.'
+            },
+            {
+                type: 'heading',
+                level: 2,
+                text: '🌙 Tarot không dự đoán – Tarot là gương phản chiếu'
+            },
+            {
+                type: 'paragraph',
+                text: 'Đừng tìm câu trả lời "đúng hay sai". Tarot chỉ giúp bạn soi sáng phần mờ trong lòng mình – nơi chứa câu trả lời bạn đã có sẵn.'
+            },
+            {
+                type: 'quote',
+                text: 'Bạn không cần tin Tarot. Bạn chỉ cần tin vào cảm giác mà Tarot đánh thức trong bạn.'
+            },
+            {
+                type: 'heading',
+                level: 2,
+                text: '⏰ Khi nào nên rút bài Tarot của ngày?'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Buổi sáng: để đặt ý định cho ngày mới',
+                    'Khi thấy lo lắng hoặc bế tắc',
+                    'Khi muốn hiểu rõ hơn về một cảm xúc',
+                    'Trước khi ngủ: để tổng kết năng lượng của ngày'
+                ]
+            },
+            {
+                type: 'paragraph',
+                text: "💡 **Mẹo**: Bạn có thể lưu lại lá bài mỗi ngày → sau 1 tháng sẽ thấy hành trình cảm xúc của mình thay đổi như thế nào."
+            },
+            {
+                type: 'heading',
+                level: 2,
+                text: '🌸 Kết nối với cảm xúc qua Tarot tại Healing Minimal'
+            },
+            {
+                type: 'paragraph',
+                text: 'Trên Healing Minimal, bạn có thể:'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Rút Tarot trong ngày – nhận thông điệp nhẹ nhàng cho cảm xúc hôm nay',
+                    'Viết lại Emotion Journal – ghi vài dòng sau mỗi lần rút bài',
+                    'Lưu lại hành trình Healing timeline – theo dõi năng lượng cảm xúc của bạn'
+                ]
+            },
+            {
+                type: 'paragraph',
+                text: 'Mỗi lá bài là một lời nhắc nhở nhỏ từ vũ trụ – rằng bạn đang làm tốt hơn mình tưởng 🌿'
+            }
+        ]
+    },
     "nghe-thuat-tho-de-tim-lai-binh-yen": {
         id: "nghe-thuat-tho-de-tim-lai-binh-yen",
         title: 'Nghệ thuật thở để tìm lại bình yên',
@@ -929,25 +1112,42 @@ export function ArticleDetailScreen({ articleId, onNavigate, fromScreen = 'home'
                                             animation: `fadeIn 0.5s ease-out ${0.2 + index * 0.05}s both`
                                         }}
                                     >
-                                        {block.text}
+                                        <MarkdownContent content={block.text} />
                                     </p>
                                 );
                             }
 
                             if (block.type === 'heading') {
+                                const headingConfig = {
+                                    2: { size: '1.25rem', marginTop: '1.5rem', marginBottom: '0.75rem' },
+                                    3: { size: '1.0625rem', marginTop: '1.25rem', marginBottom: '0.625rem' },
+                                    4: { size: '0.9375rem', marginTop: '1rem', marginBottom: '0.5rem' },
+                                    5: { size: '0.875rem', marginTop: '0.875rem', marginBottom: '0.5rem' },
+                                    6: { size: '0.8125rem', marginTop: '0.75rem', marginBottom: '0.375rem' }
+                                };
+                                const level = (block.level || 2) as keyof typeof headingConfig;
+                                const config = headingConfig[level] || headingConfig[2];
+
                                 return (
-                                    <h2
+                                    <div
                                         key={index}
-                                        className="mt-6 mb-3"
                                         style={{
-                                            fontFamily: 'Lora, serif',
-                                            fontSize: '1.25rem',
-                                            color: '#4A4A4A',
+                                            marginTop: config.marginTop,
+                                            marginBottom: config.marginBottom,
                                             animation: `fadeIn 0.5s ease-out ${0.2 + index * 0.05}s both`
                                         }}
                                     >
-                                        {block.text}
-                                    </h2>
+                                        <h2
+                                            style={{
+                                                fontFamily: 'Lora, serif',
+                                                fontSize: config.size,
+                                                color: '#4A4A4A',
+                                                fontWeight: level === 2 ? 600 : 500
+                                            }}
+                                        >
+                                            {block.text}
+                                        </h2>
+                                    </div>
                                 );
                             }
 

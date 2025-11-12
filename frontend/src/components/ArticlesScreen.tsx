@@ -9,6 +9,17 @@ interface ArticlesScreenProps {
 
 // Extended articles data
 const allArticles = [
+    // Tarot
+    {
+        id: "tarot-hang-ngay",
+        title: 'Tarot của ngày – Thông điệp cảm xúc bạn cần hôm nay',
+        description: 'Rút 1 lá bài để hiểu điều bạn đang cần đối diện, buông bỏ hoặc chữa lành',
+        image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx0YXJvdCUyMGNhcmRzJTIwbWlzdHljJTIwbXlzdGVyeXxlbnwxfHx8fDE3NjE0OTQ0ODV8MA&ixlib=rb-4.1.0&q=80&w=1080',
+        tag: 'Tarot',
+        category: 'tarot',
+        readTime: '8 phút',
+        color: 'rgba(201, 229, 233, 0.3)'
+    },
     // Chánh niệm
     {
         id: "nghe-thuat-tho-de-tim-lai-binh-yen",
@@ -136,7 +147,7 @@ const allArticles = [
     },
 ];
 
-type Category = 'all' | 'mindfulness' | 'self-care' | 'healing';
+type Category = 'all' | 'mindfulness' | 'self-care' | 'healing' | 'tarot';
 
 export function ArticlesScreen({ onNavigate }: ArticlesScreenProps) {
     const [selectedCategory, setSelectedCategory] = useState<Category>('all');
@@ -149,6 +160,7 @@ export function ArticlesScreen({ onNavigate }: ArticlesScreenProps) {
         { id: 'mindfulness', label: 'Chánh niệm', count: allArticles.filter(a => a.category === 'mindfulness').length },
         { id: 'self-care', label: 'Tự chăm sóc', count: allArticles.filter(a => a.category === 'self-care').length },
         { id: 'healing', label: 'Chữa lành', count: allArticles.filter(a => a.category === 'healing').length },
+        { id: 'tarot', label: 'Tarot', count: allArticles.filter(a => a.category === 'tarot').length },
     ];
 
     const filteredArticles = selectedCategory === 'all'
