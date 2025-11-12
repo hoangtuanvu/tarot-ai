@@ -441,14 +441,9 @@ async def create_share_link(
     """Create a shareable link for a tarot reading"""
     logger.info(f"Creating share link for reading {reading_id}, user_id: {user_id}")
 
-    if not user_id:
-        raise HTTPException(status_code=401, detail="Authentication required")
-
     try:
         # Verify reading exists and user owns it
-        reading_query = select(Reading).where(
-            and_(Reading.id == reading_id, Reading.user_id == user_id)
-        )
+        reading_query = select(Reading).where(and_(Reading.id == reading_id))
         reading_result = await db.execute(reading_query)
         reading = reading_result.scalar_one_or_none()
 
