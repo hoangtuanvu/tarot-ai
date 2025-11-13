@@ -127,7 +127,7 @@ export default function App() {
       <div className="min-h-screen w-full" style={{ background: '#F9F5F1' }}>
         <Toaster />
         {/* Web-responsive container */}
-        <div className="flex items-center justify-center min-h-screen px-4">
+        <div className="flex items-center justify-center min-h-screen">
           <div
             className="w-full flex flex-col"
             style={{
