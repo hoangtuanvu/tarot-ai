@@ -19,3 +19,4 @@ passlib
 sqlmodel
 PyJWT
 psycopg2
+python-multipart

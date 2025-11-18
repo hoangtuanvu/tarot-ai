@@ -13,6 +13,9 @@ import { JourneyProvider } from './components/contexts/JourneyContext';
 import { parsePathToRoute, getRoutePath, RouteId } from './router/routes';
 import { BottomNav } from './components/BottomNav';
 import { Toaster, toast } from 'sonner';
+import { CommunityFeedScreen } from './components/CommunityFeedScreen';
+import { CommunityChallengeScreen } from './components/CommunityChallengeScreen';
+import { SavedPostsScreen } from './components/SavedPostsScreen';
 
 
 export default function App() {
@@ -105,6 +108,12 @@ export default function App() {
             onBack={() => navigate('/')}
           />
         );
+      case 'community-feed':
+        return <CommunityFeedScreen onNavigate={handleNavigate} />;
+      case 'community-challenges':
+        return <CommunityChallengeScreen onNavigate={handleNavigate} />;
+      case 'saved-posts':
+        return <SavedPostsScreen onNavigate={handleNavigate} />;
       default:
         return <HomeScreen onNavigate={handleNavigate} />;
     }

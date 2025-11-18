@@ -188,3 +188,13 @@ export const formatMonthYear = (monthKey: string): string => {
     ];
     return `${months[parseInt(month) - 1]} ${year}`;
 };
+
+
+export const utcToLocalDate = (utcStr: string): Date => {
+    const d = new Date(utcStr);
+    if (isNaN(d.getTime())) return d;
+
+    // d is interpreted as UTC → we convert to local by shifting timezone
+    const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+    return local;
+};
