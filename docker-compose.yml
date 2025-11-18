@@ -33,6 +33,7 @@ services:
       - tarot-network
     environment:
       - VITE_API_URL=https://healinglinh.life:443
+      - VITE_FRONTEND_URL=https://healinglinh.life:443
     stdin_open: true
     tty: true
 
