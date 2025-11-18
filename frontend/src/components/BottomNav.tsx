@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, BookHeart, Sparkles, Heart, User } from 'lucide-react';
+import { Home, BookHeart, Sparkles, Heart, User, Earth } from 'lucide-react';
 import { getRouteConfig } from '../router/routes';
 
 interface BottomNavProps {
@@ -13,6 +13,7 @@ export function BottomNav({ currentTab, onNavigate }: BottomNavProps) {
     { id: 'cam-xuc', icon: BookHeart, label: 'Cảm xúc' },
     { id: 'tarot', icon: Sparkles, label: 'Tarot' },
     { id: 'biet-on', icon: Heart, label: 'Biết ơn' },
+    { id: 'community-feed', icon: Earth, label: 'Cộng đồng' },
     { id: 'ca-nhan', icon: User, label: 'Tôi' },
   ];
 

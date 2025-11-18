@@ -7,7 +7,10 @@ export type RouteId =
     | 'bai-viet'
     | 'bai-viet-detail'
     | 'onboarding'
-    | 'tarot-share';
+    | 'tarot-share'
+    | 'community-feed'
+    | 'community-challenges'
+    | 'saved-posts';
 
 export interface RouteConfig {
     id: RouteId;
@@ -118,7 +121,40 @@ export const routes: Record<RouteId, RouteConfig> = {
         category: 'util',
         requiresAuth: false,
         description: 'Xem bài Tarot được chia sẻ'
-    }
+    },
+    'community-feed': {
+        id: 'community-feed',
+        path: '/community-feed',
+        label: 'Cộng đồng',
+        icon: '🌍',
+        color: '#E6DFEF',
+        gradient: 'linear-gradient(135deg, #E6DFEF 0%, #F0EBF5 100%)',
+        category: 'main',
+        requiresAuth: false,
+        description: 'Cộng đồng và chia sẻ',
+    },
+    'community-challenges': {
+        id: 'community-challenges',
+        path: '/community-challenges',
+        label: 'Thử Thách Cộng Đồng',
+        icon: '🏆',
+        color: '#F4A896',
+        gradient: 'linear-gradient(135deg, #F9D5CC 0%, #FFE8E0 100%)',
+        category: 'main',
+        requiresAuth: false,
+        description: 'Tham gia các thử thách cộng đồng',
+    },
+    'saved-posts': {
+        id: 'saved-posts',
+        path: '/saved-posts',
+        label: 'Bài Viết Đã Lưu',
+        icon: '🔖',
+        color: '#E6DFEF',
+        gradient: 'linear-gradient(135deg, #E6DFEF 0%, #F0EBF5 100%)',
+        category: 'main',
+        requiresAuth: true,
+        description: 'Xem các bài viết đã lưu',
+    },
 };
 
 export const getRoutePath = (routeId: RouteId, params?: Record<string, string | number>): string => {

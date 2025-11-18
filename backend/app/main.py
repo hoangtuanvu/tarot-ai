@@ -17,6 +17,7 @@ from app.api.v1.gratitude import router as gratitude_router
 from app.api.v1.readings import router as readings_router
 from app.api.v1.numerology import router as numerology_router
 from app.api.v1.feedback import router as feedback_router
+from app.api.v1.community import router as community_router
 from app.core.config import settings
 from app.core.logger import configure_logging
 from app.core.cache import cache
@@ -59,7 +60,7 @@ limiter = Limiter(
     enabled=settings.RATE_LIMITS_ENABLED,
 )
 
-# Add the Limiter middleware and exception handler to the app
+# Add the Limiter instance to app state
 app.state.limiter = limiter
 
 # Add middlewares to the application
@@ -67,7 +68,6 @@ app.add_middleware(SlowAPIMiddleware)
 app.add_middleware(BaseHTTPMiddleware, add_process_time_header)
 
 # CORS
-# if settings.CORS_ORIGINS:
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -103,6 +103,9 @@ app.include_router(
 )
 app.include_router(
     feedback_router, prefix=f"{settings.API_V1_STR}/feedback", tags=["feedback"]
+)
+app.include_router(
+    community_router, prefix=f"{settings.API_V1_STR}/community", tags=["community"]
 )
 
 

@@ -113,3 +113,9 @@ backend/alembic/__pycache__/
 # Uncomment if needed
 # data/
 # */data/
+
+# Images
+*.png
+*.jpg
+*.PNG
+*.jpeg
