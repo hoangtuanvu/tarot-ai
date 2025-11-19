@@ -590,61 +590,96 @@ export function CreateCommunityPostModal({
                             )}
                         </div>
 
-                        {/* Anonymity Toggle */}
+                        {/* Modern Anonymity Toggle */}
                         {isLoggedIn && (
-                            <div className="flex items-center justify-between p-3 rounded-lg" style={{
-                                background: 'rgba(230, 223, 239, 0.1)',
-                                border: '1px solid rgba(212, 197, 232, 0.2)',
-                            }}>
-                                <div className="flex items-center gap-2">
+                            <div 
+                                className="p-4 rounded-2xl interactive transition-all"
+                                style={{
+                                    background: isAnonymous 
+                                        ? 'linear-gradient(135deg, rgba(230, 223, 239, 0.2) 0%, rgba(212, 197, 232, 0.15) 100%)'
+                                        : 'linear-gradient(135deg, rgba(184, 229, 232, 0.15) 0%, rgba(118, 209, 204, 0.1) 100%)',
+                                    border: `1px solid ${isAnonymous ? 'rgba(212, 197, 232, 0.3)' : 'rgba(184, 229, 232, 0.3)'}`,
+                                    cursor: 'pointer',
+                                }}
+                                onClick={() => setIsAnonymous(!isAnonymous)}
+                            >
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <div style={{
+                                            width: '48px',
+                                            height: '48px',
+                                            borderRadius: '14px',
+                                            background: isAnonymous 
+                                                ? 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)'
+                                                : 'linear-gradient(135deg, #B8E5E8 0%, #76D1CC 100%)',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            fontSize: '1.5rem',
+                                            boxShadow: `0 4px 12px ${isAnonymous ? 'rgba(212, 197, 232, 0.3)' : 'rgba(118, 209, 204, 0.3)'}`,
+                                            transition: 'all 0.3s ease',
+                                        }}>
+                                            {isAnonymous ? '🎭' : '👤'}
+                                        </div>
+                                        
+                                        <div>
+                                            <div className="flex items-center gap-2">
+                                                <p style={{
+                                                    fontSize: '0.9375rem',
+                                                    color: '#2D2438',
+                                                    fontWeight: 600,
+                                                    margin: 0,
+                                                }}>
+                                                    {isAnonymous ? 'Ẩn danh' : 'Công khai'}
+                                                </p>
+                                                <div style={{
+                                                    width: '6px',
+                                                    height: '6px',
+                                                    borderRadius: '50%',
+                                                    background: isAnonymous ? '#D4C5E8' : '#76D1CC',
+                                                }} />
+                                            </div>
+                                            <p style={{
+                                                fontSize: '0.8125rem',
+                                                color: '#7A7A7A',
+                                                margin: '2px 0 0 0',
+                                            }}>
+                                                {isAnonymous ? 'Danh tính được bảo vệ' : 'Hiển thị tên của bạn'}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    
+                                    {/* Modern Toggle */}
                                     <div style={{
-                                        fontSize: '1.25rem',
-                                    }}>
-                                        {isAnonymous ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-                                    </div>
-                                    <div>
-                                        <p style={{
-                                            fontSize: '0.875rem',
-                                            color: '#2D2438',
-                                            fontWeight: 500,
-                                        }}>
-                                            {isAnonymous ? 'Chia sẻ ẩn danh' : 'Chia sẻ công khai'}
-                                        </p>
-                                        <p style={{
-                                            fontSize: '0.75rem',
-                                            color: '#7A7A7A',
-                                        }}>
-                                            {isAnonymous ? 'Không ai sẽ biết là bạn' : 'Mọi người sẽ thấy tên bạn'}
-                                        </p>
-                                    </div>
-                                </div>
-                                <button
-                                    onClick={() => setIsAnonymous(!isAnonymous)}
-                                    className="interactive transition-all"
-                                    style={{
-                                        width: '44px',
-                                        height: '28px',
-                                        borderRadius: '14px',
+                                        width: '56px',
+                                        height: '32px',
+                                        borderRadius: '16px',
                                         background: isAnonymous
                                             ? 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)'
-                                            : 'rgba(230, 223, 239, 0.3)',
+                                            : 'linear-gradient(135deg, #B8E5E8 0%, #76D1CC 100%)',
                                         position: 'relative',
-                                    }}
-                                >
-                                    <div
-                                        style={{
+                                        boxShadow: `inset 0 2px 4px rgba(0, 0, 0, 0.1)`,
+                                        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                                    }}>
+                                        <div style={{
                                             position: 'absolute',
-                                            top: '2px',
-                                            left: isAnonymous ? '24px' : '2px',
-                                            width: '24px',
-                                            height: '24px',
-                                            borderRadius: '12px',
+                                            top: '3px',
+                                            left: isAnonymous ? '27px' : '3px',
+                                            width: '26px',
+                                            height: '26px',
+                                            borderRadius: '13px',
                                             background: '#FFFFFF',
-                                            transition: 'all 0.3s ease',
-                                            boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
-                                        }}
-                                    />
-                                </button>
+                                            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+                                            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            fontSize: '0.75rem',
+                                        }}>
+                                            {isAnonymous ? '🎭' : '👤'}
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         )}
                     </div>

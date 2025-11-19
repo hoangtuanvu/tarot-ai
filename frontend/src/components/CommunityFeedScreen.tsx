@@ -588,70 +588,72 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
                     </p>
                 </div>
 
-                {/* Post Composer (Facebook-style) */}
+                {/* Post Composer - Modern Glassmorphism */}
                 <div className="pt-4 pb-2 mb-0 space-y-3">
                     <div
-                        className="rounded-3xl p-5 cursor-pointer interactive"
+                        className="rounded-3xl p-6 cursor-pointer interactive relative overflow-hidden"
                         onClick={() => setShowCreatePostModal(true)}
                         style={{
-                            background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(250, 248, 253, 0.9) 100%)',
-                            border: '2px solid rgba(212, 197, 232, 0.3)',
-                            boxShadow: '0 8px 24px rgba(212, 197, 232, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.8)',
-                            transition: 'all 0.3s ease',
+                            background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(250, 248, 253, 0.85) 100%)',
+                            border: '1px solid rgba(212, 197, 232, 0.2)',
+                            boxShadow: '0 8px 32px rgba(212, 197, 232, 0.18)',
+                            backdropFilter: 'blur(10px)',
+                            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                         }}
                         onMouseEnter={(e) => {
-                            e.currentTarget.style.transform = 'translateY(-2px)';
-                            e.currentTarget.style.boxShadow = '0 12px 32px rgba(212, 197, 232, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.8)';
-                            e.currentTarget.style.borderColor = 'rgba(212, 197, 232, 0.5)';
+                            e.currentTarget.style.transform = 'translateY(-4px)';
+                            e.currentTarget.style.boxShadow = '0 16px 48px rgba(212, 197, 232, 0.25)';
                         }}
                         onMouseLeave={(e) => {
                             e.currentTarget.style.transform = 'translateY(0)';
-                            e.currentTarget.style.boxShadow = '0 8px 24px rgba(212, 197, 232, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.8)';
-                            e.currentTarget.style.borderColor = 'rgba(212, 197, 232, 0.3)';
+                            e.currentTarget.style.boxShadow = '0 8px 32px rgba(212, 197, 232, 0.18)';
                         }}
                     >
-                        <div className="flex items-center gap-4">
-                            <div
-                                className="breathe"
-                                style={{
-                                    width: '48px',
-                                    height: '48px',
-                                    borderRadius: '50%',
-                                    background: 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    fontSize: '1.5rem',
-                                    flexShrink: 0,
-                                    boxShadow: '0 4px 12px rgba(212, 197, 232, 0.3)',
-                                }}
-                            >
+                        {/* Gradient orb background */}
+                        <div style={{
+                            position: 'absolute',
+                            top: '-50%',
+                            right: '-20%',
+                            width: '200px',
+                            height: '200px',
+                            background: 'radial-gradient(circle, rgba(212, 197, 232, 0.15) 0%, transparent 70%)',
+                            borderRadius: '50%',
+                            pointerEvents: 'none',
+                        }} />
+                        
+                        <div className="flex items-center gap-4 relative z-10">
+                            <div style={{
+                                width: '52px',
+                                height: '52px',
+                                borderRadius: '16px',
+                                background: 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                fontSize: '1.75rem',
+                                flexShrink: 0,
+                                boxShadow: '0 4px 16px rgba(212, 197, 232, 0.4)',
+                            }}>
                                 ✨
                             </div>
+                            
                             <div className="flex-1">
-                                <input
-                                    type="text"
-                                    placeholder="Bạn đang cảm thấy thế nào?"
-                                    onClick={() => setShowCreatePostModal(true)}
-                                    readOnly
-                                    className="w-full outline-none cursor-pointer"
+                                <div 
+                                    className="rounded-2xl px-5 py-4"
                                     style={{
-                                        background: 'transparent',
-                                        fontSize: '1.0625rem',
-                                        lineHeight: '1.6',
-                                        color: '#5D4E75',
-                                        fontWeight: 500,
-                                        fontFamily: 'Plus Jakarta Sans, sans-serif',
+                                        background: 'rgba(255, 255, 255, 0.6)',
+                                        border: '1px solid rgba(212, 197, 232, 0.15)',
                                     }}
-                                />
-                                <p style={{
-                                    fontSize: '0.8125rem',
-                                    color: '#A89BB9',
-                                    marginTop: '4px',
-                                    fontFamily: 'Plus Jakarta Sans, sans-serif',
-                                }}>
-                                    Chia sẻ câu chuyện chữa lành của bạn 🌿
-                                </p>
+                                >
+                                    <p style={{
+                                        fontSize: '1rem',
+                                        color: '#7A6B8F',
+                                        fontWeight: 500,
+                                        margin: 0,
+                                    }}>
+                                        Bạn đang cảm thấy thế nào?
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -719,367 +721,366 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
                             {filteredPosts.map((post, idx) => (
                                 <div
                                     key={post.id}
-                                    className="rounded-2xl p-4 soft-shadow"
+                                    className="rounded-3xl overflow-hidden"
                                     style={{
-                                        background: 'rgba(255, 255, 255, 0.9)',
-                                        border: '1px solid rgba(230, 223, 239, 0.3)',
+                                        background: 'rgba(255, 255, 255, 0.95)',
+                                        border: '1px solid rgba(230, 223, 239, 0.2)',
                                         animation: `fadeIn 0.3s ease-out ${idx * 0.05}s both`,
+                                        boxShadow: '0 4px 20px rgba(212, 197, 232, 0.08)',
+                                        transition: 'all 0.2s ease',
+                                    }}
+                                    onMouseEnter={(e) => {
+                                        e.currentTarget.style.transform = 'translateY(-2px)';
+                                        e.currentTarget.style.boxShadow = '0 8px 32px rgba(212, 197, 232, 0.12)';
+                                    }}
+                                    onMouseLeave={(e) => {
+                                        e.currentTarget.style.transform = 'translateY(0)';
+                                        e.currentTarget.style.boxShadow = '0 4px 20px rgba(212, 197, 232, 0.08)';
                                     }}
                                 >
-                                    {/* Post Header */}
-                                    <div className="flex items-start justify-between mb-3 pb-3 border-b border-rgba(230, 223, 239, 0.1)">
-            <div className="flex items-center gap-3">
-                {/* User Avatar or Anonymous Icon */}
-                <div style={{
-                    width: '40px',
-                    height: '40px',
-                    borderRadius: '50%',
-                    background: post.is_anonymous 
-                        ? 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)'
-                        : '#E6DFEF',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '1.2rem',
-                    lineHeight: 1,
-                    fontFamily: `'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif`,
-                }}>
-                    {post.is_anonymous ? (
-                        <span>🎭</span>
-                    ) : post.user_avatar ? (
-                        <img 
-                            src={post.user_avatar} 
-                            alt={post.user_name || 'User'} 
-                            style={{
-                                width: '100%',
-                                height: '100%',
-                                objectFit: 'cover',
-                            }}
-                        />
-                    ) : (
-                        <span>👤</span>
-                    )}
-                </div>
-                
-                {/* User Name / Pseudonym */}
-                <div>
-                    <p style={{
-                        fontSize: '0.875rem',
-                        fontWeight: 600,
-                        color: '#2D2438',
-                    }}>
-                        {post.is_anonymous ? post.pseudonym : (post.user_name || 'Người dùng')}
-                    </p>
-                    <div className="flex items-center gap-2" style={{
-                        fontSize: '0.75rem',
-                        color: '#7A7A7A',
-                    }}>
-                        <span>{formatDate(post.created_at)}</span>
-                        <span>•</span>
-                        <span>{getPostIcon(post.post_type)}</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-                                    {/* Post Title */}
-                                    {post.title && (
-                                        <h3 style={{
-                                            fontSize: '0.95rem',
-                                            fontWeight: 600,
-                                            color: '#2D2438',
-                                            marginBottom: '8px',
-                                        }}>
-                                            {post.title}
-                                        </h3>
-                                    )}
-
-                                    {/* Post Content */}
-                                    <div
-                                        style={{
-                                            fontSize: '0.9rem',
-                                            color: '#4A4A4A',
-                                            lineHeight: '1.6',
-                                            marginBottom: '12px',
-                                            cursor: 'pointer',
-                                        }}
-                                        onClick={() => openPostDetail(post)}
-                                    >
-                                        <MarkdownContent content={post.content.substring(0, 300) + (post.content.length > 300 ? '...' : '')} />
+                                    {/* Modern Post Header */}
+                                    <div className="flex items-center justify-between p-5 pb-4">
+                                        <div className="flex items-center gap-3">
+                                            <div style={{
+                                                width: '42px',
+                                                height: '42px',
+                                                borderRadius: '14px',
+                                                background: post.is_anonymous 
+                                                    ? 'linear-gradient(135deg, #E6DFEF 0%, #F0EBF5 100%)'
+                                                    : 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                fontSize: '1.125rem',
+                                                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
+                                            }}>
+                                                {post.is_anonymous ? '🎭' : '👤'}
+                                            </div>
+                                            
+                                            <div>
+                                                <div className="flex items-center gap-2">
+                                                    <p style={{
+                                                        fontSize: '0.875rem',
+                                                        fontWeight: 600,
+                                                        color: '#2D2438',
+                                                        margin: 0,
+                                                    }}>
+                                                        {post.is_anonymous ? (post.pseudonym || 'Ẩn danh') : (post.user_name || 'Người dùng')}
+                                                    </p>
+                                                </div>
+                                                
+                                                <div className="flex items-center gap-2 mt-0.5">
+                                                    <span style={{ fontSize: '0.75rem', color: '#B8A9C9' }}>
+                                                        {formatDate(post.created_at)}
+                                                    </span>
+                                                    <span style={{ fontSize: '0.75rem', color: '#B8A9C9' }}>•</span>
+                                                    <span style={{ fontSize: '0.875rem' }}>{getPostIcon(post.post_type)}</span>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
 
-                                    {/* Images Display */}
-                                    {post.images && post.images.length > 0 && (
-                                        <div className="mb-3 rounded-lg overflow-hidden" style={{
-                                            display: 'grid',
-                                            gridTemplateColumns: post.images.length === 1 ? '1fr' : 'repeat(2, 1fr)',
-                                            gap: '4px',
-                                        }}>
-                                            {post.images.slice(0, 4).map((image, idx) => (
-                                                <div
-                                                    key={idx}
-                                                    style={{
-                                                        position: 'relative',
-                                                        paddingBottom: '100%',
-                                                        overflow: 'hidden',
-                                                        borderRadius: '8px',
-                                                        background: '#f0f0f0',
-                                                    }}
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        openImageLightbox(getImageUrl(image));
-                                                    }}
-                                                >
-                                                    <img
-                                                        src={getImageUrl(image)}
-                                                        alt={`Post image ${idx + 1}`}
-                                                        onError={(e) => {
-                                                            console.error(`Failed to load image: ${getImageUrl(image)}`);
-                                                        }}
-                                                        style={{
-                                                            position: 'absolute',
-                                                            top: 0,
-                                                            left: 0,
-                                                            width: '100%',
-                                                            height: '100%',
-                                                            objectFit: 'cover',
-                                                            cursor: 'pointer',
-                                                        }}
-                                                    />
-
-                                                    {post.images.length > 4 && idx === 3 && (
-                                                        <div style={{
-                                                            position: 'absolute',
-                                                            top: 0,
-                                                            left: 0,
-                                                            width: '100%',
-                                                            height: '100%',
-                                                            background: 'rgba(0, 0, 0, 0.5)',
-                                                            display: 'flex',
-                                                            alignItems: 'center',
-                                                            justifyContent: 'center',
-                                                            color: '#fff',
-                                                            fontSize: '1.25rem',
-                                                            fontWeight: 600,
-                                                        }}>
-                                                            +{post.images.length - 4}
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            ))}
-                                        </div>
-                                    )}
-
-                                    {/* Mood & Tags */}
-                                    <div className="flex flex-wrap gap-2 mb-3">
-                                        {post.mood && (
-                                            <div style={{
-                                                padding: '4px 10px',
-                                                borderRadius: '12px',
-                                                background: MOOD_COLORS[post.mood] || '#E6DFEF',
-                                                fontSize: '0.75rem',
+                                    {/* Clean Content */}
+                                    <div className="px-5 pb-4">
+                                        {post.title && (
+                                            <h3 style={{
+                                                fontSize: '1.0625rem',
+                                                fontWeight: 600,
                                                 color: '#2D2438',
-                                                fontWeight: 500,
+                                                marginBottom: '10px',
+                                                lineHeight: '1.4',
+                                                fontFamily: 'Lora, serif',
                                             }}>
-                                                {post.mood}
+                                                {post.title}
+                                            </h3>
+                                        )}
+
+                                        <div
+                                            style={{
+                                                fontSize: '0.9375rem',
+                                                color: '#4A4A4A',
+                                                lineHeight: '1.65',
+                                                marginBottom: '14px',
+                                                cursor: 'pointer',
+                                            }}
+                                            onClick={() => openPostDetail(post)}
+                                        >
+                                            <MarkdownContent content={post.content.substring(0, 200) + (post.content.length > 200 ? '...' : '')} />
+                                        </div>
+
+                                        {/* Images Display */}
+                                        {post.images && post.images.length > 0 && (
+                                            <div className="mb-3 rounded-lg overflow-hidden" style={{
+                                                display: 'grid',
+                                                gridTemplateColumns: post.images.length === 1 ? '1fr' : 'repeat(2, 1fr)',
+                                                // gap: '4px',
+                                            }}>
+                                                {post.images.slice(0, 4).map((image, idx) => (
+                                                    <div
+                                                        key={idx}
+                                                        style={{
+                                                            position: 'relative',
+                                                            paddingBottom: '100%',
+                                                            overflow: 'hidden',
+                                                            borderRadius: '8px',
+                                                            background: '#f0f0f0',
+                                                        }}
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            openImageLightbox(getImageUrl(image));
+                                                        }}
+                                                    >
+                                                        <img
+                                                            src={getImageUrl(image)}
+                                                            alt={`Post image ${idx + 1}`}
+                                                            onError={(e) => {
+                                                                console.error(`Failed to load image: ${getImageUrl(image)}`);
+                                                            }}
+                                                            style={{
+                                                                position: 'absolute',
+                                                                top: 0,
+                                                                left: 0,
+                                                                width: '100%',
+                                                                height: '100%',
+                                                                objectFit: 'cover',
+                                                                cursor: 'pointer',
+                                                            }}
+                                                        />
+
+                                                        {post.images.length > 4 && idx === 3 && (
+                                                            <div style={{
+                                                                position: 'absolute',
+                                                                top: 0,
+                                                                left: 0,
+                                                                width: '100%',
+                                                                height: '100%',
+                                                                background: 'rgba(0, 0, 0, 0.5)',
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                justifyContent: 'center',
+                                                                color: '#fff',
+                                                                fontSize: '1.25rem',
+                                                                fontWeight: 600,
+                                                            }}>
+                                                                +{post.images.length - 4}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                ))}
                                             </div>
                                         )}
-                                    </div>
 
-                                    {/* Engagement Stats Bar */}
-                                    <div
-                                        className="flex items-center justify-between py-2 border-t border-b"
-                                        style={{
-                                            borderColor: 'rgba(230, 223, 239, 0.1)',
-                                            fontSize: '0.75rem',
-                                            color: '#7A7A7A',
-                                            margin: '12px 0',
-                                        }}
-                                    >
-                                        <div className="flex items-center gap-1">
-                                            {post.reaction_count > 0 && (
-                                                <>
-                                                    <div className="flex items-center -space-x-1">
-                                                        <span style={{ fontSize: '0.9rem' }}>💝</span>
-                                                        <span style={{ fontSize: '0.9rem' }}>🤝</span>
-                                                        <span style={{ fontSize: '0.9rem' }}>🌿</span>
-                                                    </div>
-                                                    <span className="ml-1">{post.reaction_count}</span>
-                                                </>
+                                        {/* Mood & Tags */}
+                                        <div className="flex flex-wrap gap-2 mb-3">
+                                            {post.mood && (
+                                                <div style={{
+                                                    padding: '4px 10px',
+                                                    borderRadius: '12px',
+                                                    background: MOOD_COLORS[post.mood] || '#E6DFEF',
+                                                    fontSize: '0.75rem',
+                                                    color: '#2D2438',
+                                                    fontWeight: 500,
+                                                }}>
+                                                    {post.mood}
+                                                </div>
                                             )}
                                         </div>
-                                        <div className="flex items-center gap-3">
-                                            {post.comment_count > 0 && (
-                                                <button
-                                                    onClick={() => openPostDetail(post)}
-                                                    style={{
-                                                        background: 'transparent',
-                                                        border: 'none',
-                                                        cursor: 'pointer',
-                                                        color: '#7A7A7A',
-                                                        fontSize: '0.875rem',
-                                                    }}
-                                                >
-                                                    {post.comment_count} bình luận
-                                                </button>
-                                            )}
-                                        </div>
-                                    </div>
 
-                                    {/* Action Buttons (Facebook-style) */}
-                                    <div className="flex gap-1">
-                                        {/* Like Button with Reaction Picker */}
-                                        <div className="flex-1 relative">
-                                            <div
-                                                onMouseEnter={() => { if (window.innerWidth > 768) setShowReactionPicker(post.id); }}
-                                                onMouseLeave={() => { if (window.innerWidth > 768) setShowReactionPicker(null); }}
-                                                className="relative"
-                                            >
-                                                <button
-                                                    ref={el => reactionButtonRef.current[post.id] = el}
-                                                    onClick={() => {
-                                                        if (userReactions[post.id]) {
-                                                            // If already reacted with same type, remove it
-                                                            handleReactionClick(post.id, userReactions[post.id]);
-                                                        } else {
-                                                            // Otherwise add love reaction
-                                                            handleReactionClick(post.id, 'love');
-                                                        }
-                                                    }}
-                                                    onTouchStart={(e) => handleTouchStart(e, post.id)}
-                                                    onTouchEnd={handleTouchEnd}
-                                                    onTouchMove={handleTouchMove}
-                                                    className="w-full h-10 rounded-lg interactive transition-all flex items-center justify-center gap-2"
-                                                    style={{
-                                                        background: userReactions[post.id] ? 'rgba(212, 197, 232, 0.15)' : 'transparent',
-                                                        color: userReactions[post.id] ? '#D4C5E8' : '#5D4E75',
-                                                        fontSize: '0.875rem',
-                                                        fontWeight: 500,
-                                                        border: 'none',
-                                                    }}
-                                                    onMouseOver={(e) => {
-                                                        e.currentTarget.style.background = userReactions[post.id]
-                                                            ? 'rgba(212, 197, 232, 0.25)'
-                                                            : 'rgba(230, 223, 239, 0.15)';
-                                                    }}
-                                                    onMouseOut={(e) => {
-                                                        e.currentTarget.style.background = userReactions[post.id]
-                                                            ? 'rgba(212, 197, 232, 0.15)'
-                                                            : 'transparent';
-                                                    }}
-                                                >
-                                                    {getUserReactionEmoji(post.id) ? (
-                                                        <span style={{ fontSize: '1.1rem' }}>{getUserReactionEmoji(post.id)}</span>
-                                                    ) : (
-                                                        <span style={{ fontSize: '1.1rem' }}>💝</span>
-                                                    )}
-                                                    <span>
-                                                        {userReactions[post.id]
-                                                            ? REACTION_TYPES.find(r => r.type === userReactions[post.id])?.label
-                                                            : 'Thích'
-                                                        }
-                                                    </span>
-                                                </button>
-
-                                                {/* Reaction Picker - now positioned centered above the button and inside the same container */}
-                                                {showReactionPicker === post.id && (
-                                                    <div
-                                                        ref={reactionPickerRef}
-                                                        className="absolute bottom-full left-1/2 -translate-x-1/2 rounded-full px-3 py-2 soft-shadow z-50"
-                                                        style={{ position: 'absolute', bottom: '100%', left: '100%', transform: 'translateX(-50%)', background: '#FFFFFF', borderRadius: '50px', padding: '8px 12px', boxShadow: '0 -8px 32px rgba(0, 0, 0, 0.2)', border: '1px solid rgba(230, 223, 239, 0.4)', zIndex: 1000, whiteSpace: 'nowrap', }}
-                                                    >
-                                                        <div className="flex gap-2">
-                                                            {REACTION_TYPES.map(({ type, emoji, label }) => (
-                                                                <button
-                                                                    key={type}
-                                                                    onClick={(e) => {
-                                                                        e.stopPropagation();
-                                                                        handleReactionClick(post.id, type);
-                                                                        setShowReactionPicker(null);
-                                                                    }}
-                                                                    onTouchEnd={(e) => {
-                                                                        e.stopPropagation();
-                                                                        handleReactionClick(post.id, type);
-                                                                        setShowReactionPicker(null);
-                                                                    }}
-                                                                    className="w-10 h-10 rounded-full interactive transition-all flex items-center justify-center"
-                                                                    style={{
-                                                                        fontSize: '1.5rem',
-                                                                        background: 'transparent',
-                                                                        border: 'none',
-                                                                        cursor: 'pointer',
-                                                                        position: 'relative',
-                                                                    }}
-                                                                    title={label}
-                                                                    onMouseEnter={(e) => {
-                                                                        e.currentTarget.style.transform = 'scale(1.4) translateY(-4px)';
-                                                                    }}
-                                                                    onMouseLeave={(e) => {
-                                                                        e.currentTarget.style.transform = 'scale(1)';
-                                                                    }}
-                                                                >
-                                                                    {emoji}
-                                                                </button>
-                                                            ))}
+                                        {/* Engagement Stats Bar */}
+                                        <div
+                                            className="flex items-center justify-between py-2 border-t border-b"
+                                            style={{
+                                                borderColor: 'rgba(230, 223, 239, 0.1)',
+                                                fontSize: '0.75rem',
+                                                color: '#7A7A7A',
+                                                margin: '12px 0',
+                                            }}
+                                        >
+                                            <div className="flex items-center gap-1">
+                                                {post.reaction_count > 0 && (
+                                                    <>
+                                                        <div className="flex items-center -space-x-1">
+                                                            <span style={{ fontSize: '0.9rem' }}>💝</span>
+                                                            <span style={{ fontSize: '0.9rem' }}>🤝</span>
+                                                            <span style={{ fontSize: '0.9rem' }}>🌿</span>
                                                         </div>
-                                                    </div>
+                                                        <span className="ml-1">{post.reaction_count}</span>
+                                                    </>
+                                                )}
+                                            </div>
+                                            <div className="flex items-center gap-3">
+                                                {post.comment_count > 0 && (
+                                                    <button
+                                                        onClick={() => openPostDetail(post)}
+                                                        style={{
+                                                            background: 'transparent',
+                                                            border: 'none',
+                                                            cursor: 'pointer',
+                                                            color: '#7A7A7A',
+                                                            fontSize: '0.875rem',
+                                                        }}
+                                                    >
+                                                        {post.comment_count} bình luận
+                                                    </button>
                                                 )}
                                             </div>
                                         </div>
 
+                                        {/* Action Buttons (Facebook-style) */}
+                                        <div className="flex gap-1">
+                                            {/* Like Button with Reaction Picker */}
+                                            <div className="flex-1 relative">
+                                                <div
+                                                    onMouseEnter={() => { if (window.innerWidth > 768) setShowReactionPicker(post.id); }}
+                                                    onMouseLeave={() => { if (window.innerWidth > 768) setShowReactionPicker(null); }}
+                                                    className="relative"
+                                                >
+                                                    <button
+                                                        ref={el => reactionButtonRef.current[post.id] = el}
+                                                        onClick={() => {
+                                                            if (userReactions[post.id]) {
+                                                                // If already reacted with same type, remove it
+                                                                handleReactionClick(post.id, userReactions[post.id]);
+                                                            } else {
+                                                                // Otherwise add love reaction
+                                                                handleReactionClick(post.id, 'love');
+                                                            }
+                                                        }}
+                                                        onTouchStart={(e) => handleTouchStart(e, post.id)}
+                                                        onTouchEnd={handleTouchEnd}
+                                                        onTouchMove={handleTouchMove}
+                                                        className="w-full h-10 rounded-lg interactive transition-all flex items-center justify-center gap-2"
+                                                        style={{
+                                                            background: userReactions[post.id] ? 'rgba(212, 197, 232, 0.15)' : 'transparent',
+                                                            color: userReactions[post.id] ? '#D4C5E8' : '#5D4E75',
+                                                            fontSize: '0.875rem',
+                                                            fontWeight: 500,
+                                                            border: 'none',
+                                                        }}
+                                                        onMouseOver={(e) => {
+                                                            e.currentTarget.style.background = userReactions[post.id]
+                                                                ? 'rgba(212, 197, 232, 0.25)'
+                                                                : 'rgba(230, 223, 239, 0.15)';
+                                                        }}
+                                                        onMouseOut={(e) => {
+                                                            e.currentTarget.style.background = userReactions[post.id]
+                                                                ? 'rgba(212, 197, 232, 0.15)'
+                                                                : 'transparent';
+                                                        }}
+                                                    >
+                                                        {getUserReactionEmoji(post.id) ? (
+                                                            <span style={{ fontSize: '1.1rem' }}>{getUserReactionEmoji(post.id)}</span>
+                                                        ) : (
+                                                            <span style={{ fontSize: '1.1rem' }}>💝</span>
+                                                        )}
+                                                        <span>
+                                                            {userReactions[post.id]
+                                                                ? REACTION_TYPES.find(r => r.type === userReactions[post.id])?.label
+                                                                : 'Thích'
+                                                            }
+                                                        </span>
+                                                    </button>
 
-                                        {/* Comment Button */}
-                                        <button
-                                            onClick={() => openPostDetail(post)}
-                                            className="flex-1 h-10 rounded-lg interactive transition-all flex items-center justify-center gap-2"
-                                            style={{
-                                                background: 'transparent',
-                                                color: '#5D4E75',
-                                                fontSize: '0.875rem',
-                                                fontWeight: 500,
-                                                border: 'none',
-                                            }}
-                                            onMouseEnter={(e) => {
-                                                e.currentTarget.style.background = 'rgba(230, 223, 239, 0.15)';
-                                            }}
-                                            onMouseLeave={(e) => {
-                                                e.currentTarget.style.background = 'transparent';
-                                            }}
-                                        >
-                                            <MessageCircle className="w-4 h-4" />
-                                            <span>Bình luận</span>
-                                        </button>
+                                                    {/* Reaction Picker - now positioned centered above the button and inside the same container */}
+                                                    {showReactionPicker === post.id && (
+                                                        <div
+                                                            ref={reactionPickerRef}
+                                                            className="absolute bottom-full left-1/2 -translate-x-1/2 rounded-full px-3 py-2 soft-shadow z-50"
+                                                            style={{ position: 'absolute', bottom: '100%', left: '100%',  background: '#FFFFFF', borderRadius: '50px', padding: '8px 12px', boxShadow: '0 -8px 32px rgba(0, 0, 0, 0.2)', border: '1px solid rgba(230, 223, 239, 0.4)', zIndex: 1000, whiteSpace: 'nowrap', }}
+                                                        >
+                                                            <div className="flex gap-2">
+                                                                {REACTION_TYPES.map(({ type, emoji, label }) => (
+                                                                    <button
+                                                                        key={type}
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            handleReactionClick(post.id, type);
+                                                                            setShowReactionPicker(null);
+                                                                        }}
+                                                                        onTouchEnd={(e) => {
+                                                                            e.stopPropagation();
+                                                                            handleReactionClick(post.id, type);
+                                                                            setShowReactionPicker(null);
+                                                                        }}
+                                                                        className="w-10 h-10 rounded-full interactive transition-all flex items-center justify-center"
+                                                                        style={{
+                                                                            fontSize: '1.5rem',
+                                                                            background: 'transparent',
+                                                                            border: 'none',
+                                                                            cursor: 'pointer',
+                                                                            position: 'relative',
+                                                                        }}
+                                                                        title={label}
+                                                                        onMouseEnter={(e) => {
+                                                                            e.currentTarget.style.transform = 'scale(1.4) translateY(-4px)';
+                                                                        }}
+                                                                        onMouseLeave={(e) => {
+                                                                            e.currentTarget.style.transform = 'scale(1)';
+                                                                        }}
+                                                                    >
+                                                                        {emoji}
+                                                                    </button>
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
 
-                                        {/* Save/Bookmark Button */}
-                                        <button
-                                            onClick={() => handleToggleSave(post.id)}
-                                            className="flex-1 h-10 rounded-lg interactive transition-all flex items-center justify-center gap-2"
-                                            style={{
-                                                background: savedPosts.has(post.id) ? 'rgba(212, 197, 232, 0.15)' : 'transparent',
-                                                color: savedPosts.has(post.id) ? '#D4C5E8' : '#5D4E75',
-                                                fontSize: '0.875rem',
-                                                fontWeight: 500,
-                                                border: 'none',
-                                            }}
-                                            onMouseEnter={(e) => {
-                                                e.currentTarget.style.background = savedPosts.has(post.id)
-                                                    ? 'rgba(212, 197, 232, 0.25)'
-                                                    : 'rgba(230, 223, 239, 0.15)';
-                                            }}
-                                            onMouseLeave={(e) => {
-                                                e.currentTarget.style.background = savedPosts.has(post.id)
-                                                    ? 'rgba(212, 197, 232, 0.15)'
-                                                    : 'transparent';
-                                            }}
-                                        >
-                                            <Bookmark 
-                                                className="w-4 h-4" 
-                                                fill={savedPosts.has(post.id) ? 'currentColor' : 'none'}
-                                            />
-                                            <span>{savedPosts.has(post.id) ? 'Đã lưu' : 'Lưu'}</span>
-                                        </button>
+
+                                            {/* Comment Button */}
+                                            <button
+                                                onClick={() => openPostDetail(post)}
+                                                className="flex-1 h-10 rounded-lg interactive transition-all flex items-center justify-center gap-2"
+                                                style={{
+                                                    background: 'transparent',
+                                                    color: '#5D4E75',
+                                                    fontSize: '0.875rem',
+                                                    fontWeight: 500,
+                                                    border: 'none',
+                                                }}
+                                                onMouseEnter={(e) => {
+                                                    e.currentTarget.style.background = 'rgba(230, 223, 239, 0.15)';
+                                                }}
+                                                onMouseLeave={(e) => {
+                                                    e.currentTarget.style.background = 'transparent';
+                                                }}
+                                            >
+                                                <MessageCircle className="w-4 h-4" />
+                                                <span>Bình luận</span>
+                                            </button>
+
+                                            {/* Save/Bookmark Button */}
+                                            <button
+                                                onClick={() => handleToggleSave(post.id)}
+                                                className="flex-1 h-10 rounded-lg interactive transition-all flex items-center justify-center gap-2"
+                                                style={{
+                                                    background: savedPosts.has(post.id) ? 'rgba(212, 197, 232, 0.15)' : 'transparent',
+                                                    color: savedPosts.has(post.id) ? '#D4C5E8' : '#5D4E75',
+                                                    fontSize: '0.875rem',
+                                                    fontWeight: 500,
+                                                    border: 'none',
+                                                }}
+                                                onMouseEnter={(e) => {
+                                                    e.currentTarget.style.background = savedPosts.has(post.id)
+                                                        ? 'rgba(212, 197, 232, 0.25)'
+                                                        : 'rgba(230, 223, 239, 0.15)';
+                                                }}
+                                                onMouseLeave={(e) => {
+                                                    e.currentTarget.style.background = savedPosts.has(post.id)
+                                                        ? 'rgba(212, 197, 232, 0.15)'
+                                                        : 'transparent';
+                                                }}
+                                            >
+                                                <Bookmark 
+                                                    className="w-4 h-4" 
+                                                    fill={savedPosts.has(post.id) ? 'currentColor' : 'none'}
+                                                />
+                                                <span>{savedPosts.has(post.id) ? 'Đã lưu' : 'Lưu'}</span>
+                                            </button>
+                                        </div>
                                     </div>
-                                </div>
+                                    </div>
                             ))}
 
                             {/* Load More Indicator */}
@@ -1094,6 +1095,7 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
 
                             <div ref={feedEndRef} style={{ height: '20px' }} />
                         </>
+                        
                     )}
                 </div>
             </div>
@@ -1140,7 +1142,7 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
                                     borderRadius: '50%',
                                     border: '2px solid rgba(212, 197, 232, 0.2)',
                                 }}>
-                                    {getPostIcon(selectedPost.post_type)}
+                                    {selectedPost.is_anonymous ? '🎭' : '👤'}
                                 </div>
                                 <div>
                                     <p style={{
@@ -1308,7 +1310,7 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
                                                 borderRadius: '50%',
                                                 background: comment.is_anonymous
                                                     ? 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)'
-                                                    : 'linear-gradient(135deg, rgba(230, 223, 239, 0.3), rgba(212, 197, 232, 0.2))',
+                                                    : 'linear-gradient(135deg, #E6DFEF 0%, #F0EBF5 100%)',
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
@@ -1397,7 +1399,7 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
                                             handleAddComment();
                                         }
                                     }}
-                                    placeholder="Viết bình luận... (Shift+Enter để xuống dòng)"
+                                    placeholder="Viết bình luận..."
                                     className="flex-1 rounded-3xl px-5 py-3 border outline-none transition-all resize-none"
                                     style={{
                                         borderColor: 'rgba(212, 197, 232, 0.25)',
