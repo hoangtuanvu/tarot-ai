@@ -21,6 +21,8 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
     const { trackEvent } = useAnalytics();
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [googleReady, setGoogleReady] = useState(false);
+    const [oneTapShown, setOneTapShown] = useState(false);
 
     useEffect(() => {
         // Load Google SDK
@@ -33,8 +35,6 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
         script.onload = () => {
             if (window.google) {
                 const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-                console.log(clientId);
-
 
                 if (!clientId || clientId === 'YOUR_GOOGLE_CLIENT_ID') {
                     setError('Google Client ID not configured. Please check your .env file.');
@@ -44,9 +44,31 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
                 window.google.accounts.id.initialize({
                     client_id: clientId,
                     callback: handleCredentialResponse,
-                    use_fedcm_for_prompt: false,
+                    use_fedcm_for_prompt: true, // Enable FedCM
                     auto_select: false,
                 });
+
+                setGoogleReady(true);
+
+                // Try One Tap (may be suppressed)
+                setTimeout(() => {
+                    window.google.accounts.id.prompt((notification: any) => {
+                        const notDisplayedReason = notification.getNotDisplayedReason?.();
+
+                        console.log('One Tap status:', {
+                            momentType: notification.getMomentType?.(),
+                            notDisplayedReason,
+                            skippedReason: notification.getSkippedReason?.(),
+                            dismissedReason: notification.getDismissedReason?.()
+                        });
+
+                        // If One Tap was shown successfully
+                        if (notification.getMomentType?.() === 'display') {
+                            setOneTapShown(true);
+                        }
+                        // If suppressed, user will use manual button (always visible)
+                    });
+                }, 300);
             }
         };
 
@@ -129,25 +151,36 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
         }
     };
 
-    const handleGoogleLogin = () => {
-        if (!window.google) {
-            setError('Google SDK not loaded. Please refresh the page.');
+    // Manual button click - render custom Google button
+    const handleManualLogin = () => {
+        if (!window.google || !googleReady) {
+            setError('Google SDK not ready. Please wait...');
             return;
         }
 
-        trackEvent('google_login_initiated', {
+        trackEvent('google_login_manual_click', {
             timestamp: new Date().toISOString()
         });
 
-        // Trigger the One Tap UI with updated callback for FedCM migration
-        window.google.accounts.id.prompt((notification: any) => {
-            console.log('GSI prompt notification:', {
-                momentType: notification.getMomentType?.(),
-                notDisplayedReason: notification.getNotDisplayedReason?.(),
-                skippedReason: notification.getSkippedReason?.(),
-                dismissedReason: notification.getDismissedReason?.()
+        // Render a popup-based login button
+        const container = document.getElementById('g_id_signin');
+        if (container) {
+            window.google.accounts.id.renderButton(container, {
+                type: 'standard',
+                theme: 'outline',
+                size: 'large',
+                text: 'continue_with',
+                shape: 'rectangular',
+                logo_alignment: 'left',
+                width: 300
             });
-        });
+
+            // Trigger click programmatically
+            setTimeout(() => {
+                const btn = container.querySelector('div[role="button"]') as HTMLElement;
+                if (btn) btn.click();
+            }, 100);
+        }
     };
 
     return (
@@ -221,54 +254,79 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
                         </div>
                     )}
 
-                    {/* Google Login Button */}
-                    <Button
-                        onClick={handleGoogleLogin}
-                        disabled={isLoading || !!error}
-                        className="w-full h-14 rounded-xl soft-shadow transition-all"
-                        style={{
-                            background: '#FEFDFB',
-                            color: '#4A4A4A',
-                            border: '2px solid #E6DFEF',
-                            fontFamily: 'Plus Jakarta Sans, sans-serif',
-                            fontWeight: 500,
-                            cursor: isLoading || error ? 'not-allowed' : 'pointer',
-                            opacity: error ? 0.6 : 1
-                        }}
-                        onMouseEnter={(e: React.MouseEvent<HTMLButtonElement>) => {
-                            if (!isLoading && !error) {
-                                e.currentTarget.style.background = '#F9F5F1';
-                                e.currentTarget.style.borderColor = '#D9CEDF';
-                                e.currentTarget.style.boxShadow = '0 6px 20px rgba(230, 223, 239, 0.3)';
-                                e.currentTarget.style.transform = 'translateY(-2px)';
-                            }
-                        }}
-                        onMouseLeave={(e: React.MouseEvent<HTMLButtonElement>) => {
-                            if (!isLoading && !error) {
-                                e.currentTarget.style.background = '#FEFDFB';
-                                e.currentTarget.style.borderColor = '#E6DFEF';
-                                e.currentTarget.style.boxShadow = '';
-                                e.currentTarget.style.transform = 'translateY(0)';
-                            }
-                        }}
-                    >
-                        {isLoading ? (
-                            <div className="flex items-center justify-center gap-3">
-                                <div className="breathe">🌿</div>
-                                <span>Đang kết nối...</span>
-                            </div>
-                        ) : (
-                            <div className="flex items-center justify-center gap-3">
-                                <svg width="20" height="20" viewBox="0 0 18 18" fill="none">
-                                    <path d="M17.64 9.20443C17.64 8.56625 17.5827 7.95262 17.4764 7.36353H9V10.8449H13.8436C13.635 11.9699 13.0009 12.9231 12.0477 13.5613V15.8194H14.9564C16.6582 14.2526 17.64 11.9453 17.64 9.20443Z" fill="#4285F4" />
-                                    <path d="M8.99976 18C11.4298 18 13.467 17.1941 14.9561 15.8195L12.0475 13.5613C11.2416 14.1013 10.2107 14.4204 8.99976 14.4204C6.65567 14.4204 4.67158 12.8372 3.96385 10.71H0.957031V13.0418C2.43794 15.9831 5.48158 18 8.99976 18Z" fill="#34A853" />
-                                    <path d="M3.96409 10.7098C3.78409 10.1698 3.68182 9.59301 3.68182 8.99983C3.68182 8.40665 3.78409 7.82983 3.96409 7.28983V4.95801H0.957273C0.347727 6.17301 0 7.54755 0 8.99983C0 10.4521 0.347727 11.8266 0.957273 13.0416L3.96409 10.7098Z" fill="#FBBC05" />
-                                    <path d="M8.99976 3.57955C10.3211 3.57955 11.5075 4.03364 12.4402 4.92545L15.0216 2.34409C13.4629 0.891818 11.4257 0 8.99976 0C5.48158 0 2.43794 2.01682 0.957031 4.95818L3.96385 7.29C4.67158 5.16273 6.65567 3.57955 8.99976 3.57955Z" fill="#EA4335" />
-                                </svg>
-                                <span>Tiếp tục với Google</span>
-                            </div>
-                        )}
-                    </Button>
+                    {/* Loading State */}
+                    {isLoading && (
+                        <div className="text-center py-4">
+                            <div className="breathe text-4xl mb-3">🌿</div>
+                            <p style={{ color: '#7A7A7A', fontSize: '0.875rem' }}>
+                                Đang xác thực...
+                            </p>
+                        </div>
+                    )}
+
+                    {/* Manual Google Login Button - ALWAYS VISIBLE */}
+                    {!isLoading && (
+                        <>
+                            <Button
+                                onClick={handleManualLogin}
+                                disabled={!googleReady}
+                                className="w-full h-14 rounded-xl soft-shadow transition-all"
+                                style={{
+                                    background: '#FFFFFF',
+                                    color: '#3c4043',
+                                    border: '1px solid #dadce0',
+                                    fontFamily: 'Plus Jakarta Sans, sans-serif',
+                                    fontWeight: 500,
+                                    cursor: googleReady ? 'pointer' : 'not-allowed',
+                                    opacity: googleReady ? 1 : 0.6
+                                }}
+                                onMouseEnter={(e: React.MouseEvent<HTMLButtonElement>) => {
+                                    if (googleReady) {
+                                        e.currentTarget.style.background = '#f8f9fa';
+                                        e.currentTarget.style.boxShadow = '0 1px 2px 0 rgba(60,64,67,.30), 0 1px 3px 1px rgba(60,64,67,.15)';
+                                        e.currentTarget.style.borderColor = '#d2e3fc';
+                                    }
+                                }}
+                                onMouseLeave={(e: React.MouseEvent<HTMLButtonElement>) => {
+                                    if (googleReady) {
+                                        e.currentTarget.style.background = '#FFFFFF';
+                                        e.currentTarget.style.boxShadow = '';
+                                        e.currentTarget.style.borderColor = '#dadce0';
+                                    }
+                                }}
+                            >
+                                <div className="flex items-center justify-center gap-3">
+                                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                                        <path d="M17.64 9.20443C17.64 8.56625 17.5827 7.95262 17.4764 7.36353H9V10.8449H13.8436C13.635 11.9699 13.0009 12.9231 12.0477 13.5613V15.8194H14.9564C16.6582 14.2526 17.64 11.9453 17.64 9.20443Z" fill="#4285F4" />
+                                        <path d="M8.99976 18C11.4298 18 13.467 17.1941 14.9561 15.8195L12.0475 13.5613C11.2416 14.1013 10.2107 14.4204 8.99976 14.4204C6.65567 14.4204 4.67158 12.8372 3.96385 10.71H0.957031V13.0418C2.43794 15.9831 5.48158 18 8.99976 18Z" fill="#34A853" />
+                                        <path d="M3.96409 10.7098C3.78409 10.1698 3.68182 9.59301 3.68182 8.99983C3.68182 8.40665 3.78409 7.82983 3.96409 7.28983V4.95801H0.957273C0.347727 6.17301 0 7.54755 0 8.99983C0 10.4521 0.347727 11.8266 0.957273 13.0416L3.96409 10.7098Z" fill="#FBBC05" />
+                                        <path d="M8.99976 3.57955C10.3211 3.57955 11.5075 4.03364 12.4402 4.92545L15.0216 2.34409C13.4629 0.891818 11.4257 0 8.99976 0C5.48158 0 2.43794 2.01682 0.957031 4.95818L3.96385 7.29C4.67158 5.16273 6.65567 3.57955 8.99976 3.57955Z" fill="#EA4335" />
+                                    </svg>
+                                    <span>Tiếp tục với Google</span>
+                                </div>
+                            </Button>
+
+                            {/* Hidden container for renderButton */}
+                            <div id="g_id_signin" style={{ display: 'none' }} />
+
+                            {/* Info about One Tap */}
+                            {!oneTapShown && googleReady && (
+                                <div
+                                    className="rounded-xl p-3"
+                                    style={{ background: '#FFF9E6', border: '1px solid #FFE5B3' }}
+                                >
+                                    <p style={{
+                                        fontSize: '0.75rem',
+                                        color: '#8B7355',
+                                        textAlign: 'center',
+                                        lineHeight: '1.5'
+                                    }}>
+                                        💡 Nhấn nút phía trên để đăng nhập
+                                    </p>
+                                </div>
+                            )}
+                        </>
+                    )}
 
                     {/* Info Text */}
                     <div

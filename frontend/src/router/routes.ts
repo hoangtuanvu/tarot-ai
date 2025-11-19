@@ -17,8 +17,8 @@ export interface RouteConfig {
     path: string;
     label: string;
     icon?: string;
-    color: string; // Primary color for the route
-    gradient: string; // Gradient background
+    color: string;
+    gradient: string;
     category: 'main' | 'sub' | 'detail';
     requiresAuth: boolean;
     description: string;
@@ -187,7 +187,7 @@ export const parsePathToRoute = (path: string): { routeId: RouteId; params: Reco
         return { routeId: exactMatch[0] as RouteId, params: {} };
     }
 
-    // Try pattern matches (specific patterns first)
+    // Try pattern matches
     const sortedRoutes = Object.entries(routes)
         .filter(([_, config]) => config.path.includes(':'))
         .sort((a, b) => {
@@ -219,7 +219,7 @@ export const parsePathToRoute = (path: string): { routeId: RouteId; params: Reco
         }
     }
 
-    // Add this pattern matching
+    // Special handling for tarot share
     const shareMatch = cleanPath.match(/^\/tarot\/share\/([a-zA-Z0-9_-]+)$/);
     if (shareMatch) {
         return {

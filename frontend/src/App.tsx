@@ -10,34 +10,48 @@ import { ArticlesScreen } from './components/ArticlesScreen';
 import { ArticleDetailScreen } from './components/ArticleDetailScreen';
 import { TarotShareScreen } from './components/TarotShareScreen';
 import { JourneyProvider } from './components/contexts/JourneyContext';
+import { NumerologyProvider, useNumerology } from './components/contexts/NumerologyContext';
+import { NumerologyModal } from './components/NumerologyModal';
 import { parsePathToRoute, getRoutePath, RouteId } from './router/routes';
 import { BottomNav } from './components/BottomNav';
-import { Toaster, toast } from 'sonner';
+import { Toaster } from 'sonner';
 import { CommunityFeedScreen } from './components/CommunityFeedScreen';
 import { CommunityChallengeScreen } from './components/CommunityChallengeScreen';
 import { SavedPostsScreen } from './components/SavedPostsScreen';
+import "./index.css";
 
-
-export default function App() {
+function AppContent() {
   const [showOnboarding, setShowOnboarding] = useState(true);
   const location = useLocation();
   const navigate = useNavigate();
+  const { isNumerologyModalOpen, openNumerologyModal, closeNumerologyModal } = useNumerology();
 
   const [currentRoute, setCurrentRoute] = useState<RouteId>('home');
   const [routeParams, setRouteParams] = useState<Record<string, string>>({});
-  const [currentScreen, setCurrentScreen] = useState('home');
   const [tarotPrefilledQuestion, setTarotPrefilledQuestion] = useState<string | undefined>(undefined);
 
-  // Parse URL on mount and location change
+  // Check for numerology modal flag on mount and location change
+  useEffect(() => {
+    const shouldOpenNumerology = localStorage.getItem('open_numerology_modal');
+    if (shouldOpenNumerology === 'true') {
+      localStorage.removeItem('open_numerology_modal');
+      openNumerologyModal();
+    }
+  }, [location, openNumerologyModal]);
+
+  // Parse URL on mount and location change - strip /app prefix
   useEffect(() => {
     const onboardingComplete = localStorage.getItem('onboarding_complete');
 
-    if (location.pathname === '/start' || !onboardingComplete) {
+    // Remove /app prefix to get internal path
+    const appPath = location.pathname.replace('/app', '') || '/';
+
+    if (appPath === '/start' || !onboardingComplete) {
       setShowOnboarding(true);
       return;
     }
 
-    const parsed = parsePathToRoute(location.pathname);
+    const parsed = parsePathToRoute(appPath);
     if (parsed) {
       setCurrentRoute(parsed.routeId);
       setRouteParams(parsed.params);
@@ -51,12 +65,10 @@ export default function App() {
   const handleOnboardingComplete = () => {
     setShowOnboarding(false);
     localStorage.setItem('onboarding_complete', 'true');
-    navigate('/');
+    navigate('/app/');
   };
 
   const handleNavigate = (screen: string, params?: any) => {
-    setCurrentScreen(screen);
-
     // Store params for the target screen
     if (screen === 'tarot' && params?.prefilledQuestion) {
       setTarotPrefilledQuestion(params.prefilledQuestion);
@@ -71,7 +83,8 @@ export default function App() {
 
     const validRouteId = screen as RouteId;
     const path = getRoutePath(validRouteId, params);
-    navigate(path);
+    // Navigate to /app/path instead of just /path
+    navigate(`/app${path}`);
   };
 
   const renderScreen = () => {
@@ -105,7 +118,7 @@ export default function App() {
         return (
           <TarotShareScreen
             shareToken={routeParams.shareToken || ''}
-            onBack={() => navigate('/')}
+            onBack={() => navigate('/app/')}
           />
         );
       case 'community-feed':
@@ -135,6 +148,20 @@ export default function App() {
     <JourneyProvider>
       <div className="min-h-screen w-full" style={{ background: '#F9F5F1' }}>
         <Toaster />
+        {/* Numerology Modal */}
+        <NumerologyModal
+          open={isNumerologyModalOpen}
+          onOpenChange={closeNumerologyModal}
+          onNavigateToJournal={() => {
+            closeNumerologyModal();
+            handleNavigate('cam-xuc');
+          }}
+          onNavigateToTarot={(question) => {
+            closeNumerologyModal();
+            handleNavigate('tarot', { prefilledQuestion: question });
+          }}
+        />
+
         {/* Web-responsive container */}
         <div className="flex items-center justify-center min-h-screen">
           <div
@@ -162,5 +189,13 @@ export default function App() {
         </div>
       </div>
     </JourneyProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <NumerologyProvider>
+      <AppContent />
+    </NumerologyProvider>
   );
 }

@@ -273,7 +273,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
           name: readingCard.card?.name || 'Unknown',
           meaning: readingCard.content,
           reversed: readingCard.reversed,
-          imageUrl: readingCard.card?.image_url,
+          imageUrl: readingCard.card?.image_url ? (readingCard.card.image_url.startsWith('/') ? readingCard.card.image_url : `/${readingCard.card.image_url}`) : undefined,
           healingMessage: 'Đón nhận thông điệp này một cách nhẹ nhàng.',
         }));
 
