@@ -17,8 +17,9 @@ import os
 from pathlib import Path
 from uuid import uuid4
 from loguru import logger
+from app.core.config import settings
 
-UPLOAD_DIR = Path("uploads/community")
+UPLOAD_DIR = Path(settings.UPLOAD_DIR)
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 from app.db.models import get_db
