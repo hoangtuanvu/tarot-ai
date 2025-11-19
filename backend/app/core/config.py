@@ -57,5 +57,8 @@ class Settings(BaseSettings):
     # Frontend URL
     FRONTEND_URL: str = "http://localhost:3000"
 
+    # Upload directory
+    UPLOAD_DIR: str = "uploads/community"
+
 
 settings = Settings()
