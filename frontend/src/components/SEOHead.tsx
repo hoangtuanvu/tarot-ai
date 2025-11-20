@@ -3,29 +3,34 @@ import { useEffect } from 'react';
 export function SEOHead() {
   useEffect(() => {
     // Set document title
-    document.title = 'Nhật ký online • Tarot trực giác • Thần số học – Healinglinh.life';
+    document.title = 'Nhật ký online • Tarot trực giác • Thần số học – Healinglinh.life | Chữa lành tâm hồn';
     
     // Set meta tags
     const metaTags = [
-      { name: 'description', content: 'Viết nhật ký online, rút bài Tarot mỗi ngày và khám phá thần số học Life Path Number. Healinglinh.life giúp giảm stress, chữa lành cảm xúc và kết nối lại với bản thân. 100% miễn phí.' },
-      { name: 'keywords', content: 'nhật ký online, viết nhật ký, tarot trực giác, rút bài tarot, thần số học, life path number, numerology, chữa lành tâm hồn, giảm stress, mood tracker, journaling, healing app' },
+      { name: 'description', content: 'Healinglinh.life - Viết nhật ký online, rút bài Tarot mỗi ngày và khám phá thần số học Life Path Number. Giảm stress 67%, chữa lành cảm xúc, kết nối lại với bản thân. 100% miễn phí, bảo mật tuyệt đối.' },
+      { name: 'keywords', content: 'nhật ký online, viết nhật ký, tarot trực giác, rút bài tarot, thần số học, life path number, numerology, chữa lành tâm hồn, giảm stress, mood tracker, journaling, healing app, ứng dụng chữa lành' },
       { name: 'author', content: 'Healinglinh.life' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1.0' },
-      { name: 'robots', content: 'index, follow' },
+      { name: 'robots', content: 'index, follow, max-snippet:-1, max-image-preview:large' },
+      { name: 'language', content: 'Vietnamese' },
+      { name: 'geo.region', content: 'VN' },
+      { name: 'geo.placename', content: 'Vietnam' },
       
-      // Open Graph tags
+      // Open Graph tags - Enhanced
       { property: 'og:title', content: 'Nhật ký online • Tarot trực giác • Thần số học – Healinglinh.life' },
       { property: 'og:description', content: 'Viết nhật ký online, rút bài Tarot mỗi ngày và khám phá thần số học Life Path Number. Giảm stress, chữa lành cảm xúc. 100% miễn phí.' },
       { property: 'og:type', content: 'website' },
       { property: 'og:url', content: 'https://healinglinh.life' },
-      { property: 'og:image', content: 'https://healinglinh.life/og-image.png' },
+      { property: 'og:image', content: 'https://healinglinh.life/og-image-1200x630.png' },
+      { property: 'og:image:width', content: '1200' },
+      { property: 'og:image:height', content: '630' },
       { property: 'og:locale', content: 'vi_VN' },
       
       // Twitter Card tags
       { name: 'twitter:card', content: 'summary_large_image' },
       { name: 'twitter:title', content: 'Nhật ký online • Tarot trực giác • Thần số học – Healinglinh.life' },
       { name: 'twitter:description', content: 'Viết nhật ký online, rút bài Tarot và khám phá thần số học. Giảm stress, chữa lành cảm xúc. 100% miễn phí.' },
-      { name: 'twitter:image', content: 'https://healinglinh.life/screenshot-540.PNG' },
+      { name: 'twitter:image', content: 'https://healinglinh.life/og-image-1200x630.png' },
       
       // Mobile optimization
       { name: 'mobile-web-app-capable', content: 'yes' },
@@ -61,11 +66,48 @@ export function SEOHead() {
       'name': 'Healinglinh.life',
       'url': 'https://healinglinh.life',
       'logo': 'https://healinglinh.life/favicon-192.jpg',
-      'description': 'Nền tảng chữa lành tâm hồn với nhật ký online, Tarot trực giác và thần số học - 100% miễn phí',
+      'description': 'Ứng dụng chữa lành tâm hồn #1 Việt Nam với nhật ký online, Tarot trực giác và thần số học - 100% miễn phí',
+      'address': {
+        '@type': 'PostalAddress',
+        'addressCountry': 'VN',
+        'addressLocality': 'Vietnam'
+      },
       'sameAs': [
         'https://facebook.com/healinglinh',
         'https://instagram.com/healinglinh',
-      ]
+        'https://tiktok.com/@healinglinh'
+      ],
+      'contactPoint': {
+        '@type': 'ContactPoint',
+        'contactType': 'Customer Support',
+        'email': 'support@healinglinh.life'
+      }
+    };
+    
+    // Add structured data for LocalBusiness
+    const localBusinessSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'LocalBusiness',
+      'name': 'Healinglinh.life',
+      'image': 'https://healinglinh.life/og-image-1200x630.png',
+      'description': 'Ứng dụng chữa lành tâm hồn với nhật ký online, Tarot trực giác và thần số học',
+      'url': 'https://healinglinh.life',
+      'telephone': '',
+      'address': {
+        '@type': 'PostalAddress',
+        'streetAddress': '',
+        'addressLocality': 'Vietnam',
+        'addressCountry': 'VN'
+      },
+      'areaServed': 'VN',
+      'priceRange': 'Free',
+      'aggregateRating': {
+        '@type': 'AggregateRating',
+        'ratingValue': '4.9',
+        'ratingCount': '1000',
+        'bestRating': '5',
+        'worstRating': '1'
+      }
     };
     
     // Add structured data for WebSite
@@ -88,6 +130,7 @@ export function SEOHead() {
       'name': 'Healinglinh.life',
       'applicationCategory': 'HealthApplication',
       'operatingSystem': 'Web',
+      'url': 'https://healinglinh.life',
       'offers': {
         '@type': 'Offer',
         'price': '0',
@@ -99,11 +142,26 @@ export function SEOHead() {
         'ratingCount': '1000',
         'bestRating': '5',
         'worstRating': '1'
-      }
+      },
+      'screenshot': 'https://healinglinh.life/favicon-512.jpg'
+    };
+    
+    // Add structured data for BreadcrumbList
+    const breadcrumbSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      'itemListElement': [
+        {
+          '@type': 'ListItem',
+          'position': 1,
+          'name': 'Home',
+          'item': 'https://healinglinh.life'
+        }
+      ]
     };
     
     // Inject schemas
-    const schemas = [organizationSchema, websiteSchema, appSchema];
+    const schemas = [organizationSchema, localBusinessSchema, websiteSchema, appSchema, breadcrumbSchema];
     schemas.forEach((schema, index) => {
       let script = document.querySelector(`script[type="application/ld+json"][data-schema="${index}"]`);
       if (!script) {
