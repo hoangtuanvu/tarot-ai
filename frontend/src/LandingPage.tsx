@@ -40,7 +40,7 @@ export default function App() {
         {/* Top Banner - Urgency/Social Proof */}
         <div className="bg-gradient-to-r from-[#9D4EDD] via-[#7B2CBF] to-[#9D4EDD] text-white py-3 px-4 text-center">
           <p className="text-sm md:text-base font-semibold">
-            🎉 <span className="text-[#5FFBF1]">247 người</span> đã đăng ký trong 24h qua •
+            🎉 <span className="text-[#5FFBF1]">68+ người</span> đã đăng ký trong 24h qua •
             <button onClick={handleGoogleLoginStart} className="ml-2 underline hover:text-[#5FFBF1] transition-colors cursor-pointer">Tham gia ngay →</button>
           </p>
         </div>
@@ -86,8 +86,8 @@ export default function App() {
                   style={{ fontSize: '1.25rem', lineHeight: '1.65' }}
                 >
                   Healinglinh.life mang đến không gian <strong className="text-[#2D1B4E]">viết nhật ký</strong>,
-                  <strong className="text-[#2D1B4E]"> rút bài Tarot</strong> và
-                  <strong className="text-[#2D1B4E]">khám phá thần số học</strong> –
+                  <strong className="text-[#2D1B4E]"> rút bài Tarot</strong> và 
+                  <strong className="text-[#2D1B4E]"> khám phá thần số học</strong> –
                   tất cả trong một nơi nhẹ nhàng, riêng tư và <strong className="text-[#2D1B4E]">hoàn toàn miễn phí</strong> dành cho <strong className="text-[#2D1B4E]">người Việt</strong>.
                 </p>
 
@@ -293,7 +293,7 @@ export default function App() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 md:gap-8">
               <div className="text-center p-8 rounded-3xl bg-white border-2 border-[#9D4EDD]/20 hover:border-[#9D4EDD]/40 hover:shadow-xl transition-all">
-                <div className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-[#9D4EDD] to-[#7B2CBF] bg-clip-text text-transparent mb-3">1,247</div>
+                <div className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-[#9D4EDD] to-[#7B2CBF] bg-clip-text text-transparent mb-3">1,168+</div>
                 <p className="text-[#2D1B4E] font-semibold mb-1">Người dùng hàng ngày</p>
                 <p className="text-sm text-[#64748B]">↑ 34% so với tháng trước</p>
               </div>
@@ -497,7 +497,7 @@ export default function App() {
                 </h3>
 
                 <p className="mb-4 text-[#64748B]" style={{ lineHeight: '1.7' }}>
-                  <strong className="text-[#2D1B4E]">Đ�� chính xác 94%</strong> theo khảo sát người dùng.
+                  <strong className="text-[#2D1B4E]">Độ chính xác 94%</strong> theo khảo sát người dùng.
                   78 lá bài đầy đủ với giải nghĩa từ chuyên gia.
                 </p>
 
@@ -736,7 +736,7 @@ export default function App() {
                 </h3>
 
                 <p className="text-[#64748B] leading-relaxed mb-6" style={{ fontSize: '0.9375rem' }}>
-                  Người mới thường lo lắng <strong className="text-[#2D1B4E]">rút Tarot "sai cách"</strong>, nhưng thật ra Tarot là cuộc trò chuyện với chính bạn. Hãy hít thở sâu, tập trung vào câu hỏi hoặc cảm xúc đang có, sau đó ch��n lá bài bạn cảm thấy bị thu hút nhất. <strong className="text-[#2D1B4E]">Healinglinh.life</strong> cung cấp lời giải nghĩa theo hướng chữa lành, giúp bạn hiểu thông điệp theo chiều sâu tâm hồn. Chỉ cần rút một lá mỗi ngày, bạn sẽ dần kết nối với trực giác và hiểu mình hơn.
+                  Người mới thường lo lắng <strong className="text-[#2D1B4E]">rút Tarot "sai cách"</strong>, nhưng thật ra Tarot là cuộc trò chuyện với chính bạn. Hãy hít thở sâu, tập trung vào câu hỏi hoặc cảm xúc đang có, sau đó chọn lá bài bạn cảm thấy bị thu hút nhất. <strong className="text-[#2D1B4E]">Healinglinh.life</strong> cung cấp lời giải nghĩa theo hướng chữa lành, giúp bạn hiểu thông điệp theo chiều sâu tâm hồn. Chỉ cần rút một lá mỗi ngày, bạn sẽ dần kết nối với trực giác và hiểu mình hơn.
                 </p>
 
                 <a className="inline-flex items-center gap-2 text-[#9D4EDD] font-bold hover:gap-3 transition-all cursor-pointer">
@@ -848,7 +848,7 @@ export default function App() {
                 <span className="text-sm font-semibold text-[#2D1B4E]">Đánh giá từ người dùng</span>
               </div>
               <h2 className="mb-4 text-[#2D1B4E]" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: '700' }}>
-                1,247 người đã thay đổi cuộc sống
+                1,168+ người đã thay đổi cuộc sống
               </h2>
               <p className="text-[#64748B]" style={{ fontSize: '1.125rem' }}>
                 Câu chuyện thật từ cộng đồng Healinglinh.life
@@ -882,7 +882,7 @@ export default function App() {
                   name: 'Quỳnh Như',
                   role: 'Content Creator',
                   time: '1 tháng',
-                  text: 'Mình hay quên mất c��m xúc của bản thân. Viết journal giúp mình dừng lại, nhìn nhận lại ngày vừa qua. Có những ngày chỉ viết vài câu cũng thấy nhẹ lòng rồi.',
+                  text: 'Mình hay quên mất cảm xúc của bản thân. Viết journal giúp mình dừng lại, nhìn nhận lại ngày vừa qua. Có những ngày chỉ viết vài câu cũng thấy nhẹ lòng rồi.',
                   avatar: 'https://images.unsplash.com/photo-1612115819136-51296f55dffd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxBc2lhbiUyMHdvbWFuJTIwY3JlYXRpdmV8ZW58MXx8fHwxNzYzMzkzNDI3fDA&ixlib=rb-4.1.0&q=80&w=1080'
                 },
                 {
@@ -941,7 +941,7 @@ export default function App() {
 
               <div className="relative z-10">
                 <div className="inline-block px-5 py-2 mb-6 rounded-full bg-white/20 backdrop-blur-sm">
-                  <span className="text-sm font-bold">🔥 247 người đăng ký trong 24h qua</span>
+                  <span className="text-sm font-bold">🔥 68+ người đăng ký trong 24h qua</span>
                 </div>
 
                 <h2 className="mb-6 px-4" style={{ fontSize: 'clamp(2rem, 5vw, 3rem)', fontWeight: '800' }}>
@@ -949,7 +949,7 @@ export default function App() {
                 </h2>
 
                 <p className="mb-10 max-w-2xl mx-auto px-4 text-white/95" style={{ fontSize: '1.25rem', lineHeight: '1.7' }}>
-                  Tham gia <strong>1,247+ người</strong> đang giảm stress, ngủ ngon hơn, và sống mindful hơn mỗi ngày.
+                  Tham gia <strong>1,168+ người</strong> đang giảm stress, ngủ ngon hơn, và sống mindful hơn mỗi ngày.
                   Hoàn toàn miễn phí. Bắt đầu trong 30 giây.
                 </p>
 
