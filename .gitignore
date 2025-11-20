@@ -115,7 +115,7 @@ backend/alembic/__pycache__/
 # */data/
 
 # Images
-*.png
-*.jpg
-*.PNG
-*.jpeg
+backend/uploads/commnunity/*.png
+backend/uploads/commnunity/*.jpg
+backend/uploads/commnunity/*.jpeg
+backend/uploads/commnunity/*.gif
