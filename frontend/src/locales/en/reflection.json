@@ -1,0 +1,55 @@
+{
+  "header": {
+    "title": "Moment of Gratitude 🌸",
+    "subtitle": "Take a few minutes to appreciate the good things"
+  },
+  "cta": {
+    "title": "Start your gratitude journal",
+    "description": "Honor the beautiful moments, no matter how small",
+    "button_with_pause": "Start with a quiet moment 🌸",
+    "button_direct": "Write now"
+  },
+  "breathing": {
+    "inhale": "Breathe in gently...",
+    "exhale": "Breathe out slowly...",
+    "hint": "Let your mind rest for a moment",
+    "skip": "Skip"
+  },
+  "writing": {
+    "placeholder": "I'm grateful for...",
+    "character_counter": "{{count}}/1000 characters",
+    "character_hint": "Write your gratitude",
+    "good_length": "✓ Good",
+    "clear": "Clear",
+    "close": "Close",
+    "save": "Save 🌸",
+    "saving": "Saving..."
+  },
+  "affirmations": [
+    "Thank you for honoring these beautiful things",
+    "You just planted a small seed of peace for yourself",
+    "These moments deserve to be remembered"
+  ],
+  "tarot_cta": {
+    "question": "Want to reflect deeper through tarot?",
+    "reflect": "Reflect 🔮",
+    "home": "Go home"
+  },
+  "history": {
+    "title": "Things I've remembered",
+    "count": "{{count}} things",
+    "empty": "No gratitude entries recorded yet",
+    "affirmation": "Every moment of gratitude is a step toward healing 🌿",
+    "gratitude_label": "Grateful"
+  },
+  "prompts": [
+    "What made you smile today?",
+    "Who showed you they care?",
+    "What did you do for yourself today?",
+    "What moment today brought you peace?",
+    "What small thing today made you grateful?"
+  ],
+  "messages": {
+    "loading": "Loading..."
+  }
+}

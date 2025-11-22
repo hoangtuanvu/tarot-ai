@@ -1,0 +1,43 @@
+{
+  "title": "Emotion Journal 💭",
+  "prompt": "How are you feeling?",
+  "emotions": {
+    "peaceful": "Peaceful",
+    "happy": "Happy",
+    "sad": "Sad",
+    "angry": "Angry",
+    "excited": "Excited",
+    "anxious": "Anxious",
+    "fragile": "Fragile",
+    "overwhelmed": "Overwhelmed",
+    "stressed": "Stressed",
+    "reflective": "Reflective",
+    "confused": "Confused",
+    "strong": "Strong",
+    "serene": "Serene"
+  },
+  "history": {
+    "emotionCount": "emotions",
+    "empty": "No emotions recorded yet today"
+  },
+  "affirmations": {
+    "afterSave": "Thank you for being honest with yourself today.",
+    "tarotPrompt": "Want to dive deeper with a tarot reading?",
+    "tarotDescription": "Tarot can help you understand this emotion better",
+    "general": "Every emotion deserves to be heard 🌸"
+  },
+  "modal": {
+    "placeholder": "Anything else you'd like to add? (Optional)",
+    "skip": "Skip",
+    "save": "Save 💫",
+    "saving": "Saving..."
+  },
+  "buttons": {
+    "tarot": "Draw cards now 🔮",
+    "home": "Back to home"
+  },
+  "messages": {
+    "loadingError": "Failed to save emotion. Please try again.",
+    "loading": "Loading..."
+  }
+}

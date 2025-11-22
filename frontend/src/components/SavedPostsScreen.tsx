@@ -3,6 +3,8 @@ import { Bookmark, X, Trash2, MessageCircle, Heart, ArrowLeft } from 'lucide-rea
 import { toast } from 'sonner';
 import { formatUTCDateTime, utcToLocalDate } from '../utils/timezoneUtils';
 import { MarkdownContent } from './MarkdownContent';
+import { useSavedPostsI18n } from '../hooks/useSavedPostsI18n';
+import i18n from 'i18next';
 
 interface SavedPost {
     id: number;
@@ -49,6 +51,7 @@ const MOOD_COLORS: Record<string, string> = {
 };
 
 export function SavedPostsScreen({ onNavigate, onClose }: SavedPostsScreenProps) {
+    const i18n = useSavedPostsI18n();
     const [savedPosts, setSavedPosts] = useState<SavedPost[]>([]);
     const [loading, setLoading] = useState(true);
     const [selectedPost, setSelectedPost] = useState<SavedPost | null>(null);
@@ -70,7 +73,7 @@ export function SavedPostsScreen({ onNavigate, onClose }: SavedPostsScreenProps)
         try {
             const token = localStorage.getItem(AUTH_TOKEN_KEY);
             if (!token) {
-                toast.error('Vui lòng đăng nhập để xem bài viết đã lưu');
+                toast.error(i18n.messages.loginRequired);
                 onNavigate('ca-nhan');
                 return;
             }
@@ -87,7 +90,7 @@ export function SavedPostsScreen({ onNavigate, onClose }: SavedPostsScreenProps)
             setSavedPosts(data.saved_posts || []);
         } catch (e) {
             console.error('Error loading saved posts:', e);
-            toast.error('Không thể tải bài viết đã lưu');
+            toast.error(i18n.messages.error);
         } finally {
             setLoading(false);
         }
@@ -106,15 +109,14 @@ export function SavedPostsScreen({ onNavigate, onClose }: SavedPostsScreenProps)
             if (!res.ok) throw new Error('Failed to unsave');
 
             setSavedPosts(prev => prev.filter(sp => sp.id !== savedPostId));
-            toast.success('Đã bỏ lưu bài viết 📌');
+            toast.success(i18n.post.unsaveSuccess);
 
-            // If viewing this post in modal, close it
             if (selectedPost?.id === savedPostId) {
                 setSelectedPost(null);
             }
         } catch (e) {
             console.error('Error unsaving post:', e);
-            toast.error('Không thể bỏ lưu bài viết');
+            toast.error(i18n.messages.error);
         }
     };
 
@@ -138,7 +140,7 @@ export function SavedPostsScreen({ onNavigate, onClose }: SavedPostsScreenProps)
         const diffHours = Math.floor(diffMs / 3600000);
         const diffDays = Math.floor(diffMs / 86400000);
 
-        if (diffMins < 1) return 'Vừa mới';
+        if (diffMins < 1) return i18n.post.justNow;
         if (diffMins < 60) return `${diffMins}m`;
         if (diffHours < 24) return `${diffHours}h`;
         if (diffDays < 7) return `${diffDays}d`;
@@ -173,7 +175,7 @@ export function SavedPostsScreen({ onNavigate, onClose }: SavedPostsScreenProps)
                         color: '#747474',
                         fontWeight: 400,
                     }}>
-                        Bài viết đã lưu ({savedPosts.length})
+                        {i18n.header.title} ({savedPosts.length})
                     </h1>
                 </div>
                 {onClose && (
@@ -189,7 +191,7 @@ export function SavedPostsScreen({ onNavigate, onClose }: SavedPostsScreenProps)
                     <div className="flex items-center justify-center py-12">
                         <div className="text-center space-y-3">
                             <div className="text-4xl">✨</div>
-                            <p style={{ color: '#7A7A7A' }}>Đang tải bài viết đã lưu...</p>
+                            <p style={{ color: '#7A7A7A' }}>{i18n.post.loading}</p>
                         </div>
                     </div>
                 ) : savedPosts.length === 0 ? (
@@ -202,14 +204,14 @@ export function SavedPostsScreen({ onNavigate, onClose }: SavedPostsScreenProps)
                                 color: '#2D2438',
                                 fontWeight: 600,
                             }}>
-                                Chưa có bài viết nào được lưu
+                                {i18n.emptyState.title}
                             </h3>
                             <p style={{ 
                                 color: '#7A7A7A', 
                                 fontSize: '0.9375rem',
                                 lineHeight: '1.6'
                             }}>
-                                Lưu những bài viết truyền cảm hứng để đọc lại sau
+                                {i18n.emptyState.description}
                             </p>
                         </div>
                         <button
@@ -223,7 +225,7 @@ export function SavedPostsScreen({ onNavigate, onClose }: SavedPostsScreenProps)
                                 border: 'none',
                             }}
                         >
-                            Khám phá cộng đồng 🌍
+                            {i18n.emptyState.button}
                         </button>
                     </div>
                 ) : (
@@ -285,8 +287,8 @@ export function SavedPostsScreen({ onNavigate, onClose }: SavedPostsScreenProps)
                                                 marginBottom: '2px',
                                             }}>
                                                 {savedPost.post.is_anonymous 
-                                                    ? savedPost.post.pseudonym || 'Ẩn danh'
-                                                    : savedPost.post.user_name || 'Người dùng'}
+                                                    ? savedPost.post.pseudonym || i18n.post.anonymous
+                                                    : savedPost.post.user_name || i18n.post.user}
                                             </p>
                                             <div className="flex items-center gap-2" style={{
                                                 fontSize: '0.75rem',
@@ -297,13 +299,12 @@ export function SavedPostsScreen({ onNavigate, onClose }: SavedPostsScreenProps)
                                                 <span>{getPostIcon(savedPost.post.post_type)}</span>
                                                 <span>•</span>
                                                 <span style={{ color: '#5D4E75', fontWeight: 500 }}>
-                                                    Đã lưu {formatDate(savedPost.saved_at)}
+                                                    {i18n.post.savedAt(formatDate(savedPost.saved_at))}
                                                 </span>
                                             </div>
                                         </div>
                                     </div>
 
-                                    {/* Unsave Button */}
                                     <button
                                         onClick={(e) => {
                                             e.stopPropagation();
@@ -315,7 +316,7 @@ export function SavedPostsScreen({ onNavigate, onClose }: SavedPostsScreenProps)
                                             background: 'rgba(232, 155, 143, 0.1)',
                                             border: 'none',
                                         }}
-                                        title="Bỏ lưu bài viết"
+                                        title={i18n.post.unsaveTitle}
                                     >
                                         <Trash2 className="w-4 h-4" />
                                     </button>
@@ -472,7 +473,7 @@ export function SavedPostsScreen({ onNavigate, onClose }: SavedPostsScreenProps)
                                                     fontSize: '0.875rem',
                                                 }}
                                             >
-                                                {savedPost.post.comment_count} bình luận
+                                                {savedPost.post.comment_count} {i18n.post.comments}
                                             </button>
                                         )}
                                     </div>
@@ -487,7 +488,7 @@ export function SavedPostsScreen({ onNavigate, onClose }: SavedPostsScreenProps)
                                             fontWeight: 500,
                                         }}
                                     >
-                                        Xem chi tiết →
+                                        {i18n.post.viewDetails}
                                     </button>
                                 </div>
 
@@ -511,7 +512,7 @@ export function SavedPostsScreen({ onNavigate, onClose }: SavedPostsScreenProps)
                                         disabled
                                     >
                                         <Heart className="w-4 h-4" />
-                                        <span>Thích</span>
+                                        <span>{i18n.actions.like}</span>
                                     </button>
 
                                     <button
@@ -532,7 +533,7 @@ export function SavedPostsScreen({ onNavigate, onClose }: SavedPostsScreenProps)
                                         }}
                                     >
                                         <MessageCircle className="w-4 h-4" />
-                                        <span>Chi tiết</span>
+                                        <span>{i18n.actions.details}</span>
                                     </button>
 
                                     <button
@@ -547,7 +548,7 @@ export function SavedPostsScreen({ onNavigate, onClose }: SavedPostsScreenProps)
                                         disabled
                                     >
                                         <Bookmark className="w-4 h-4" fill="currentColor" />
-                                        <span>Đã lưu</span>
+                                        <span>{i18n.post.savedBadge}</span>
                                     </button>
                                 </div>
                             </div>
@@ -607,19 +608,18 @@ export function SavedPostsScreen({ onNavigate, onClose }: SavedPostsScreenProps)
                                         fontWeight: 600,
                                         marginBottom: '2px',
                                     }}>
-                                        {selectedPost.post.is_anonymous ? (selectedPost.post.pseudonym || 'Ẩn danh') : (selectedPost.post.user_name || 'Người dùng')}
+                                        {selectedPost.post.is_anonymous ? (selectedPost.post.pseudonym || i18n.post.anonymous) : (selectedPost.post.user_name || i18n.post.user)}
                                     </p>
                                     <p style={{
                                         fontSize: '0.75rem',
                                         color: '#A89BB9',
                                         fontWeight: 500,
                                     }}>
-                                        {formatDate(selectedPost.post.created_at)} • Đã lưu {formatDate(selectedPost.saved_at)}
+                                        {formatDate(selectedPost.post.created_at)} • {i18n.modal.savedStatus(formatDate(selectedPost.saved_at))}
                                     </p>
                                 </div>
                             </div>
                             <div className="flex items-center gap-2">
-                                {/* Unsave button in modal */}
                                 <button
                                     onClick={() => handleUnsave(selectedPost.id, selectedPost.post.id)}
                                     className="interactive"
@@ -635,7 +635,7 @@ export function SavedPostsScreen({ onNavigate, onClose }: SavedPostsScreenProps)
                                         cursor: 'pointer',
                                         transition: 'all 0.2s ease',
                                     }}
-                                    title="Bỏ lưu bài viết"
+                                    title={i18n.post.unsaveTitle}
                                 >
                                     <Trash2 className="w-4 h-4" style={{ color: '#E89B8F' }} />
                                 </button>
@@ -789,7 +789,7 @@ export function SavedPostsScreen({ onNavigate, onClose }: SavedPostsScreenProps)
                                     background: 'rgba(212, 197, 232, 0.1)',
                                     borderRadius: '12px',
                                 }}>
-                                    📖 Đã lưu
+                                    📖 {i18n.post.savedBadge}
                                 </div>
                             </div>
 
@@ -804,7 +804,7 @@ export function SavedPostsScreen({ onNavigate, onClose }: SavedPostsScreenProps)
                                         paddingBottom: '8px',
                                         borderBottom: '1px solid rgba(212, 197, 232, 0.2)',
                                     }}>
-                                        Bình luận ({selectedPost.post.comments.length})
+                                        {i18n.post.comment} ({selectedPost.post.comments.length})
                                     </h4>
                                     <div className="space-y-4">
                                         {selectedPost.post.comments.map((comment: any) => (
@@ -856,8 +856,8 @@ export function SavedPostsScreen({ onNavigate, onClose }: SavedPostsScreenProps)
                                                                 color: '#2D2438',
                                                             }}>
                                                                 {comment.is_anonymous 
-                                                                    ? comment.pseudonym || 'Ẩn danh'
-                                                                    : comment.user_name || 'Người dùng'}
+                                                                    ? comment.pseudonym || i18n.post.anonymous
+                                                                    : comment.user_name || i18n.post.user}
                                                             </p>
                                                             <span style={{
                                                                 fontSize: '0.6875rem',

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Home, BookHeart, Sparkles, Heart, User, Earth } from 'lucide-react';
 import { getRouteConfig } from '../router/routes';
+import { useTranslation } from 'react-i18next';
 
 interface BottomNavProps {
   currentTab: string;
@@ -8,14 +9,16 @@ interface BottomNavProps {
 }
 
 export function BottomNav({ currentTab, onNavigate }: BottomNavProps) {
+  const { t } = useTranslation('navigation');
   const navItems = [
-    { id: 'home', icon: Home, label: 'Hôm nay' },
-    { id: 'cam-xuc', icon: BookHeart, label: 'Cảm xúc' },
-    { id: 'tarot', icon: Sparkles, label: 'Tarot' },
-    { id: 'biet-on', icon: Heart, label: 'Biết ơn' },
-    { id: 'community-feed', icon: Earth, label: 'Cộng đồng' },
-    { id: 'ca-nhan', icon: User, label: 'Tôi' },
+    { id: 'home', icon: Home, labelKey: t('bottom_nav.home') },
+    { id: 'cam-xuc', icon: BookHeart, labelKey: t('bottom_nav.cam_xuc') },
+    { id: 'tarot', icon: Sparkles, labelKey: t('bottom_nav.tarot') },
+    { id: 'biet-on', icon: Heart, labelKey: t('bottom_nav.biet_on') },
+    { id: 'community-feed', icon: Earth, labelKey: t('bottom_nav.community_feed') },
+    { id: 'ca-nhan', icon: User, labelKey: t('bottom_nav.ca_nhan') },
   ];
+
 
   const isActive = (itemId: string) => currentTab === itemId;
 
@@ -27,7 +30,7 @@ export function BottomNav({ currentTab, onNavigate }: BottomNavProps) {
         borderTop: 'none',
       }}
     >
-      <div className="flex justify-around items-center px-2 py-3 max-w-md mx-auto">
+      <div className="flex justify-around items-center px-2 py-2 max-w-md mx-auto">
         {navItems.map((item) => {
           const active = isActive(item.id);
           const config = getRouteConfig(item.id as any);
@@ -122,7 +125,7 @@ export function BottomNav({ currentTab, onNavigate }: BottomNavProps) {
                   transition: 'color 0.2s ease-in-out',
                 }}
               >
-                {item.label}
+                {t(item.labelKey)}
               </p>
 
               {active && (

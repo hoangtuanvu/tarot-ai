@@ -13,6 +13,8 @@ import {
   formatDateRelative
 } from '../utils/timezoneUtils';
 import { useAnalytics } from '../hooks/useAnalytics';
+import { useReflectionI18n } from '../hooks/useReflectionI18n';
+import i18n from 'i18next';
 
 interface ReflectionScreenProps {
   onNavigate: (screen: string) => void;
@@ -32,24 +34,32 @@ const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:6868';
 const STORAGE_KEY = 'gratitude_entries_local';
 const AUTH_TOKEN_KEY = 'auth_token';
 
-const prompts = [
-  'Hôm nay có điều gì khiến bạn mỉm cười?',
-  'Ai đó đã khiến bạn thấy được quan tâm?',
-  'Bạn đã làm gì tốt cho bản thân hôm nay?',
-  'Khoảnh khắc nào hôm nay khiến bạn cảm thấy nhẹ lòng?',
-  'Điều nhỏ nhặt nào hôm nay làm bạn thấy biết ơn?',
-];
-
-const affirmations = [
-  'Cảm ơn bạn đã dành thời gian honor những điều tốt đẹp này',
-  'Bạn vừa gieo một hạt bình yên nhỏ cho chính mình',
-  'Những khoảnh khắc này xứng đáng được ghi nhớ',
-];
+const emojiMap: { [key: string]: string } = {
+  'cà phê': '☕', 'cafe': '☕', 'coffee': '☕',
+  'tin nhắn': '💌', 'nhắn': '💌', 'message': '💌',
+  'bạn': '👥', 'người': '👤', 'friend': '👥',
+  'gia đình': '👨‍👩‍👧‍👦', 'ba': '👨', 'mẹ': '👩',
+  'trời': '🌤️', 'bầu trời': '🌤️', 'sky': '🌤️',
+  'nắng': '☀️', 'mặt trời': '☀️', 'ánh nắng': '☀️',
+  'hoa': '🌸', 'cây': '🌿', 'thiên nhiên': '🌿',
+  'sách': '📖', 'đọc': '📖', 'book': '📖',
+  'nhạc': '🎵', 'bài hát': '🎵', 'music': '🎵', 'nghe': '🎵',
+  'ăn': '🍽️', 'món': '🍽️', 'food': '🍽️', 'bánh': '🍰',
+  'cười': '😊', 'mỉm cười': '😊', 'smile': '😊',
+  'yêu': '💕', 'thương': '💕', 'love': '💕',
+  'nhà': '🏡', 'home': '🏡',
+  'mưa': '🌧️', 'rain': '🌧️',
+  'yên': '🕊️', 'tĩnh': '🕊️', 'lặng': '🕊️',
+  'chạy': '🏃', 'tập': '💪', 'exercise': '💪',
+  'ngủ': '😴', 'nghỉ': '😴', 'sleep': '😴',
+  'làm việc': '💼', 'work': '💼', 'học': '📚',
+};
 
 export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
   const { trackEvent } = useAnalytics();
   const { updateStep } = useJourneyProgress();
-  const [currentPrompt] = useState(prompts[Math.floor(Math.random() * prompts.length)]);
+  const i18n = useReflectionI18n();
+  const [currentPrompt, setCurrentPrompt] = useState('');
 
   // Flow states
   const [showLanding, setShowLanding] = useState(true);
@@ -71,6 +81,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
 
   // Load entries from backend or local storage on mount
   useEffect(() => {
+    setCurrentPrompt(i18n.getRandomPrompt());
     checkAuthAndLoadEntries();
   }, []);
 
@@ -185,27 +196,6 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
       const token = localStorage.getItem(AUTH_TOKEN_KEY);
       const isoTimestamp = new Date().toISOString();
 
-      const emojiMap: { [key: string]: string } = {
-        'cà phê': '☕', 'cafe': '☕', 'coffee': '☕',
-        'tin nhắn': '💌', 'nhắn': '💌', 'message': '💌',
-        'bạn': '👥', 'người': '👤', 'friend': '👥',
-        'gia đình': '👨‍👩‍👧‍👦', 'ba': '👨', 'mẹ': '👩',
-        'trời': '🌤️', 'bầu trời': '🌤️', 'sky': '🌤️',
-        'nắng': '☀️', 'mặt trời': '☀️', 'ánh nắng': '☀️',
-        'hoa': '🌸', 'cây': '🌿', 'thiên nhiên': '🌿',
-        'sách': '📖', 'đọc': '📖', 'book': '📖',
-        'nhạc': '🎵', 'bài hát': '🎵', 'music': '🎵', 'nghe': '🎵',
-        'ăn': '🍽️', 'món': '🍽️', 'food': '🍽️', 'bánh': '🍰',
-        'cười': '😊', 'mỉm cười': '😊', 'smile': '😊',
-        'yêu': '💕', 'thương': '💕', 'love': '💕',
-        'nhà': '🏡', 'home': '🏡',
-        'mưa': '🌧️', 'rain': '🌧️',
-        'yên': '🕊️', 'tĩnh': '🕊️', 'lặng': '🕊️',
-        'chạy': '🏃', 'tập': '💪', 'exercise': '💪',
-        'ngủ': '😴', 'nghỉ': '😴', 'sleep': '😴',
-        'làm việc': '💼', 'work': '💼', 'học': '📚',
-      };
-
       let matchedEmoji = '🌸';
       const lowerText = gratitudeText.toLowerCase();
       for (const [keyword, emoji] of Object.entries(emojiMap)) {
@@ -266,8 +256,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
       setGratitudeText('');
       setShowWritingSpace(false);
 
-      const randomAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
-      setCurrentAffirmation(randomAffirmation);
+      setCurrentAffirmation(i18n.getRandomAffirmation());
       updateStep('reflect', true);
 
       setShowAffirmation(true);
@@ -369,7 +358,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                   animation: 'fadeIn 0.5s ease-in'
                 }}
               >
-                {breathingPhase === 'inhale' ? 'Hít nhẹ vào...' : 'Thở ra chậm...'}
+                {breathingPhase === 'inhale' ? i18n.breathing.inhale : i18n.breathing.exhale}
               </p>
               <p style={{
                 fontSize: '0.8125rem',
@@ -377,7 +366,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                 lineHeight: '1.6',
                 fontStyle: 'italic'
               }}>
-                Để lòng yên lại một chút
+                {i18n.breathing.hint}
               </p>
             </div>
 
@@ -391,7 +380,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                 fontSize: '0.8125rem'
               }}
             >
-              Bỏ qua
+              {i18n.breathing.skip}
             </Button>
           </div>
         </div>
@@ -429,7 +418,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                     lineHeight: '1.6'
                   }}
                 >
-                  Viết những gì bạn cảm nhận
+                  {i18n.writing.characterHint}
                 </DialogDescription>
               </div>
             </DialogHeader>
@@ -449,7 +438,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                       setGratitudeText(e.target.value);
                     }
                   }}
-                  placeholder="Mình biết ơn vì..."
+                  placeholder={i18n.writing.placeholder}
                   className="min-h-[140px] border-0 resize-none focus-visible:ring-0 p-0"
                   style={{
                     background: 'transparent',
@@ -464,12 +453,12 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                 {/* Character Counter and Clear Button */}
                 <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
                   <p style={{ fontSize: '0.75rem', color: '#A89BB9' }}>
-                    {gratitudeText.length > 0 ? `${gratitudeText.length}/1000 ký tự` : 'Viết biết ơn của bạn'}
+                    {gratitudeText.length > 0 ? i18n.writing.characterCounter(gratitudeText.length) : i18n.writing.characterHint}
                   </p>
                   <div className="flex items-center gap-2">
                     {gratitudeText.length > 100 && (
                       <p style={{ fontSize: '0.75rem', color: '#C9E5E9', fontWeight: 600 }}>
-                        ✓ Tốt
+                        {i18n.writing.goodLength}
                       </p>
                     )}
                     {gratitudeText.length > 0 && (
@@ -492,9 +481,9 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                         onMouseLeave={(e) => {
                           e.currentTarget.style.color = '#A89BB9';
                         }}
-                        title="Xóa nội dung"
+                        title={i18n.writing.clear}
                       >
-                        Xóa
+                        {i18n.writing.clear}
                       </button>
                     )}
                   </div>
@@ -534,7 +523,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                     }
                   }}
                 >
-                  Đóng
+                  {i18n.writing.close}
                 </Button>
                 <Button
                   onClick={handleSaveGratitude}
@@ -562,7 +551,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                     }
                   }}
                 >
-                  {loading ? 'Đang lưu...' : 'Lưu lại 🌸'}
+                  {loading ? i18n.writing.saving : i18n.writing.save}
                 </Button>
               </div>
             </div>
@@ -600,7 +589,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
             <div className="text-center space-y-3">
               <div className="text-5xl breathe mb-3">✨</div>
               <p className="affirmation" style={{ fontSize: '1rem', padding: '0 16px' }}>
-                Muốn soi chiếu sâu hơn qua tarot không?
+                {i18n.tarotCta.question}
               </p>
             </div>
 
@@ -626,7 +615,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                   el.style.transform = 'translateY(0)';
                 }}
               >
-                Soi chiếu 🔮
+                {i18n.tarotCta.reflect}
               </Button>
 
               <Button
@@ -652,7 +641,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                   el.style.transform = 'translateY(0)';
                 }}
               >
-                Về trang chủ
+                {i18n.tarotCta.home}
               </Button>
             </div>
           </div>
@@ -666,10 +655,10 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
             {/* Header */}
             <div className="text-center space-y-2">
               <h2 style={{ fontFamily: 'Lora, serif', color: '#747474', fontSize: '1.5rem' }}>
-                Khoảnh khắc biết ơn 🌸
+                {i18n.header.title}
               </h2>
               <p className="affirmation">
-                Dành vài phút để trân trọng những điều tốt đẹp
+                {i18n.header.subtitle}
               </p>
             </div>
 
@@ -690,7 +679,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                     color: '#4A4A4A',
                     fontFamily: 'Lora, serif'
                   }}>
-                    Bắt đầu ghi nhật ký biết ơn
+                    {i18n.cta.title}
                   </h3>
                   <p style={{
                     fontSize: '0.875rem',
@@ -699,7 +688,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                     maxWidth: '280px',
                     margin: '0 auto'
                   }}>
-                    Tôn vinh những khoảnh khắc đẹp, dù là điều rất nhỏ
+                    {i18n.cta.description}
                   </p>
                 </div>
 
@@ -725,7 +714,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                       el.style.transform = 'translateY(0)';
                     }}
                   >
-                    Bắt đầu với khoảnh khắc yên tĩnh 🌸
+                    {i18n.cta.buttonWithPause}
                   </Button>
 
                   <Button
@@ -752,7 +741,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                       el.style.transform = 'translateY(0)';
                     }}
                   >
-                    Viết ngay
+                    {i18n.cta.buttonDirect}
                   </Button>
                 </div>
               </div>
@@ -764,7 +753,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                 <div className="flex items-center gap-2 px-1">
                   <span className="text-base">📖</span>
                   <h4 style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', color: 'rgb(74, 74, 74)', fontSize: '0.9375rem', fontWeight: 500 }}>
-                    Những điều đã ghi nhớ
+                    {i18n.history.title}
                   </h4>
                 </div>
                 {!loadingHistory && (
@@ -775,19 +764,19 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                     background: '#FBE7D5',
                     borderRadius: '8px'
                   }}>
-                    {gratitudeEntries.filter(e => e.date === today).length} điều
+                    {i18n.history.count(gratitudeEntries.filter(e => e.date === today).length)}
                   </span>
                 )}
               </div>
 
               {loadingHistory ? (
                 <div className="text-center py-8">
-                  <p style={{ color: '#7A7A7A' }}>Đang tải...</p>
+                  <p style={{ color: '#7A7A7A' }}>{i18n.messages.loading}</p>
                 </div>
               ) : sortedDates.length === 0 ? (
                 <div className="text-center py-8">
                   <p style={{ color: '#7A7A7A', fontSize: '0.875rem' }}>
-                    Chưa có điều biết ơn nào ghi nhận
+                    {i18n.history.empty}
                   </p>
                 </div>
               ) : (
@@ -860,7 +849,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
                                         fontSize: '0.875rem',
                                         fontFamily: 'DM Sans, sans-serif'
                                       }}>
-                                        Biết ơn
+                                        {i18n.history.gratitudeLabel}
                                       </span>
                                       <span style={{
                                         fontSize: '0.75rem',
@@ -891,7 +880,7 @@ export function ReflectionScreen({ onNavigate }: ReflectionScreenProps) {
 
             {/* Affirmation */}
             <div className="affirmation text-center py-4">
-              Mỗi khoảnh khắc biết ơn là một bước chữa lành 🌿
+              {i18n.history.affirmation}
             </div>
           </div>
         </div>

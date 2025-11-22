@@ -17,6 +17,7 @@ from app.core.config import settings
 from app.models.card import Card
 from app.models.reading import Reading
 from app.models.reading_card import ReadingCard
+from app.utils.language_detection import detect_language, get_language_instruction
 
 try:
     from openai import OpenAI  # OpenAI SDK v1
@@ -37,74 +38,77 @@ class _SessionCard:
 
 class AgentService:
     """
-    Flexible AgentService for Rider-Waite (78) Tarot.
-    - suggest_spreads(question) -> asks LLM to suggest 1-3 spreads with positions (1..7)
-    - create_cards_for_question(db, question, deck_id, spread_id OR spread_object) -> create session + cards
-    - reveal_card persists ReadingCard and returns _SessionCard
-    - recommendations synthesizes final notes
+    Flexible AgentService with hybrid language detection.
     """
 
     # Prompt templates (Vietnamese) - easy to customize
     SUGGEST_PROMPT_TEMPLATE = (
-        "Bạn là Tarot Oracle chuyên dùng bộ Rider-Waite (78 lá: 22 Major, 56 Minor). "
-        "Phân tích câu hỏi của người dùng và gợi ý **1 tới 3** spread phù hợp. "
-        "TRẢ VỀ CHỈ MỘT DÒNG JSON hợp lệ, theo schema:\n"
-        '{{"spreads":[{{"id":"<id hoặc empty để tạo custom>","name":"<tên ngắn>","description":"<1 dòng>","positions":["<tiêu đề vị trí 1>", "..."]}} ]}}\n'
-        "- Mỗi spread có positions: danh sách tiêu đề vị trí (1..7 phần tử), tiếng Việt, ngắn gọn.\n"
-        "- Không thêm text ngoài JSON.\n"
-        "Câu hỏi: '{question}'"
+        "You are a Tarot Oracle specializing in Rider-Waite deck (78 cards: 22 Major, 56 Minor). "
+        "Analyze the user's question and suggest 1-3 appropriate spreads. "
+        "RETURN ONLY ONE LINE of valid JSON:\n"
+        '{{"spreads":[{{"id":"<id or empty>","name":"<name>","description":"<description>","positions":["<pos1>","<pos2>",...]}}]}}\n'
+        "Rules:\n"
+        "- Each spread: 1-7 positions\n"
+        "- All text (name, description, positions) in user's language\n"
+        "- No text outside JSON\n"
+        "- Answer must be in the same language as User question\n"
+        "User question: '{question}'"
     )
 
     CARD_MESSAGE_TEMPLATE = (
-        "Bạn là Tarot Oracle chuyên dùng bộ Rider-Waite (78 lá: 22 Major, 56 Minor). "
-        "Phân tích lá bài sau cho vị trí **{position}** trong spread **{spread_name}** liên quan đến câu hỏi: **{question}**.\n\n"
-        "**Lá bài:** {card_title}\n"
-        "**Hướng:** {orientation}\n\n"
-        "Hãy viết 1 đoạn ngắn (1-3 câu) mô tả thông điệp của lá bài này ở vị trí này. "
-        "Tính đến hướng lá bài. "
-        "Sử dụng ý nghĩa chuẩn Rider-Waite, kết hợp trực giác đọc và bối cảnh câu hỏi. "
-        "Trả về **chỉ** phần nội dung (không JSON)."
+        "You are a Tarot Oracle specializing in Rider-Waite deck. "
+        "Analyze this card for position **{position}** in spread **{spread_name}** with "
+        "user question: **{question}**\n\n"
+        "Card: {card_title}\n"
+        "Orientation: {orientation}\n\n"
+        "Rules:\n"
+        "- Write 1-3 sentences describing this card's message. \n"
+        "- Use standard Rider-Waite meanings with intuitive reading. \n"
+        "- Return ONLY the message (no JSON, no metadata).\n"
+        "- Answer must be in the same language as User question\n"
     )
 
     SUGGEST_CLARIFY_QUESTIONS_TEMPLATE = (
-        "Bạn là Tarot Oracle chuyên dùng bộ Rider-Waite (78 lá: 22 Major, 56 Minor). Dựa trên câu hỏi gốc và reading của người dùng, "
-        "hãy gợi ý **4 câu hỏi làm rõ** để khám phá sâu hơn.\n"
-        "Câu hỏi gốc: '{original_question}'\n"
-        "Thông điệp từ reading: '{reading_text}'\n\n"
-        "Trả về JSON:\n"
-        '{{"questions":["<câu 1>","<câu 2>","<câu 3>","<câu 4>"]}}\n'
-        "Mỗi câu hỏi phải:\n"
-        "- Cụ thể hơn câu gốc\n"
-        "- Khám phá chi tiết hoặc hướng hành động\n"
-        "- Không trùng lặp\n"
-        "- Dài 10-20 từ\n"
-        "Chỉ trả JSON, không thêm text."
+        "You are a Tarot Oracle. Based on original question and reading, "
+        "suggest 4 clarifying questions to explore deeper.\n"
+        "User original question: '{original_question}'\n"
+        "Reading: '{reading_text}'\n\n"
+        "Return JSON:\n"
+        '{{"questions":["<q1>","<q2>","<q3>","<q4>"]}}\n'
+        "Rules:\n"
+        "- More specific than original\n"
+        "- 10-20 words each\n"
+        "- Answer must be in the same language as User question\n"
+        "- Only JSON, no extra text."
     )
 
     SUGGEST_CLARIFY_SPREAD_TEMPLATE = (
-        "Bạn là Tarot Oracle. Chọn **1-2 spread** phù hợp nhất để gợi ý nên làm gì theo theo. Thông tin bao gồm:\n"
-        "Câu gốc: '{original_question}'\n"
-        "Câu làm rõ: '{clarification_question}'\n"
-        "Nội dung tổng hợp từ readings: '{synthesis_summary}'\n\n"
-        "Trả về JSON:\n"
-        '{{"spreads":[{{"id":"<id hoặc empty để tạo custom>","name":"<tên ngắn>","description":"<1 dòng>","positions":["<tiêu đề vị trí 1>", "..."]}} ],'
-        '"reason":"<tại sao spread này phù hợp>"}}\n'
-        "Ưu tiên spreads 2-3 lá để focus, tiếng Việt, ngắn gọn. Chỉ trả JSON, không thêm text."
+        "You are a Tarot Oracle. Choose 1-2 spreads for clarification.\n"
+        "User original question: '{original_question}'\n"
+        "User clarification question: '{clarification_question}'\n"
+        "Context: '{synthesis_summary}'\n\n"
+        "Return JSON:\n"
+        '{{"spreads":[{{"id":"<id>","name":"<name>","description":"<desc>","positions":["<p1>",...],"reason":"<why>"}}]}}\n'
+        "Rules:\n"
+        "- Prefer 2-3 card spreads\n"
+        "- Answer must be in the same language as User question\n"
+        "- Only JSON."
     )
 
     CLARIFICATION_SYNTHESIS_TEMPLATE = (
-        "Bạn là Tarot Oracle. Tạo synthesis ngắn gọn cho reading làm rõ:\n"
-        "Câu gốc: '{original_question}'\n"
-        "Câu làm rõ: '{clarification_question}'\n"
-        "Thông điệp từ reading gốc: '{parent_synthesis}'\n"
-        "Thông điệp từ reading làm rõ: '{clarification_synthesis}'\n\n"
-        "Trả về JSON:\n"
+        "You are a Tarot Oracle. Create synthesis for clarification.\n"
+        "User original question: '{original_question}'\n"
+        "User clarification question: '{clarification_question}'\n"
+        "Original reading: '{parent_synthesis}'\n"
+        "Clarification: '{clarification_synthesis}'\n\n"
+        "Return JSON:\n"
         "{{"
-        '"mini_message":"<1 câu key insight>",'
-        '"key_actions":["<hành động 1>","<hành động 2>","<hành động 3>"],'
-        '"next_steps":"<bước tiếp theo cụ thể>"'
+        '"mini_message":"<1 sentence insight>",'
+        '"key_actions":["<action1>","<action2>","<action3>"],'
+        '"next_steps":"<specific next step>"'
         "}}\n"
-        "Focus vào bước tiếp theo thực tế. Chỉ trả JSON, không thêm text."
+        "- Answer must be in the same language as User question\n"
+        "- Only JSON."
     )
 
     def __init__(self) -> None:
@@ -183,6 +187,9 @@ class AgentService:
             },
         ]
         self.spread_index = {s["id"]: s for s in self.all_spreads}
+
+        # Cache detected language per session
+        self._session_languages: Dict[str, str] = {}
 
     # --------------------------
     # Helpers: validation & LLM call
@@ -266,17 +273,21 @@ class AgentService:
     # --------------------------
     async def suggest_spreads(self, question: str, max_spreads: int = 3) -> List[dict]:
         """
-        Ask LLM to suggest 1..max_spreads spreads (each 1..7 positions).
-        Returns validated list of spreads (each: id, name, description, positions).
-        Falls back to heuristics if LLM fails.
+        Suggest spreads with detected language.
         """
         try:
             question = (question or "").strip()
             if not question:
-                logger.warning("Empty question provided to suggest_spreads")
+                logger.warning("Empty question provided")
                 return [self.spread_index["three-card"]]
 
-            system = "Trả lời CHỈ MỘT DÒNG JSON hợp lệ."
+            # Detect language using rules
+            detected_lang = detect_language(question)
+            lang_instruction = get_language_instruction(detected_lang)
+            
+            logger.info(f"Question language: {detected_lang}")
+
+            system = f"Return ONLY valid JSON. {lang_instruction}"
             user_prompt = self.SUGGEST_PROMPT_TEMPLATE.format(question=question)
 
             data = self._call_llm_json(system, user_prompt)
@@ -345,16 +356,13 @@ class AgentService:
         user_id: Optional[int] = None,
     ) -> Tuple[str, List[_SessionCard], dict]:
         """
-        Create a session of cards for ONE chosen spread.
-        - Requires either spread_id (known spread) or spread_object (custom spread from LLM).
-        - Does NOT call suggest_spreads (user should call /suggest-spreads first).
-        Returns (session_id, session_cards, spread_used)
+        Create cards with language detection and caching.
         """
-        logger.info(
-            f"User {user_id} creating cards: question={question}, deck_id={deck_id}, spread_id={spread_id}"
-        )
-
         try:
+            # Detect and cache language
+            detected_lang = detect_language(question)
+            logger.info(f"Session language: {detected_lang}")
+
             res = await db.execute(select(Card).where(Card.deck_id == deck_id))
             deck_cards: List[Card] = list(res.scalars().all())
             if not deck_cards:
@@ -402,6 +410,10 @@ class AgentService:
             chosen_cards = rnd.sample(deck_cards, k)
 
             session_id = str(uuid4())
+            
+            # Cache language for this session
+            self._session_languages[session_id] = detected_lang
+
             session_cards: List[_SessionCard] = []
 
             # Create _SessionCard WITHOUT content (generated on reveal)
@@ -465,7 +477,7 @@ class AgentService:
         user_id: Optional[int] = None,
     ) -> _SessionCard:
         """
-        Reveal card: generate content ONLY when user clicks.
+        Reveal card with cached language.
         """
         logger.info(
             f"User {user_id} revealing card {session_card_id} in session {session_id}"
@@ -494,8 +506,21 @@ class AgentService:
                 spread_meta = self._spread_metadata.get(session_id, {})
                 spread_name = spread_meta.get("name", "")
 
+                # Get cached language
+                session_lang = self._session_languages.get(session_id, "vi")
+                lang_instruction = get_language_instruction(session_lang)
+
+                # Language-aware orientation
+                if session_lang == "en":
+                    orientation = "reversed" if card.reversed else "upright"
+                elif session_lang == "es":
+                    orientation = "invertida" if card.reversed else "normal"
+                elif session_lang == "fr":
+                    orientation = "inversée" if card.reversed else "normale"
+                else:  # Vietnamese
+                    orientation = "đảo ngược" if card.reversed else "bình thường"
+
                 # Build prompt with card title and reversed status
-                orientation = "đảo ngược" if card.reversed else "bình thường"
                 msg = self.CARD_MESSAGE_TEMPLATE.format(
                     position=card.position,
                     card_title=card.title,
@@ -504,30 +529,29 @@ class AgentService:
                     question=reading.question if reading else "",
                 )
 
-                # Call LLM for content only
+                # Call LLM with language instruction
                 if self._client:
                     try:
                         resp = self._client.chat.completions.create(
                             model=self._model,
                             temperature=0.6,
-                            max_tokens=150,  # ✅ Reduced from 200
+                            max_tokens=150,
                             messages=[
                                 {
                                     "role": "system",
-                                    "content": "Bạn là Oracle Tarot ngắn gọn, không thêm JSON.",
+                                    "content": f"You are a concise Tarot Oracle. {lang_instruction}",
                                 },
                                 {"role": "user", "content": msg},
                             ],
                         )
                         content = (resp.choices[0].message.content or "").strip()
                     except Exception as e:
-                        logger.warning(f"LLM call failed, using mock: {e}")
+                        logger.warning(f"LLM failed: {e}")
                         content = self.llm.complete(msg)
                 else:
                     content = self.llm.complete(msg)
 
                 card.content = content
-                logger.debug(f"Generated content: {content[:50]}...")
 
             # Mark as revealed
             self._revealed[session_id].add(session_card_id)
@@ -560,7 +584,10 @@ class AgentService:
         db: AsyncSession,
         session_id: str,
         user_id: Optional[int] = None,
-    ) -> Tuple[List[str], List[str], str]:
+    ) -> Tuple[List[str], List[str], str, Optional[int]]:
+        """
+        Generate recommendations with cached language.
+        """
         logger.info(f"User {user_id} finalizing session {session_id}")
 
         try:
@@ -575,45 +602,49 @@ class AgentService:
             snippets = [session[cid].content for cid in revealed_ids]
             all_content = "\n\n".join(snippets)
 
+            # Get cached language
+            session_lang = self._session_languages.get(session_id, "vi")
+            lang_instruction = get_language_instruction(session_lang)
+
             def _llm_short_list(prompt_text):
                 try:
                     if self._client:
-                        try:
-                            resp = self._client.chat.completions.create(
-                                model=self._model,
-                                temperature=0.4,
-                                messages=[
-                                    {
-                                        "role": "system",
-                                        "content": "Trả lời ngắn gọn, liệt kê nếu cần.",
-                                    },
-                                    {"role": "user", "content": prompt_text},
-                                ],
-                                max_tokens=250,
-                            )
-                            return (resp.choices[0].message.content or "").strip()
-                        except Exception as e:
-                            logger.warning(f"LLM call failed in _llm_short_list: {e}")
-                            return self.llm.complete(prompt_text)
+                        resp = self._client.chat.completions.create(
+                            model=self._model,
+                            temperature=0.4,
+                            messages=[
+                                {
+                                    "role": "system",
+                                    "content": f"Respond concisely. {lang_instruction}",
+                                },
+                                {"role": "user", "content": prompt_text},
+                            ],
+                            max_tokens=250,
+                        )
+                        return (resp.choices[0].message.content or "").strip()
                     else:
                         return self.llm.complete(prompt_text)
                 except Exception as e:
-                    logger.error(f"Error in _llm_short_list: {e}")
+                    logger.error(f"Error: {e}")
                     return ""
 
-            rec_synthesis = _llm_short_list(
-                "Từ các thông điệp sau, hãy đưa ra 3 gợi ý hành động cụ thể, ngắn gọn (gạch đầu dòng):\n\n"
-                + all_content
-            )
+            # Language-aware prompts
+            if session_lang == "en":
+                rec_prompt = f"From these messages, provide 3 action recommendations (bullets):\n\n{all_content}"
+                caution_prompt = f"Based on these, provide 3 warnings (bullets):\n\n{all_content}"
+                energy_prompt = f"Write 1-2 sentences about aligning with current energy:\n\n{all_content}"
+            else:  # Vietnamese
+                rec_prompt = f"Từ các thông điệp sau, đưa ra 3 gợi ý hành động (gạch đầu dòng):\n\n{all_content}"
+                caution_prompt = f"Dựa trên thông điệp, đưa ra 3 cảnh báo (gạch đầu dòng):\n\n{all_content}"
+                energy_prompt = f"Viết 1-2 câu về cách align với năng lượng:\n\n{all_content}"
+
+            rec_synthesis = _llm_short_list(rec_prompt)
             rec_lines = [
                 l.strip("•- ").strip() for l in rec_synthesis.split("\n") if l.strip()
             ]
             recommendations = [l for l in rec_lines if l][:3] or [rec_synthesis]
 
-            caution_synthesis = _llm_short_list(
-                "Dựa trên các thông điệp sau, hãy đưa ra 3 cảnh báo/điều cần lưu ý (gạch đầu dòng), ngắn gọn:\n\n"
-                + all_content
-            )
+            caution_synthesis = _llm_short_list(caution_prompt)
             caution_lines = [
                 l.strip("•- ").strip()
                 for l in caution_synthesis.split("\n")
@@ -621,10 +652,7 @@ class AgentService:
             ]
             cautions = [l for l in caution_lines if l][:3]
 
-            energy_synthesis = _llm_short_list(
-                "Viết 1-2 câu ngắn gọn về cách align với năng lượng hiện tại:\n\n"
-                + all_content
-            )
+            energy_synthesis = _llm_short_list(energy_prompt)
             energy_alignment = energy_synthesis.strip()
 
             # Persist to reading
@@ -647,6 +675,7 @@ class AgentService:
                 reading_id = None
 
             return recommendations, cautions, energy_alignment, reading_id
+
         except Exception as e:
             traceback.print_exc()
             logger.error(f"Error in recommendations: {e}", exc_info=True)
@@ -659,20 +688,20 @@ class AgentService:
         max_questions: int = 4,
     ) -> List[str]:
         """
-        Suggest clarifying questions based on original question and reading.
-        Returns 4 focused questions.
+        Suggest questions with detected language.
         """
         try:
+            detected_lang = detect_language(original_question)
+            lang_instruction = get_language_instruction(detected_lang)
+
             user_prompt = self.SUGGEST_CLARIFY_QUESTIONS_TEMPLATE.format(
                 original_question=original_question,
-                reading_text=original_reading_text[:500],  # Limit to 500 chars
+                reading_text=original_reading_text[:500],
             )
 
+            system = f"Return ONLY valid JSON. {lang_instruction}"
             data = self._call_llm_json(
-                system="Trả lời CHỈ JSON hợp lệ.",
-                user=user_prompt,
-                max_tokens=300,
-                temp=0.5,
+                system=system, user=user_prompt, max_tokens=300, temp=0.5
             )
 
             if isinstance(data, dict):
@@ -680,21 +709,29 @@ class AgentService:
                 if isinstance(questions, list):
                     return [q for q in questions if isinstance(q, str)][:max_questions]
 
-            # Fallback questions
-            logger.debug("Using fallback clarify questions")
-            return [
-                "Điều gì đang ngăn cản tôi thấy rõ tình huống này?",
-                "Tôi cần làm gì để align với năng lượng hiện tại?",
-                "Bước tiếp theo cụ thể nhất tôi nên làm là gì?",
-                "Điều gì tôi đang bỏ lỡ trong reading này?",
-            ]
+            # Language-aware fallback
+            if detected_lang == "en":
+                return [
+                    "What is preventing me from seeing clearly?",
+                    "What do I need to align with this energy?",
+                    "What is the most specific next step?",
+                    "What am I missing?",
+                ]
+            else:  # Vietnamese
+                return [
+                    "Điều gì đang ngăn cản tôi thấy rõ?",
+                    "Tôi cần làm gì để align với năng lượng này?",
+                    "Bước tiếp theo cụ thể nhất là gì?",
+                    "Điều gì tôi đang bỏ lỡ?",
+                ]
+
         except Exception as e:
             logger.error(f"Error in suggest_clarify_questions: {e}")
             return [
-                "Điều gì đang ngăn cản tôi thấy rõ tình huống này?",
-                "Tôi cần làm gì để align với năng lượng hiện tại?",
-                "Bước tiếp theo cụ thể nhất tôi nên làm là gì?",
-                "Điều gì tôi đang bỏ lỡ trong reading này?",
+                "What is preventing me from seeing this situation clearly?",
+                "What do I need to do to align with current energy?",
+                "What is the most specific next step I should take?",
+                "What am I missing in this reading?",
             ]
 
     async def suggest_clarify_spreads(
@@ -704,23 +741,22 @@ class AgentService:
         parent_synthesis: Optional[str] = None,
     ) -> List[dict]:
         """
-        Suggest 1-2 spreads optimized for clarification.
-        Returns spreads with explanation of why they fit.
+        Suggest clarification spreads in user's language.
         """
         try:
+            # Detect language from original question
+            detected_lang = detect_language(original_question)
+            lang_instruction = get_language_instruction(detected_lang)
+
             user_prompt = self.SUGGEST_CLARIFY_SPREAD_TEMPLATE.format(
                 original_question=original_question,
                 clarification_question=clarification_question,
-                synthesis_summary=parent_synthesis,
+                synthesis_summary=parent_synthesis or "",
             )
 
-            logger.debug(f"Clarify spread prompt: {user_prompt}")
-
+            system = f"Return ONLY valid JSON. {lang_instruction}"
             data = self._call_llm_json(
-                system="Trả lời CHỈ JSON hợp lệ.",
-                user=user_prompt,
-                max_tokens=400,
-                temp=0.3,
+                system=system, user=user_prompt, max_tokens=400, temp=0.3
             )
 
             logger.debug(f"Clarify spread LLM response: {data}, type: {type(data)}")
@@ -836,6 +872,10 @@ class AgentService:
                 clarification.reading_text[:300] if clarification.reading_text else ""
             )
 
+            # Detect language from original question
+            detected_lang = detect_language(parent.question)
+            lang_instruction = get_language_instruction(detected_lang)
+
             user_prompt = self.CLARIFICATION_SYNTHESIS_TEMPLATE.format(
                 original_question=parent.question,
                 clarification_question=clarification.clarification_question
@@ -844,11 +884,9 @@ class AgentService:
                 clarification_synthesis=clarify_summary,
             )
 
+            system = f"Return ONLY valid JSON. {lang_instruction}"
             data = self._call_llm_json(
-                system="Trả lời CHỈ JSON hợp lệ.",
-                user=user_prompt,
-                max_tokens=350,
-                temp=0.4,
+                system=system, user=user_prompt, max_tokens=350, temp=0.4
             )
 
             if isinstance(data, dict):
@@ -858,12 +896,19 @@ class AgentService:
                     "next_steps": data.get("next_steps", ""),
                 }
 
-            # Fallback
-            return {
-                "mini_message": "Clarification đã giúp bạn nhìn rõ hơn. Hãy hành động dựa trên insight mới.",
-                "key_actions": ["Suy ngẫm", "Hành động nhỏ", "Quan sát kết quả"],
-                "next_steps": "Tiếp tục theo dõi năng lượng này.",
-            }
+            # Language-aware fallback
+            if detected_lang == "en":
+                return {
+                    "mini_message": "Clarification has helped you see more clearly. Act on new insights.",
+                    "key_actions": ["Reflect", "Take small action", "Observe results"],
+                    "next_steps": "Continue monitoring this energy.",
+                }
+            else:  # Vietnamese
+                return {
+                    "mini_message": "Clarification đã giúp bạn nhìn rõ hơn. Hãy hành động dựa trên insight mới.",
+                    "key_actions": ["Suy ngẫm", "Hành động nhỏ", "Quan sát kết quả"],
+                    "next_steps": "Tiếp tục theo dõi năng lượng này.",
+                }
         except Exception as e:
             logger.error(f"Error in get_clarification_synthesis: {e}")
             raise

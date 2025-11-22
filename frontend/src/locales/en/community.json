@@ -1,0 +1,107 @@
+{
+  "header": {
+    "title": "Healing Community 🌍",
+    "subtitle": "A place to share healing stories and inspire each other"
+  },
+  "composer": {
+    "placeholder": "How are you feeling?"
+  },
+  "empty_state": {
+    "title": "Be the first to share!",
+    "subtitle": "Share your healing story to inspire the community",
+    "button": "✍️ Write first post"
+  },
+  "post_types": {
+    "gratitude": {
+      "title": "What I'm grateful for",
+      "placeholder": "Write what you're grateful for today..."
+    },
+    "journal": {
+      "title": "Emotion Journal",
+      "placeholder": "Record your thoughts and feelings..."
+    },
+    "healing_journey": {
+      "title": "Healing Journey",
+      "placeholder": "Share your healing lessons..."
+    }
+  },
+  "post": {
+    "reactions": "reactions",
+    "comments": "comments",
+    "view_more": "View more",
+    "loading": "Loading community...",
+    "save_login_required": "Please sign in to save posts 🔐",
+    "save_success": "Post saved to read later 💫",
+    "unsave_success": "Post unsaved 📌",
+    "reaction_added": "Thanks for sharing energy! 💝",
+    "reaction_removed": "Reaction removed! 💫",
+    "reaction_changed": "Reaction changed! ✨",
+    "comment_sent": "Your comment has been sent! 🙏",
+    "comment_error": "Cannot add comment",
+    "anonymous": "Anonymous",
+    "user": "User",
+    "grateful": "Grateful",
+    "just_now": "Just now",
+    "loading_more": "Loading more..."
+  },
+  "moods": {
+    "peaceful": "Peaceful",
+    "hopeful": "Hopeful",
+    "grateful": "Grateful",
+    "reflective": "Reflective",
+    "strengthened": "Strengthened",
+    "calm": "Calm"
+  },
+  "actions": {
+    "like": "Like",
+    "comment": "Comment",
+    "save": "Save",
+    "saved": "Saved",
+    "share": "Share"
+  },
+  "reactions": {
+    "love": "Love",
+    "support": "Support",
+    "healing": "Healing",
+    "strength": "Strength",
+    "gratitude": "Gratitude"
+  },
+  "modal": {
+    "comments_title": "Comments",
+    "write_comment": "Write a comment...",
+    "share_button": "✨ Share"
+  },
+  "post_composer": {
+    "content_label": "Content *",
+    "content_required": "Please write some content",
+    "mood_label": "Your mood",
+    "images_label": "Images (optional, max 4 - auto optimized)",
+    "images_info": "💡 Auto optimize: Images will be compressed to 800x600px, high quality, under 2MB",
+    "add_images": "Add images ({{count}} remaining)",
+    "character_hint": "Write your thoughts",
+    "good_length": "✓ Good",
+    "clear": "Clear",
+    "cancel": "Cancel",
+    "anonymity_label_anonymous": "Anonymous",
+    "anonymity_hint_anonymous": "Identity is protected",
+    "anonymity_label_public": "Public",
+    "anonymity_hint_public": "Show your name",
+    "share_button": "✨ Share",
+    "sharing": "Sharing..."
+  },
+  "errors": {
+    "imageFormat": "Image format not supported. Please select JPG, PNG or WebP.",
+    "imageTooLarge": "Image too large. Please select an image under 4MB.",
+    "imageProcessing": "Cannot process image",
+    "imageFailed": "Failed to load image",
+    "postCreationFailed": "Cannot share post"
+  },
+  "messages": {
+    "imageProcessing": "Processing images...",
+    "imagesOptimized": "✨ Optimized {{count}} images ({{size}}MB)"
+  },
+  "saved_posts": {
+    "title": "Saved Posts",
+    "subtitle": "Read back inspiring posts"
+  }
+}

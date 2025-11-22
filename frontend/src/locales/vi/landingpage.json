@@ -1,0 +1,278 @@
+{
+  "banner": {
+    "announcement": "🎉 <highlight>68+ người</highlight> đã đăng ký trong 24h qua •",
+    "cta": "Tham gia ngay →"
+  },
+  "hero": {
+    "badge": "Ứng dụng #1 về Chữa Lành Tại Việt Nam",
+    "headline": "Nhật ký online – Tarot trực giác – Thần số học",
+    "headlineHighlight": "cho hành trình chữa lành mỗi ngày",
+    "subheadline": "Healinglinh.life mang đến không gian <strong>viết nhật ký</strong>, <strong>rút bài Tarot</strong> và <strong>khám phá thần số học</strong> – tất cả trong một nơi nhẹ nhàng, riêng tư và <strong>hoàn toàn miễn phí</strong>.",
+    "cta": {
+      "main": "Bắt đầu miễn phí với Google",
+      "connecting": "Đang kết nối...",
+      "benefits": "✓ 100% miễn phí • ✓ Không cần thẻ • ✓ Bảo mật tuyệt đối"
+    },
+    "socialProof": "4.9/5 từ 1,000+ người dùng",
+    "badges": {
+      "free": "100% miễn phí",
+      "ssl": "Mã hóa SSL",
+      "anywhere": "Dùng mọi nơi",
+      "mobile": "Mobile-friendly"
+    },
+    "demo": "Xem demo 60 giây"
+  },
+  "stats": {
+    "title": "Con số nói lên tất cả",
+    "subtitle": "Hàng nghìn người đang cải thiện sức khỏe tinh thần mỗi ngày",
+    "daily": {
+      "count": "1,168+",
+      "label": "Người dùng hàng ngày",
+      "change": "↑ 34% so với tháng trước"
+    },
+    "entries": {
+      "count": "52K+",
+      "label": "Nhật ký đã viết",
+      "average": "Trung bình 418 mục/ngày"
+    },
+    "satisfaction": {
+      "count": "89%",
+      "label": "Cảm thấy tốt hơn",
+      "time": "Sau 2 tuần sử dụng"
+    }
+  },
+  "problem": {
+    "badge": "Vấn đề bạn đang gặp",
+    "title": "Bạn có đang trải qua những điều này?",
+    "items": [
+      "Bạn thường xuyên stress, lo âu tích tụ nhưng không biết giải tỏa thế nào?",
+      "Bạn muốn viết nhật ký online nhưng app ghi chép hiện tại quá phức tạp?",
+      "Bạn tò mò về Tarot nhưng không biết cách bắt đầu cho đúng?",
+      "Bạn muốn hiểu bản thân hơn thông qua thần số học và con số đường đời?",
+      "Bạn cảm thấy xa rời chính mình, thiếu bình yên, thiếu động lực?"
+    ],
+    "conclusion": "Đây là những vấn đề phổ biến của hơn <strong>60% người trẻ tại Việt Nam</strong>, và <strong>Healinglinh.life</strong> được tạo ra để giúp bạn giải quyết chúng theo cách nhẹ nhàng – không áp lực."
+  },
+  "solution": {
+    "badge": "Giải pháp của Healinglinh.life",
+    "title": "Chúng tôi giúp bạn",
+    "items": [
+      "Giảm stress và lo âu chỉ với 5 phút viết nhật ký mỗi ngày",
+      "Giao diện đơn giản – dễ dùng – không cần học, ai cũng bắt đầu được",
+      "Rút bài Tarot mỗi ngày để nhìn lại cảm xúc và tìm định hướng",
+      "Khám phá thần số học để hiểu điểm mạnh – điểm yếu – năng lượng cá nhân",
+      "Theo dõi cảm xúc bằng mood tracker, tạo thói quen chăm sóc bản thân"
+    ],
+    "cta": "Dùng thử ngay - Miễn phí"
+  },
+  "features": {
+    "badge": "Ba công cụ mạnh mẽ",
+    "title": "Mọi thứ bạn cần để chữa lành,<br />trong một nơi",
+    "subtitle": "Không cần cài 3 app riêng biệt. Healinglinh.life tích hợp tất cả.",
+    "journal": {
+      "badge": "Phổ biến",
+      "title": "🌸 Nhật ký tâm hồn – Viết để chữa lành",
+      "preview": "Viết để <strong>giảm stress 67%</strong> chỉ sau 2 tuần. Giao diện đẹp, dễ dùng, bảo mật tuyệt đối.",
+      "description": "<strong>Viết nhật ký</strong> là phương pháp được nhiều chuyên gia tâm lý khuyên dùng để giải tỏa cảm xúc và giảm căng thẳng. <strong>Nhật ký tâm hồn</strong> trên Healinglinh.life mang đến không gian viết nhẹ nhàng, riêng tư, tối giản và không phán xét. Bạn có thể bắt đầu bằng một câu, một đoạn ngắn hoặc chia sẻ cả một ngày dài. <strong>Mood tracker</strong>, lịch sử cảm xúc và những gợi ý từ hệ thống giúp bạn hiểu rõ hơn về chính mình qua từng trang viết. Đây là hành trình tự chăm sóc tâm hồn đơn giản nhất mà bạn có thể bắt đầu ngay hôm nay.",
+      "benefits": {
+        "title": "✨ Bạn nhận được:",
+        "items": [
+          "Mood tracker theo dõi cảm xúc",
+          "Streak counter tạo động lực",
+          "Insights tự động từ AI"
+        ]
+      },
+      "cta": "Bắt đầu viết ngay"
+    },
+    "tarot": {
+      "badge": "⭐ Được yêu thích nhất",
+      "title": "🔮 Tarot trực giác – Rút bài để nhìn rõ bản thân",
+      "preview": "<strong>Độ chính xác 94%</strong> theo khảo sát người dùng. 78 lá bài đầy đủ với giải nghĩa từ chuyên gia.",
+      "description": "<strong>Tarot trực giác</strong> không phải bói toán mà là công cụ phản chiếu cảm xúc của bạn ngay lúc này. Healinglinh.life cung cấp bộ <strong>78 lá bài</strong> với giải nghĩa được biên soạn theo hướng chữa lành, dễ hiểu và phù hợp cho cả người mới. Rút một lá bài mỗi sáng hoặc khi bạn cảm thấy bối rối sẽ giúp bạn lắng nghe bản thân, tìm ra điều mình thực sự mong muốn và định tâm cho ngày mới. <strong>Tarot</strong> là một người bạn đồng hành tinh tế trong hành trình tìm lại sự cân bằng.",
+      "benefits": {
+        "title": "✨ Bạn nhận được:",
+        "items": [
+          "Rút bài không giới hạn",
+          "5+ spread layouts khác nhau",
+          "Lưu lịch sử readings"
+        ]
+      },
+      "cta": "Rút bài ngay"
+    },
+    "numerology": {
+      "title": "🌿 Thần số học – Hiểu năng lượng bẩm sinh của bạn",
+      "preview": "Khám phá <strong>năng lượng hàng ngày</strong> và hiểu rõ bản thân qua con số định mệnh.",
+      "description": "<strong>Thần số học (numerology)</strong> giúp bạn khám phá những con số mang dấu ấn cá nhân như <strong>số chủ đạo (Life Path Number)</strong>, năng lượng ngày sinh, điểm mạnh và bài học tâm linh. Healinglinh.life hướng dẫn cách tính dễ hiểu, giải thích rõ ràng và phù hợp người mới bắt đầu. Từ đó bạn có cái nhìn sâu sắc hơn về bản thân, hiểu lý do của những cảm xúc hoặc hành vi, và tìm đúng hướng phát triển mà bản thân thấy thoải mái nhất.",
+      "benefits": {
+        "title": "✨ Bạn nhận được:",
+        "items": [
+          "Phân tích số chủ đạo",
+          "Dự báo năng lượng hàng ngày",
+          "Kiểm tra tương hợp"
+        ]
+      },
+      "cta": "Khám phá ngay"
+    },
+    "mainCta": "Dùng thử cả 3 tính năng miễn phí"
+  },
+  "howItWorks": {
+    "badge": "Đơn giản như 1-2-3",
+    "title": "Bắt đầu chỉ trong 30 giây",
+    "steps": [
+      {
+        "title": "Nhập email",
+        "description": "Miễn phí, không cần thẻ"
+      },
+      {
+        "title": "Chọn tính năng",
+        "description": "Nhật ký, Tarot, hoặc Số học"
+      },
+      {
+        "title": "Bắt đầu ngay",
+        "description": "Không cần cài đặt phức tạp"
+      }
+    ]
+  },
+  "comparison": {
+    "title": "Tại sao chọn Healinglinh.life?",
+    "subtitle": "So sánh với các ứng dụng tại Việt Nam",
+    "headers": {
+      "feature": "Tính năng",
+      "us": "Healinglinh.life",
+      "diary": "Diary.vn / Sổ tay 365",
+      "tarot": "App Tarot phổ thông"
+    },
+    "rows": [
+      ["Nhật ký tâm hồn", "Có gợi ý viết theo mood", "Có", "Không"],
+      ["Rút bài Tarot", "Cá nhân hoá theo tâm trạng", "Không", "Có nhưng rời rạc"],
+      ["Mood tracker", "Kết nối thẳng với nhật ký & tarot", "Không", "Không"],
+      ["Thần số học", "Dễ hiểu, giọng Gen Z", "Không", "Không"],
+      ["100% miễn phí", "Miễn phí toàn bộ", "Có", "Nhiều app thu phí"],
+      ["Mobile-friendly", "Tối ưu hoá nhẹ – mượt", "Có", "Có"],
+      ["Bảo mật & ẩn danh", "Không cần tài khoản", "Cần đăng nhập", "Thu thập dữ liệu người dùng"]
+    ],
+    "cta": "Trải nghiệm ngay - Miễn phí mãi mãi"
+  },
+  "guides": {
+    "badge": "Hướng dẫn chi tiết",
+    "title": "Cách sử dụng Healinglinh.life hiệu quả",
+    "journal": {
+      "title": "Cách viết nhật ký online hiệu quả",
+      "content": "Để <strong>viết nhật ký online hiệu quả</strong>, bạn không cần văn hay hay viết dài. Điều quan trọng nhất là sự chân thật với cảm xúc của mình. Hãy bắt đầu bằng việc chọn cảm xúc trong <strong>mood tracker</strong>, sau đó ghi lại lý do khiến bạn thấy như vậy. Bạn có thể viết vào buổi sáng để ổn định tinh thần hoặc trước khi ngủ để xả bớt những điều khiến tâm trí nặng nề. Chỉ với 3–5 câu mỗi ngày, bạn đã có thể hình thành thói quen chăm sóc tâm lý cực kỳ hiệu quả.",
+      "cta": "Bắt đầu viết"
+    },
+    "tarot": {
+      "title": "Hướng dẫn rút bài Tarot cho người mới",
+      "content": "Người mới thường lo lắng <strong>rút Tarot \"sai cách\"</strong>, nhưng thật ra Tarot là cuộc trò chuyện với chính bạn. Hãy hít thở sâu, tập trung vào câu hỏi hoặc cảm xúc đang có, sau đó chọn lá bài bạn cảm thấy bị thu hút nhất. <strong>Healinglinh.life</strong> cung cấp lời giải nghĩa theo hướng chữa lành, giúp bạn hiểu thông điệp theo chiều sâu tâm hồn. Chỉ cần rút một lá mỗi ngày, bạn sẽ dần kết nối với trực giác và hiểu mình hơn.",
+      "cta": "Rút bài ngay"
+    },
+    "numerology": {
+      "title": "Cách tính số chủ đạo trong thần số học",
+      "content": "<strong>Số chủ đạo (Life Path Number)</strong> là con số quan trọng nhất trong <strong>thần số học</strong>, nói lên mục đích sống và con đường phù hợp của bạn. Cách tính rất đơn giản: cộng toàn bộ ngày – tháng – năm sinh cho đến khi còn một chữ số. Healinglinh.life tự động tính cho bạn và đưa ra phân tích rõ ràng, dễ hiểu. Khi biết số chủ đạo, bạn sẽ hiểu vì sao mình phản ứng theo cách nào, vì sao có những sở thích nhất định và cách để phát huy tốt nhất năng lượng cá nhân.",
+      "cta": "Tính số ngay"
+    }
+  },
+  "faq": {
+    "title": "Câu hỏi thường gặp",
+    "subtitle": "Mọi thắc mắc về Healinglinh.life",
+    "items": [
+      {
+        "q": "Healinglinh.life có thực sự miễn phí không?",
+        "a": "Có. Healinglinh.life miễn phí 100% và không giới hạn số lần sử dụng. Bạn có thể viết nhật ký, rút bài Tarot, xem thần số học bao nhiêu tùy thích mà không cần trả phí hay đăng ký tài khoản. Chúng tôi tin rằng việc chữa lành cảm xúc nên dễ tiếp cận và không gây thêm áp lực tài chính cho người dùng."
+      },
+      {
+        "q": "Dữ liệu nhật ký của tôi có an toàn không?",
+        "a": "Hoàn toàn an toàn. Bạn không cần đăng nhập hay cung cấp email, vì vậy dữ liệu của bạn không gắn với bất kỳ danh tính nào. Nội dung nhật ký được lưu trên trình duyệt của bạn và không bị đọc, thu thập hay gửi đến bất kỳ máy chủ nào. Healinglinh.life đặt sự riêng tư lên hàng đầu."
+      },
+      {
+        "q": "Tarot trên Healinglinh.life có đáng tin không?",
+        "a": "Tarot trực giác không phải tiên tri mà là phương tiện giúp bạn nhìn rõ cảm xúc thật. Lời giải nghĩa của Healinglinh.life được biên soạn dựa trên bộ Tarot truyền thống kết hợp góc nhìn chữa lành, giúp bạn hiểu bối cảnh và thông điệp theo chiều sâu. Nhiều người dùng phản hồi rằng trải nghiệm rút bài giúp họ tìm ra hướng đi phù hợp cho ngày hôm đó."
+      },
+      {
+        "q": "Tôi bắt đầu viết nhật ký thế nào?",
+        "a": "Chỉ cần chọn cảm xúc trong mood tracker và viết những điều đang xuất hiện trong tâm trí bạn. Viết ngắn cũng được, không cần khuôn mẫu. Quan trọng nhất là lắng nghe bản thân. Sau vài ngày, bạn sẽ thấy tâm trạng ổn định hơn và giấc ngủ cải thiện rõ rệt."
+      },
+      {
+        "q": "Healinglinh.life khác gì so với các app nhật ký khác?",
+        "a": "Khác biệt lớn nhất là Healinglinh.life kết hợp cả ba yếu tố: nhật ký, Tarot và thần số học. Thay vì dùng 3 app khác nhau, bạn có thể trải nghiệm tất cả trong một nơi – nhẹ nhàng, nhanh, miễn phí và không cần tài khoản. Thiết kế tối giản giúp bạn tập trung vào cảm xúc mà không bị phân tâm."
+      }
+    ]
+  },
+  "testimonials": {
+    "badge": "Đánh giá từ người dùng",
+    "title": "1,168+ người đã thay đổi cuộc sống",
+    "subtitle": "Câu chuyện thật từ cộng đồng Healinglinh.life",
+    "reviews": [
+      {
+        "name": "Minh Anh",
+        "role": "Marketing Manager",
+        "time": "1 tháng",
+        "text": "Ban đầu mình chỉ thử viết vài dòng tâm sự buổi tối. Giờ thành thói quen không thể thiếu. Đọc lại những entry cũ, mình mới thấy mình đã vượt qua được nhiều thứ."
+      },
+      {
+        "name": "Thu Hà",
+        "role": "UI Designer",
+        "time": "2 tháng",
+        "text": "Lúc đầu nghĩ Tarot chỉ là đùa, nhưng mỗi lần rút bài đều khớp với tâm trạng mình lúc đó. Giờ mình rút 1 lá mỗi sáng như một nghi thức nhỏ để bắt đầu ngày."
+      },
+      {
+        "name": "Hoàng Long",
+        "role": "Software Developer",
+        "time": "1 tháng",
+        "text": "Thần số học nói đúng về personality mình đến mức hơi sợ. Nhưng cái hay là nó giúp mình hiểu tại sao mình nghĩ và làm việc theo cách của mình."
+      },
+      {
+        "name": "Quỳnh Như",
+        "role": "Content Creator",
+        "time": "1 tháng",
+        "text": "Mình hay quên mất cảm xúc của bản thân. Viết journal giúp mình dừng lại, nhìn nhận lại ngày vừa qua. Có những ngày chỉ viết vài câu cũng thấy nhẹ lòng rồi."
+      },
+      {
+        "name": "Đức Anh",
+        "role": "Entrepreneur",
+        "time": "1 tháng",
+        "text": "Những đêm mất ngủ vì công việc, mình mở app lên viết ra hết mọi thứ đang lo lắng. Kỳ lạ là sau khi viết xong lại ngủ được. Giờ nó như người bạn giữa đêm của mình."
+      },
+      {
+        "name": "Linh Chi",
+        "role": "Yoga Instructor",
+        "time": "2 tháng",
+        "text": "Mình dạy học trò về mindfulness nhưng quên chăm sóc bản thân. App này nhắc mình dành thời gian cho chính mình. Giờ journaling là phần không thể thiếu sau mỗi buổi yoga."
+      }
+    ]
+  },
+  "finalCta": {
+    "badge": "🔥 68+ người đăng ký trong 24h qua",
+    "title": "Sẵn sàng chữa lành và tìm lại bình yên?",
+    "subtitle": "Tham gia <strong>1,168+ người</strong> đang giảm stress, ngủ ngon hơn, và sống mindful hơn mỗi ngày. Hoàn toàn miễn phí. Bắt đầu trong 30 giây.",
+    "benefits": "✓ Độ chính xác cao • ✓ Bảo mật tuyệt đối • ✓ Hoàn toàn miễn phí"
+  },
+  "seoContent": {
+    "title": "Healinglinh.life – Hành trình chữa lành từ bên trong",
+    "sections": [
+      {
+        "title": "Tại sao nên viết nhật ký online?",
+        "content": "<strong>Viết nhật ký online</strong> giúp bạn dễ dàng theo dõi cảm xúc mọi lúc mọi nơi. Khác với sổ tay giấy, nhật ký điện tử cho phép bạn tìm kiếm, phân loại và phân tích xu hướng cảm xúc theo thời gian. Healinglinh.life cung cấp <strong>mood tracker</strong> tích hợp, giúp bạn nhận diện pattern và cải thiện sức khỏe tinh thần hiệu quả hơn."
+      },
+      {
+        "title": "Tarot có thực sự hữu ích?",
+        "content": "<strong>Tarot trực giác</strong> không phải bói toán mà là công cụ tự nhận thức. Mỗi lá bài phản chiếu tâm trạng hiện tại của bạn và mở ra những góc nhìn mới về vấn đề. Khi <strong>rút bài tarot</strong> mỗi ngày, bạn rèn luyện khả năng lắng nghe trực giác và đưa ra quyết định phù hợp với cảm xúc thật của mình."
+      }
+    ]
+  },
+  "footer": {
+    "brand": {
+      "description": "Ứng dụng <strong>chữa lành tâm hồn</strong> #1 Việt Nam. Viết <strong>nhật ký online</strong>, rút <strong>bài Tarot</strong>, khám phá <strong>thần số học</strong> - 100% miễn phí."
+    },
+    "product": {
+      "title": "Sản phẩm",
+      "journal": "Nhật ký online",
+      "tarot": "Rút bài Tarot",
+      "numerology": "Thần số học",
+      "emotions": "Theo dõi cảm xúc"
+    },
+    "copyright": "© 2025 Healinglinh.life. All rights reserved.",
+    "madeWith": "Made with",
+    "vietnam": "in Vietnam"
+  }
+}

@@ -1,5 +1,6 @@
 import { Award, Star, Heart, Sparkles, BookHeart, Flame, Zap, Target, TrendingUp, Moon, Sun, Gift } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface AchievementBadgeProps {
   type: 'streak_7' | 'streak_30' | 'streak_100' | 'first_journal' | 'first_tarot' | 'gratitude_100' | 'emotions_all' | 'tarot_50' | 'emotion_explorer' | 'gratitude_master' | 'week_warrior' | 'mindful_soul';
@@ -7,109 +8,97 @@ interface AchievementBadgeProps {
   size?: 'sm' | 'md' | 'lg';
 }
 
-const achievements = {
+const achievementEmojis: Record<string, string> = {
+  streak_7: '🔥',
+  streak_30: '🏆',
+  streak_100: '⚡',
+  first_journal: '📖',
+  first_tarot: '🔮',
+  tarot_50: '🌙',
+  gratitude_100: '💝',
+  emotion_explorer: '🌞',
+  emotions_all: '🌈',
+  gratitude_master: '🎁',
+  week_warrior: '⚔️',
+  mindful_soul: '🧘',
+};
+
+const achievementIcons = {
+  streak_7: Flame,
+  streak_30: Award,
+  streak_100: TrendingUp,
+  first_journal: BookHeart,
+  first_tarot: Sparkles,
+  tarot_50: Moon,
+  gratitude_100: Heart,
+  emotion_explorer: Sun,
+  emotions_all: Star,
+  gratitude_master: Gift,
+  week_warrior: Zap,
+  mindful_soul: Target,
+};
+
+const achievementColors: Record<string, { color: string; background: string }> = {
   streak_7: {
-    icon: Flame,
-    title: 'Kiên định 7 ngày',
-    emoji: '🔥',
     color: '#FF6B6B',
-    background: 'linear-gradient(135deg, #FFE5E5 0%, #FFF0F0 100%)',
-    description: 'Ghi lại cảm xúc 7 ngày liên tiếp'
+    background: 'linear-gradient(135deg, #FFE5E5 0%, #FFF0F0 100%)'
   },
   streak_30: {
-    icon: Award,
-    title: 'Hành trình 30 ngày',
-    emoji: '🏆',
     color: '#FFD93D',
-    background: 'linear-gradient(135deg, #FFF9E5 0%, #FFFEF0 100%)',
-    description: 'Kiên trì 30 ngày ghi nhật ký'
+    background: 'linear-gradient(135deg, #FFF9E5 0%, #FFFEF0 100%)'
   },
   streak_100: {
-    icon: TrendingUp,
-    title: 'Huyền thoại 100 ngày',
-    emoji: '⚡',
     color: '#6C5CE7',
-    background: 'linear-gradient(135deg, #E8DFFF 0%, #F3EBF8 100%)',
-    description: 'Đạt cột mốc 100 ngày liên tục'
+    background: 'linear-gradient(135deg, #E8DFFF 0%, #F3EBF8 100%)'
   },
   first_journal: {
-    icon: BookHeart,
-    title: 'Nhật ký đầu tiên',
-    emoji: '📖',
     color: '#8B7AA8',
-    background: 'linear-gradient(135deg, #D4C5E8 0%, #F9F5F1 100%)',
-    description: 'Ghi lại cảm xúc đầu tiên'
+    background: 'linear-gradient(135deg, #D4C5E8 0%, #F9F5F1 100%)'
   },
   first_tarot: {
-    icon: Sparkles,
-    title: 'Lần trải bài đầu',
-    emoji: '🔮',
     color: '#C9E5E9',
-    background: 'linear-gradient(135deg, #C9E5E9 0%, #DCF0F2 100%)',
-    description: 'Thực hiện lần trải bài Tarot đầu tiên'
+    background: 'linear-gradient(135deg, #C9E5E9 0%, #DCF0F2 100%)'
   },
   tarot_50: {
-    icon: Moon,
-    title: '50 lần trải bài',
-    emoji: '🌙',
     color: '#74B9FF',
-    background: 'linear-gradient(135deg, #D4E8FF 0%, #E8F4FF 100%)',
-    description: 'Trải bài Tarot 50 lần'
+    background: 'linear-gradient(135deg, #D4E8FF 0%, #E8F4FF 100%)'
   },
   gratitude_100: {
-    icon: Heart,
-    title: '100 điều biết ơn',
-    emoji: '💝',
     color: '#FBE7D5',
-    background: 'linear-gradient(135deg, #FBE7D5 0%, #F9F5F1 100%)',
-    description: 'Ghi lại 100 điều biết ơn'
+    background: 'linear-gradient(135deg, #FBE7D5 0%, #F9F5F1 100%)'
   },
   emotion_explorer: {
-    icon: Sun,
-    title: 'Nhà thám hiểm cảm xúc',
-    emoji: '🌞',
     color: '#FFA502',
-    background: 'linear-gradient(135deg, #FFE8CC 0%, #FFF4E6 100%)',
-    description: '50 lần ghi lại cảm xúc'
+    background: 'linear-gradient(135deg, #FFE8CC 0%, #FFF4E6 100%)'
   },
   emotions_all: {
-    icon: Star,
-    title: 'Khám phá cảm xúc',
-    emoji: '🌈',
     color: '#E9DFD2',
-    background: 'linear-gradient(135deg, #E9DFD2 0%, #F9F5F1 100%)',
-    description: '10+ cảm xúc, 1+ Tarot, 1+ lời cảm ơn'
+    background: 'linear-gradient(135deg, #E9DFD2 0%, #F9F5F1 100%)'
   },
   gratitude_master: {
-    icon: Gift,
-    title: 'Thầy cảm ơn',
-    emoji: '🎁',
     color: '#FF7675',
-    background: 'linear-gradient(135deg, #FFCCCC 0%, #FFE6E6 100%)',
-    description: 'Ghi lại 50 điều biết ơn'
+    background: 'linear-gradient(135deg, #FFCCCC 0%, #FFE6E6 100%)'
   },
   week_warrior: {
-    icon: Zap,
-    title: 'Chiến binh tuần lễ',
-    emoji: '⚔️',
     color: '#00B894',
-    background: 'linear-gradient(135deg, #CCF0DD 0%, #E8F9F3 100%)',
-    description: 'Hoạt động 5 ngày trong tuần'
+    background: 'linear-gradient(135deg, #CCF0DD 0%, #E8F9F3 100%)'
   },
   mindful_soul: {
-    icon: Target,
-    title: 'Linh hồn chánh niệm',
-    emoji: '🧘',
     color: '#9B59B6',
-    background: 'linear-gradient(135deg, #EDD5FF 0%, #F7EAFF 100%)',
-    description: '100 bản ghi chép tổng cộng'
+    background: 'linear-gradient(135deg, #EDD5FF 0%, #F7EAFF 100%)'
   },
 };
 
 export function AchievementBadge({ type, isUnlocked, size = 'md' }: AchievementBadgeProps) {
-  const achievement = achievements[type];
-  const Icon = achievement.icon;
+  const { t } = useTranslation(['components']);
   const [isHovering, setIsHovering] = useState(false);
+
+  const Icon = achievementIcons[type];
+  const emoji = achievementEmojis[type];
+  const colors = achievementColors[type];
+  
+  const title = t(`components:achievements.${type}.title`);
+  const description = t(`components:achievements.${type}.description`);
 
   const sizeClasses = {
     sm: { container: 'w-16 h-16', emoji: 'text-2xl', icon: 'w-4 h-4', title: 'text-xs' },
@@ -136,7 +125,7 @@ export function AchievementBadge({ type, isUnlocked, size = 'md' }: AchievementB
             pointerEvents: 'none',
           }}
         >
-          {achievement.description}
+          {description}
           <div
             style={{
               position: 'absolute',
@@ -157,7 +146,7 @@ export function AchievementBadge({ type, isUnlocked, size = 'md' }: AchievementB
       <div
         className={`${s.container} rounded-full flex items-center justify-center relative soft-shadow ${isUnlocked ? 'card-hover' : ''}`}
         style={{
-          background: isUnlocked ? achievement.background : '#F0F0F0',
+          background: isUnlocked ? colors.background : '#F0F0F0',
           opacity: isUnlocked ? 1 : 0.5,
           border: isUnlocked ? '3px solid rgba(255, 255, 255, 0.8)' : '3px solid rgba(200, 200, 200, 0.3)',
         }}
@@ -170,18 +159,18 @@ export function AchievementBadge({ type, isUnlocked, size = 'md' }: AchievementB
             <div
               className="absolute inset-0 breathing-overlay rounded-full"
               style={{
-                background: `radial-gradient(circle, ${achievement.color}40 0%, transparent 70%)`,
+                background: `radial-gradient(circle, ${colors.color}40 0%, transparent 70%)`,
               }}
             />
             {/* Emoji */}
             <div className={`${s.emoji} emoji-tap relative z-10`}>
-              {achievement.emoji}
+              {emoji}
             </div>
             {/* Check Icon */}
             <div
               className="absolute -top-1 -right-1 rounded-full p-1"
               style={{
-                background: achievement.color,
+                background: colors.color,
                 boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
               }}
             >
@@ -203,7 +192,7 @@ export function AchievementBadge({ type, isUnlocked, size = 'md' }: AchievementB
           fontWeight: isUnlocked ? 500 : 400,
         }}
       >
-        {achievement.title}
+        {title}
       </p>
     </div>
   );

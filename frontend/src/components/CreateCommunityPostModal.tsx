@@ -6,6 +6,7 @@ import { Input } from './ui/input';
 import { X, Eye, EyeOff, Image as ImageIcon, Loader } from 'lucide-react';
 import { toast } from 'sonner';
 import { ImagePlus } from 'lucide-react';
+import { useCommunityI18n } from '../hooks/useCommunityI18n';
 
 interface CreateCommunityPostModalProps {
     open: boolean;
@@ -13,15 +14,6 @@ interface CreateCommunityPostModalProps {
     postType?: 'gratitude' | 'journal' | 'healing_journey';
     onSuccess?: () => void;
 }
-
-const MOODS = [
-    { id: 'peaceful', emoji: '😌', label: 'Bình yên' },
-    { id: 'hopeful', emoji: '🌟', label: 'Hy vọng' },
-    { id: 'grateful', emoji: '🙏', label: 'Biết ơn' },
-    { id: 'reflective', emoji: '💭', label: 'Suy ngẫm' },
-    { id: 'strengthened', emoji: '💪', label: 'Mạnh mẽ' },
-    { id: 'calm', emoji: '🌿', label: 'Yên tĩnh' },
-];
 
 const IMAGE_CONFIG = {
     maxWidth: 800,           // Max width in pixels
@@ -167,6 +159,7 @@ export function CreateCommunityPostModal({
     postType = 'gratitude',
     onSuccess,
 }: CreateCommunityPostModalProps) {
+    const i18n = useCommunityI18n();
     const [title, setTitle] = useState('');
     const [content, setContent] = useState('');
     const [selectedMood, setSelectedMood] = useState('Bình yên');
@@ -182,6 +175,15 @@ export function CreateCommunityPostModal({
     const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:6868';
     const AUTH_TOKEN_KEY = 'auth_token';
 
+    const MOODS = [
+        { id: 'peaceful', emoji: '😌', label: i18n.moods.peaceful },
+        { id: 'hopeful', emoji: '🌟', label: i18n.moods.hopeful },
+        { id: 'grateful', emoji: '🙏', label: i18n.moods.grateful },
+        { id: 'reflective', emoji: '💭', label: i18n.moods.reflective },
+        { id: 'strengthened', emoji: '💪', label: i18n.moods.strengthened },
+        { id: 'calm', emoji: '🌿', label: i18n.moods.calm },
+    ];
+
     // Check if user is logged in
     const isLoggedIn = !!localStorage.getItem(AUTH_TOKEN_KEY);
 
@@ -192,33 +194,39 @@ export function CreateCommunityPostModal({
             return;
         }
 
-        // Show loading state
-        toast.loading('Đang xử lý ảnh...', { id: 'image-processing' });
+        toast.loading(i18n.messages.imageProcessing, { id: 'image-processing' });
 
         try {
             const processedImages = await Promise.all(
                 files.map(file => compressImage(file))
             );
 
-            // Update state with compressed images
             const newImages = processedImages.map(({ file }) => file);
             const newPreviews = processedImages.map(({ preview }) => preview);
 
             setSelectedImages(prev => [...prev, ...newImages]);
             setImagePreviews(prev => [...prev, ...newPreviews]);
 
+            const totalSize = (newImages.reduce((acc, img) => acc + img.size, 0) / 1024 / 1024).toFixed(2);
             toast.success(
-                `✨ Đã tối ưu ${files.length} ảnh (${newImages.reduce((acc, img) => acc + img.size, 0) / 1024 / 1024 | 0}MB)`,
+                i18n.messages.imagesOptimized(files.length, parseFloat(totalSize)),
                 { id: 'image-processing' }
             );
         } catch (error) {
             console.error('Error compressing images:', error);
-            toast.error(error instanceof Error ? error.message : 'Không thể xử lý ảnh', {
-                id: 'image-processing'
-            });
+            let errorMessage = i18n.errors.imageProcessing;
+            if (error instanceof Error) {
+                if (error.message.includes('format')) {
+                    errorMessage = i18n.errors.imageFormat;
+                } else if (error.message.includes('size')) {
+                    errorMessage = i18n.errors.imageTooLarge;
+                } else if (error.message.includes('read')) {
+                    errorMessage = i18n.errors.imageFailed;
+                }
+            }
+            toast.error(errorMessage, { id: 'image-processing' });
         }
 
-        // Reset input
         e.target.value = '';
     };
 
@@ -245,7 +253,7 @@ export function CreateCommunityPostModal({
 
     const handleSubmit = async () => {
         if (!content.trim()) {
-            toast.error('Vui lòng viết nội dung');
+            toast.error(i18n.postComposer.contentRequired);
             return;
         }
 
@@ -257,17 +265,14 @@ export function CreateCommunityPostModal({
                 headers['Authorization'] = `Bearer ${token}`;
             }
 
-            // Create FormData for multipart upload
             const formData = new FormData();
             formData.append('post_type', postType);
             if (title) formData.append('title', title);
             formData.append('content', content);
-            // If user is not logged in, force anonymous=true
             formData.append('is_anonymous', String(isAnonymous || !isLoggedIn));
             if (selectedMood) formData.append('mood', selectedMood);
             formData.append('tags', JSON.stringify(selectedTags));
 
-            // Append images
             selectedImages.forEach((image, index) => {
                 formData.append('images', image);
             });
@@ -280,7 +285,7 @@ export function CreateCommunityPostModal({
 
             if (!res.ok) throw new Error('Failed to create post');
 
-            toast.success('Bài viết của bạn đã được chia sẻ! 💫');
+            toast.success(i18n.post.commentSent);
             onOpenChange(false);
             setTitle('');
             setContent('');
@@ -291,7 +296,7 @@ export function CreateCommunityPostModal({
             onSuccess?.();
         } catch (e) {
             console.error('Error creating post:', e);
-            toast.error('Không thể chia sẻ bài viết');
+            toast.error(i18n.errors.postCreationFailed);
         } finally {
             setSubmitting(false);
         }
@@ -314,7 +319,7 @@ export function CreateCommunityPostModal({
                         fontSize: '1.25rem',
                         color: '#2D2438',
                     }}>
-                        {POST_TYPES[postType].emoji} {POST_TYPES[postType].title}
+                        {i18n.postTypes[postType as keyof typeof i18n.postTypes].title}
                     </DialogTitle>
                 </DialogHeader>
 
@@ -333,7 +338,7 @@ export function CreateCommunityPostModal({
                                 display: 'block',
                                 marginBottom: '6px',
                             }}>
-                                Nội dung *
+                                {i18n.postComposer.contentLabel}
                             </label>
 
                             <div
@@ -352,7 +357,7 @@ export function CreateCommunityPostModal({
                                                 setContent(e.target.value);
                                             }
                                         }}
-                                        placeholder={POST_TYPES[postType].placeholder}
+                                        placeholder={i18n.postTypes[postType as keyof typeof i18n.postTypes].placeholder}
                                         className="border-0 focus-visible:ring-0 px-0 resize-none relative z-10"
                                         style={{
                                             background: 'transparent',
@@ -372,12 +377,12 @@ export function CreateCommunityPostModal({
 
                                 <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100 relative z-10">
                                     <p style={{ fontSize: '0.75rem', color: '#8B7AA8' }}>
-                                        {content.length > 0 ? `${content.length}/1000 ký tự` : 'Viết suy nghĩ của bạn'}
+                                        {content.length > 0 ? `${content.length}/1000 ký tự` : i18n.postComposer.characterHint}
                                     </p>
                                     <div className="flex items-center gap-2">
                                         {content.length > 20 && (
                                             <p style={{ fontSize: '0.75rem', color: '#76D1CC', fontWeight: 600 }}>
-                                                ✓ Tốt
+                                                {i18n.postComposer.goodLength}
                                             </p>
                                         )}
                                         {content.length > 0 && (
@@ -400,9 +405,9 @@ export function CreateCommunityPostModal({
                                                 onMouseLeave={(e) => {
                                                     e.currentTarget.style.color = '#8B7AA8';
                                                 }}
-                                                title="Xóa câu hỏi"
+                                                title={i18n.postComposer.clear}
                                             >
-                                                Xóa
+                                                {i18n.postComposer.clear}
                                             </button>
                                         )}
                                     </div>
@@ -420,7 +425,7 @@ export function CreateCommunityPostModal({
                                 display: 'block',
                                 marginBottom: '8px',
                             }}>
-                                Cảm xúc của bạn
+                                {i18n.postComposer.moodLabel}
                             </label>
                             <div className="grid grid-cols-3 gap-2">
                                 {MOODS.map(mood => (
@@ -477,7 +482,7 @@ export function CreateCommunityPostModal({
                                 display: 'block',
                                 marginBottom: '6px',
                             }}>
-                                Hình ảnh (tùy chọn, tối đa 4 ảnh - tự động tối ưu hóa)
+                                {i18n.postComposer.imagesLabel}
                             </label>
 
                             {/* File size info */}
@@ -491,7 +496,7 @@ export function CreateCommunityPostModal({
                                     margin: 0,
                                     lineHeight: '1.4',
                                 }}>
-                                    💡 <strong>Tự động tối ưu:</strong> Ảnh sẽ được nén xuống 800x600px, chất lượng cao, dưới 2MB
+                                    {i18n.postComposer.imagesInfo}
                                 </p>
                             </div>
 
@@ -582,7 +587,7 @@ export function CreateCommunityPostModal({
                                         <div className="flex flex-col items-center gap-2">
                                             <ImagePlus className="w-6 h-6" />
                                             <span style={{ fontSize: '0.875rem' }}>
-                                                Thêm hình ảnh ({4 - selectedImages.length} còn lại)
+                                                {i18n.postComposer.addImages(4 - selectedImages.length)}
                                             </span>
                                         </div>
                                     </button>
@@ -590,7 +595,7 @@ export function CreateCommunityPostModal({
                             )}
                         </div>
 
-                        {/* Modern Anonymity Toggle */}
+                        {/* Anonymity Toggle */}
                         {isLoggedIn && (
                             <div 
                                 className="p-4 rounded-2xl interactive transition-all"
@@ -630,7 +635,7 @@ export function CreateCommunityPostModal({
                                                     fontWeight: 600,
                                                     margin: 0,
                                                 }}>
-                                                    {isAnonymous ? 'Ẩn danh' : 'Công khai'}
+                                                    {isAnonymous ? i18n.postComposer.anonymityLabelAnonymous : i18n.postComposer.anonymityLabelPublic}
                                                 </p>
                                                 <div style={{
                                                     width: '6px',
@@ -644,7 +649,7 @@ export function CreateCommunityPostModal({
                                                 color: '#7A7A7A',
                                                 margin: '2px 0 0 0',
                                             }}>
-                                                {isAnonymous ? 'Danh tính được bảo vệ' : 'Hiển thị tên của bạn'}
+                                                {isAnonymous ? i18n.postComposer.anonymityHintAnonymous : i18n.postComposer.anonymityHintPublic}
                                             </p>
                                         </div>
                                     </div>
@@ -697,7 +702,7 @@ export function CreateCommunityPostModal({
                                 color: '#5D4E75',
                             }}
                         >
-                            Hủy
+                            {i18n.postComposer.cancel}
                         </Button>
                         <Button
                             onClick={handleSubmit}
@@ -710,7 +715,7 @@ export function CreateCommunityPostModal({
                                 color: content.trim() ? '#2D2438' : '#A89BB9',
                             }}
                         >
-                            {submitting ? 'Đang chia sẻ...' : '✨ Chia sẻ'}
+                            {submitting ? i18n.postComposer.sharing : i18n.postComposer.shareButton}
                         </Button>
                     </div>
                 </div>

@@ -1,0 +1,96 @@
+{
+  "header": {
+    "title": "My Journey"
+  },
+  "notLoggedIn": {
+    "cta": {
+      "title": "Save Your Journey",
+      "subtitle": "Sign in to sync data across all devices",
+      "button": "Sign in with Google",
+      "benefits": {
+        "sync": "Sync across all devices",
+        "security": "High security, only you can see",
+        "backup": "Automatic data backup"
+      },
+      "info": "💡 Your local data is safe even if you choose not to sign in"
+    },
+    "feedback": {
+      "title": "Help Us Improve",
+      "subtitle": "Every suggestion makes Healing Minimal more meaningful"
+    }
+  },
+  "loggedIn": {
+    "subtitle": "Every step has its own meaning 🌙",
+    "stats": {
+      "emotion": "Emotions",
+      "gratitude": "Gratitude",
+      "tarot": "Tarot"
+    },
+    "filter": {
+      "label": "Filter:",
+      "clear": "Clear"
+    },
+    "tabs": {
+      "timeline": "Timeline",
+      "insights": "Stats"
+    },
+    "timeline": {
+      "empty": "No data yet",
+      "noEntries": "No {{type}}"
+    },
+    "insights": {
+      "achievements": "🏆 Achievements",
+      "continueJourney": "Continue your journey to unlock more 🌟",
+      "statistics": "📊 Statistics",
+      "total": "Total entries",
+      "emotionJournal": "Emotion journal",
+      "tarotReadings": "Tarot readings",
+      "gratitudeNotes": "Gratitude notes"
+    },
+    "affirmation": "You've come a long way 💫 🌿"
+  },
+  "account": {
+    "menu": {
+      "logout": "Sign Out",
+      "logoutMsg": "Goodbye 👋",
+      "backup": "Backup Data",
+      "backupMsg": "Export your data",
+      "feedback": "Help Us Improve",
+      "feedbackMsg": "Send feedback",
+      "stats": {
+        "total": "Total entries",
+        "tarot": "Tarot"
+      }
+    },
+    "actions": {
+      "login": "Sign in with Google",
+      "resetOnboarding": "View Guide Again"
+    }
+  },
+  "reading": {
+    "modal": {
+      "title": "Your Reading",
+      "question": "Question",
+      "share": "Share",
+      "close": "Close"
+    },
+    "card": {
+      "position": "✨",
+      "reversed": "(Reversed card)",
+      "recommendations": "💡 Recommendations",
+      "cautions": "⚠️ Cautions",
+      "energy": "✨ Energy"
+    },
+    "healing": "💝"
+  },
+  "messages": {
+    "loading": "Loading...",
+    "logging_out": "Signing out...",
+    "backup_success": "Your data has been backed up successfully! 🌿",
+    "backup_error": "Error backing up data",
+    "share_error": "Error creating share link",
+    "confirm_logout": "Are you sure you want to sign out? Your data will be saved.",
+    "confirm_reset": "Are you sure you want to view the guide again?",
+    "no_backup": "No data to backup"
+  }
+}

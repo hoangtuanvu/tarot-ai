@@ -1,11 +1,15 @@
 import { Sparkles, BookOpen, Stars, Heart, ArrowRight, CheckCircle2, TrendingUp, Users, ChevronDown, Search, Calendar, Zap, Shield, PlayCircle, Download, Mail, Lock, Globe, Smartphone, ChevronRight, Award, Star } from 'lucide-react';
 import { SEOHead } from './components/SEOHead';
+import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FloatingElements } from './components/FloatingElements';
 import { ImageWithFallback } from './components/figma/ImageWithFallback';
+import { useLandingPageI18n } from './hooks/useLandingPageI18n';
+import i18n from 'i18next';
 
 export default function App() {
+  const i18n = useLandingPageI18n();
   const [openFAQ, setOpenFAQ] = useState<number | null>(null);
   const [email, setEmail] = useState('');
   const navigate = useNavigate();
@@ -32,18 +36,79 @@ export default function App() {
     }, 300);
   };
 
+  // Helper to render HTML with <strong> tags
+  const renderHTML = (html: string) => {
+    return { __html: html };
+  };
+
+  // Guard clause - don't render until translations are loaded
+  if (!i18n.problem?.items || !Array.isArray(i18n.problem.items)) {
+    return (
+      <div className="min-h-screen bg-[#FAFAFF] flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-4xl mb-4 animate-spin">✨</div>
+          <p className="text-[#7A7A7A]">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <>
       <SEOHead />
       <div className="min-h-screen bg-[#FAFAFF] overflow-hidden">
 
-        {/* Top Banner - Urgency/Social Proof */}
+        {/* Top Banner - Mobile-Optimized */}
         <div className="bg-gradient-to-r from-[#9D4EDD] via-[#7B2CBF] to-[#9D4EDD] text-white py-3 px-4 text-center">
-          <p className="text-sm md:text-base font-semibold">
-            🎉 <span className="text-[#5FFBF1]">68+ người</span> đã đăng ký trong 24h qua •
-            <button onClick={handleGoogleLoginStart} className="ml-2 underline hover:text-[#5FFBF1] transition-colors cursor-pointer">Tham gia ngay →</button>
-          </p>
-        </div>
+    {/* Mobile: Stack vertically */}
+    <div className="sm:hidden py-3 space-y-2 relative">
+      {/* Make switcher absolutely positioned top-right so it's not pushed off/squished */}
+      <div className="absolute top-3 right-4 z-50">
+        {/* try variant="light" or pass className to force white text if supported */}
+        <LanguageSwitcher variant="dark" className="!text-white" />
+      </div>
+
+      {/* Banner message */}
+      <div className="text-center text-sm font-semibold">
+        <p
+          dangerouslySetInnerHTML={renderHTML(
+            i18n.banner.announcement
+              .replace("<highlight>", '<span class="text-[#5FFBF1]">')
+              .replace("</highlight>", "</span>")
+          )}
+        />
+        <button
+          onClick={handleGoogleLoginStart}
+          className="underline hover:text-[#5FFBF1] transition-colors cursor-pointer mt-1"
+        >
+          {i18n.banner.cta}
+        </button>
+      </div>
+    </div>
+
+    {/* Desktop: Horizontal layout */}
+    <div className="hidden sm:flex items-center justify-between py-3">
+      <div className="flex items-center text-sm md:text-base font-semibold flex-1">
+        <p
+          dangerouslySetInnerHTML={renderHTML(
+            i18n.banner.announcement
+              .replace("<highlight>", '<span class="text-[#5FFBF1]">')
+              .replace("</highlight>", "</span>")
+          )}
+        />
+        <button
+          onClick={handleGoogleLoginStart}
+          className="ml-2 underline hover:text-[#5FFBF1] transition-colors cursor-pointer"
+        >
+          {i18n.banner.cta}
+        </button>
+      </div>
+      <div className="ml-4 flex-shrink-0">
+        <LanguageSwitcher variant="dark" />
+      </div>
+  </div>
+</div>
+
 
         {/* Hero Section - Optimized for Conversion */}
         <section className="relative min-h-[650px] md:min-h-[750px] flex items-center px-4 py-16 md:py-24 bg-gradient-to-br from-[#F5F3FF] via-[#FAFAFF] to-[#F0FDFA]">
@@ -61,7 +126,7 @@ export default function App() {
                 {/* Trust Badge - Above headline */}
                 <div className="mb-6 flex items-center gap-2 px-4 py-2 rounded-full bg-white/90 backdrop-blur-sm border-2 border-[#06D6A0]/30 shadow-sm">
                   <Award className="w-4 h-4 text-[#06D6A0]" />
-                  <span className="text-sm font-semibold text-[#2D1B4E]">Ứng dụng #1 về Chữa Lành Tại Việt Nam</span>
+                  <span className="text-sm font-semibold text-[#2D1B4E]">{i18n.hero.badge}</span>
                 </div>
 
                 {/* Headline - Benefit-driven, not feature-driven */}
@@ -74,9 +139,9 @@ export default function App() {
                     color: '#2D1B4E'
                   }}
                 >
-                  Nhật ký online – Tarot trực giác – Thần số học{' '}
+                  {i18n.hero.headline}{' '}
                   <span className="bg-gradient-to-r from-[#9D4EDD] via-[#06D6A0] to-[#FF6B9D] bg-clip-text text-transparent">
-                    cho hành trình chữa lành mỗi ngày
+                    {i18n.hero.headlineHighlight}
                   </span>
                 </h1>
 
@@ -84,12 +149,8 @@ export default function App() {
                 <p
                   className="text-center lg:text-left mb-8 text-[#64748B]"
                   style={{ fontSize: '1.25rem', lineHeight: '1.65' }}
-                >
-                  Healinglinh.life mang đến không gian <strong className="text-[#2D1B4E]">viết nhật ký</strong>,
-                  <strong className="text-[#2D1B4E]"> rút bài Tarot</strong> và 
-                  <strong className="text-[#2D1B4E]"> khám phá thần số học</strong> –
-                  tất cả trong một nơi nhẹ nhàng, riêng tư và <strong className="text-[#2D1B4E]">hoàn toàn miễn phí</strong> dành cho <strong className="text-[#2D1B4E]">người Việt</strong>.
-                </p>
+                  dangerouslySetInnerHTML={renderHTML(i18n.hero.subheadline)}
+                />
 
                 {/* Email Capture CTA - Primary conversion */}
                 <div className="w-full max-w-md mb-8 space-y-4">
@@ -104,7 +165,7 @@ export default function App() {
                     {isInitiatingLogin ? (
                       <>
                         <div className="w-5 h-5 rounded-full border-2 border-white border-t-transparent animate-spin" />
-                        <span>Đang kết nối...</span>
+                        <span>{i18n.hero.cta.connecting}</span>
                       </>
                     ) : (
                       <>
@@ -114,14 +175,14 @@ export default function App() {
                           <path d="M3.96409 10.7098C3.78409 10.1698 3.68182 9.59301 3.68182 8.99983C3.68182 8.40665 3.78409 7.82983 3.96409 7.28983V4.95801H0.957273C0.347727 6.17301 0 7.54755 0 8.99983C0 10.4521 0.347727 11.8266 0.957273 13.0416L3.96409 10.7098Z" fill="white" />
                           <path d="M8.99976 3.57955C10.3211 3.57955 11.5075 4.03364 12.4402 4.92545L15.0216 2.34409C13.4629 0.891818 11.4257 0 8.99976 0C5.48158 0 2.43794 2.01682 0.957031 4.95818L3.96385 7.29C4.67158 5.16273 6.65567 3.57955 8.99976 3.57955Z" fill="white" />
                         </svg>
-                        <span>Bắt đầu miễn phí với Google</span>
+                        <span>{i18n.hero.cta.main}</span>
                         <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                       </>
                     )}
                   </button>
 
                   <p className="text-center text-sm text-[#64748B]">
-                    ✓ 100% miễn phí • ✓ Không cần thẻ • ✓ Bảo mật tuyệt đối
+                    {i18n.hero.cta.benefits}
                   </p>
                 </div>
 
@@ -144,7 +205,7 @@ export default function App() {
                         ))}
                       </div>
                       <p className="text-sm text-[#2D1B4E] font-semibold">
-                        4.9/5 từ 1,000+ người dùng
+                        {i18n.hero.socialProof}
                       </p>
                     </div>
                   </div>
@@ -154,19 +215,19 @@ export default function App() {
                 <div className="flex flex-wrap justify-center lg:justify-start gap-4 md:gap-6">
                   <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 border border-[#E8E4F3]">
                     <CheckCircle2 className="w-4 h-4 text-[#06D6A0]" />
-                    <span className="text-xs md:text-sm font-medium text-[#2D1B4E]">100% miễn phí</span>
+                    <span className="text-xs md:text-sm font-medium text-[#2D1B4E]">{i18n.hero.badges.free}</span>
                   </div>
                   <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 border border-[#E8E4F3]">
                     <Shield className="w-4 h-4 text-[#06D6A0]" />
-                    <span className="text-xs md:text-sm font-medium text-[#2D1B4E]">Mã hóa SSL</span>
+                    <span className="text-xs md:text-sm font-medium text-[#2D1B4E]">{i18n.hero.badges.ssl}</span>
                   </div>
                   <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 border border-[#E8E4F3]">
                     <Globe className="w-4 h-4 text-[#06D6A0]" />
-                    <span className="text-xs md:text-sm font-medium text-[#2D1B4E]">Dùng mọi nơi</span>
+                    <span className="text-xs md:text-sm font-medium text-[#2D1B4E]">{i18n.hero.badges.anywhere}</span>
                   </div>
                   <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 border border-[#E8E4F3]">
                     <Smartphone className="w-4 h-4 text-[#06D6A0]" />
-                    <span className="text-xs md:text-sm font-medium text-[#2D1B4E]">Mobile-friendly</span>
+                    <span className="text-xs md:text-sm font-medium text-[#2D1B4E]">{i18n.hero.badges.mobile}</span>
                   </div>
                 </div>
 
@@ -175,7 +236,7 @@ export default function App() {
                   <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#9D4EDD] to-[#7B2CBF] flex items-center justify-center">
                     <PlayCircle className="w-6 h-6 text-white" />
                   </div>
-                  <span className="text-[#2D1B4E] font-semibold">Xem demo 60 giây</span>
+                  <span className="text-[#2D1B4E] font-semibold">{i18n.hero.demo}</span>
                 </button>
               </div>
 
@@ -200,12 +261,12 @@ export default function App() {
                         {/* Header */}
                         <div className="text-center mb-6">
                           <h2 className="text-2xl font-bold text-[#2D1B4E] mb-1">Healinglinh.life</h2>
-                          <p className="text-xs text-[#64748B]">Chữa lành mỗi ngày</p>
+                          <p className="text-xs text-[#64748B]">{i18n.hero.badge}</p>
                         </div>
 
                         {/* Mood Tracker */}
                         <div className="p-4 rounded-2xl bg-white shadow-lg border-2 border-[#FF6B9D]/20">
-                          <p className="text-xs font-semibold text-[#2D1B4E] mb-3">Hôm nay bạn cảm thấy thế nào?</p>
+                          <p className="text-xs font-semibold text-[#2D1B4E] mb-3">{i18n.t('hero.mockup.moodQuestion', 'How are you feeling today?')}</p>
                           <div className="flex justify-between gap-2">
                             {['😊', '😌', '😔', '😴', '😤'].map((emoji, i) => (
                               <div
@@ -230,19 +291,19 @@ export default function App() {
                         <div className="p-4 rounded-2xl bg-gradient-to-br from-[#9D4EDD]/10 to-white border-2 border-[#9D4EDD]/30 shadow-lg">
                           <div className="flex items-center gap-3 mb-3">
                             <Stars className="w-5 h-5 text-[#9D4EDD]" />
-                            <p className="text-xs font-semibold text-[#2D1B4E]">Bài Tarot hôm nay</p>
+                            <p className="text-xs font-semibold text-[#2D1B4E]">{i18n.t('hero.mockup.tarotCard', "Today's Tarot")}</p>
                           </div>
                           <div className="w-full aspect-[2/3] bg-gradient-to-br from-[#9D4EDD] to-[#7B2CBF] rounded-xl shadow-xl flex items-center justify-center relative overflow-hidden">
                             <Stars className="w-16 h-16 text-white/90" strokeWidth={1.5} />
                           </div>
-                          <p className="text-xs text-center text-[#9D4EDD] font-medium mt-3">The Star - Hy vọng</p>
+                          <p className="text-xs text-center text-[#9D4EDD] font-medium mt-3">{i18n.t('hero.mockup.tarotSample', 'The Star - Hope')}</p>
                         </div>
 
                         {/* Numerology */}
                         <div className="p-4 rounded-2xl bg-gradient-to-br from-[#06D6A0]/10 to-white border-2 border-[#06D6A0]/30 shadow-lg">
                           <div className="flex items-center gap-3 mb-3">
                             <Sparkles className="w-5 h-5 text-[#06D6A0]" />
-                            <p className="text-xs font-semibold text-[#2D1B4E]">Số chủ đạo của bạn</p>
+                            <p className="text-xs font-semibold text-[#2D1B4E]">{i18n.t('hero.mockup.lifePathNumber', 'Your Life Path Number')}</p>
                           </div>
                           <div className="flex items-center justify-center gap-4">
                             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#06D6A0] to-[#04A777] shadow-xl flex items-center justify-center">
@@ -285,27 +346,25 @@ export default function App() {
           <div className="max-w-6xl mx-auto relative z-10">
             <div className="text-center mb-12">
               <h2 className="mb-4 text-[#2D1B4E]" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: '700' }}>
-                Con số nói lên tất cả
+                {i18n.stats.title}
               </h2>
-              <p className="text-[#64748B]" style={{ fontSize: '1.125rem' }}>
-                Hàng nghìn người đang cải thiện sức khỏe tinh thần mỗi ngày
-              </p>
+              <p className="text-[#64748B]" style={{ fontSize: '1.125rem' }}>{i18n.stats.subtitle}</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 md:gap-8">
               <div className="text-center p-8 rounded-3xl bg-white border-2 border-[#9D4EDD]/20 hover:border-[#9D4EDD]/40 hover:shadow-xl transition-all">
-                <div className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-[#9D4EDD] to-[#7B2CBF] bg-clip-text text-transparent mb-3">1,168+</div>
-                <p className="text-[#2D1B4E] font-semibold mb-1">Người dùng hàng ngày</p>
-                <p className="text-sm text-[#64748B]">↑ 34% so với tháng trước</p>
+                <div className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-[#9D4EDD] to-[#7B2CBF] bg-clip-text text-transparent mb-3">{i18n.stats.daily.count}</div>
+                <p className="text-[#2D1B4E] font-semibold mb-1">{i18n.stats.daily.label}</p>
+                <p className="text-sm text-[#64748B]">{i18n.stats.daily.change}</p>
               </div>
               <div className="text-center p-8 rounded-3xl bg-white border-2 border-[#06D6A0]/20 hover:border-[#06D6A0]/40 hover:shadow-xl transition-all">
-                <div className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-[#06D6A0] to-[#04A777] bg-clip-text text-transparent mb-3">52K+</div>
-                <p className="text-[#2D1B4E] font-semibold mb-1">Nhật ký đã viết</p>
-                <p className="text-sm text-[#64748B]">Trung bình 418 mục/ngày</p>
+                <div className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-[#06D6A0] to-[#04A777] bg-clip-text text-transparent mb-3">{i18n.stats.entries.count}</div>
+                <p className="text-[#2D1B4E] font-semibold mb-1">{i18n.stats.entries.label}</p>
+                <p className="text-sm text-[#64748B]">{i18n.stats.entries.average}</p>
               </div>
               <div className="text-center p-8 rounded-3xl bg-white border-2 border-[#FF6B9D]/20 hover:border-[#FF6B9D]/40 hover:shadow-xl transition-all">
-                <div className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-[#FF6B9D] to-[#E54F80] bg-clip-text text-transparent mb-3">89%</div>
-                <p className="text-[#2D1B4E] font-semibold mb-1">Cảm thấy tốt hơn</p>
-                <p className="text-sm text-[#64748B]">Sau 2 tuần sử dụng</p>
+                <div className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-[#FF6B9D] to-[#E54F80] bg-clip-text text-transparent mb-3">{i18n.stats.satisfaction.count}</div>
+                <p className="text-[#2D1B4E] font-semibold mb-1">{i18n.stats.satisfaction.label}</p>
+                <p className="text-sm text-[#64748B]">{i18n.stats.satisfaction.time}</p>
               </div>
             </div>
           </div>
@@ -330,19 +389,13 @@ export default function App() {
                 </div>
 
                 <div className="inline-block px-4 py-2 mb-6 rounded-full bg-[#FF6B9D]/10 border border-[#FF6B9D]/30">
-                  <span className="text-sm font-semibold text-[#FF6B9D]">Vấn đề bạn đang gặp</span>
+                  <span className="text-sm font-semibold text-[#FF6B9D]">{i18n.problem.badge}</span>
                 </div>
                 <h2 className="mb-6 text-[#2D1B4E]" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: '700' }}>
-                  Bạn có đang trải qua những điều này?
+                  {i18n.problem.title}
                 </h2>
                 <ul className="space-y-4 mb-6">
-                  {[
-                    'Bạn thường xuyên stress, lo âu tích tụ nhưng không biết giải tỏa thế nào?',
-                    'Bạn muốn viết nhật ký online nhưng app ghi chép hiện tại quá phức tạp?',
-                    'Bạn tò mò về Tarot nhưng không biết cách bắt đầu cho đúng?',
-                    'Bạn muốn hiểu bản thân hơn thông qua thần số học và con số đường đời?',
-                    'Bạn cảm thấy xa rời chính mình, thiếu bình yên, thiếu động lực?'
-                  ].map((problem, i) => (
+                  {i18n.problem.items.map((problem, i) => (
                     <li key={i} className="flex items-start gap-3 text-[#64748B]" style={{ fontSize: '1.0625rem', lineHeight: '1.7' }}>
                       <div className="w-6 h-6 rounded-full bg-[#FF6B9D]/10 flex items-center justify-center flex-shrink-0 mt-0.5">
                         <div className="w-2 h-2 rounded-full bg-[#FF6B9D]" />
@@ -351,9 +404,7 @@ export default function App() {
                     </li>
                   ))}
                 </ul>
-                <p className="text-[#2D1B4E] font-medium leading-relaxed p-4 rounded-xl bg-[#FF6B9D]/5 border border-[#FF6B9D]/20" style={{ fontSize: '1rem' }}>
-                  Đây là những vấn đề phổ biến của hơn <strong>60% người trẻ tại Việt Nam</strong>, và <strong>Healinglinh.life</strong> được tạo ra để giúp bạn giải quyết chúng theo cách nhẹ nhàng – không áp lực.
-                </p>
+                <p className="text-[#2D1B4E] font-medium leading-relaxed p-4 rounded-xl bg-[#FF6B9D]/5 border border-[#FF6B9D]/20" style={{ fontSize: '1rem' }} dangerouslySetInnerHTML={renderHTML(i18n.problem.conclusion)} />
               </div>
 
               {/* Solution side */}
@@ -361,36 +412,30 @@ export default function App() {
                 {/* Solution Image */}
                 <div className="mb-8 rounded-2xl overflow-hidden shadow-xl">
                   <ImageWithFallback
-                    src="https://images.unsplash.com/photo-1609718561976-d52836e625cd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjYWxtJTIwcGVhY2VmdWwlMjBtZWRpdGF0aW9ufGVufDF8fHx8MTc2MzM4NTYwM3ww&ixlib=rb-4.1.0&q=80&w=1080"
+                    src="https://images.unsplash.com/photo-1609718561976-d52836e625cd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjYWxtJTIwcGVhY2VmdWUlMjBtZWRpdGF0aW9ufGVufDF8fHx8MTc2MzM4NTYwM3ww&ixlib=rb-4.1.0&q=80&w=1080"
                     alt="Calm peaceful person meditating"
                     className="w-full h-64 object-cover"
                   />
                 </div>
 
                 <div className="inline-block px-4 py-2 mb-6 rounded-full bg-[#06D6A0]/10 border border-[#06D6A0]/30">
-                  <span className="text-sm font-semibold text-[#06D6A0]">Giải pháp của Healinglinh.life</span>
+                  <span className="text-sm font-semibold text-[#06D6A0]">{i18n.solution.badge}</span>
                 </div>
                 <h2 className="mb-6 text-[#2D1B4E]" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: '700' }}>
-                  Chúng tôi giúp bạn
+                  {i18n.solution.title}
                 </h2>
                 <ul className="space-y-4">
-                  {[
-                    { text: 'Giảm stress và lo âu chỉ với 5 phút viết nhật ký mỗi ngày', icon: CheckCircle2 },
-                    { text: 'Giao diện đơn giản – dễ dùng – không cần học, ai cũng bắt đầu được', icon: CheckCircle2 },
-                    { text: 'Rút bài Tarot mỗi ngày để nhìn lại cảm xúc và tìm định hướng', icon: CheckCircle2 },
-                    { text: 'Khám phá thần số học để hiểu điểm mạnh – điểm yếu – năng lượng cá nhân', icon: CheckCircle2 },
-                    { text: 'Theo dõi cảm xúc bằng mood tracker, tạo thói quen chăm sóc bản thân', icon: CheckCircle2 }
-                  ].map((solution, i) => (
+                  {i18n.solution.items.map((solution, i) => (
                     <li key={i} className="flex items-start gap-3 text-[#2D1B4E]" style={{ fontSize: '1.0625rem', lineHeight: '1.7' }}>
                       <div className="w-7 h-7 rounded-lg bg-[#06D6A0]/15 flex items-center justify-center flex-shrink-0 mt-0.5">
                         <CheckCircle2 className="w-4 h-4 text-[#06D6A0]" strokeWidth={2.5} />
                       </div>
-                      <span className="font-medium">{solution.text}</span>
+                      <span className="font-medium">{solution}</span>
                     </li>
                   ))}
                 </ul>
                 <button onClick={() => handleNavigateToApp('/')} className="mt-8 px-8 py-4 rounded-xl bg-gradient-to-r from-[#06D6A0] to-[#04A777] text-white font-bold shadow-lg hover:shadow-xl hover:scale-105 transition-all flex items-center gap-2">
-                  Dùng thử ngay - Miễn phí
+                  {i18n.solution.cta}
                   <ArrowRight className="w-5 h-5" />
                 </button>
               </div>
@@ -406,21 +451,19 @@ export default function App() {
           <div className="max-w-7xl mx-auto relative z-10">
             <div className="text-center mb-16 md:mb-20">
               <div className="inline-block px-4 py-2 mb-6 rounded-full bg-gradient-to-r from-[#9D4EDD]/10 to-[#06D6A0]/10 border border-[#9D4EDD]/20">
-                <span className="text-sm font-semibold text-[#2D1B4E]">Ba công cụ mạnh mẽ</span>
+                <span className="text-sm font-semibold text-[#2D1B4E]">{i18n.features.badge}</span>
               </div>
-              <h2 className="mb-6 text-[#2D1B4E] px-4" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.75rem)', fontWeight: '700' }}>
-                Mọi thứ bạn cần để chữa lành,<br className="hidden sm:block" /> trong một nơi
-              </h2>
+              <h2 className="mb-6 text-[#2D1B4E] px-4" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.75rem)', fontWeight: '700' }} dangerouslySetInnerHTML={renderHTML(i18n.features.title)} />
               <p className="max-w-2xl mx-auto text-[#64748B] px-4" style={{ fontSize: '1.125rem', lineHeight: '1.7' }}>
-                Không cần cài 3 app riêng biệt. Healinglinh.life tích hợp tất cả.
+                {i18n.features.subtitle}
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
-              {/* Feature 1 - Benefit-driven */}
+              {/* Feature 1 - Journal */}
               <article onClick={() => handleNavigateToApp('/biet-on')} role="button" className="group relative p-8 md:p-10 rounded-[32px] bg-white border-3 border-[#FF6B9D]/20 shadow-xl hover:shadow-2xl hover:-translate-y-2 hover:border-[#FF6B9D]/40 transition-all duration-500 cursor-pointer">
                 <div className="absolute -top-3 -right-3 px-3 py-1 rounded-full bg-[#FF6B9D] text-white text-xs font-bold shadow-lg">
-                  Phổ biến
+                  {i18n.features.journal.badge}
                 </div>
 
                 {/* Feature Image */}
@@ -437,46 +480,35 @@ export default function App() {
                 </div>
 
                 <h3 className="mb-3 text-[#2D1B4E]" style={{ fontSize: '1.625rem', fontWeight: '700' }}>
-                  🌸 Nhật ký tâm hồn – Viết để chữa lành
+                  {i18n.features.journal.title}
                 </h3>
 
-                <p className="mb-4 text-[#64748B]" style={{ lineHeight: '1.7' }}>
-                  Viết để <strong className="text-[#2D1B4E]">giảm stress 67%</strong> chỉ sau 2 tuần.
-                  Giao diện đẹp, dễ dùng, bảo mật tuyệt đối.
-                </p>
+                <p className="mb-4 text-[#64748B]" style={{ lineHeight: '1.7' }} dangerouslySetInnerHTML={renderHTML(i18n.features.journal.preview)} />
 
-                <p className="mb-6 text-[#64748B] leading-relaxed" style={{ fontSize: '0.9375rem' }}>
-                  <strong className="text-[#2D1B4E]">Viết nhật ký</strong> là phương pháp được nhiều chuyên gia tâm lý khuyên dùng để giải tỏa cảm xúc và giảm căng thẳng. <strong className="text-[#2D1B4E]">Nhật ký tâm hồn</strong> trên Healinglinh.life mang đến không gian viết nhẹ nhàng, riêng tư, tối giản và không phán xét. Bạn có thể bắt đầu bằng một câu, một đoạn ngắn hoặc chia sẻ cả một ngày dài. <strong className="text-[#2D1B4E]">Mood tracker</strong>, lịch sử cảm xúc và những gợi ý từ hệ thống giúp bạn hiểu rõ hơn về chính mình qua từng trang viết. Đây là hành trình tự chăm sóc tâm hồn đơn giản nhất mà bạn có thể bắt đầu ngay hôm nay.
-                </p>
+                <p className="mb-6 text-[#64748B] leading-relaxed" style={{ fontSize: '0.9375rem' }} dangerouslySetInnerHTML={renderHTML(i18n.features.journal.description)} />
 
                 <div className="mb-6 p-4 rounded-xl bg-[#FF6B9D]/5 border border-[#FF6B9D]/20">
-                  <p className="text-sm text-[#2D1B4E] font-semibold mb-2">✨ Bạn nhận được:</p>
+                  <p className="text-sm text-[#2D1B4E] font-semibold mb-2">{i18n.features.journal.benefits.title}</p>
                   <ul className="space-y-2 text-sm text-[#64748B]">
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#FF6B9D] flex-shrink-0" />
-                      <span>Mood tracker theo dõi cảm xúc</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#FF6B9D] flex-shrink-0" />
-                      <span>Streak counter tạo động lực</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#FF6B9D] flex-shrink-0" />
-                      <span>Insights tự động từ AI</span>
-                    </li>
+                    {i18n.features.journal.benefits.items.map((item, idx) => (
+                      <li key={idx} className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-[#FF6B9D] flex-shrink-0" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
                   </ul>
                 </div>
 
                 <a className="inline-flex items-center gap-2 text-[#FF6B9D] font-bold hover:gap-3 transition-all group cursor-pointer">
-                  Bắt đầu viết ngay
+                  {i18n.features.journal.cta}
                   <ArrowRight className="w-4 h-4" />
                 </a>
               </article>
 
-              {/* Feature 2 - Featured */}
+              {/* Feature 2 - Tarot */}
               <article onClick={() => handleNavigateToApp('/tarot')} role="button" className="group relative p-8 md:p-10 rounded-[32px] bg-gradient-to-br from-[#9D4EDD]/5 to-white border-3 border-[#9D4EDD]/30 shadow-2xl hover:shadow-[#9D4EDD]/20 hover:-translate-y-3 hover:border-[#9D4EDD]/50 transition-all duration-500 md:-mt-6 cursor-pointer">
                 <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-5 py-1.5 rounded-full bg-gradient-to-r from-[#9D4EDD] to-[#7B2CBF] text-xs font-bold text-white shadow-lg">
-                  ⭐ Được yêu thích nhất
+                  {i18n.features.tarot.badge}
                 </div>
 
                 {/* Feature Image */}
@@ -493,43 +525,32 @@ export default function App() {
                 </div>
 
                 <h3 className="mb-3 text-[#2D1B4E]" style={{ fontSize: '1.625rem', fontWeight: '700' }}>
-                  🔮 Tarot trực giác – Rút bài để nhìn rõ bản thân
+                  {i18n.features.tarot.title}
                 </h3>
 
-                <p className="mb-4 text-[#64748B]" style={{ lineHeight: '1.7' }}>
-                  <strong className="text-[#2D1B4E]">Độ chính xác 94%</strong> theo khảo sát người dùng.
-                  78 lá bài đầy đủ với giải nghĩa từ chuyên gia.
-                </p>
+                <p className="mb-4 text-[#64748B]" style={{ lineHeight: '1.7' }} dangerouslySetInnerHTML={renderHTML(i18n.features.tarot.preview)} />
 
-                <p className="mb-6 text-[#64748B] leading-relaxed" style={{ fontSize: '0.9375rem' }}>
-                  <strong className="text-[#2D1B4E]">Tarot trực giác</strong> không phải bói toán mà là công cụ phản chiếu cảm xúc của bạn ngay lúc này. Healinglinh.life cung cấp bộ <strong className="text-[#2D1B4E]">78 lá bài</strong> với giải nghĩa được biên soạn theo hướng chữa lành, dễ hiểu và phù hợp cho cả người mới. Rút một lá bài mỗi sáng hoặc khi bạn cảm thấy bối rối sẽ giúp bạn lắng nghe bản thân, tìm ra điều mình thực sự mong muốn và định tâm cho ngày mới. <strong className="text-[#2D1B4E]">Tarot</strong> là một người bạn đồng hành tinh tế trong hành trình tìm lại sự cân bằng.
-                </p>
+                <p className="mb-6 text-[#64748B] leading-relaxed" style={{ fontSize: '0.9375rem' }} dangerouslySetInnerHTML={renderHTML(i18n.features.tarot.description)} />
 
                 <div className="mb-6 p-4 rounded-xl bg-[#9D4EDD]/5 border border-[#9D4EDD]/20">
-                  <p className="text-sm text-[#2D1B4E] font-semibold mb-2">✨ Bạn nhận được:</p>
+                  <p className="text-sm text-[#2D1B4E] font-semibold mb-2">{i18n.features.tarot.benefits.title}</p>
                   <ul className="space-y-2 text-sm text-[#64748B]">
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#9D4EDD] flex-shrink-0" />
-                      <span>Rút bài không giới hạn</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#9D4EDD] flex-shrink-0" />
-                      <span>5+ spread layouts khác nhau</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#9D4EDD] flex-shrink-0" />
-                      <span>Lưu lịch sử readings</span>
-                    </li>
+                    {i18n.features.tarot.benefits.items.map((item, idx) => (
+                      <li key={idx} className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-[#9D4EDD] flex-shrink-0" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
                   </ul>
                 </div>
 
                 <a className="inline-flex items-center gap-2 text-[#9D4EDD] font-bold hover:gap-3 transition-all cursor-pointer">
-                  Rút bài ngay
+                  {i18n.features.tarot.cta}
                   <ArrowRight className="w-4 h-4" />
                 </a>
               </article>
 
-              {/* Feature 3 */}
+              {/* Feature 3 - Numerology */}
               <article onClick={handleOpenNumerology} role="button" className="group relative p-8 md:p-10 rounded-[32px] bg-white border-3 border-[#06D6A0]/20 shadow-xl hover:shadow-2xl hover:-translate-y-2 hover:border-[#06D6A0]/40 transition-all duration-500 cursor-pointer">
                 {/* Feature Image */}
                 <div className="mb-6 rounded-2xl overflow-hidden shadow-lg">
@@ -545,38 +566,27 @@ export default function App() {
                 </div>
 
                 <h3 className="mb-3 text-[#2D1B4E]" style={{ fontSize: '1.625rem', fontWeight: '700' }}>
-                  🌿 Thần số học – Hiểu năng lượng bẩm sinh của bạn
+                  {i18n.features.numerology.title}
                 </h3>
 
-                <p className="mb-4 text-[#64748B]" style={{ lineHeight: '1.7' }}>
-                  Khám phá <strong className="text-[#2D1B4E]">năng lượng hàng ngày</strong> và
-                  hiểu rõ bản thân qua con số định mệnh.
-                </p>
+                <p className="mb-4 text-[#64748B]" style={{ lineHeight: '1.7' }} dangerouslySetInnerHTML={renderHTML(i18n.features.numerology.preview)} />
 
-                <p className="mb-6 text-[#64748B] leading-relaxed" style={{ fontSize: '0.9375rem' }}>
-                  <strong className="text-[#2D1B4E]">Thần số học (numerology)</strong> giúp bạn khám phá những con số mang dấu ấn cá nhân như <strong className="text-[#2D1B4E]">số chủ đạo (Life Path Number)</strong>, năng lượng ngày sinh, điểm mạnh và bài học tâm linh. Healinglinh.life hướng dẫn cách tính dễ hiểu, giải thích rõ ràng và phù hợp người mới bắt đầu. Từ đó bạn có cái nhìn sâu sắc hơn về bản thân, hiểu lý do của những cảm xúc hoặc hành vi, và tìm đúng hướng phát triển mà bản thân thấy thoải mái nhất.
-                </p>
+                <p className="mb-6 text-[#64748B] leading-relaxed" style={{ fontSize: '0.9375rem' }} dangerouslySetInnerHTML={renderHTML(i18n.features.numerology.description)} />
 
                 <div className="mb-6 p-4 rounded-xl bg-[#06D6A0]/5 border border-[#06D6A0]/20">
-                  <p className="text-sm text-[#2D1B4E] font-semibold mb-2">✨ Bạn nhận được:</p>
+                  <p className="text-sm text-[#2D1B4E] font-semibold mb-2">{i18n.features.numerology.benefits.title}</p>
                   <ul className="space-y-2 text-sm text-[#64748B]">
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#06D6A0] flex-shrink-0" />
-                      <span>Phân tích số chủ đạo</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#06D6A0] flex-shrink-0" />
-                      <span>Dự báo năng lượng hàng ngày</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#06D6A0] flex-shrink-0" />
-                      <span>Kiểm tra tương hợp</span>
-                    </li>
+                    {i18n.features.numerology.benefits.items.map((item, idx) => (
+                      <li key={idx} className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-[#06D6A0] flex-shrink-0" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
                   </ul>
                 </div>
 
                 <a className="inline-flex items-center gap-2 text-[#06D6A0] font-bold hover:gap-3 transition-all cursor-pointer">
-                  Khám phá ngay
+                  {i18n.features.numerology.cta}
                   <ArrowRight className="w-4 h-4" />
                 </a>
               </article>
@@ -584,8 +594,8 @@ export default function App() {
 
             {/* Secondary CTA */}
             <div className="mt-16 text-center">
-              <button onClick={() => handleNavigateToApp('/')} className="px-10 py-4 rounded-2xl bg-gradient-to-r from-[#9D4EDD] to-[#7B2CBF] text-white font-bold shadow-xl hover:shadow-2xl hover:scale-105 transition-all inline-flex items-center gap-3">
-                Dùng thử cả 3 tính năng miễn phí
+              <button onClick={() => handleNavigateToApp('/')} className="px-10 py-4 rounded-2xl bg-gradient-to-r from-[#06D6A0] to-[#04A777] text-white font-bold shadow-lg hover:shadow-xl hover:scale-105 transition-all flex items-center gap-2 mx-auto">
+                {i18n.features.mainCta}
                 <ArrowRight className="w-5 h-5" />
               </button>
             </div>
@@ -597,30 +607,26 @@ export default function App() {
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-16">
               <div className="inline-block px-4 py-2 mb-6 rounded-full bg-white border-2 border-[#9D4EDD]/20">
-                <span className="text-sm font-semibold text-[#2D1B4E]">Đơn giản như 1-2-3</span>
+                <span className="text-sm font-semibold text-[#2D1B4E]">{i18n.howItWorks.badge}</span>
               </div>
               <h2 className="mb-4 text-[#2D1B4E]" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: '700' }}>
-                Bắt đầu chỉ trong 30 giây
+                {i18n.howItWorks.title}
               </h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {[
-                { num: '1', title: 'Nhập email', desc: 'Miễn phí, không cần thẻ', icon: Mail, color: '#9D4EDD' },
-                { num: '2', title: 'Chọn tính năng', desc: 'Nhật ký, Tarot, hoặc Số học', icon: Sparkles, color: '#06D6A0' },
-                { num: '3', title: 'Bắt đầu ngay', desc: 'Không cần cài đặt phức tạp', icon: Zap, color: '#FF6B9D' }
-              ].map((step, i) => (
+              {i18n.howItWorks.steps.map((step, i) => (
                 <div key={i} className="text-center">
                   <div
                     className="w-20 h-20 mx-auto mb-6 rounded-2xl flex items-center justify-center shadow-xl"
-                    style={{ background: `linear-gradient(135deg, ${step.color}, ${step.color}dd)` }}
+                    style={{ background: `linear-gradient(135deg, ${['#9D4EDD', '#06D6A0', '#FF6B9D'][i]}, ${['#9D4EDD', '#06D6A0', '#FF6B9D'][i]}dd)` }}
                   >
-                    <span className="text-3xl text-white font-bold">{step.num}</span>
+                    <span className="text-3xl text-white font-bold">{i + 1}</span>
                   </div>
                   <h3 className="mb-2 text-[#2D1B4E] font-bold" style={{ fontSize: '1.375rem' }}>
                     {step.title}
                   </h3>
-                  <p className="text-[#64748B]">{step.desc}</p>
+                  <p className="text-[#64748B]">{step.description}</p>
                 </div>
               ))}
             </div>
@@ -632,10 +638,10 @@ export default function App() {
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-16">
               <h2 className="mb-4 text-[#2D1B4E]" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: '700' }}>
-                Tại sao chọn Healinglinh.life?
+                {i18n.comparison.title}
               </h2>
               <p className="text-[#64748B]" style={{ fontSize: '1.125rem' }}>
-                So sánh với các ứng dụng tại Việt Nam
+                {i18n.comparison.subtitle}
               </p>
             </div>
 
@@ -643,22 +649,14 @@ export default function App() {
               <table className="w-full border-collapse bg-white rounded-2xl overflow-hidden shadow-xl">
                 <thead>
                   <tr className="bg-gradient-to-r from-[#9D4EDD] to-[#7B2CBF] text-white">
-                    <th className="p-4 text-left font-bold">Tính năng</th>
-                    <th className="p-4 text-center font-bold">Healinglinh.life</th>
-                    <th className="p-4 text-center font-bold text-white/70">Diary.vn / Sổ tay 365</th>
-                    <th className="p-4 text-center font-bold text-white/70">App Tarot phổ thông</th>
+                    <th className="p-4 text-left font-bold">{i18n.comparison.headers.feature}</th>
+                    <th className="p-4 text-center font-bold">{i18n.comparison.headers.us}</th>
+                    <th className="p-4 text-center font-bold text-white/70">{i18n.comparison.headers.diary}</th>
+                    <th className="p-4 text-center font-bold text-white/70">{i18n.comparison.headers.tarot}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E8E4F3]">
-                  {[
-                    ['Nhật ký tâm hồn', 'Có gợi ý viết theo mood', 'Có', 'Không'],
-                    ['Rút bài Tarot', 'Cá nhân hoá theo tâm trạng', 'Không', 'Có nhưng rời rạc'],
-                    ['Mood tracker', 'Kết nối thẳng với nhật ký & tarot', 'Không', 'Không'],
-                    ['Thần số học', 'Dễ hiểu, giọng Gen Z', 'Không', 'Không'],
-                    ['100% miễn phí', 'Miễn phí toàn bộ', 'Có', 'Nhiều app thu phí'],
-                    ['Mobile-friendly', 'Tối ưu hoá nhẹ – mượt', 'Có', 'Có'],
-                    ['Bảo mật & ẩn danh', 'Không cần tài khoản', 'Cần đăng nhập', 'Thu thập dữ liệu người dùng']
-                  ].map((row, i) => (
+                  {i18n.comparison.rows.map((row, i) => (
                     <tr key={i} className="hover:bg-[#F5F3FF] transition-colors">
                       <td className="p-4 font-medium text-[#2D1B4E]">{row[0]}</td>
                       <td className="p-4 text-center align-top">
@@ -667,12 +665,8 @@ export default function App() {
                           <span className="text-[#2D1B4E] font-semibold text-sm leading-snug">{row[1]}</span>
                         </div>
                       </td>
-                      <td className="p-4 text-center text-[#64748B] text-sm">
-                        {row[2]}
-                      </td>
-                      <td className="p-4 text-center text-[#64748B] text-sm">
-                        {row[3]}
-                      </td>
+                      <td className="p-4 text-center text-[#64748B] text-sm">{row[2]}</td>
+                      <td className="p-4 text-center text-[#64748B] text-sm">{row[3]}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -680,15 +674,15 @@ export default function App() {
             </div>
 
             <div className="mt-10 text-center">
-              <button onClick={() => handleNavigateToApp('/')} className="px-10 py-4 rounded-2xl bg-gradient-to-r from-[#9D4EDD] to-[#7B2CBF] text-white font-bold shadow-xl hover:shadow-2xl hover:scale-105 transition-all inline-flex items-center gap-3">
-                Trải nghiệm ngay - Miễn phí mãi mãi
+              <button onClick={() => handleNavigateToApp('/')} className="px-10 py-4 rounded-2xl bg-gradient-to-r from-[#9D4EDD] to-[#7B2CBF] text-white font-bold shadow-xl hover:shadow-2xl hover:scale-105 transition-all inline-flex items-center gap-3 mx-auto">
+                {i18n.comparison.cta}
                 <ArrowRight className="w-5 h-5" />
               </button>
             </div>
           </div>
         </section>
 
-        {/* SEO Content Section - "How to" guides */}
+        {/* SEO Guides */}
         <section className="px-4 py-20 md:py-28 bg-white relative">
           {/* Floating decorative elements */}
           <FloatingElements />
@@ -696,71 +690,64 @@ export default function App() {
           <div className="max-w-7xl mx-auto relative z-10">
             <div className="text-center mb-16">
               <div className="inline-block px-4 py-2 mb-6 rounded-full bg-gradient-to-r from-[#9D4EDD]/10 to-[#06D6A0]/10 border border-[#9D4EDD]/20">
-                <span className="text-sm font-semibold text-[#2D1B4E]">Hướng dẫn chi tiết</span>
+                <span className="text-sm font-semibold text-[#2D1B4E]">{i18n.guides.badge}</span>
               </div>
               <h2 className="mb-4 text-[#2D1B4E]" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: '700' }}>
-                Cách sử dụng Healinglinh.life hiệu quả
+                {i18n.guides.title}
               </h2>
             </div>
 
-            {/* Mini-Articles Grid - SEO Content */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {/* Article 1 - Journaling */}
+              {/* Guide 1 - Journal */}
               <article onClick={() => handleNavigateToApp('/biet-on')} role="button" className="p-8 rounded-3xl bg-white border-2 border-[#FF6B9D]/20 hover:border-[#FF6B9D]/40 hover:shadow-xl transition-all cursor-pointer">
                 <div className="w-14 h-14 mb-6 rounded-2xl bg-gradient-to-br from-[#FF6B9D] to-[#E54F80] flex items-center justify-center shadow-lg">
                   <BookOpen className="w-7 h-7 text-white" strokeWidth={2} />
                 </div>
 
                 <h3 className="mb-4 text-[#2D1B4E]" style={{ fontSize: '1.375rem', fontWeight: '700' }}>
-                  Cách viết nhật ký online hiệu quả
+                  {i18n.guides.journal.title}
                 </h3>
 
-                <p className="text-[#64748B] leading-relaxed mb-6" style={{ fontSize: '0.9375rem' }}>
-                  Để <strong className="text-[#2D1B4E]">viết nhật ký online hiệu quả</strong>, bạn không cần văn hay hay viết dài. Điều quan trọng nhất là sự chân thật với cảm xúc của mình. Hãy bắt đầu bằng việc chọn cảm xúc trong <strong className="text-[#2D1B4E]">mood tracker</strong>, sau đó ghi lại lý do khiến bạn thấy như vậy. Bạn có thể viết vào buổi sáng để ổn định tinh thần hoặc trước khi ngủ để xả bớt những điều khiến tâm trí nặng nề. Chỉ với 3–5 câu mỗi ngày, bạn đã có thể hình thành thói quen chăm sóc tâm lý cực kỳ hiệu quả.
-                </p>
+                <p className="text-[#64748B] leading-relaxed mb-6" style={{ fontSize: '0.9375rem' }} dangerouslySetInnerHTML={renderHTML(i18n.guides.journal.content)} />
 
                 <a className="inline-flex items-center gap-2 text-[#FF6B9D] font-bold hover:gap-3 transition-all cursor-pointer">
-                  Bắt đầu viết
+                  {i18n.guides.journal.cta}
                   <ArrowRight className="w-4 h-4" />
                 </a>
               </article>
 
-              {/* Article 2 - Tarot */}
+              {/* Guide 2 - Tarot */}
               <article onClick={() => handleNavigateToApp('/tarot')} role="button" className="p-8 rounded-3xl bg-white border-2 border-[#9D4EDD]/20 hover:border-[#9D4EDD]/40 hover:shadow-xl transition-all cursor-pointer">
                 <div className="w-14 h-14 mb-6 rounded-2xl bg-gradient-to-br from-[#9D4EDD] to-[#7B2CBF] flex items-center justify-center shadow-lg">
                   <Stars className="w-7 h-7 text-white" strokeWidth={2} />
                 </div>
 
                 <h3 className="mb-4 text-[#2D1B4E]" style={{ fontSize: '1.375rem', fontWeight: '700' }}>
-                  Hướng dẫn rút bài Tarot cho người mới
+                  {i18n.guides.tarot.title}
                 </h3>
 
-                <p className="text-[#64748B] leading-relaxed mb-6" style={{ fontSize: '0.9375rem' }}>
-                  Người mới thường lo lắng <strong className="text-[#2D1B4E]">rút Tarot "sai cách"</strong>, nhưng thật ra Tarot là cuộc trò chuyện với chính bạn. Hãy hít thở sâu, tập trung vào câu hỏi hoặc cảm xúc đang có, sau đó chọn lá bài bạn cảm thấy bị thu hút nhất. <strong className="text-[#2D1B4E]">Healinglinh.life</strong> cung cấp lời giải nghĩa theo hướng chữa lành, giúp bạn hiểu thông điệp theo chiều sâu tâm hồn. Chỉ cần rút một lá mỗi ngày, bạn sẽ dần kết nối với trực giác và hiểu mình hơn.
-                </p>
+                <p className="text-[#64748B] leading-relaxed mb-6" style={{ fontSize: '0.9375rem' }} dangerouslySetInnerHTML={renderHTML(i18n.guides.tarot.content)} />
 
                 <a className="inline-flex items-center gap-2 text-[#9D4EDD] font-bold hover:gap-3 transition-all cursor-pointer">
-                  Rút bài ngay
+                  {i18n.guides.tarot.cta}
                   <ArrowRight className="w-4 h-4" />
                 </a>
               </article>
 
-              {/* Article 3 - Numerology */}
+              {/* Guide 3 - Numerology */}
               <article onClick={handleOpenNumerology} role="button" className="p-8 rounded-3xl bg-white border-2 border-[#06D6A0]/20 hover:border-[#06D6A0]/40 hover:shadow-xl transition-all cursor-pointer">
                 <div className="w-14 h-14 mb-6 rounded-2xl bg-gradient-to-br from-[#06D6A0] to-[#04A777] flex items-center justify-center shadow-lg">
                   <Sparkles className="w-7 h-7 text-white" strokeWidth={2} />
                 </div>
 
                 <h3 className="mb-4 text-[#2D1B4E]" style={{ fontSize: '1.375rem', fontWeight: '700' }}>
-                  Cách tính số chủ đạo trong thần số học
+                  {i18n.guides.numerology.title}
                 </h3>
 
-                <p className="text-[#64748B] leading-relaxed mb-6" style={{ fontSize: '0.9375rem' }}>
-                  <strong className="text-[#2D1B4E]">Số chủ đạo (Life Path Number)</strong> là con số quan trọng nhất trong <strong className="text-[#2D1B4E]">thần số học</strong>, nói lên mục đích sống và con đường phù hợp của bạn. Cách tính rất đơn giản: cộng toàn bộ ngày – tháng – năm sinh cho đến khi còn một chữ số. Healinglinh.life tự động tính cho bạn và đưa ra phân tích rõ ràng, dễ hiểu. Khi biết số chủ đạo, bạn sẽ hiểu vì sao mình phản ứng theo cách nào, vì sao có những sở thích nhất định và cách để phát huy tốt nhất năng lượng cá nhân.
-                </p>
+                <p className="text-[#64748B] leading-relaxed mb-6" style={{ fontSize: '0.9375rem' }} dangerouslySetInnerHTML={renderHTML(i18n.guides.numerology.content)} />
 
                 <a className="inline-flex items-center gap-2 text-[#06D6A0] font-bold hover:gap-3 transition-all cursor-pointer">
-                  Tính số ngay
+                  {i18n.guides.numerology.cta}
                   <ArrowRight className="w-4 h-4" />
                 </a>
               </article>
@@ -773,36 +760,15 @@ export default function App() {
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-16">
               <h2 className="mb-4 text-[#2D1B4E]" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: '700' }}>
-                Câu hỏi thường gặp
+                {i18n.faq.title}
               </h2>
               <p className="text-[#64748B]" style={{ fontSize: '1.125rem' }}>
-                Mọi thắc mắc về Healinglinh.life
+                {i18n.faq.subtitle}
               </p>
             </div>
 
             <div className="space-y-4">
-              {[
-                {
-                  q: "Healinglinh.life có thực sự miễn phí không?",
-                  a: "Có. Healinglinh.life miễn phí 100% và không giới hạn số lần sử dụng. Bạn có thể viết nhật ký, rút bài Tarot, xem thần số học bao nhiêu tùy thích mà không cần trả phí hay đăng ký tài khoản. Chúng tôi tin rằng việc chữa lành cảm xúc nên dễ tiếp cận và không gây thêm áp lực tài chính cho người dùng."
-                },
-                {
-                  q: "Dữ liệu nhật ký của tôi có an toàn không?",
-                  a: "Hoàn toàn an toàn. Bạn không cần đăng nhập hay cung cấp email, vì vậy dữ liệu của bạn không gắn với bất kỳ danh tính nào. Nội dung nhật ký được lưu trên trình duyệt của bạn và không bị đọc, thu thập hay gửi đến bất kỳ máy chủ nào. Healinglinh.life đặt sự riêng tư lên hàng đầu."
-                },
-                {
-                  q: "Tarot trên Healinglinh.life có đáng tin không?",
-                  a: "Tarot trực giác không phải tiên tri mà là phương tiện giúp bạn nhìn rõ cảm xúc thật. Lời giải nghĩa của Healinglinh.life được biên soạn dựa trên bộ Tarot truyền thống kết hợp góc nhìn chữa lành, giúp bạn hiểu bối cảnh và thông điệp theo chiều sâu. Nhiều người dùng phản hồi rằng trải nghiệm rút bài giúp họ tìm ra hướng đi phù hợp cho ngày hôm đó."
-                },
-                {
-                  q: "Tôi bắt đầu viết nhật ký thế nào?",
-                  a: "Chỉ cần chọn cảm xúc trong mood tracker và viết những điều đang xuất hiện trong tâm trí bạn. Viết ngắn cũng được, không cần khuôn mẫu. Quan trọng nhất là lắng nghe bản thân. Sau vài ngày, bạn sẽ thấy tâm trạng ổn định hơn và giấc ngủ cải thiện rõ rệt."
-                },
-                {
-                  q: "Healinglinh.life khác gì so với các app nhật ký khác?",
-                  a: "Khác biệt lớn nhất là Healinglinh.life kết hợp cả ba yếu tố: nhật ký, Tarot và thần số học. Thay vì dùng 3 app khác nhau, bạn có thể trải nghiệm tất cả trong một nơi – nhẹ nhàng, nhanh, miễn phí và không cần tài khoản. Thiết kế tối giản giúp bạn tập trung vào cảm xúc mà không bị phân tâm."
-                }
-              ].map((faq, index) => (
+              {i18n.faq.items.map((faq, index) => (
                 <div
                   key={index}
                   className="border-2 border-[#E8E4F3] rounded-2xl overflow-hidden bg-white hover:border-[#9D4EDD]/30 transition-all"
@@ -845,89 +811,58 @@ export default function App() {
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-16">
               <div className="inline-block px-4 py-2 mb-6 rounded-full bg-gradient-to-r from-[#FF6B9D]/10 to-[#9D4EDD]/10 border border-[#FF6B9D]/20">
-                <span className="text-sm font-semibold text-[#2D1B4E]">Đánh giá từ người dùng</span>
+                <span className="text-sm font-semibold text-[#2D1B4E]">{i18n.testimonials.badge}</span>
               </div>
               <h2 className="mb-4 text-[#2D1B4E]" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: '700' }}>
-                1,168+ người đã thay đổi cuộc sống
+                {i18n.testimonials.title}
               </h2>
               <p className="text-[#64748B]" style={{ fontSize: '1.125rem' }}>
-                Câu chuyện thật từ cộng đồng Healinglinh.life
+                {i18n.testimonials.subtitle}
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-              {[
-                {
-                  name: 'Minh Anh',
-                  role: 'Marketing Manager',
-                  time: '1 tháng',
-                  text: 'Ban đầu mình chỉ thử viết vài dòng tâm sự buổi tối. Giờ thành thói quen không thể thiếu. Đọc lại những entry cũ, mình mới thấy mình đã vượt qua được nhiều thứ.',
-                  avatar: 'https://images.unsplash.com/photo-1761710560108-bd0bf9cdf594?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxWaWV0bmFtZXNlJTIwd29tYW4lMjBwcm9mZXNzaW9uYWx8ZW58MXx8fHwxNzYzMzkzNDI0fDA&ixlib=rb-4.1.0&q=80&w=1080'
-                },
-                {
-                  name: 'Thu Hà',
-                  role: 'UI Designer',
-                  time: '2 tháng',
-                  text: 'Lúc đầu nghĩ Tarot chỉ là đùa, nhưng mỗi lần rút bài đều khớp với tâm trạng mình lúc đó. Giờ mình rút 1 lá mỗi sáng như một nghi thức nhỏ để bắt đầu ngày.',
-                  avatar: 'https://images.unsplash.com/photo-1597294583248-1f66323dc208?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxBc2lhbiUyMHdvbWFuJTIwZGVzaWduZXJ8ZW58MXx8fHwxNzYzMzkzNDI1fDA&ixlib=rb-4.1.0&q=80&w=1080'
-                },
-                {
-                  name: 'Hoàng Long',
-                  role: 'Software Developer',
-                  time: '1 tháng',
-                  text: 'Thần số học nói đúng về personality mình đến mức hơi sợ. Nhưng cái hay là nó giúp mình hiểu tại sao mình nghĩ và làm việc theo cách của mình.',
-                  avatar: 'https://images.unsplash.com/photo-1549280192-a63c556a0e26?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxWaWV0bmFtZXNlJTIwbWFuJTIwZGV2ZWxvcGVyfGVufDF8fHx8MTc2MzM5MzQyN3ww&ixlib=rb-4.1.0&q=80&w=1080'
-                },
-                {
-                  name: 'Quỳnh Như',
-                  role: 'Content Creator',
-                  time: '1 tháng',
-                  text: 'Mình hay quên mất cảm xúc của bản thân. Viết journal giúp mình dừng lại, nhìn nhận lại ngày vừa qua. Có những ngày chỉ viết vài câu cũng thấy nhẹ lòng rồi.',
-                  avatar: 'https://images.unsplash.com/photo-1612115819136-51296f55dffd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxBc2lhbiUyMHdvbWFuJTIwY3JlYXRpdmV8ZW58MXx8fHwxNzYzMzkzNDI3fDA&ixlib=rb-4.1.0&q=80&w=1080'
-                },
-                {
-                  name: 'Đức Anh',
-                  role: 'Entrepreneur',
-                  time: '1 tháng',
-                  text: 'Những đêm mất ngủ vì công việc, mình mở app lên viết ra hết mọi thứ đang lo lắng. Kỳ lạ là sau khi viết xong lại ngủ được. Giờ nó như người bạn giữa đêm của mình.',
-                  avatar: 'https://images.unsplash.com/photo-1603086360919-8b8eacad64bc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxBc2lhbiUyIG1hbiUyIGVudHJlcHJlbmV1cnxlbnwxfHx8fDE3NjMzOTM0MjZ8MA&ixlib=rb-4.1.0&q=80&w=1080'
-                },
-                {
-                  name: 'Linh Chi',
-                  role: 'Yoga Instructor',
-                  time: '2 tháng',
-                  text: 'Mình dạy học trò về mindfulness nhưng quên chăm sóc bản thân. App này nhắc mình dành thời gian cho chính mình. Giờ journaling là phần không thể thiếu sau mỗi buổi yoga.',
-                  avatar: 'https://images.unsplash.com/photo-1647010828568-53b035ba81e1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxBc2lhbiUyMHdvbWFuJTIweW9nYXxlbnwxfHx8fDE3NjMzOTM0Mjd8MA&ixlib=rb-4.1.0&q=80&w=1080'
-                }
-              ].map((review, i) => (
-                <article
-                  key={i}
-                  className="p-8 rounded-3xl bg-white border-2 border-[#E8E4F3] hover:border-[#9D4EDD]/30 hover:shadow-2xl hover:-translate-y-1 transition-all"
-                >
-                  <div className="flex gap-1 mb-5">
-                    {[...Array(5)].map((_, j) => (
-                      <Star key={j} className="w-5 h-5 fill-[#FF6B9D] text-[#FF6B9D]" />
-                    ))}
-                  </div>
-                  <p className="mb-6 text-[#2D1B4E] leading-relaxed" style={{ fontSize: '1.0625rem' }}>
-                    "{review.text}"
-                  </p>
-                  <div className="flex items-center gap-4">
-                    <ImageWithFallback
-                      src={review.avatar}
-                      alt={review.name}
-                      className="w-14 h-14 rounded-full object-cover shadow-lg flex-shrink-0"
-                    />
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <p className="text-[#2D1B4E] font-bold">{review.name}</p>
-                        <CheckCircle2 className="w-4 h-4 text-[#06D6A0]" title="Verified user" />
-                      </div>
-                      <p className="text-sm text-[#64748B]">{review.role} • {review.time}</p>
+              {i18n.testimonials.reviews.map((review, i) => {
+                // Avatar mapping - keep existing avatars
+                const avatars = [
+                  'https://images.unsplash.com/photo-1761710560108-bd0bf9cdf594?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxWaWV0bmFtZXNlJTIwd29tYW4lMjBwcm9mZXNzaW9uYWx8ZW58MXx8fHwxNzYzMzkzNDI0fDA&ixlib=rb-4.1.0&q=80&w=1080',
+                  'https://images.unsplash.com/photo-1597294583248-1f66323dc208?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxBc2lhbiUyMHdvbWFuJTIwZGVzaWduZXJ8ZW58MXx8fHwxNzYzMzkzNDI1fDA&ixlib=rb-4.1.0&q=80&w=1080',
+                  'https://images.unsplash.com/photo-1549280192-a63c556a0e26?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxWaWV0bmFtZXNlJTIwbWFuJTIwZGV2ZWxvcGVyfGVufDF8fHx8MTc2MzM5MzQyN3ww&ixlib=rb-4.1.0&q=80&w=1080',
+                  'https://images.unsplash.com/photo-1612115819136-51296f55dffd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxBc2lhbiUyMHdvbWFuJTIwY3JlYXRpdmV8ZW58MXx8fHwxNzYzMzkzNDI3fDA&ixlib=rb-4.1.0&q=80&w=1080',
+                  'https://images.unsplash.com/photo-1603086360919-8b8eacad64bc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxBc2lhbiUyIG1hbiUyIGVudHJlcHJlbmV1cnxlbnwxfHx8fDE3NjMzOTM0MjZ8MA&ixlib=rb-4.1.0&q=80&w=1080',
+                  'https://images.unsplash.com/photo-1647010828568-53b035ba81e1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxBc2lhbiUyMHdvbWFuJTIweW9nYXxlbnwxfHx8fDE3NjMzOTM0Mjd8MA&ixlib=rb-4.1.0&q=80&w=1080'
+                ];
+                
+                return (
+                  <article
+                    key={i}
+                    className="p-8 rounded-3xl bg-white border-2 border-[#E8E4F3] hover:border-[#9D4EDD]/30 hover:shadow-2xl hover:-translate-y-1 transition-all"
+                  >
+                    <div className="flex gap-1 mb-5">
+                      {[...Array(5)].map((_, j) => (
+                        <Star key={j} className="w-5 h-5 fill-[#FF6B9D] text-[#FF6B9D]" />
+                      ))}
                     </div>
-                  </div>
-                </article>
-              ))}
+                    <p className="mb-6 text-[#2D1B4E] leading-relaxed" style={{ fontSize: '1.0625rem' }}>
+                      "{review.text}"
+                    </p>
+                    <div className="flex items-center gap-4">
+                      <ImageWithFallback
+                        src={avatars[i]}
+                        alt={review.name}
+                        className="w-14 h-14 rounded-full object-cover shadow-lg flex-shrink-0"
+                      />
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <p className="text-[#2D1B4E] font-bold">{review.name}</p>
+                          <CheckCircle2 className="w-4 h-4 text-[#06D6A0]" title="Verified user" />
+                        </div>
+                        <p className="text-sm text-[#64748B]">{review.role} • {review.time}</p>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -941,31 +876,26 @@ export default function App() {
 
               <div className="relative z-10">
                 <div className="inline-block px-5 py-2 mb-6 rounded-full bg-white/20 backdrop-blur-sm">
-                  <span className="text-sm font-bold">🔥 68+ người đăng ký trong 24h qua</span>
+                  <span className="text-sm font-bold">{i18n.finalCta.badge}</span>
                 </div>
 
                 <h2 className="mb-6 px-4" style={{ fontSize: 'clamp(2rem, 5vw, 3rem)', fontWeight: '800' }}>
-                  Sẵn sàng chữa lành và tìm lại bình yên?
+                  {i18n.finalCta.title}
                 </h2>
 
-                <p className="mb-10 max-w-2xl mx-auto px-4 text-white/95" style={{ fontSize: '1.25rem', lineHeight: '1.7' }}>
-                  Tham gia <strong>1,168+ người</strong> đang giảm stress, ngủ ngon hơn, và sống mindful hơn mỗi ngày.
-                  Hoàn toàn miễn phí. Bắt đầu trong 30 giây.
-                </p>
+                <p className="mb-10 max-w-2xl mx-auto px-4 text-white/95" style={{ fontSize: '1.25rem', lineHeight: '1.7' }} dangerouslySetInnerHTML={renderHTML(i18n.finalCta.subtitle)} />
 
-                <div className="w-full max-w-md mb-8 space-y-4">
+                <div className="w-full max-w-md mx-auto mb-8 space-y-4">
                   <button
                     onClick={handleGoogleLoginStart}
                     disabled={isInitiatingLogin}
                     className="group w-full px-8 py-4 rounded-2xl bg-gradient-to-r from-[#9D4EDD] to-[#7B2CBF] text-white font-bold shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-3 disabled:opacity-75 disabled:cursor-not-allowed"
-                    style={{
-                      minHeight: '56px'
-                    }}
+                    style={{ minHeight: '56px' }}
                   >
                     {isInitiatingLogin ? (
                       <>
                         <div className="w-5 h-5 rounded-full border-2 border-white border-t-transparent animate-spin" />
-                        <span>Đang kết nối...</span>
+                        <span>{i18n.hero.cta.connecting}</span>
                       </>
                     ) : (
                       <>
@@ -975,47 +905,33 @@ export default function App() {
                           <path d="M3.96409 10.7098C3.78409 10.1698 3.68182 9.59301 3.68182 8.99983C3.68182 8.40665 3.78409 7.82983 3.96409 7.28983V4.95801H0.957273C0.347727 6.17301 0 7.54755 0 8.99983C0 10.4521 0.347727 11.8266 0.957273 13.0416L3.96409 10.7098Z" fill="white" />
                           <path d="M8.99976 3.57955C10.3211 3.57955 11.5075 4.03364 12.4402 4.92545L15.0216 2.34409C13.4629 0.891818 11.4257 0 8.99976 0C5.48158 0 2.43794 2.01682 0.957031 4.95818L3.96385 7.29C4.67158 5.16273 6.65567 3.57955 8.99976 3.57955Z" fill="white" />
                         </svg>
-                        <span>Bắt đầu miễn phí với Google</span>
+                        <span>{i18n.hero.cta.main}</span>
                         <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                       </>
                     )}
                   </button>
-                </div>
 
-                <p className="text-white/80 text-sm">
-                  ✓ Độ chính xác cao • ✓ Bảo mật tuyệt đối • ✓ Hoàn toàn miễn phí
-                </p>
+                  <p className="text-white/80 text-sm">{i18n.finalCta.benefits}</p>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* SEO Footer Content - Google loves this */}
+        {/* SEO Content */}
         <section className="px-4 py-12 md:py-16 bg-gradient-to-b from-white to-[#FAFAFF]">
           <div className="max-w-4xl mx-auto">
             <article className="prose prose-sm max-w-none">
               <h2 className="text-center mb-8 text-[#2D1B4E]" style={{ fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: '700' }}>
-                Healinglinh.life – Hành trình chữa lành từ bên trong
+                {i18n.seoContent.title}
               </h2>
               <div className="grid md:grid-cols-2 gap-8 text-[#64748B] leading-relaxed" style={{ fontSize: '0.9375rem' }}>
-                <div>
-                  <h3 className="text-[#2D1B4E] font-bold mb-3">Tại sao nên viết nhật ký online?</h3>
-                  <p>
-                    <strong className="text-[#2D1B4E]">Viết nhật ký online</strong> giúp bạn dễ dàng theo dõi cảm xúc mọi lúc mọi nơi.
-                    Khác với sổ tay giấy, nhật ký điện tử cho phép bạn tìm kiếm, phân loại và phân tích
-                    xu hướng cảm xúc theo thời gian. Healinglinh.life cung cấp <strong className="text-[#2D1B4E]">mood tracker</strong> tích hợp,
-                    giúp bạn nhận diện pattern và cải thiện sức khỏe tinh thần hiệu quả hơn.
-                  </p>
-                </div>
-                <div>
-                  <h3 className="text-[#2D1B4E] font-bold mb-3">Tarot có thực sự hữu ích?</h3>
-                  <p>
-                    <strong className="text-[#2D1B4E]">Tarot trực giác</strong> không phải bói toán mà là công cụ tự nhận thức.
-                    Mỗi lá bài phản chiếu tâm trạng hiện tại của bạn và mở ra những góc nhìn mới về vấn đề.
-                    Khi <strong className="text-[#2D1B4E]">rút bài tarot</strong> mỗi ngày, bạn rèn luyện khả năng lắng nghe trực giác
-                    và đưa ra quyết định phù hợp với cảm xúc thật của mình.
-                  </p>
-                </div>
+                {i18n.seoContent.sections.map((section, idx) => (
+                  <div key={idx}>
+                    <h3 className="text-[#2D1B4E] font-bold mb-3">{section.title}</h3>
+                    <p dangerouslySetInnerHTML={renderHTML(section.content)} />
+                  </div>
+                ))}
               </div>
             </article>
           </div>
@@ -1033,13 +949,7 @@ export default function App() {
                   </div>
                   <span className="font-bold text-[#2D1B4E]" style={{ fontSize: '1.25rem' }}>Healinglinh.life</span>
                 </div>
-                <p className="text-[#64748B] mb-6 leading-relaxed">
-                  Ứng dụng <strong className="text-[#2D1B4E]">chữa lành tâm hồn</strong> #1 Việt Nam.
-                  Viết <strong className="text-[#2D1B4E]">nhật ký online</strong>,
-                  rút <strong className="text-[#2D1B4E]">bài Tarot</strong>,
-                  khám phá <strong className="text-[#2D1B4E]">thần số học</strong> -
-                  100% miễn phí.
-                </p>
+                <p className="text-[#64748B] mb-6 leading-relaxed" dangerouslySetInnerHTML={renderHTML(i18n.footer.brand.description)} />
                 <div className="flex gap-3">
                   <a href="#facebook" className="w-11 h-11 rounded-xl bg-[#9D4EDD]/10 flex items-center justify-center hover:bg-[#9D4EDD] hover:text-white transition-all" aria-label="Facebook">
                     <span className="font-semibold">f</span>
@@ -1055,33 +965,23 @@ export default function App() {
 
               {/* Product */}
               <div>
-                <h4 className="font-bold text-[#2D1B4E] mb-4">Sản phẩm</h4>
+                <h4 className="font-bold text-[#2D1B4E] mb-4">{i18n.footer.product.title}</h4>
                 <ul className="space-y-3 text-[#64748B]">
-                  <li><a href="/app/biet-on" onClick={(e) => {
-                    e.preventDefault();
-                    handleNavigateToApp('/biet-on')
-                  }} className="hover:text-[#9D4EDD] transition-colors cursor-pointer">Nhật ký online</a></li>
-                  <li><a href="/app/tarot" onClick={(e) => {
-                    e.preventDefault();
-                    handleNavigateToApp('/tarot')
-                  }} className="hover:text-[#9D4EDD] transition-colors cursor-pointer">Rút bài Tarot</a></li>
-                  <li><a onClick={handleOpenNumerology} className="hover:text-[#9D4EDD] transition-colors cursor-pointer">Thần số học</a></li>
-                  <li><a href="/app/cam-xuc" onClick={(e) => {
-                    e.preventDefault();
-                    handleNavigateToApp('/cam-xuc')
-                  }} className="hover:text-[#9D4EDD] transition-colors cursor-pointer">Theo dõi cảm xúc</a></li>
+                  <li><a href="/app/biet-on" onClick={(e) => { e.preventDefault(); handleNavigateToApp('/biet-on') }} className="hover:text-[#9D4EDD] transition-colors cursor-pointer">{i18n.footer.product.journal}</a></li>
+                  <li><a href="/app/tarot" onClick={(e) => { e.preventDefault(); handleNavigateToApp('/tarot') }} className="hover:text-[#9D4EDD] transition-colors cursor-pointer">{i18n.footer.product.tarot}</a></li>
+                  <li><a onClick={handleOpenNumerology} className="hover:text-[#9D4EDD] transition-colors cursor-pointer">{i18n.footer.product.numerology}</a></li>
+                  <li><a href="/app/cam-xuc" onClick={(e) => { e.preventDefault(); handleNavigateToApp('/cam-xuc') }} className="hover:text-[#9D4EDD] transition-colors cursor-pointer">{i18n.footer.product.emotions}</a></li>
                 </ul>
               </div>
             </div>
-
             <div className="pt-8 border-t-2 border-[#E8E4F3] flex flex-col md:flex-row items-center justify-between gap-4">
-              <p className="text-sm text-[#64748B]">
-                © 2025 Healinglinh.life. All rights reserved.
-              </p>
-              <div className="flex items-center gap-4 text-sm text-[#64748B]">
-                <span>Made with</span>
-                <Heart className="w-4 h-4 fill-[#FF6B9D] text-[#FF6B9D]" />
-                <span>in Vietnam</span>
+              <p className="text-sm text-[#64748B]">{i18n.footer.copyright}</p>
+              <div className="flex items-center gap-6 text-sm text-[#64748B]">
+                <div className="flex items-center gap-4">
+                  <span>{i18n.footer.madeWith}</span>
+                  <Heart className="w-4 h-4 fill-[#FF6B9D] text-[#FF6B9D]" />
+                  <span>{i18n.footer.vietnam}</span>
+                </div>
               </div>
             </div>
           </div>

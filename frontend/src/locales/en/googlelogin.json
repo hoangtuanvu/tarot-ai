@@ -1,0 +1,24 @@
+{
+  "header": {
+    "title": "Sign In to Sync",
+    "subtitle": "Save your healing journey securely on the cloud"
+  },
+  "form": {
+    "hint": "💡 Click the button above to sign in",
+    "info": "💡 Your data is encrypted and stored safely. You can access it from any device.",
+    "button": "Sign in with Google",
+    "cancel": "Back"
+  },
+  "loading": {
+    "message": "Authenticating..."
+  },
+  "errors": {
+    "googleClientId": "Google Client ID not configured. Please check your .env file.",
+    "failedToLoad": "Failed to load Google SDK",
+    "serverError": "Server error. Please try again.",
+    "loginFailed": "Login failed. Please try again."
+  },
+  "messages": {
+    "fedcmSupport": "Secure authentication using your browser"
+  }
+}

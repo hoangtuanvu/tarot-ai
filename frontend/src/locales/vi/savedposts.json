@@ -1,0 +1,36 @@
+{
+  "header": {
+    "title": "Bài viết đã lưu",
+    "subtitle": "Đọc lại những bài viết truyền cảm hứng"
+  },
+  "empty_state": {
+    "title": "Chưa có bài viết nào được lưu",
+    "description": "Lưu những bài viết truyền cảm hứng để đọc lại sau",
+    "button": "Khám phá cộng đồng 🌍"
+  },
+  "post": {
+    "saved_at": "Đã lưu {{time}}",
+    "view_details": "Xem chi tiết →",
+    "unsave_title": "Bỏ lưu bài viết",
+    "unsave_success": "Đã bỏ lưu bài viết 📌",
+    "reactions": "phản ứng",
+    "comments": "bình luận",
+    "comment": "Bình luận",
+    "saved_badge": "Đã lưu",
+    "gratitude_label": "Biết ơn",
+    "just_now": "Vừa mới",
+    "loading": "Đang tải bài viết đã lưu..."
+  },
+  "modal": {
+    "saved_status": "Đã lưu {{time}}"
+  },
+  "messages": {
+    "login_required": "Vui lòng đăng nhập để xem bài viết đã lưu",
+    "error": "Không thể tải bài viết đã lưu"
+  },
+  "actions": {
+    "like": "Thích",
+    "details": "Chi tiết",
+    "unsave": "Bỏ lưu"
+  }
+}

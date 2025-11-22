@@ -1,0 +1,106 @@
+{
+  "header": {
+    "title": "Cộng đồng chữa lành 🌍",
+    "subtitle": "Nơi chia sẻ câu chuyện chữa lành và truyền cảm hứng"
+  },
+  "composer": {
+    "placeholder": "Bạn đang cảm thấy thế nào?"
+  },
+  "empty_state": {
+    "title": "Hãy là người đầu tiên chia sẻ!",
+    "subtitle": "Chia sẻ câu chuyện chữa lành của bạn để truyền cảm hứng",
+    "button": "✍️ Viết bài đầu tiên"
+  },
+  "post_types": {
+    "gratitude": {
+      "title": "Điều tôi biết ơn",
+      "placeholder": "Viết những điều bạn biết ơn hôm nay..."
+    },
+    "journal": {
+      "title": "Nhật ký cảm xúc",
+      "placeholder": "Ghi lại những suy nghĩ và cảm xúc của bạn..."
+    },
+    "healing_journey": {
+      "title": "Hành trình chữa lành",
+      "placeholder": "Chia sẻ bài học chữa lành của bạn..."
+    }
+  },
+  "post": {
+    "reactions": "phản ứng",
+    "comments": "bình luận",
+    "view_more": "Xem thêm",
+    "loading": "Đang tải cộng đồng...",
+    "save_login_required": "Vui lòng đăng nhập để lưu bài viết 🔐",
+    "save_success": "Đã lưu bài viết để xem lại sau 💫",
+    "unsave_success": "Đã bỏ lưu bài viết 📌",
+    "reaction_added": "Cảm ơn bạn đã chia sẻ năng lượng! 💝",
+    "reaction_removed": "Đã bỏ phản ứng! 💫",
+    "reaction_changed": "Đã thay đổi phản ứng! ✨",
+    "comment_sent": "Bình luận của bạn đã được gửi! 🙏",
+    "comment_error": "Không thể thêm bình luận",
+    "anonymous": "Ẩn danh",
+    "user": "Người dùng",
+    "grateful": "Biết ơn",
+    "just_now": "Vừa mới",
+    "loading_more": "Đang tải thêm..."
+  },
+  "moods": {
+    "peaceful": "Bình yên",
+    "hopeful": "Hy vọng",
+    "grateful": "Biết ơn",
+    "reflective": "Suy ngẫm",
+    "strengthened": "Mạnh mẽ",
+    "calm": "Yên tĩnh"
+  },
+  "actions": {
+    "like": "Thích",
+    "comment": "Bình luận",
+    "save": "Lưu",
+    "saved": "Đã lưu",
+    "share": "Chia sẻ"
+  },
+  "reactions": {
+    "love": "Yêu thương",
+    "support": "Ủng hộ",
+    "healing": "Chữa lành",
+    "strength": "Sức mạnh",
+    "gratitude": "Biết ơn"
+  },
+  "modal": {
+    "comments_title": "Bình luận",
+    "write_comment": "Viết bình luận..."
+  },
+  "post_composer": {
+    "content_label": "Nội dung *",
+    "content_required": "Vui lòng viết nội dung",
+    "mood_label": "Cảm xúc của bạn",
+    "images_label": "Hình ảnh (tùy chọn, tối đa 4 ảnh - tự động tối ưu hóa)",
+    "images_info": "💡 Tự động tối ưu: Ảnh sẽ được nén xuống 800x600px, chất lượng cao, dưới 2MB",
+    "add_images": "Thêm hình ảnh ({{count}} còn lại)",
+    "character_hint": "Viết suy nghĩ của bạn",
+    "good_length": "✓ Tốt",
+    "clear": "Xóa",
+    "cancel": "Hủy",
+    "anonymity_label_anonymous": "Ẩn danh",
+    "anonymity_hint_anonymous": "Danh tính được bảo vệ",
+    "anonymity_label_public": "Công khai",
+    "anonymity_hint_public": "Hiển thị tên của bạn",
+    "share_button": "✨ Chia sẻ",
+    "sharing": "Đang chia sẻ..."
+  },
+  "errors": {
+    "imageFormat": "Định dạng ảnh không được hỗ trợ. Vui lòng chọn JPG, PNG hoặc WebP.",
+    "imageTooLarge": "Ảnh quá lớn. Vui lòng chọn ảnh dưới 4MB.",
+    "imageProcessing": "Không thể xử lý ảnh",
+    "imageFailed": "Không thể đọc file ảnh",
+    "postCreationFailed": "Không thể chia sẻ bài viết"
+  },
+  "messages": {
+    "imageProcessing": "Đang xử lý ảnh...",
+    "imagesOptimized": "✨ Đã tối ưu {{count}} ảnh ({{size}}MB)"
+  },
+  "saved_posts": {
+    "title": "Bài viết đã lưu",
+    "subtitle": "Đọc lại những bài viết truyền cảm hứng"
+  }
+}

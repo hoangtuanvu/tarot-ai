@@ -1,0 +1,278 @@
+{
+  "banner": {
+    "announcement": "🎉 <highlight>68+ people</highlight> signed up in the last 24 hours •",
+    "cta": "Join now →"
+  },
+  "hero": {
+    "badge": "Vietnam's #1 Healing App",
+    "headline": "Online Journal – Intuitive Tarot – Numerology",
+    "headlineHighlight": "for your daily healing journey",
+    "subheadline": "Healinglinh.life brings you a space to <strong>write journal</strong>, <strong>draw Tarot cards</strong> and <strong>explore numerology</strong> – all in one gentle, private place and <strong>completely free</strong>.",
+    "cta": {
+      "main": "Start free with Google",
+      "connecting": "Connecting...",
+      "benefits": "✓ 100% free • ✓ No card needed • ✓ Absolute security"
+    },
+    "socialProof": "4.9/5 from 1,000+ users",
+    "badges": {
+      "free": "100% free",
+      "ssl": "SSL encrypted",
+      "anywhere": "Use anywhere",
+      "mobile": "Mobile-friendly"
+    },
+    "demo": "Watch 60s demo"
+  },
+  "stats": {
+    "title": "Numbers speak for themselves",
+    "subtitle": "Thousands improving mental health daily",
+    "daily": {
+      "count": "1,168+",
+      "label": "Daily users",
+      "change": "↑ 34% from last month"
+    },
+    "entries": {
+      "count": "52K+",
+      "label": "Journal entries",
+      "average": "Average 418 entries/day"
+    },
+    "satisfaction": {
+      "count": "89%",
+      "label": "Feel better",
+      "time": "After 2 weeks of use"
+    }
+  },
+  "problem": {
+    "badge": "Your current challenges",
+    "title": "Are you experiencing these?",
+    "items": [
+      "Frequently stressed, anxiety building up but don't know how to release?",
+      "Want to journal online but current apps are too complicated?",
+      "Curious about Tarot but don't know the right way to start?",
+      "Want to understand yourself better through numerology and life path numbers?",
+      "Feel disconnected from yourself, lacking peace and motivation?"
+    ],
+    "conclusion": "These are common issues for over <strong>60% of young people in Vietnam</strong>, and <strong>Healinglinh.life</strong> was created to help you solve them gently – without pressure."
+  },
+  "solution": {
+    "badge": "Healinglinh.life's solution",
+    "title": "We help you",
+    "items": [
+      "Reduce stress and anxiety with just 5 minutes of journaling daily",
+      "Simple interface – easy to use – no learning needed, anyone can start",
+      "Draw Tarot cards daily to reflect on emotions and find direction",
+      "Discover numerology to understand strengths, weaknesses, and personal energy",
+      "Track emotions with mood tracker, build self-care habits"
+    ],
+    "cta": "Try now - Free"
+  },
+  "features": {
+    "badge": "Three powerful tools",
+    "title": "Everything you need for healing,<br />in one place",
+    "subtitle": "No need to install 3 separate apps. Healinglinh.life integrates everything.",
+    "journal": {
+      "badge": "Popular",
+      "title": "🌸 Soul Journal – Write to heal",
+      "preview": "Write to <strong>reduce stress by 67%</strong> in just 2 weeks. Beautiful, easy-to-use, absolutely secure interface.",
+      "description": "<strong>Journaling</strong> is a method recommended by many psychologists to release emotions and reduce stress. <strong>Soul Journal</strong> on Healinglinh.life offers a gentle, private, minimalist writing space without judgment. You can start with one sentence, a short paragraph, or share an entire long day. <strong>Mood tracker</strong>, emotion history, and system suggestions help you understand yourself better through each page. This is the simplest self-care journey you can start today.",
+      "benefits": {
+        "title": "✨ What you get:",
+        "items": [
+          "Mood tracker for emotions",
+          "Streak counter for motivation",
+          "Automatic AI insights"
+        ]
+      },
+      "cta": "Start writing now"
+    },
+    "tarot": {
+      "badge": "⭐ Most loved",
+      "title": "🔮 Intuitive Tarot – Draw to see yourself",
+      "preview": "<strong>94% accuracy</strong> according to user surveys. Complete 78-card deck with expert interpretations.",
+      "description": "<strong>Intuitive Tarot</strong> isn't fortune-telling but a tool that reflects your current emotions. Healinglinh.life provides a <strong>78-card</strong> deck with healing-oriented interpretations, easy to understand and suitable for beginners. Drawing one card each morning or when feeling confused helps you listen to yourself, find what you truly want, and center yourself for the new day. <strong>Tarot</strong> is a subtle companion on your journey to find balance.",
+      "benefits": {
+        "title": "✨ What you get:",
+        "items": [
+          "Unlimited card draws",
+          "5+ different spread layouts",
+          "Save reading history"
+        ]
+      },
+      "cta": "Draw cards now"
+    },
+    "numerology": {
+      "title": "🌿 Numerology – Understand your innate energy",
+      "preview": "Discover <strong>daily energy</strong> and understand yourself through destiny numbers.",
+      "description": "<strong>Numerology</strong> helps you discover personal signature numbers like <strong>Life Path Number</strong>, birth energy, strengths, and spiritual lessons. Healinglinh.life guides you with easy-to-understand calculations, clear explanations suitable for beginners. From there you gain deeper self-insight, understand reasons for emotions or behaviors, and find the right development path that feels most comfortable.",
+      "benefits": {
+        "title": "✨ What you get:",
+        "items": [
+          "Life path number analysis",
+          "Daily energy forecast",
+          "Compatibility check"
+        ]
+      },
+      "cta": "Discover now"
+    },
+    "mainCta": "Try all 3 features free"
+  },
+  "howItWorks": {
+    "badge": "Simple as 1-2-3",
+    "title": "Get started in just 30 seconds",
+    "steps": [
+      {
+        "title": "Enter email",
+        "description": "Free, no card needed"
+      },
+      {
+        "title": "Choose feature",
+        "description": "Journal, Tarot, or Numerology"
+      },
+      {
+        "title": "Start now",
+        "description": "No complex setup needed"
+      }
+    ]
+  },
+  "comparison": {
+    "title": "Why choose Healinglinh.life?",
+    "subtitle": "Compared to apps in Vietnam",
+    "headers": {
+      "feature": "Feature",
+      "us": "Healinglinh.life",
+      "diary": "Diary.vn / Notebook 365",
+      "tarot": "Common Tarot app"
+    },
+    "rows": [
+      ["Soul journal", "With mood-based writing prompts", "Yes", "No"],
+      ["Tarot reading", "Personalized by mood", "No", "Yes but scattered"],
+      ["Mood tracker", "Directly connected to journal & tarot", "No", "No"],
+      ["Numerology", "Easy to understand, Gen Z voice", "No", "No"],
+      ["100% free", "Completely free", "Yes", "Many apps charge"],
+      ["Mobile-friendly", "Optimized light & smooth", "Yes", "Yes"],
+      ["Security & privacy", "No account needed", "Login required", "Collects user data"]
+    ],
+    "cta": "Experience now - Free forever"
+  },
+  "guides": {
+    "badge": "Detailed guides",
+    "title": "How to use Healinglinh.life effectively",
+    "journal": {
+      "title": "How to journal online effectively",
+      "content": "To <strong>journal online effectively</strong>, you don't need beautiful writing or long entries. The most important thing is being honest with your emotions. Start by choosing an emotion in <strong>mood tracker</strong>, then write down why you feel that way. You can write in the morning to stabilize your mind or before sleep to release what weighs on you. With just 3-5 sentences daily, you can form an extremely effective mental self-care habit.",
+      "cta": "Start writing"
+    },
+    "tarot": {
+      "title": "Tarot guide for beginners",
+      "content": "Beginners often worry about <strong>drawing Tarot 'wrong'</strong>, but actually Tarot is a conversation with yourself. Take a deep breath, focus on your question or current emotion, then choose the card you feel most drawn to. <strong>Healinglinh.life</strong> provides healing-oriented interpretations, helping you understand messages at a soul-deep level. Just draw one card daily and you'll gradually connect with intuition and understand yourself better.",
+      "cta": "Draw cards now"
+    },
+    "numerology": {
+      "title": "How to calculate life path number in numerology",
+      "content": "<strong>Life Path Number</strong> is the most important number in <strong>numerology</strong>, revealing your life purpose and suitable path. The calculation is very simple: add all digits of birth date, month, and year until you get a single digit. Healinglinh.life automatically calculates and provides clear, easy-to-understand analysis. When you know your life path number, you'll understand why you react certain ways, why you have certain preferences, and how to best develop your personal energy.",
+      "cta": "Calculate now"
+    }
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "subtitle": "All questions about Healinglinh.life",
+    "items": [
+      {
+        "q": "Is Healinglinh.life really free?",
+        "a": "Yes. Healinglinh.life is 100% free with unlimited use. You can journal, draw Tarot cards, view numerology as much as you want without paying or registering an account. We believe emotional healing should be accessible without adding financial pressure to users."
+      },
+      {
+        "q": "Is my journal data safe?",
+        "a": "Absolutely safe. You don't need to login or provide email, so your data isn't linked to any identity. Journal content is stored in your browser and is not read, collected, or sent to any server. Healinglinh.life puts privacy first."
+      },
+      {
+        "q": "Is Tarot on Healinglinh.life reliable?",
+        "a": "Intuitive Tarot isn't prophecy but a means to help you see true emotions. Healinglinh.life's interpretations are based on traditional Tarot combined with healing perspectives, helping you understand context and messages at deeper levels. Many users report that drawing cards helps them find suitable directions for their day."
+      },
+      {
+        "q": "How do I start journaling?",
+        "a": "Just choose an emotion in mood tracker and write what's on your mind. Short entries are fine, no template needed. Most important is listening to yourself. After a few days, you'll notice improved mood and better sleep."
+      },
+      {
+        "q": "What makes Healinglinh.life different from other journal apps?",
+        "a": "The biggest difference is Healinglinh.life combines all three elements: journal, Tarot, and numerology. Instead of using 3 different apps, you can experience everything in one place – gentle, fast, free, and no account needed. Minimalist design helps you focus on emotions without distraction."
+      }
+    ]
+  },
+  "testimonials": {
+    "badge": "User reviews",
+    "title": "1,168+ people have transformed their lives",
+    "subtitle": "Real stories from Healinglinh.life community",
+    "reviews": [
+      {
+        "name": "Minh Anh",
+        "role": "Marketing Manager",
+        "time": "1 month",
+        "text": "At first I just tried writing a few lines in the evening. Now it's an indispensable habit. Reading back old entries, I realized I've overcome so many things."
+      },
+      {
+        "name": "Thu Ha",
+        "role": "UI Designer",
+        "time": "2 months",
+        "text": "At first I thought Tarot was just for fun, but every time I draw cards it matches my mood. Now I draw 1 card every morning as a small ritual to start the day."
+      },
+      {
+        "name": "Hoang Long",
+        "role": "Software Developer",
+        "time": "1 month",
+        "text": "Numerology described my personality so accurately it was almost scary. But the great thing is it helped me understand why I think and work the way I do."
+      },
+      {
+        "name": "Quynh Nhu",
+        "role": "Content Creator",
+        "time": "1 month",
+        "text": "I often forgot my own emotions. Journaling helps me pause and reflect on the day. Some days just writing a few sentences makes me feel lighter."
+      },
+      {
+        "name": "Duc Anh",
+        "role": "Entrepreneur",
+        "time": "1 month",
+        "text": "On sleepless nights due to work, I open the app and write down everything I'm worried about. Strangely, after writing I can sleep. Now it's like my midnight companion."
+      },
+      {
+        "name": "Linh Chi",
+        "role": "Yoga Instructor",
+        "time": "2 months",
+        "text": "I teach students about mindfulness but forget to care for myself. This app reminds me to make time for myself. Now journaling is an essential part after every yoga session."
+      }
+    ]
+  },
+  "finalCta": {
+    "badge": "🔥 68+ people signed up in the last 24 hours",
+    "title": "Ready to heal and find peace?",
+    "subtitle": "Join <strong>1,168+ people</strong> reducing stress, sleeping better, and living more mindfully every day. Completely free. Start in 30 seconds.",
+    "benefits": "✓ High accuracy • ✓ Absolute security • ✓ Completely free"
+  },
+  "seoContent": {
+    "title": "Healinglinh.life – Healing journey from within",
+    "sections": [
+      {
+        "title": "Why should you journal online?",
+        "content": "<strong>Online journaling</strong> helps you easily track emotions anytime, anywhere. Unlike paper notebooks, digital journals let you search, categorize, and analyze emotion trends over time. Healinglinh.life provides integrated <strong>mood tracker</strong>, helping you identify patterns and improve mental health more effectively."
+      },
+      {
+        "title": "Is Tarot really helpful?",
+        "content": "<strong>Intuitive Tarot</strong> isn't fortune-telling but a self-awareness tool. Each card reflects your current mood and opens new perspectives on issues. When <strong>drawing tarot cards</strong> daily, you train your ability to listen to intuition and make decisions aligned with your true emotions."
+      }
+    ]
+  },
+  "footer": {
+    "brand": {
+      "description": "Vietnam's #1 <strong>soul healing</strong> app. <strong>Online journal</strong>, <strong>Tarot cards</strong>, <strong>numerology</strong> - 100% free."
+    },
+    "product": {
+      "title": "Product",
+      "journal": "Online journal",
+      "tarot": "Draw Tarot cards",
+      "numerology": "Numerology",
+      "emotions": "Track emotions"
+    },
+    "copyright": "© 2025 Healinglinh.life. All rights reserved.",
+    "madeWith": "Made with",
+    "vietnam": "in Vietnam"
+  }
+}

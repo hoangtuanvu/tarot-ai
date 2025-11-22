@@ -1,0 +1,36 @@
+{
+  "header": {
+    "title": "Saved Posts",
+    "subtitle": "Read back inspiring posts"
+  },
+  "empty_state": {
+    "title": "No saved posts yet",
+    "description": "Save inspiring posts to read later",
+    "button": "Explore community 🌍"
+  },
+  "post": {
+    "saved_at": "Saved {{time}}",
+    "view_details": "View details →",
+    "unsave_title": "Unsave post",
+    "unsave_success": "Post unsaved 📌",
+    "reactions": "reactions",
+    "comments": "comments",
+    "comment": "Comment",
+    "saved_badge": "Saved",
+    "gratitude_label": "Grateful",
+    "just_now": "Just now",
+    "loading": "Loading saved posts..."
+  },
+  "modal": {
+    "saved_status": "Saved {{time}}"
+  },
+  "messages": {
+    "login_required": "Please sign in to view saved posts",
+    "error": "Cannot load saved posts"
+  },
+  "actions": {
+    "like": "Like",
+    "details": "Details",
+    "unsave": "Unsave"
+  }
+}

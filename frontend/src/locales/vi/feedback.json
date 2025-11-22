@@ -1,0 +1,53 @@
+{
+  "header": {
+    "title": "Chia sẻ với chúng tôi",
+    "subtitle": "Mỗi góp ý đều giúp Healing Minimal ý nghĩa hơn"
+  },
+  "type": {
+    "label": "Loại phản hồi",
+    "positive": {
+      "label": "Khen ngợi",
+      "description": "Điều bạn yêu thích"
+    },
+    "feature": {
+      "label": "Đề xuất",
+      "description": "Tính năng mới"
+    },
+    "bug": {
+      "label": "Báo lỗi",
+      "description": "Vấn đề kỹ thuật"
+    },
+    "general": {
+      "label": "Khác",
+      "description": "Góp ý chung"
+    }
+  },
+  "form": {
+    "typeLabel": "Loại phản hồi",
+    "messageLabel": "Nội dung",
+    "messageRequired": "Bắt buộc",
+    "emailLabel": "Email",
+    "emailHint": "(để nhận phản hồi)",
+    "messagePlaceholder": {
+      "bug": "Mô tả lỗi, khi nào xảy ra, và những bước để tái hiện...",
+      "feature": "Tính năng này sẽ giúp bạn như thế nào? Tại sao bạn cần nó?",
+      "general": "Chia sẻ suy nghĩ của bạn...",
+      "positive": "Điều gì khiến bạn cảm thấy ấm lòng khi dùng app?"
+    },
+    "characterCount": "Tối thiểu 10 ký tự",
+    "characterCountSuccess": "Tuyệt vời!",
+    "characterLimit": "{{current}}/500",
+    "submit": "Gửi phản hồi",
+    "sending": "Đang gửi...",
+    "cancel": "Huỷ"
+  },
+  "messages": {
+    "success": "Cảm ơn bạn rất nhiều!",
+    "successSubtitle": "Góp ý của bạn sẽ giúp Healing Minimal ngày càng ý nghĩa hơn",
+    "error": "Không thể gửi phản hồi. Vui lòng thử lại sau.",
+    "validation": {
+      "required": "Vui lòng nhập tin nhắn của bạn",
+      "minLength": "Tin nhắn phải có ít nhất 10 ký tự"
+    }
+  }
+}

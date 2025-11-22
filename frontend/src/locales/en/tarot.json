@@ -1,0 +1,169 @@
+{
+  "header": {
+    "title": "Draw a Card Today",
+    "reading_title": "Clarify More",
+    "subtitle": "Ask your question from the heart"
+  },
+  "breathing": {
+    "title": "Breathe to Prepare",
+    "description": "3 breathing cycles to center yourself",
+    "button": "Start Breathing →",
+    "info": "3s inhale • 3s hold • 3s exhale (3 cycles = 27 seconds)",
+    "cycle": "Cycle {{count}}/3",
+    "state": {
+      "inhale": "Inhale",
+      "hold": "Hold",
+      "exhale": "Exhale"
+    },
+    "completed": "✨ You've prepared your mind. Your energy is ready.",
+    "hint": "3 second gentle breathing cycles to prepare"
+  },
+  "input": {
+    "placeholder": "Example: What should I do next with my current job?",
+    "characterHint": "Write your question",
+    "characterCounter": "{{count}}/1000 characters",
+    "requiredAsk":"Enter a question to continue",
+    "good": "✓ Good",
+    "clear": "Clear",
+    "suggestions": "💭 Suggested questions:",
+    "example1": "How about today?",
+    "example2": "What do I need to learn?",
+    "example3": "What energy should I align with?",
+    "button": "Start Drawing ✨",
+    "buttonDisabled": "Enter a question to continue"
+  },
+  "loading_spinner": {
+    "analyzing": "Analyzing your question...",
+    "energizing": "Your energy is being awakened"
+  },
+  "spreadSelect": {
+    "header": "Choose a Spread",
+    "subtitle": "Select how you'd like to explore",
+    "analyzing": "Analyzing your question...",
+    "reason": "💡 {{reason}}",
+    "positionPreview": "{{count}} cards"
+  },
+  "reading": {
+    "progress": "Card {{revealed}}/{{total}} opened",
+    "allRevealed": "✨ Complete",
+    "hint": "Swipe right to open next card",
+    "tapToOpen": "Tap to open",
+    "loadingCard": "Revealing...",
+    "summarizeButton": "✨ Summary & Advice",
+    "summarizing": "Synthesizing..."
+  },
+  "card": {
+    "position": "✨",
+    "reversed": "↻ Reversed",
+    "tapToExpand": "Tap to expand image",
+    "healingMessage": "💝 Embrace this message gently."
+  },
+  "summary": {
+    "header": "Message from the Universe",
+    "advice": {
+      "title": "Wisdom from Universal Energy",
+      "item": "✓"
+    },
+    "cautions": {
+      "title": "Things to Notice",
+      "item": "⚠"
+    },
+    "energy": {
+      "title": "How to Align with Current Energy",
+      "item": ""
+    },
+    "details": "View details of each card ↓",
+    "followUp": {
+      "button": "Explore More (Clarify / New Reading)",
+      "title": "Want to explore further?",
+      "subtitle": "In Tarot, the journey doesn't end with one reading. Choose your next step.",
+      "suggestedSpread": "Suggested Clarifying Spread",
+      "suggestedSpreadDesc": "System suggests spreads to clarify deeper",
+      "customQuestion": "Ask Custom Question",
+      "customQuestionDesc": "Is there something you want to clarify from this reading?",
+      "newReading": "Completely New Reading",
+      "newReadingDesc": "Different topic, new energy, different question",
+      "back": "Back"
+    }
+  },
+  "clarify": {
+    "spreadSelect": {
+      "header": "Choose a Clarifying Spread",
+      "subtitle": "System suggests spreads to clarify deeper",
+      "context": "🔮 Original question"
+    },
+    "questionInput": {
+      "header": "Ask Your Clarifying Question",
+      "placeholder": "Example: What should I do next with my current job?",
+      "hint": "What would you like to clarify from this reading?"
+    },
+    "reading": {
+      "header": "Clarifying Reading..."
+    }
+  },
+  "completion": {
+    "affirmation": "You've seen what you needed to see",
+    "reflection": {
+      "title": "Your Feelings",
+      "placeholder": "What did you sense from this reading?",
+      "button": "Save Thoughts 💫"
+    }
+  },
+  "share": {
+    "title": "Share Result",
+    "subtitle": "Choose how you'd like to share",
+    "copy": "Copy",
+    "copyLink": "Copy Link",
+    "copyDescription": "Copy URL to share",
+    "copied": "Copied!",
+    "copiedDesc": "Link copied to clipboard",
+    "shareApp": "Share",
+    "shareAppDesc": "Via another app",
+    "linkLabel": "Link",
+    "info": "✨ Link expires in 1 year",
+    "error": "Failed to copy link",
+    "cardTitle": "Tarot Reading Result",
+    "cardText": "My Tarot reading result",
+    "recommendations": "💡 Recommendations",
+    "cautions": "⚠️ Cautions",
+    "energy": "✨ Energy",
+    "shared_by": "✨ Shared from Healing Minimal 🌙"
+  },
+  "spreads": {
+    "threeCard": {
+      "name": "3 Cards – Current / Challenge / Direction",
+      "description": "Understand current situation, challenge you're facing, and the path ahead"
+    },
+    "fiveCard": {
+      "name": "5 Cards – Past / Present / Future / Cause / Solution",
+      "description": "Explore full journey from past to future with specific guidance"
+    },
+    "singleCard": {
+      "name": "1 Card – Message of the Day",
+      "description": "A simple yet profound message for your day"
+    },
+    "clarityThree": {
+      "name": "3 Cards – Clarify Message",
+      "description": "Dive deeper into the message to understand essence / Action / Expected outcome"
+    },
+    "actionThree": {
+      "name": "3 Cards – Specific Action",
+      "description": "Understand what's blocking / What will help / Next step"
+    }
+  },
+  "emotions": {
+    "peaceful": "Peaceful",
+    "hopeful": "Hopeful",
+    "grateful": "Grateful",
+    "reflective": "Reflective",
+    "strengthened": "Strengthened",
+    "calm": "Calm"
+  },
+  "messages": {
+    "loading": "Loading...",
+    "error": "Error occurred",
+    "success": "Success!",
+    "followUpReading": "Clarifying Reading",
+    "previousQuestion": "🔮 Original question"
+  }
+}

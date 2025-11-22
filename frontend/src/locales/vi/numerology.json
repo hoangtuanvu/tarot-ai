@@ -1,0 +1,150 @@
+{
+  "modal": {
+    "title": "Phân tích năng lượng của bạn",
+    "description": "Nhập ngày sinh để xem thông điệp Thần số học cá nhân",
+    "loading": "Đang tính toán năng lượng của bạn",
+    "loadingHint": "Chúng tôi đang phân tích các con số may mắn cho ngày hôm nay..."
+  },
+  "form": {
+    "labels": {
+      "fullName": "Họ và tên đầy đủ",
+      "birthDate": "Ngày tháng năm sinh"
+    },
+    "placeholders": {
+      "fullName": "Nguyễn Văn A",
+      "birthDate": "Chọn ngày sinh"
+    },
+    "errors": {
+      "fullNameRequired": "Vui lòng nhập họ tên",
+      "birthDateRequired": "Vui lòng chọn ngày sinh",
+      "invalidDate": "Ngày sinh không hợp lệ"
+    },
+    "buttons": {
+      "discover": "Khám phá ngay ✨",
+      "update": "Cập nhật 🌟",
+      "cancel": "Hủy",
+      "close": "Đóng"
+    }
+  },
+  "header": {
+    "profile": "Hồ sơ của bạn",
+    "editButton": "Chỉnh sửa thông tin"
+  },
+  "sections": {
+    "today": "Hôm nay",
+    "thisMonth": "Tháng này",
+    "thisYear": "Năm nay"
+  },
+  "badges": {
+    "today": "Hôm nay",
+    "thisMonth": "Tháng này",
+    "thisYear": "Năm nay"
+  },
+  "daily": {
+    "title": "Đọc vị Số Ngày Cá Nhân",
+    "journalPrompt": "Gợi ý viết nhật ký",
+    "tarotSuggestion": "Câu hỏi Tarot được gợi ý",
+    "primaryAction": "Hành động được đề xuất"
+  },
+  "monthly": {
+    "title": "Đọc vị Số Tháng Cá Nhân",
+    "insight": "Thông tin chi tiết tháng này",
+    "tarotSuggestion": "Hướng dẫn Tarot tháng này",
+    "journalPrompts": "Gợi ý viết nhật ký cho tháng này"
+  },
+  "yearly": {
+    "title": "Đọc vị Số Năm Cá Nhân",
+    "insight": "Thông tin chi tiết năm nay",
+    "description": "Tổng quan Thần số học hàng năm của bạn"
+  },
+  "buttons": {
+    "journal": "Viết nhật ký ngay",
+    "tarot": "Rút 1 lá Tarot phù hợp",
+    "viewMore": "Đọc thêm",
+    "showLess": "Thu gọn"
+  },
+  "footer": {
+    "affirmation": "Năng lượng chỉ là chiếc la bàn — bạn là người cầm lái. 🌿",
+    "tooltip": "Năng lượng là chiếc la bàn"
+  },
+  "card": {
+    "empty": {
+      "title": "🌕 Khám phá năng lượng bản thân",
+      "subtitle": "Nhập ngày sinh để xem thông điệp Thần số học cá nhân hàng ngày của bạn.",
+      "button": "Nhập thông tin của bạn 🌿"
+    },
+    "loaded": {
+      "title": "Năng lượng hôm nay",
+      "subtitle": "Dành riêng cho bạn"
+    }
+  },
+  "messages": {
+    "loginRequired": "Vui lòng đăng nhập để lưu kết quả chi tiết 🔐",
+    "success": "Đã tạo hồ sơ thành công ✨",
+    "error": "Không thể lưu hồ sơ. Vui lòng thử lại.",
+    "actionTracked": "Cảm ơn bạn đã kết nối với năng lượng của mình! 💫"
+  },
+  "numbers": {
+    "1": {
+      "title": "Bắt Đầu Mới",
+      "dailyMessage": "Hôm nay là ngày để bước tiếp",
+      "description": "Lãnh đạo, độc lập, và sáng kiến"
+    },
+    "2": {
+      "title": "Cân Bằng & Hòa Hợp",
+      "dailyMessage": "Hôm nay gọi đến hợp tác và ngoại giao",
+      "description": "Hợp tác, trực giác, và nhạy cảm"
+    },
+    "3": {
+      "title": "Biểu Hiện Sáng Tạo",
+      "dailyMessage": "Hôm nay mời gọi tinh thần sáng tạo của bạn",
+      "description": "Giao tiếp, lạc quan, và sáng tạo"
+    },
+    "4": {
+      "title": "Ổn Định & Nền Tảng",
+      "dailyMessage": "Hôm nay xây dựng trên nền đất chắc chắn",
+      "description": "Thực tế, kỷ luật, và làm việc chăm chỉ"
+    },
+    "5": {
+      "title": "Tự Do & Thay Đổi",
+      "dailyMessage": "Hôm nay mang lại phiêu lưu và linh hoạt",
+      "description": "Thích ứng, tò mò, và tự do"
+    },
+    "6": {
+      "title": "Tình Yêu & Trách Nhiệm",
+      "dailyMessage": "Hôm nay nhấn mạnh sự chăm sóc và lòng từ bi",
+      "description": "Nuôi dưỡng, trách nhiệm, và hòa hợp"
+    },
+    "7": {
+      "title": "Khôn Ngoan Tâm Linh",
+      "dailyMessage": "Hôm nay khuyến khích tự suy ngẫm",
+      "description": "Nội tâm, phân tích, và tâm linh"
+    },
+    "8": {
+      "title": "Phong Phú & Sức Mạnh",
+      "dailyMessage": "Hôm nay mang lại tiềm năng thành công",
+      "description": "Thành công, phong phú, và tập trung vật chất"
+    },
+    "9": {
+      "title": "Hoàn Thành & Khôn Ngoan",
+      "dailyMessage": "Hôm nay mang lại kết thúc và thành tựu",
+      "description": "Lòng từ bi, khôn ngoan, và tình yêu phổ quát"
+    }
+  },
+  "lifePathNumbers": {
+    "meaning": "Số Đường Đời",
+    "description": "Tính cách cốt lõi và hướng đi cuộc sống"
+  },
+  "destinyNumbers": {
+    "meaning": "Số Định Mệnh",
+    "description": "Mục đích sống và tiềm năng của bạn"
+  },
+  "soulNumbers": {
+    "meaning": "Số Linh Hồn",
+    "description": "Những mong muốn nội tâm và động lực"
+  },
+  "personalityNumbers": {
+    "meaning": "Số Tính Cách",
+    "description": "Cách những người khác cảm nhận bạn"
+  }
+}

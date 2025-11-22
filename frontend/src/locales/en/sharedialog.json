@@ -1,0 +1,16 @@
+{
+  "header": {
+    "title": "Share Result",
+    "subtitle": "Choose how you want to share"
+  },
+  "options": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "share": "Share",
+    "openInNewTab": "Open in New Tab"
+  },
+  "messages": {
+    "copySuccess": "Link copied to clipboard!",
+    "copyError": "Failed to copy link"
+  }
+}

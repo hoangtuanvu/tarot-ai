@@ -10,6 +10,7 @@ import { Badge } from './ui/badge';
 import { toast } from 'sonner';
 import { apiClient } from '../services/api';
 import { MarkdownContent } from './MarkdownContent';
+import { useNumerologyI18n } from '../hooks/useNumerologyI18n';
 import { personalDayContent, personalMonthContent, personalYearContent } from '../utils/personalCycleContent';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:6868';
@@ -59,6 +60,7 @@ interface FullNumerologyData {
 }
 
 export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigateToJournal, onNavigateToTarot }: NumerologyModalProps) {
+  const i18n = useNumerologyI18n();
   const [profile, setProfile] = useState<NumerologyProfile | null>(null);
   const [todayReading, setTodayReading] = useState<DailyReading | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
@@ -158,15 +160,15 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
     const newErrors: { fullName?: string; birthDate?: string } = {};
 
     if (!formData.fullName.trim()) {
-      newErrors.fullName = 'Vui lòng nhập họ tên';
+      newErrors.fullName = i18n.form.errors.fullNameRequired;
     }
 
     if (!formData.birthDate) {
-      newErrors.birthDate = 'Vui lòng chọn ngày sinh';
+      newErrors.birthDate = i18n.form.errors.birthDateRequired;
     } else {
       const date = new Date(formData.birthDate);
       if (isNaN(date.getTime())) {
-        newErrors.birthDate = 'Ngày sinh không hợp lệ';
+        newErrors.birthDate = i18n.form.errors.invalidDate;
       }
     }
 
@@ -182,8 +184,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
       const token = localStorage.getItem(AUTH_TOKEN_KEY);
 
       if (!token) {
-        // For non-logged-in users, they should log in first to get results
-        toast.info('Vui lòng đăng nhập để xem kết quả chi tiết 🔐', {
+        toast.info(i18n.messages.loginRequired, {
           duration: 3000,
         });
         setIsCalculating(false);
@@ -199,10 +200,10 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
       setIsEditing(false);
       onProfileUpdate?.();
 
-      toast.success('Đã tạo hồ sơ thành công ✨');
+      toast.success(i18n.messages.success);
     } catch (error) {
       console.error('Error creating/updating profile:', error);
-      toast.error('Không thể lưu hồ sơ. Vui lòng thử lại.');
+      toast.error(i18n.messages.error);
     } finally {
       setIsCalculating(false);
     }
@@ -295,7 +296,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                 color: '#4A4A4A',
                 fontWeight: 600
               }}>
-                Đang tính toán năng lượng của bạn
+                {i18n.modal.loading}
               </h3>
               <p style={{
                 fontSize: '0.9375rem',
@@ -303,7 +304,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                 lineHeight: '1.6',
                 fontStyle: 'italic'
               }}>
-                Chúng tôi đang phân tích các con số may mắn cho ngày hôm nay...
+                {i18n.modal.loadingHint}
               </p>
             </div>
 
@@ -341,34 +342,16 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
 
             <style>{`
               @keyframes rotate360 {
-                from {
-                  transform: rotate(0deg);
-                }
-                to {
-                  transform: rotate(360deg);
-                }
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
               }
-
               @keyframes sparkleMove {
-                0%, 100% {
-                  transform: scale(1);
-                  opacity: 0.8;
-                }
-                50% {
-                  transform: scale(1.1);
-                  opacity: 1;
-                }
+                0%, 100% { transform: scale(1); opacity: 0.8; }
+                50% { transform: scale(1.1); opacity: 1; }
               }
-
               @keyframes bounce {
-                0%, 80%, 100% {
-                  transform: translateY(0);
-                  opacity: 0.5;
-                }
-                40% {
-                  transform: translateY(-10px);
-                  opacity: 1;
-                }
+                0%, 80%, 100% { transform: translateY(0); opacity: 0.5; }
+                40% { transform: translateY(-10px); opacity: 1; }
               }
             `}</style>
           </div>
@@ -409,7 +392,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                     fontSize: '1.5rem'
                   }}
                 >
-                  {isEditing ? 'Chỉnh sửa thông tin' : 'Khám phá năng lượng bản thân'}
+                  {i18n.modal.title}
                 </DialogTitle>
                 <DialogDescription style={{
                   fontSize: '0.9375rem',
@@ -417,7 +400,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                   lineHeight: '1.6',
                   fontStyle: 'italic'
                 }}>
-                  Nhập họ tên và ngày sinh để bắt đầu
+                  {i18n.modal.description}
                 </DialogDescription>
               </div>
             </DialogHeader>
@@ -425,11 +408,11 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
             <div className="space-y-4">
               <div>
                 <Label htmlFor="fullName" style={{ fontSize: '0.875rem', color: '#4A4A4A', marginBottom: '8px', display: 'block' }}>
-                  Họ và tên đầy đủ
+                  {i18n.form.labels.fullName}
                 </Label>
                 <Input
                   id="fullName"
-                  placeholder={userName || "Nguyễn Văn A"}
+                  placeholder={userName || i18n.form.placeholders.fullName}
                   value={formData.fullName}
                   onChange={(e) => {
                     setFormData({ ...formData, fullName: e.target.value });
@@ -452,7 +435,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
 
               <div>
                 <Label htmlFor="birthDate" style={{ fontSize: '0.875rem', color: '#4A4A4A', marginBottom: '8px', display: 'block' }}>
-                  Ngày tháng năm sinh
+                  {i18n.form.labels.birthDate}
                 </Label>
                 <Input
                   id="birthDate"
@@ -507,7 +490,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                   }
                 }}
               >
-                {isCalculating ? '✨ Đang tính toán...' : (isEditing ? 'Cập nhật 🌟' : 'Khám phá ngay ✨')}
+                {isCalculating ? i18n.modal.loading : (isEditing ? i18n.form.buttons.update : i18n.form.buttons.discover)}
               </Button>
 
               {isEditing && (
@@ -530,7 +513,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                     e.currentTarget.style.transform = 'translateY(0)';
                   }}
                 >
-                  Hủy
+                  {i18n.form.buttons.cancel}
                 </Button>
               )}
             </div>
@@ -750,13 +733,13 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
       >
         {/* Accessibility - Hidden but present for screen readers */}
         <VisuallyHidden>
-          <DialogTitle>Phân tích năng lượng của bạn</DialogTitle>
+          <DialogTitle>{i18n.modal.title}</DialogTitle>
           <DialogDescription>
-            Xem phân tích năng lượng Personal Day, Month và Year của bạn theo thần số học
+            {i18n.modal.description}
           </DialogDescription>
         </VisuallyHidden>
 
-        {/* Sticky Header with Backdrop Blur */}
+        {/* Sticky Header */}
         <div
           className="flex-shrink-0"
           style={{
@@ -774,7 +757,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
               fontWeight: 600,
               marginBottom: '8px'
             }}>
-              Phân tích năng lượng của bạn
+              {i18n.header.profile}
             </h2>
             <div style={{
               display: 'flex',
@@ -819,7 +802,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                   e.currentTarget.style.background = 'rgba(232, 216, 177, 0.25)';
                   e.currentTarget.style.borderColor = 'rgba(232, 216, 177, 0.4)';
                 }}
-                aria-label="Chỉnh sửa thông tin"
+                aria-label={i18n.header.editButton}
               >
                 <Edit3 size={16} />
               </button>
@@ -833,12 +816,11 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
           style={{
             overflowY: 'auto',
             WebkitOverflowScrolling: 'touch',
-            scrollbarWidth: 'none', // Firefox
-            msOverflowStyle: 'none', // IE/Edge
+            scrollbarWidth: 'none',
+            msOverflowStyle: 'none',
           }}
         >
           <style>{`
-            /* Hide scrollbar for Chrome, Safari and Opera */
             .flex-1::-webkit-scrollbar {
               display: none;
             }
@@ -891,7 +873,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
           `}</style>
 
           <div className="p-6 space-y-6">
-            {/* Personal Day Section - Use AI-generated content */}
+            {/* Personal Day Section */}
             <div className="space-y-4">
               <div className="flex items-center gap-2 mb-3">
                 <Badge
@@ -906,7 +888,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                     textTransform: 'uppercase'
                   }}
                 >
-                  Hôm nay
+                  {i18n.sections.today}
                 </Badge>
               </div>
 
@@ -928,7 +910,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                   alignItems: 'center',
                   gap: '8px'
                 }}>
-                  <span>Số {personalDay} – {dayContent.title}</span>
+                  <span>{i18n.daily.title}</span>
                   <span style={{ fontSize: '1.25rem' }}>{dayContent.emoji}</span>
                 </h3>
 
@@ -938,7 +920,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                   lineHeight: '1.7',
                   marginBottom: '16px'
                 }}>
-                  <MarkdownContent content={dayInsight} />
+                  <MarkdownContent content={todayReading?.day_insight || dayContent.description} />
                 </p>
 
                 <div
@@ -956,90 +938,50 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                     lineHeight: '1.7',
                     fontStyle: 'italic'
                   }}>
-                    <MarkdownContent content={dayJournalPrompt} />
+                    <MarkdownContent content={todayReading?.day_journal_prompt || dayContent.journalPrompt} />
                   </p>
                 </div>
 
                 {/* CTAs */}
                 <div className="space-y-2">
-                  {dayPrimaryAction === 'journal' ? (
-                    <>
-                      <Button
-                        onClick={() => {
-                          trackNumerologyAction('journal_click', 'personal_day');
-                          onNavigateToJournal?.();
-                          onOpenChange(false);
-                        }}
-                        className="w-full h-11 rounded-xl"
-                        style={{
-                          background: 'linear-gradient(135deg, rgba(232, 216, 177, 0.4) 0%, rgba(249, 245, 241, 0.6) 100%)',
-                          color: '#4A4A4A',
-                          border: '1px solid rgba(232, 216, 177, 0.4)',
-                          fontWeight: 600
-                        }}
-                      >
-                        <BookOpen size={16} style={{ marginRight: '8px' }} />
-                        Viết nhật ký ngay
-                      </Button>
-                      <Button
-                        onClick={() => {
-                          trackNumerologyAction('tarot_click', 'personal_day');
-                          onNavigateToTarot?.(dayTarotQuestion); // Pass the tarot question
-                          onOpenChange(false);
-                        }}
-                        className="w-full h-11 rounded-xl"
-                        variant="ghost"
-                        style={{
-                          color: '#7A7A7A',
-                          border: '1px solid rgba(232, 216, 177, 0.2)'
-                        }}
-                      >
-                        <Sparkles size={16} style={{ marginRight: '8px' }} />
-                        Rút 1 lá Tarot phù hợp
-                      </Button>
-                    </>
-                  ) : (
-                    <>
-                      <Button
-                        onClick={() => {
-                          trackNumerologyAction('tarot_click', 'personal_day');
-                          onNavigateToTarot?.(dayTarotQuestion); // Pass the tarot question
-                          onOpenChange(false);
-                        }}
-                        className="w-full h-11 rounded-xl"
-                        style={{
-                          background: 'linear-gradient(135deg, rgba(232, 216, 177, 0.4) 0%, rgba(249, 245, 241, 0.6) 100%)',
-                          color: '#4A4A4A',
-                          border: '1px solid rgba(232, 216, 177, 0.4)',
-                          fontWeight: 600
-                        }}
-                      >
-                        <Sparkles size={16} style={{ marginRight: '8px' }} />
-                        Rút 1 lá Tarot phù hợp
-                      </Button>
-                      <Button
-                        onClick={() => {
-                          trackNumerologyAction('journal_click', 'personal_day');
-                          onNavigateToJournal?.();
-                          onOpenChange(false);
-                        }}
-                        className="w-full h-11 rounded-xl"
-                        variant="ghost"
-                        style={{
-                          color: '#7A7A7A',
-                          border: '1px solid rgba(232, 216, 177, 0.2)'
-                        }}
-                      >
-                        <BookOpen size={16} style={{ marginRight: '8px' }} />
-                        Viết nhật ký ngay
-                      </Button>
-                    </>
-                  )}
+                  <Button
+                    onClick={() => {
+                      trackNumerologyAction('journal_click', 'personal_day');
+                      onNavigateToJournal?.();
+                      onOpenChange(false);
+                    }}
+                    className="w-full h-11 rounded-xl"
+                    style={{
+                      background: 'linear-gradient(135deg, rgba(232, 216, 177, 0.4) 0%, rgba(249, 245, 241, 0.6) 100%)',
+                      color: '#4A4A4A',
+                      border: '1px solid rgba(232, 216, 177, 0.4)',
+                      fontWeight: 600
+                    }}
+                  >
+                    <BookOpen size={16} style={{ marginRight: '8px' }} />
+                    {i18n.buttons.journal}
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      trackNumerologyAction('tarot_click', 'personal_day');
+                      onNavigateToTarot?.(todayReading?.day_tarot_question || dayContent.tarotQuestion);
+                      onOpenChange(false);
+                    }}
+                    className="w-full h-11 rounded-xl"
+                    variant="ghost"
+                    style={{
+                      color: '#7A7A7A',
+                      border: '1px solid rgba(232, 216, 177, 0.2)'
+                    }}
+                  >
+                    <Sparkles size={16} style={{ marginRight: '8px' }} />
+                    {i18n.buttons.tarot}
+                  </Button>
                 </div>
               </div>
             </div>
 
-            {/* Section B: Personal Month - Collapsed */}
+            {/* Personal Month Section */}
             <Collapsible open={monthOpen} onOpenChange={setMonthOpen}>
               <div
                 className="rounded-2xl overflow-hidden"
@@ -1063,7 +1005,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                           fontWeight: 600
                         }}
                       >
-                        Tháng này
+                        {i18n.sections.thisMonth}
                       </Badge>
                       <span style={{
                         fontFamily: 'Lora, serif',
@@ -1071,7 +1013,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                         color: '#4A4A4A',
                         fontWeight: 600
                       }}>
-                        Số {personalMonth} – {monthContent.title}
+                        {i18n.monthly.title}
                       </span>
                       <span>{monthContent.emoji}</span>
                     </div>
@@ -1167,7 +1109,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
               </div>
             </Collapsible>
 
-            {/* Section C: Personal Year - Collapsed */}
+            {/* Personal Year Section */}
             <Collapsible open={yearOpen} onOpenChange={setYearOpen}>
               <div
                 className="rounded-2xl overflow-hidden"
@@ -1191,7 +1133,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                           fontWeight: 600
                         }}
                       >
-                        Năm nay
+                        {i18n.sections.thisYear}
                       </Badge>
                       <span style={{
                         fontFamily: 'Lora, serif',
@@ -1199,7 +1141,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                         color: '#4A4A4A',
                         fontWeight: 600
                       }}>
-                        Số {personalYear} – {yearContent.title}
+                        {i18n.yearly.title}
                       </span>
                       <span>{yearContent.emoji}</span>
                     </div>
@@ -1273,7 +1215,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                 fontStyle: 'italic',
                 marginBottom: '16px'
               }}>
-                Năng lượng chỉ là chiếc la bàn — bạn là người cầm lái. 🌿
+                {i18n.footer.affirmation}
               </p>
               <Button
                 onClick={() => onOpenChange(false)}
@@ -1284,7 +1226,7 @@ export function NumerologyModal({ open, onOpenChange, onProfileUpdate, onNavigat
                   fontSize: '0.875rem'
                 }}
               >
-                Đóng
+                {i18n.form.buttons.close}
               </Button>
             </div>
           </div>

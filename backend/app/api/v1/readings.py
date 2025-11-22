@@ -470,7 +470,7 @@ async def create_share_link(
 
         return ShareLinkResponse(
             share_token=share_token,
-            share_url=f"{settings.FRONTEND_URL}/tarot/share/{share_token}",
+            share_url=f"{settings.FRONTEND_URL}/app/tarot/share/{share_token}",
             expires_at=expires_at,
         )
     except HTTPException:

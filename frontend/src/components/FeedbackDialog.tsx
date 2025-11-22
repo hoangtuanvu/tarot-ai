@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from './ui/dialog';
 import { Textarea } from './ui/textarea';
 import { Button } from './ui/button';
@@ -24,6 +25,7 @@ export function FeedbackDialog({ open, onOpenChange, context, defaultType = 'gen
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
+  const { t } = useTranslation('feedback');
 
   // Auto-fill email from user_data when dialog opens
   useEffect(() => {
@@ -54,8 +56,8 @@ export function FeedbackDialog({ open, onOpenChange, context, defaultType = 'gen
       {
         id: 'positive',
         icon: '💝',
-        label: 'Khen ngợi',
-        description: 'Điều bạn yêu thích',
+        label: t('type.positive.label'),
+        description: t('type.positive.description'),
         color: 'rgba(255, 214, 224, 0.15)',
         gradient: 'linear-gradient(135deg, #FBE7D5 0%, #FFD6E0 100%)',
         borderColor: 'rgba(255, 179, 199, 0.3)'
@@ -63,8 +65,8 @@ export function FeedbackDialog({ open, onOpenChange, context, defaultType = 'gen
       {
         id: 'feature',
         icon: '✨',
-        label: 'Đề xuất',
-        description: 'Tính năng mới',
+        label: t('type.feature.label'),
+        description: t('type.feature.description'),
         color: 'rgba(230, 223, 239, 0.15)',
         gradient: 'linear-gradient(135deg, #E6DFEF 0%, #D4C5E8 100%)',
         borderColor: 'rgba(201, 168, 222, 0.3)'
@@ -72,8 +74,8 @@ export function FeedbackDialog({ open, onOpenChange, context, defaultType = 'gen
       {
         id: 'bug',
         icon: '🐛',
-        label: 'Báo lỗi',
-        description: 'Vấn đề kỹ thuật',
+        label: t('type.bug.label'),
+        description: t('type.bug.description'),
         color: 'rgba(255, 200, 200, 0.15)',
         gradient: 'linear-gradient(135deg, #FFE5E5 0%, #FFD6D6 100%)',
         borderColor: 'rgba(255, 160, 160, 0.3)'
@@ -81,8 +83,8 @@ export function FeedbackDialog({ open, onOpenChange, context, defaultType = 'gen
       {
         id: 'general',
         icon: '💭',
-        label: 'Khác',
-        description: 'Góp ý chung',
+        label: t('type.general.label'),
+        description: t('type.general.description'),
         color: 'rgba(201, 229, 233, 0.15)',
         gradient: 'linear-gradient(135deg, #C9E5E9 0%, #B8E5E8 100%)',
         borderColor: 'rgba(168, 208, 215, 0.3)'
@@ -141,7 +143,7 @@ export function FeedbackDialog({ open, onOpenChange, context, defaultType = 'gen
       }, 3000);
     } catch (err) {
       console.error('Error submitting feedback:', err);
-      setError('Không thể gửi phản hồi. Vui lòng thử lại sau.');
+      setError(t('messages.error'));
       setIsSubmitting(false);
     }
   };
@@ -158,16 +160,7 @@ export function FeedbackDialog({ open, onOpenChange, context, defaultType = 'gen
   };
 
   const getPlaceholder = () => {
-    switch (feedbackType) {
-      case 'bug':
-        return 'Mô tả lỗi, khi nào xảy ra, và những bước để tái hiện...';
-      case 'feature':
-        return 'Tính năng này sẽ giúp bạn như thế nào? Tại sao bạn cần nó?';
-      case 'positive':
-        return 'Điều gì khiến bạn cảm thấy ấm lòng khi dùng app?';
-      default:
-        return 'Chia sẻ suy nghĩ của bạn...';
-    }
+    return t(`form.messagePlaceholder.${feedbackType}`);
   };
 
   return (
@@ -196,7 +189,7 @@ export function FeedbackDialog({ open, onOpenChange, context, defaultType = 'gen
             backdropFilter: 'blur(8px)',
             border: '1px solid rgba(230, 223, 239, 0.2)',
           }}
-          aria-label="Close feedback dialog"
+          aria-label={t('form.cancel')}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -206,9 +199,9 @@ export function FeedbackDialog({ open, onOpenChange, context, defaultType = 'gen
 
         {!isSuccess ? (
           <>
-            <DialogTitle className="sr-only">Gửi phản hồi</DialogTitle>
+            <DialogTitle className="sr-only">{t('header.title')}</DialogTitle>
             <DialogDescription className="sr-only">
-              Chia sẻ ý kiến của bạn về Healing Minimal.
+              {t('header.subtitle')}
             </DialogDescription>
 
             {/* Header */}
@@ -240,7 +233,7 @@ export function FeedbackDialog({ open, onOpenChange, context, defaultType = 'gen
                       fontWeight: 600,
                     }}
                   >
-                    Chia sẻ với chúng tôi
+                    {t('header.title')}
                   </h3>
                   <p
                     style={{
@@ -249,7 +242,7 @@ export function FeedbackDialog({ open, onOpenChange, context, defaultType = 'gen
                       lineHeight: '1.5',
                     }}
                   >
-                    Mỗi góp ý đều giúp Healing Minimal tốt hơn
+                    {t('header.subtitle')}
                   </p>
                 </div>
               </div>
@@ -268,7 +261,7 @@ export function FeedbackDialog({ open, onOpenChange, context, defaultType = 'gen
                     marginBottom: '4px',
                   }}
                 >
-                  Loại phản hồi
+                  {t('form.typeLabel')}
                 </label>
                 <div className="grid grid-cols-2 gap-3">
                   {feedbackTypes.map((type) => {
@@ -358,7 +351,7 @@ export function FeedbackDialog({ open, onOpenChange, context, defaultType = 'gen
                     display: 'block',
                   }}
                 >
-                  Nội dung <span style={{ color: '#FF6B6B' }}>*</span>
+                  {t('form.messageLabel')} <span style={{ color: '#FF6B6B' }}>*</span>
                 </label>
                 <div className="relative">
                   <Textarea
@@ -411,7 +404,9 @@ export function FeedbackDialog({ open, onOpenChange, context, defaultType = 'gen
                       fontWeight: 500,
                     }}
                   >
-                    {message.length >= 10 ? '✓ Tuyệt vời!' : `Tối thiểu 10 ký tự (${message.length}/10)`}
+                    {message.length >= 10 
+                      ? `✓ ${t('form.characterCountSuccess')}` 
+                      : `${t('form.characterCount')} (${message.length}/10)`}
                   </p>
                   <p
                     style={{
@@ -419,7 +414,7 @@ export function FeedbackDialog({ open, onOpenChange, context, defaultType = 'gen
                       color: message.length > 450 ? '#FF6B6B' : '#9A9A9A',
                     }}
                   >
-                    {message.length}/500
+                    {t('form.characterLimit', { current: message.length })}
                   </p>
                 </div>
               </div>
@@ -434,7 +429,7 @@ export function FeedbackDialog({ open, onOpenChange, context, defaultType = 'gen
                     display: 'block',
                   }}
                 >
-                  Email <span style={{ fontSize: '0.75rem', color: '#9A9A9A' }}>(để nhận phản hồi)</span>
+                  {t('form.emailLabel')} <span style={{ fontSize: '0.75rem', color: '#9A9A9A' }}>{t('form.emailHint')}</span>
                 </label>
                 <Input
                   type="email"
@@ -507,11 +502,11 @@ export function FeedbackDialog({ open, onOpenChange, context, defaultType = 'gen
                   {isSubmitting ? (
                     <>
                       <div className="animate-spin rounded-full h-4 w-4 border-2 border-current border-t-transparent" />
-                      Đang gửi...
+                      {t('form.sending')}
                     </>
                   ) : (
                     <>
-                      Gửi phản hồi
+                      {t('form.submit')}
                       <Send size={16} />
                     </>
                   )}
@@ -523,9 +518,9 @@ export function FeedbackDialog({ open, onOpenChange, context, defaultType = 'gen
           /* Success State */
           <>
             <div className="px-6 py-4 border-t border-rgba(230, 223, 239, 0.2) space-y-3">
-              <DialogTitle className="sr-only">Phản hồi đã được gửi</DialogTitle>
+              <DialogTitle className="sr-only">{t('messages.success')}</DialogTitle>
               <DialogDescription className="sr-only">
-                Cảm ơn bạn đã gửi phản hồi.
+                {t('messages.successSubtitle')}
               </DialogDescription>
 
               <div className="p-12 text-center space-y-4">
@@ -546,7 +541,7 @@ export function FeedbackDialog({ open, onOpenChange, context, defaultType = 'gen
                     fontWeight: 600,
                   }}
                 >
-                  Cảm ơn bạn rất nhiều!
+                  {t('messages.success')}
                 </h4>
                 <p
                   style={{
@@ -555,7 +550,7 @@ export function FeedbackDialog({ open, onOpenChange, context, defaultType = 'gen
                     lineHeight: '1.7',
                   }}
                 >
-                  Góp ý của bạn sẽ giúp Healing Minimal ngày càng ý nghĩa hơn
+                  {t('messages.successSubtitle')}
                 </p>
               </div>
             </div>

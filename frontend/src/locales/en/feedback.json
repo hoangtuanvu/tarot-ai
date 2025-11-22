@@ -1,0 +1,53 @@
+{
+  "header": {
+    "title": "Share with us",
+    "subtitle": "Every feedback helps Healing Minimal become better"
+  },
+  "type": {
+    "label": "Feedback Type",
+    "positive": {
+      "label": "Praise",
+      "description": "What you love"
+    },
+    "feature": {
+      "label": "Suggestions",
+      "description": "New features"
+    },
+    "bug": {
+      "label": "Bug Report",
+      "description": "Technical issues"
+    },
+    "general": {
+      "label": "Other",
+      "description": "General feedback"
+    }
+  },
+  "form": {
+    "typeLabel": "Feedback Type",
+    "messageLabel": "Content",
+    "messageRequired": "Required",
+    "emailLabel": "Email",
+    "emailHint": "(to receive replies)",
+    "messagePlaceholder": {
+      "bug": "Describe the error, when it happened, and steps to reproduce...",
+      "feature": "How would this feature help you? Why do you need it?",
+      "general": "Share your thoughts...",
+      "positive": "What made you feel warm using the app?"
+    },
+    "characterCount": "Minimum 10 characters",
+    "characterCountSuccess": "Great!",
+    "characterLimit": "{{current}}/500",
+    "submit": "Send Feedback",
+    "sending": "Sending...",
+    "cancel": "Cancel"
+  },
+  "messages": {
+    "success": "Thank you so much!",
+    "successSubtitle": "Your feedback helps Healing Minimal become more meaningful",
+    "error": "Unable to send feedback. Please try again later.",
+    "validation": {
+      "required": "Please enter your message",
+      "minLength": "Message must be at least 10 characters"
+    }
+  }
+}

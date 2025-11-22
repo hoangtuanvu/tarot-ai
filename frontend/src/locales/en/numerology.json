@@ -1,0 +1,150 @@
+{
+  "modal": {
+    "title": "Discover Your Energy",
+    "description": "Enter your birth date to see your personal numerology insights",
+    "loading": "Calculating your energy...",
+    "loadingHint": "We're analyzing your lucky numbers for today..."
+  },
+  "form": {
+    "labels": {
+      "fullName": "Full Name",
+      "birthDate": "Date of Birth"
+    },
+    "placeholders": {
+      "fullName": "Nguyen Van A",
+      "birthDate": "Select your birth date"
+    },
+    "errors": {
+      "fullNameRequired": "Please enter your full name",
+      "birthDateRequired": "Please select your date of birth",
+      "invalidDate": "Invalid birth date"
+    },
+    "buttons": {
+      "discover": "Discover Now ✨",
+      "update": "Update 🌟",
+      "cancel": "Cancel",
+      "close": "Close"
+    }
+  },
+  "header": {
+    "profile": "Your Profile",
+    "editButton": "Edit information"
+  },
+  "sections": {
+    "today": "Today",
+    "thisMonth": "This Month",
+    "thisYear": "This Year"
+  },
+  "badges": {
+    "today": "Today",
+    "thisMonth": "This Month",
+    "thisYear": "This Year"
+  },
+  "daily": {
+    "title": "Personal Day Reading",
+    "journalPrompt": "Journal Prompt",
+    "tarotSuggestion": "Suggested Tarot Question",
+    "primaryAction": "Recommended Action"
+  },
+  "monthly": {
+    "title": "Personal Month Reading",
+    "insight": "Monthly Insight",
+    "tarotSuggestion": "Monthly Tarot Guidance",
+    "journalPrompts": "Journal Prompts for This Month"
+  },
+  "yearly": {
+    "title": "Personal Year Reading",
+    "insight": "Yearly Insight",
+    "description": "Your yearly numerology overview"
+  },
+  "buttons": {
+    "journal": "Write in Journal Now",
+    "tarot": "Draw a Tarot Card",
+    "viewMore": "Read More",
+    "showLess": "Show Less"
+  },
+  "footer": {
+    "affirmation": "Energy is just a compass — you're the one steering. 🌿",
+    "tooltip": "Energy is a compass"
+  },
+  "card": {
+    "empty": {
+      "title": "🌕 Discover Your Personal Energy",
+      "subtitle": "Enter your birth date to see your daily numerology message.",
+      "button": "Enter Your Information 🌿"
+    },
+    "loaded": {
+      "title": "Today's Energy",
+      "subtitle": "Created just for you"
+    }
+  },
+  "messages": {
+    "loginRequired": "Please sign in to save your detailed results 🔐",
+    "success": "Profile created successfully ✨",
+    "error": "Unable to save profile. Please try again.",
+    "actionTracked": "Thank you for engaging with your energy! 💫"
+  },
+  "numbers": {
+    "1": {
+      "title": "New Beginnings",
+      "dailyMessage": "Today is about taking the first step",
+      "description": "Leadership, independence, and initiative"
+    },
+    "2": {
+      "title": "Balance & Harmony",
+      "dailyMessage": "Today calls for cooperation and diplomacy",
+      "description": "Partnership, intuition, and sensitivity"
+    },
+    "3": {
+      "title": "Creative Expression",
+      "dailyMessage": "Today invites your creative spirit",
+      "description": "Communication, optimism, and creativity"
+    },
+    "4": {
+      "title": "Stability & Foundation",
+      "dailyMessage": "Today builds upon solid ground",
+      "description": "Practicality, discipline, and hard work"
+    },
+    "5": {
+      "title": "Freedom & Change",
+      "dailyMessage": "Today brings adventure and flexibility",
+      "description": "Adaptability, curiosity, and freedom"
+    },
+    "6": {
+      "title": "Love & Responsibility",
+      "dailyMessage": "Today emphasizes care and compassion",
+      "description": "Nurturing, responsibility, and harmony"
+    },
+    "7": {
+      "title": "Spiritual Wisdom",
+      "dailyMessage": "Today encourages inner reflection",
+      "description": "Introspection, analysis, and spirituality"
+    },
+    "8": {
+      "title": "Abundance & Power",
+      "dailyMessage": "Today brings potential for achievement",
+      "description": "Success, abundance, and material focus"
+    },
+    "9": {
+      "title": "Completion & Wisdom",
+      "dailyMessage": "Today brings closure and fulfillment",
+      "description": "Compassion, wisdom, and universal love"
+    }
+  },
+  "lifePathNumbers": {
+    "meaning": "Life Path Number",
+    "description": "Your core personality and life direction"
+  },
+  "destinyNumbers": {
+    "meaning": "Destiny Number",
+    "description": "Your life purpose and potential"
+  },
+  "soulNumbers": {
+    "meaning": "Soul Number",
+    "description": "Your inner desires and motivations"
+  },
+  "personalityNumbers": {
+    "meaning": "Personality Number",
+    "description": "How others perceive you"
+  }
+}

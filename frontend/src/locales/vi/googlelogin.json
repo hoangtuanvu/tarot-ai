@@ -1,0 +1,24 @@
+{
+  "header": {
+    "title": "Đăng nhập để đồng bộ",
+    "subtitle": "Lưu trữ hành trình healing của bạn an toàn trên cloud"
+  },
+  "form": {
+    "hint": "💡 Nhấn nút phía trên để đăng nhập",
+    "info": "💡 Dữ liệu của bạn được mã hóa và lưu trữ an toàn. Bạn có thể truy cập từ bất kỳ thiết bị nào.",
+    "button": "Đăng nhập với Google",
+    "cancel": "Quay lại"
+  },
+  "loading": {
+    "message": "Đang xác thực..."
+  },
+  "errors": {
+    "googleClientId": "Google Client ID chưa được cấu hình. Vui lòng kiểm tra file .env của bạn.",
+    "failedToLoad": "Không thể tải Google SDK",
+    "serverError": "Lỗi máy chủ. Vui lòng thử lại.",
+    "loginFailed": "Đăng nhập thất bại. Vui lòng thử lại."
+  },
+  "messages": {
+    "fedcmSupport": "Xác thực an toàn bằng trình duyệt của bạn"
+  }
+}
