@@ -1,0 +1,69 @@
+{
+  "moodInsights": {
+    "header": {
+      "title": "Cảm xúc của bạn",
+      "subtitle_week": "7 ngày qua",
+      "subtitle_month": "30 ngày qua"
+    },
+    "insights": {
+      "topMoodHigh": "🌟 Bạn chủ yếu cảm thấy {{emotion}} {{emoji}} trong {{period}}",
+      "diverseMood": "🎭 Cảm xúc của bạn rất đa dạng! Bạn trải qua nhiều trạng thái khác nhau",
+      "learningJourney": "✨ Hành trình cảm xúc của bạn đang được ghi lại. Tiếp tục nhé!",
+      "noData": "💭 Hãy ghi lại cảm xúc của bạn để nhận thông tin chi tiết"
+    },
+    "stats": {
+      "count": "{{count}} lần",
+      "percentage": "({{percentage}}%)"
+    }
+  },
+  "achievements": {
+    "streak_7": {
+      "title": "Kiên định 7 ngày",
+      "description": "Ghi lại cảm xúc 7 ngày liên tiếp"
+    },
+    "streak_30": {
+      "title": "Hành trình 30 ngày",
+      "description": "Kiên trì 30 ngày ghi nhật ký"
+    },
+    "streak_100": {
+      "title": "Huyền thoại 100 ngày",
+      "description": "Đạt cột mốc 100 ngày liên tục"
+    },
+    "first_journal": {
+      "title": "Nhật ký đầu tiên",
+      "description": "Ghi lại cảm xúc đầu tiên"
+    },
+    "first_tarot": {
+      "title": "Lần trải bài đầu",
+      "description": "Thực hiện lần trải bài Tarot đầu tiên"
+    },
+    "tarot_50": {
+      "title": "50 lần trải bài",
+      "description": "Trải bài Tarot 50 lần"
+    },
+    "gratitude_100": {
+      "title": "100 điều biết ơn",
+      "description": "Ghi lại 100 điều biết ơn"
+    },
+    "emotion_explorer": {
+      "title": "Nhà thám hiểm cảm xúc",
+      "description": "50 lần ghi lại cảm xúc"
+    },
+    "emotions_all": {
+      "title": "Khám phá cảm xúc",
+      "description": "10+ cảm xúc, 1+ Tarot, 1+ lời cảm ơn"
+    },
+    "gratitude_master": {
+      "title": "Thầy cảm ơn",
+      "description": "Ghi lại 50 điều biết ơn"
+    },
+    "week_warrior": {
+      "title": "Chiến binh tuần lễ",
+      "description": "Hoạt động 5 ngày trong tuần"
+    },
+    "mindful_soul": {
+      "title": "Linh hồn chánh niệm",
+      "description": "100 bản ghi chép tổng cộng"
+    }
+  }
+}

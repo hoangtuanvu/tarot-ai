@@ -19,6 +19,8 @@ import { CommunityFeedScreen } from './components/CommunityFeedScreen';
 import { CommunityChallengeScreen } from './components/CommunityChallengeScreen';
 import { SavedPostsScreen } from './components/SavedPostsScreen';
 import "./index.css";
+import './i18n';
+import { BrowserRouter as Router } from 'react-router-dom';
 
 function AppContent() {
   const [showOnboarding, setShowOnboarding] = useState(true);

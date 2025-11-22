@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { MarkdownContent } from './MarkdownContent';
 import { Copy, Share2, Sparkles } from 'lucide-react';
 import { ShareDialog } from './ShareDialog';
+import { useTarotI18n } from '../hooks/useTarotI18n';
+import i18n from 'i18next';
 
 interface TarotShareScreenProps {
     shareToken: string;
@@ -27,6 +29,7 @@ interface SharedReading {
 }
 
 export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) {
+  const i18n = useTarotI18n();
     const [reading, setReading] = useState<SharedReading | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -98,7 +101,7 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
     if (loading) {
         return (
             <div className="flex items-center justify-center min-h-screen" style={{ background: '#F9F5F1' }}>
-                <p style={{ color: '#7A7A7A' }}>Đang tải...</p>
+                <p style={{ color: '#7A7A7A' }}> {i18n.messages.loading} </p>
             </div>
         );
     }
@@ -126,43 +129,10 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
                     <div className="flex items-center gap-2 flex-1">
                         <Sparkles className="w-5 h-5" style={{ color: '#8B7AA8' }} />
                         <h1 style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '1.5rem', color: '#2D2438', margin: 0, fontWeight: 600 }}>
-                            Trải bài của bạn
+                            {i18n.share.cardTitle}
                         </h1>
                     </div>
                     <div className="flex gap-2">
-                        <button
-                            onClick={handleCopyUrl}
-                            className="interactive rounded-xl px-3 py-2 transition-all flex items-center gap-2"
-                            style={{
-                                background: copied ? 'linear-gradient(135deg, #34A853 0%, #4CAF50 100%)' : 'linear-gradient(135deg, #9FD8D6 0%, #D4F1EF 100%)',
-                                border: 'none',
-                                cursor: 'pointer',
-                                boxShadow: copied ? '0 2px 8px rgba(52, 168, 83, 0.3)' : '0 2px 8px rgba(159, 216, 214, 0.3)'
-                            }}
-                            title={copied ? 'Đã sao chép!' : 'Sao chép liên kết'}
-                            onMouseEnter={(e) => {
-                                if (!copied) {
-                                    e.currentTarget.style.transform = 'scale(1.05)';
-                                    e.currentTarget.style.boxShadow = '0 4px 12px rgba(159, 216, 214, 0.4)';
-                                }
-                            }}
-                            onMouseLeave={(e) => {
-                                if (!copied) {
-                                    e.currentTarget.style.transform = 'scale(1)';
-                                    e.currentTarget.style.boxShadow = '0 2px 8px rgba(159, 216, 214, 0.3)';
-                                }
-                            }}
-                        >
-                            <Copy className="w-4 h-4" style={{ color: copied ? '#FFF' : '#2D2438' }} />
-                            <span style={{
-                                fontSize: '0.875rem',
-                                color: copied ? '#FFF' : '#2D2438',
-                                fontWeight: 500,
-                                fontFamily: 'DM Sans, sans-serif'
-                            }}>
-                                {copied ? 'Đã sao' : 'Sao chép'}
-                            </span>
-                        </button>
                         {navigator.share && (
                             <button
                                 onClick={() => setShareDialogOpen(true)}
@@ -189,7 +159,7 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
                                     fontWeight: 500,
                                     fontFamily: 'DM Sans, sans-serif'
                                 }}>
-                                    Chia sẻ
+                                    {i18n.share.shareApp}
                                 </span>
                             </button>
                         )}
@@ -223,14 +193,14 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
                         textTransform: 'uppercase',
                         letterSpacing: '0.05em'
                     }}>
-                        Câu hỏi
+                        {i18n.share.cardTitle}
                     </p>
                     <p style={{
                         color: '#2D2438',
                         lineHeight: '1.6',
                         fontFamily: 'DM Sans, sans-serif'
                     }}>
-                        {reading.question}
+                        {reading?.question}
                     </p>
                 </div>
 
@@ -292,7 +262,7 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
                                                 }}
                                             >
                                                 ✨ {card.position}
-                                                {card.reversed && ' (Lá bài ngược)'}
+                                                {card.reversed && ` ${i18n.card.reversed}`}
                                             </span>
                                         </div>
 
@@ -385,7 +355,7 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
                                                     fontStyle: 'italic',
                                                 }}
                                             >
-                                                💝 Đón nhận thông điệp này một cách nhẹ nhàng.
+                                                {i18n.card.healingMessage}
                                             </p>
                                         </div>
                                     </div>
@@ -414,7 +384,7 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
                             letterSpacing: '0.05em',
                             fontWeight: 600
                         }}>
-                            💡 Khuyến nghị
+                            {i18n.share.recommendations}
                         </p>
                         <ul style={{ paddingLeft: '16px' }}>
                             {recommendations.map((rec, idx) => (
@@ -448,7 +418,7 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
                             letterSpacing: '0.05em',
                             fontWeight: 600
                         }}>
-                            ⚠️ Lưu ý
+                            {i18n.share.cautions}
                         </p>
                         <ul style={{ paddingLeft: '16px' }}>
                             {cautions.map((cau, idx) => (
@@ -482,7 +452,7 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
                             letterSpacing: '0.05em',
                             fontWeight: 600
                         }}>
-                            ✨ Năng lượng
+                            {i18n.share.energy}
                         </p>
                         <p style={{
                             fontSize: '0.875rem',
@@ -502,7 +472,7 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
                         color: '#7A7A7A',
                         fontStyle: 'italic'
                     }}>
-                        ✨ Được chia sẻ từ Healing Minimal 🌙
+                        {i18n.share.shared_by}
                     </p>
                 </div>
             </div>

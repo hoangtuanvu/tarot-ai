@@ -1,0 +1,96 @@
+{
+  "header": {
+    "title": "Hành trình của tôi"
+  },
+  "notLoggedIn": {
+    "cta": {
+      "title": "Lưu trữ hành trình của bạn",
+      "subtitle": "Đăng nhập để đồng bộ dữ liệu trên tất cả thiết bị",
+      "button": "Đăng nhập với Google",
+      "benefits": {
+        "sync": "Đồng bộ trên tất cả thiết bị",
+        "security": "Bảo mật cao, chỉ bạn xem được",
+        "backup": "Sao lưu dữ liệu tự động"
+      },
+      "info": "💡 Dữ liệu cục bộ của bạn vẫn an toàn nếu bạn chọn không đăng nhập"
+    },
+    "feedback": {
+      "title": "Giúp chúng tôi tốt hơn",
+      "subtitle": "Mỗi góp ý đều giúp Healing Minimal ý nghĩa hơn"
+    }
+  },
+  "loggedIn": {
+    "subtitle": "Mỗi bước đi đều có ý nghĩa của nó 🌙",
+    "stats": {
+      "emotion": "Cảm xúc",
+      "gratitude": "Biết ơn",
+      "tarot": "Tarot"
+    },
+    "filter": {
+      "label": "Bộ lọc:",
+      "clear": "Xóa"
+    },
+    "tabs": {
+      "timeline": "Lịch sử",
+      "insights": "Thống kê"
+    },
+    "timeline": {
+      "empty": "Chưa có dữ liệu",
+      "noEntries": "Không có {{type}}"
+    },
+    "insights": {
+      "achievements": "🏆 Thành tựu",
+      "continueJourney": "Tiếp tục hành trình để mở khóa thêm 🌟",
+      "statistics": "📊 Thống kê",
+      "total": "Tổng ghi chép",
+      "emotionJournal": "Nhật ký cảm xúc",
+      "tarotReadings": "Lần trải bài",
+      "gratitudeNotes": "Điều biết ơn"
+    },
+    "affirmation": "Bạn đã đi được một chặng đường dài rồi 💫 🌿"
+  },
+  "account": {
+    "menu": {
+      "logout": "Đăng xuất",
+      "logoutMsg": "Tạm biệt 👋",
+      "backup": "Sao lưu dữ liệu",
+      "backupMsg": "Xuất dữ liệu của bạn",
+      "feedback": "Giúp chúng tôi tốt hơn",
+      "feedbackMsg": "Gửi phản hồi",
+      "stats": {
+        "total": "Tổng ghi chép",
+        "tarot": "Tarot"
+      }
+    },
+    "actions": {
+      "login": "Đăng nhập với Google",
+      "resetOnboarding": "Xem lại hướng dẫn"
+    }
+  },
+  "reading": {
+    "modal": {
+      "title": "Trải bài của bạn",
+      "question": "Câu hỏi",
+      "share": "Chia sẻ",
+      "close": "Đóng"
+    },
+    "card": {
+      "position": "✨",
+      "reversed": "(Lá bài ngược)",
+      "recommendations": "💡 Khuyến nghị",
+      "cautions": "⚠️ Lưu ý",
+      "energy": "✨ Năng lượng"
+    },
+    "healing": "💝"
+  },
+  "messages": {
+    "loading": "Đang tải...",
+    "logging_out": "Đang đăng xuất...",
+    "backup_success": "Dữ liệu của bạn đã được sao lưu thành công! 🌿",
+    "backup_error": "Lỗi khi sao lưu dữ liệu",
+    "share_error": "Lỗi khi tạo liên kết chia sẻ",
+    "confirm_logout": "Bạn có chắc muốn đăng xuất? Dữ liệu của bạn sẽ được lưu lại.",
+    "confirm_reset": "Bạn có chắc muốn xem lại hướng dẫn?",
+    "no_backup": "Không có dữ liệu để sao lưu"
+  }
+}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { BottomNav } from './BottomNav';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import { ChevronRight, MessageCircle } from 'lucide-react';
@@ -7,21 +8,11 @@ import { NumerologyCard } from './NumerologyCard';
 import { NumerologyModal } from './NumerologyModal';
 import { Badge } from './ui/badge';
 import { FeedbackDialog } from './FeedbackDialog';
+import { useAffirmations } from '../hooks/useAffirmations';
 
 interface HomeScreenProps {
-  onNavigate: (screen: string, params?: any) => void; // Update signature
+  onNavigate: (screen: string, params?: any) => void;
 }
-
-// Daily affirmations
-const affirmations = [
-  'Bạn không cần hoàn hảo để xứng đáng với bình yên 🌿',
-  'Hôm nay, hãy cho phép mình chỉ cần là chính mình',
-  'Những khoảnh khắc nhỏ cũng xứng đáng được trân trọng',
-  'Bạn đang làm tốt hơn bạn nghĩ rồi đấy 🌸',
-  'Yêu thương bản thân là hành trình, không phải đích đến',
-  'Cảm xúc của bạn đều có giá trị, kể cả những cảm xúc khó chịu',
-  'Hãy nhẹ nhàng với bản thân như bạn với một người bạn thân',
-];
 
 // Healing content
 const healingContent = [
@@ -71,22 +62,23 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
   const [numerologyKey, setNumerologyKey] = useState(0); // For forcing re-render
   const { journeyProgress, completedSteps } = useJourneyProgress();
   const [feedbackDialogOpen, setFeedbackDialogOpen] = useState(false);
+  const { t } = useTranslation('navigation');
+  const { getTodayAffirmation } = useAffirmations();
 
   useEffect(() => {
     // Get time-based greeting
     const hour = new Date().getHours();
     if (hour < 12) {
-      setGreeting('Chào buổi sáng');
+      setGreeting(t('greetings.morning'));
     } else if (hour < 18) {
-      setGreeting('Chào buổi chiều');
+      setGreeting(t('greetings.afternoon'));
     } else {
-      setGreeting('Chào buổi tối');
+      setGreeting(t('greetings.evening'));
     }
 
     // Get daily affirmation (changes daily)
-    const dayOfYear = Math.floor((new Date().getTime() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
-    setTodayAffirmation(affirmations[dayOfYear % affirmations.length]);
-  }, []);
+    setTodayAffirmation(getTodayAffirmation());
+  }, [t, getTodayAffirmation]);
 
 
   // Journey action items - Redesigned với calm & reflective tone
@@ -94,10 +86,10 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
     {
       id: 'feel',
       emoji: '💭',
-      title: 'Hiểu mình',
-      subtitle: 'Nhận diện điều bạn đang cảm thấy',
-      label: 'Cảm xúc hôm nay',
-      completedState: journeyProgress.feel ? '😇 Bình yên - êm ái' : null,
+      title: t('journey_actions.feel.title'),
+      subtitle: t('journey_actions.feel.subtitle'),
+      label: t('journey_actions.feel.label'),
+      completedState: journeyProgress.feel ? `😇 ${t('journey_actions.feel.completed')}` : null,
       completed: journeyProgress.feel,
       gradient: 'linear-gradient(180deg, #F9F5F1 0%, #EDE8E3 50%, #E8E3E0 100%)',
       navigate: 'cam-xuc'
@@ -105,21 +97,21 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
     {
       id: 'heal',
       emoji: '🔮',
-      title: 'Thấu mình',
-      subtitle: 'Lắng nghe điều trái tim muốn nói',
-      label: 'Tarot soi chiếu',
-      completedState: journeyProgress.heal ? 'The Star - Hi vọng' : null,
+      title: t('journey_actions.reflect.title'),
+      subtitle: t('journey_actions.reflect.subtitle'),
+      label: t('journey_actions.reflect.label'),
+      completedState: journeyProgress.heal ? `✨ ${t('journey_actions.reflect.completed')}` : null,
       completed: journeyProgress.heal,
       gradient: 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)',
       navigate: 'tarot'
     },
     {
       id: 'reflect',
-      emoji: '💗',
-      title: 'Dịu mình',
-      subtitle: 'Ghi lại điều khiến bạn thấy ấm lòng',
-      label: 'Biết ơn',
-      completedState: journeyProgress.reflect ? '3 khoảnh khắc biết ơn' : null,
+      emoji: '💝',
+      title: t('journey_actions.gratitude.title'),
+      subtitle: t('journey_actions.gratitude.subtitle'),
+      label: t('journey_actions.gratitude.label'),
+      completedState: journeyProgress.reflect ? `🙏 ${t('journey_actions.gratitude.completed')}` : null,
       completed: journeyProgress.reflect,
       gradient: 'linear-gradient(180deg, #F9F5F1 0%, #ffeae2ff 100%)',
       navigate: 'biet-on'
@@ -182,14 +174,14 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
                 color: '#4A4A4A',
                 lineHeight: '1.3'
               }}>
-                Hành trình hôm nay 🌿
+                {t('greetings.today_journey')}
               </h1>
               <p style={{
                 fontSize: '0.9375rem',
                 color: '#7A7A7A',
                 lineHeight: '1.5'
               }}>
-                Ba bước nhỏ để hiểu, thấu, và dịu lại bản thân
+                {t('greetings.three_steps')}
               </p>
             </div>
           </div>
@@ -318,7 +310,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
                   lineHeight: '1.7',
                   fontStyle: 'italic'
                 }}>
-                  Bạn đã đi trọn hành trình hôm nay rồi
+                  {t('greetings.completed')}
                 </p>
               </div>
             ) : (
@@ -331,9 +323,9 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
                   color: '#999',
                   lineHeight: '1.5'
                 }}>
-                  {completedSteps === 0 && 'Hành trình hôm nay 🌿'}
-                  {completedSteps === 1 && 'Bạn đã bắt đầu rồi đấy 🌸'}
-                  {completedSteps === 2 && 'Còn một bước nữa thôi 💫'}
+                  {completedSteps === 0 && t('greetings.today_journey')}
+                  {completedSteps === 1 && t('progress.started')}
+                  {completedSteps === 2 && t('progress.one_step_left')}
                 </p>
               </div>
             )}
@@ -362,7 +354,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
                 fontSize: '0.9375rem',
                 color: '#4A4A4A'
               }}>
-                Góc nhỏ an yên 🌿
+                {t('routes.bai_viet.header')}
               </h3>
               <button
                 onClick={() => onNavigate('bai-viet')}
@@ -372,7 +364,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
                   color: '#999'
                 }}
               >
-                Xem thêm
+                {t('actions.view_more')}
                 <ChevronRight size={14} />
               </button>
             </div>
@@ -382,7 +374,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
               color: '#999',
               lineHeight: '1.6'
             }}>
-              Bài viết có thể khiến bạn thấy dễ thở hơn
+              {t('routes.bai_viet.note')}
             </p>
 
             {/* Horizontal Carousel - Compact */}
@@ -524,7 +516,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
                     fontWeight: 600,
                     letterSpacing: '0.01em',
                   }}>
-                    Giúp chúng tôi tốt hơn
+                    {t('feedback.title')}
                   </h4>
                   <p style={{
                     fontSize: '0.8125rem',
@@ -532,7 +524,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
                     lineHeight: '1.6',
                     opacity: 0.9,
                   }}>
-                    Mỗi góp ý đều giúp Healing Minimal ý nghĩa hơn
+                    {t('feedback.subtitle')}
                   </p>
                 </div>
 

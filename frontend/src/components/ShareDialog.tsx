@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from './ui/dialog';
 import { Copy, Share2, Download, Link2, CheckCircle2 } from 'lucide-react';
+import { useShareDialogI18n } from '../hooks/useShareDialogI18n';
 
 interface ShareDialogProps {
     open: boolean;
@@ -11,6 +12,7 @@ interface ShareDialogProps {
 }
 
 export function ShareDialog({ open, onOpenChange, shareUrl, title = 'Trải bài Tarot', text = 'Kết quả trải bài Tarot của tôi' }: ShareDialogProps) {
+    const i18n = useShareDialogI18n();
     const [copied, setCopied] = useState(false);
 
     const handleCopyLink = async () => {
@@ -20,7 +22,7 @@ export function ShareDialog({ open, onOpenChange, shareUrl, title = 'Trải bài
             setTimeout(() => setCopied(false), 2000);
         } catch (error) {
             console.error('Failed to copy:', error);
-            alert('Không thể sao chép liên kết');
+            alert(i18n.errors.copy);
         }
     };
 
@@ -58,14 +60,14 @@ export function ShareDialog({ open, onOpenChange, shareUrl, title = 'Trải bài
                         textAlign: 'center',
                         marginBottom: '8px'
                     }}>
-                        Chia sẻ kết quả
+                        {i18n.title}
                     </DialogTitle>
                     <DialogDescription style={{
                         fontSize: '0.875rem',
                         color: '#7A7A7A',
                         textAlign: 'center'
                     }}>
-                        Chọn cách bạn muốn chia sẻ
+                        {i18n.subtitle}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -105,14 +107,14 @@ export function ShareDialog({ open, onOpenChange, shareUrl, title = 'Trải bài
                                 fontWeight: 600,
                                 fontFamily: 'DM Sans, sans-serif'
                             }}>
-                                {copied ? 'Đã sao chép!' : 'Sao chép liên kết'}
+                                {copied ? i18n.buttons.copy.success : i18n.buttons.copy.label}
                             </p>
                             <p style={{
                                 fontSize: '0.75rem',
                                 color: copied ? 'rgba(255, 255, 255, 0.8)' : '#7A7A7A',
                                 marginTop: '2px'
                             }}>
-                                {copied ? 'Liên kết đã được sao chép' : 'Copy URL để chia sẻ'}
+                                {copied ? i18n.buttons.copy.successDesc : i18n.buttons.copy.description}
                             </p>
                         </div>
                     </button>
@@ -145,14 +147,14 @@ export function ShareDialog({ open, onOpenChange, shareUrl, title = 'Trải bài
                                     fontWeight: 600,
                                     fontFamily: 'DM Sans, sans-serif'
                                 }}>
-                                    Chia sẻ
+                                    {i18n.buttons.share.label}
                                 </p>
                                 <p style={{
                                     fontSize: '0.75rem',
                                     color: '#7A7A7A',
                                     marginTop: '2px'
                                 }}>
-                                    Qua ứng dụng khác
+                                    {i18n.buttons.share.description}
                                 </p>
                             </div>
                         </button>
@@ -175,7 +177,7 @@ export function ShareDialog({ open, onOpenChange, shareUrl, title = 'Trải bài
                                 letterSpacing: '0.05em',
                                 fontWeight: 600
                             }}>
-                                Liên kết
+                                {i18n.link.label}
                             </p>
                         </div>
                         <p style={{
@@ -197,7 +199,7 @@ export function ShareDialog({ open, onOpenChange, shareUrl, title = 'Trải bài
                     marginTop: '16px',
                     fontStyle: 'italic'
                 }}>
-                    ✨ Liên kết có hiệu lực trong 1 năm
+                    {i18n.link.info}
                 </p>
             </DialogContent>
         </Dialog>

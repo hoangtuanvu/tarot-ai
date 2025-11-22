@@ -1,0 +1,69 @@
+{
+  "moodInsights": {
+    "header": {
+      "title": "Your Emotions",
+      "subtitle_week": "Last 7 days",
+      "subtitle_month": "Last 30 days"
+    },
+    "insights": {
+      "topMoodHigh": "🌟 You've mostly felt {{emotion}} {{emoji}} over the {{period}}",
+      "diverseMood": "🎭 Your emotions are very diverse! You're experiencing many different states",
+      "learningJourney": "✨ Your emotional journey is being recorded. Keep going!",
+      "noData": "💭 Log your emotions to see insights"
+    },
+    "stats": {
+      "count": "{{count}} times",
+      "percentage": "({{percentage}}%)"
+    }
+  },
+  "achievements": {
+    "streak_7": {
+      "title": "7-Day Streak",
+      "description": "Log emotions 7 days in a row"
+    },
+    "streak_30": {
+      "title": "30-Day Journey",
+      "description": "Keep a journal for 30 consecutive days"
+    },
+    "streak_100": {
+      "title": "100-Day Legend",
+      "description": "Reach the 100-day milestone"
+    },
+    "first_journal": {
+      "title": "First Journal Entry",
+      "description": "Log your first emotion"
+    },
+    "first_tarot": {
+      "title": "First Tarot Reading",
+      "description": "Complete your first tarot reading"
+    },
+    "tarot_50": {
+      "title": "50 Tarot Readings",
+      "description": "Draw 50 tarot cards"
+    },
+    "gratitude_100": {
+      "title": "100 Gratitudes",
+      "description": "Log 100 things you're grateful for"
+    },
+    "emotion_explorer": {
+      "title": "Emotion Explorer",
+      "description": "Log 50 emotions"
+    },
+    "emotions_all": {
+      "title": "Emotion Discovery",
+      "description": "10+ emotions, 1+ tarot, 1+ gratitude"
+    },
+    "gratitude_master": {
+      "title": "Gratitude Master",
+      "description": "Log 50 gratitude notes"
+    },
+    "week_warrior": {
+      "title": "Week Warrior",
+      "description": "Active 5 days this week"
+    },
+    "mindful_soul": {
+      "title": "Mindful Soul",
+      "description": "100 total entries"
+    }
+  }
+}

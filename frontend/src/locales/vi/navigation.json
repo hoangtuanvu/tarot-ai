@@ -1,0 +1,132 @@
+{
+  "bottom_nav": {
+    "home": "Hôm nay",
+    "cam_xuc": "Cảm xúc",
+    "tarot": "Tarot",
+    "biet_on": "Biết ơn",
+    "community_feed": "Cộng đồng",
+    "ca_nhan": "Tôi"
+  },
+  "routes": {
+    "home": {
+      "label": "Hôm nay",
+      "description": "Hành trình chữa lành của bạn"
+    },
+    "cam_xuc": {
+      "label": "Cảm xúc",
+      "description": "Viết nhật ký và khám phá cảm xúc"
+    },
+    "tarot": {
+      "label": "Tarot",
+      "description": "Trải bài và tìm hiểu chính mình"
+    },
+    "biet_on": {
+      "label": "Biết ơn",
+      "description": "Thực hành lòng biết ơn hàng ngày",
+      "subtitle": "Khoảnh khắc biết ơn 🌸"
+    },
+    "ca_nhan": {
+      "label": "Tôi",
+      "description": "Hồ sơ và thống kê cá nhân"
+    },
+    "bai_viet": {
+      "label": "Bài viết",
+      "description": "Bài viết chữa lành và hướng dẫn",
+      "header": "Góc nhỏ an yên 🌿",
+      "note": "Bài viết có thể khiến bạn thấy dễ thở hơn"
+    },
+    "onboarding": {
+      "label": "Hướng dẫn",
+      "description": "Hướng dẫn khởi động"
+    },
+    "tarot_share": {
+      "label": "Chia sẻ Tarot",
+      "description": "Xem bài Tarot được chia sẻ"
+    },
+    "community_feed": {
+      "label": "Cộng đồng",
+      "description": "Cộng đồng và chia sẻ",
+      "icon": "🌍"
+    },
+    "community_challenges": {
+      "label": "Thử thách",
+      "description": "Tham gia các thử thách cộng đồng",
+      "icon": "🏆"
+    },
+    "saved_posts": {
+      "label": "Đã lưu",
+      "description": "Bài viết đã lưu của bạn",
+      "icon": "🔖"
+    }
+  },
+  "journey_actions": {
+    "feel": {
+      "title": "Hiểu mình",
+      "subtitle": "Nhận diện điều bạn đang cảm thấy",
+      "label": "Cảm xúc hôm nay",
+      "completed": "Bình yên - êm ái"
+    },
+    "reflect": {
+      "title": "Soi chiếu",
+      "subtitle": "Rút một lá Tarot để hướng dẫn",
+      "label": "Rút bài",
+      "completed": "Bài được rút"
+    },
+    "gratitude": {
+      "title": "Biết ơn",
+      "subtitle": "Nhận ra những khoảnh khắc nhỏ bé",
+      "label": "Thêm điều biết ơn",
+      "completed": "Trái tim biết ơn"
+    }
+  },
+  "feedback": {
+    "title": "Giúp chúng tôi tốt hơn",
+    "subtitle": "Mỗi góp ý đều giúp Healing Minimal ý nghĩa hơn"
+  },
+  "actions": {
+    "back": "Quay lại",
+    "close": "Đóng",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "delete": "Xóa",
+    "edit": "Chỉnh sửa",
+    "share": "Chia sẻ",
+    "home": "Trang chủ",
+    "next": "Tiếp theo",
+    "previous": "Trước đó",
+    "view_more": "Xem thêm",
+    "see_more": "Xem thêm",
+    "read_more": "Đọc thêm",
+    "expand": "Mở rộng",
+    "collapse": "Thu gọn",
+    "loading": "Đang tải...",
+    "confirm": "Xác nhận"
+  },
+  "messages": {
+    "journey_complete": "Bạn đã hoàn thành hành trình hôm nay",
+    "one_step_left": "Còn một bước nữa 💫",
+    "two_steps_left": "Còn hai bước nữa 🌸",
+    "just_started": "Bạn vừa bắt đầu 🌿"
+  },
+  "greetings": {
+    "morning": "Chào buổi sáng",
+    "afternoon": "Chào buổi chiều",
+    "evening": "Chào buổi tối",
+    "today_journey": "Hành trình hôm nay 🌿",
+    "three_steps": "Ba bước nhỏ để hiểu, thấu, và dịu lại bản thân",
+    "completed": "Bạn đã đi trọn hành trình hôm nay rồi"
+  },
+  "progress": {
+    "started": "Bạn đã bắt đầu rồi đấy 🌸",
+    "one_step_left": "Còn một bước nữa thôi  💫"
+  },
+  "affirmations": [
+    "Bạn không cần hoàn hảo để xứng đáng với bình yên 🌿",
+    "Hôm nay, hãy cho phép mình chỉ cần là chính mình",
+    "Những khoảnh khắc nhỏ cũng xứng đáng được trân trọng",
+    "Bạn đang làm tốt hơn bạn nghĩ rồi đấy 🌸",
+    "Yêu thương bản thân là hành trình, không phải đích đến",
+    "Cảm xúc của bạn đều có giá trị, kể cả những cảm xúc khó chịu",
+    "Hãy nhẹ nhàng với bản thân như bạn với một người bạn thân"
+  ]
+}

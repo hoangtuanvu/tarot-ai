@@ -14,6 +14,7 @@ import {
   formatDateRelative
 } from '../utils/timezoneUtils';
 import { useAnalytics } from '../hooks/useAnalytics';
+import { useTranslation } from 'react-i18next';
 
 interface JournalScreenProps {
   onNavigate: (screen: string) => void;
@@ -29,19 +30,20 @@ interface EmotionEntry {
   sortKey?: number;
 }
 
-const emotions = [
-  { emoji: '😇', label: 'Bình yên', id: 'binh-yen', color: '#FFD6E0' },
-  { emoji: '😍', label: 'Hạnh phúc', id: 'hanh-phuc', color: '#D4C5E8' },
-  { emoji: '😔', label: 'Buồn bã', id: 'buon-ba', color: '#A8B8D8' },
-  { emoji: '😰', label: 'Lo lắng', id: 'lo-lang', color: '#E8D4BA' },
-  { emoji: '😠', label: 'Tức giận', id: 'tuc-gian', color: '#FFB8A8' },
-  { emoji: '🥺', label: 'Mong manh', id: 'mong-manh', color: '#E8D4F0' },
-  { emoji: '🤯', label: 'Choáng ngợp', id: 'choang-ngop', color: '#D8C8E8' },
-  { emoji: '😖', label: 'Stress', id: 'stress', color: '#E89B8F' },
-  { emoji: '💭', label: 'Suy tư', id: 'suy-tu', color: '#A8E6E3' },
-  { emoji: '🤔', label: 'Bối rối', id: 'boi-roi', color: '#D9C8B8' },
-  { emoji: '💪', label: 'Mạnh mẽ', id: 'manh-me', color: '#7A9D7A' },
-  { emoji: '🌸', label: 'Bình an', id: 'binh-an', color: '#C8E6C9' },
+// Updated emotions array - now uses translation keys
+const emotionEmojis = [
+  { emoji: '😇', id: 'peaceful', color: '#FFD6E0' },
+  { emoji: '😍', id: 'happy', color: '#D4C5E8' },
+  { emoji: '😔', id: 'sad', color: '#A8B8D8' },
+  { emoji: '😰', id: 'anxious', color: '#E8D4BA' },
+  { emoji: '😠', id: 'angry', color: '#FFB8A8' },
+  { emoji: '🥺', id: 'fragile', color: '#E8D4F0' },
+  { emoji: '🤯', id: 'overwhelmed', color: '#D8C8E8' },
+  { emoji: '😖', id: 'stressed', color: '#E89B8F' },
+  { emoji: '💭', id: 'reflective', color: '#A8E6E3' },
+  { emoji: '🤔', id: 'confused', color: '#D9C8B8' },
+  { emoji: '💪', id: 'strong', color: '#7A9D7A' },
+  { emoji: '🌸', id: 'serene', color: '#C8E6C9' },
 ];
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:6868';
@@ -50,6 +52,7 @@ const AUTH_TOKEN_KEY = 'auth_token';
 
 export function JournalScreen({ onNavigate }: JournalScreenProps) {
   const { updateStep } = useJourneyProgress();
+  const { t } = useTranslation(['journal', 'common']);
   const [selectedEmotion, setSelectedEmotion] = useState<{ emoji: string; label: string } | null>(null);
   const [emotionNote, setEmotionNote] = useState('');
   const [showAffirmation, setShowAffirmation] = useState(false);
@@ -217,7 +220,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
       });
     } catch (e) {
       console.error('Error saving entry:', e);
-      alert('Không thể lưu cảm xúc. Vui lòng thử lại.');
+      alert(t('journal:messages.loadingError'));
     } finally {
       setLoading(false);
     }
@@ -341,7 +344,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
           <div className="text-center space-y-4 px-8 affirmation-enter">
             <div className="text-6xl breathe">🌿</div>
             <p className="affirmation" style={{ fontSize: '1.125rem' }}>
-              Cảm ơn bạn đã thành thật với mình hôm nay.
+              {t('journal:affirmations.afterSave')}
             </p>
           </div>
         </div>
@@ -360,7 +363,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
             <div className="text-center space-y-3">
               <div className="text-5xl breathe mb-3">✨</div>
               <p className="affirmation" style={{ fontSize: '1rem', padding: '0 16px' }}>
-                Muốn soi chiếu sâu hơn qua tarot không?
+                {t('journal:affirmations.tarotPrompt')}
               </p>
             </div>
 
@@ -380,7 +383,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
                   fontWeight: 500
                 }}
               >
-                Trải bài ngay 🔮
+                {t('journal:buttons.tarot')}
               </Button>
 
               <Button
@@ -393,7 +396,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
                   fontSize: '0.875rem'
                 }}
               >
-                Về trang chủ
+                {t('journal:buttons.home')}
               </Button>
             </div>
 
@@ -403,7 +406,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
                 color: '#7A7A7A',
                 lineHeight: '1.6'
               }}>
-                Tarot có thể giúp bạn hiểu sâu hơn về cảm xúc này
+                {t('journal:affirmations.tarotDescription')}
               </p>
             </div>
           </div>
@@ -416,10 +419,10 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
           {/* Header */}
           <div className="text-center space-y-2">
             <h2 style={{ fontFamily: 'Lora, serif', color: '#747474', fontSize: '1.5rem' }}>
-              Nhật ký cảm xúc 💭
+              {t('journal:title')}
             </h2>
             <p className="affirmation">
-              Bạn đang cảm thấy thế nào?
+              {t('journal:prompt')}
             </p>
           </div>
 
@@ -432,10 +435,13 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
             }}
           >
             <div className="grid grid-cols-3 gap-4">
-              {emotions.map((emotion) => (
+              {emotionEmojis.map((emotion) => (
                 <button
                   key={emotion.id}
-                  onClick={() => handleEmojiClick(emotion)}
+                  onClick={() => handleEmojiClick({ 
+                    emoji: emotion.emoji, 
+                    label: t(`journal:emotions.${emotion.id}`)
+                  })}
                   disabled={loading}
                   className="flex flex-col items-center justify-center p-4 rounded-2xl card-hover interactive disabled:opacity-50"
                   style={{
@@ -444,7 +450,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.transform = 'scale(1.05)';
-                    e.currentTarget.style.boxShadow = `0 8px 24px ${emotion.color}80`; // 50% opacity
+                    e.currentTarget.style.boxShadow = `0 8px 24px ${emotion.color}80`;
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.transform = 'scale(1)';
@@ -460,7 +466,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
                     textAlign: 'center',
                     fontFamily: 'Plus Jakarta Sans, sans-serif'
                   }}>
-                    {emotion.label}
+                    {t(`journal:emotions.${emotion.id}`)}
                   </span>
                 </button>
               ))}
@@ -471,7 +477,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
           <div className="space-y-4">
             <div className="flex items-center justify-between px-1">
               <h4 style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', color: '#4A4A4A', fontWeight: 600 }}>
-                Hôm nay
+                {t('common:timezone.today')}
               </h4>
               {!loadingHistory && (
                 <span style={{
@@ -481,19 +487,19 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
                   background: '#FBE7D5',
                   borderRadius: '8px'
                 }}>
-                  {emotionHistory.filter(e => e.date === today).length} cảm xúc
+                  {emotionHistory.filter(e => e.date === today).length} {t('journal:history.emotionCount')}
                 </span>
               )}
             </div>
 
             {loadingHistory ? (
               <div className="text-center py-8">
-                <p style={{ color: '#7A7A7A' }}>Đang tải...</p>
+                <p style={{ color: '#7A7A7A' }}>{t('journal:messages.loading')}</p>
               </div>
             ) : sortedDates.length === 0 ? (
               <div className="text-center py-8">
                 <p style={{ color: '#7A7A7A', fontSize: '0.875rem' }}>
-                  Chưa có cảm xúc nào ghi nhận hôm nay
+                  {t('journal:history.empty')}
                 </p>
               </div>
             ) : (
@@ -599,7 +605,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
 
           {/* Affirmation */}
           <div className="affirmation text-center py-4">
-            Mọi cảm xúc đều xứng đáng được lắng nghe 🌸
+            {t('journal:affirmations.general')}
           </div>
         </div>
       </div>
@@ -628,7 +634,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
                   {selectedEmotion?.label}
                 </DialogTitle>
                 <DialogDescription className="sr-only">
-                  Viết thêm về cảm xúc {selectedEmotion?.label} của bạn
+                  {t('journal:modal.placeholder')}
                 </DialogDescription>
               </div>
             </DialogHeader>
@@ -641,7 +647,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
                 <Textarea
                   value={emotionNote}
                   onChange={(e) => setEmotionNote(e.target.value)}
-                  placeholder="Bạn muốn viết gì thêm không? (Không bắt buộc)"
+                  placeholder={t('journal:modal.placeholder')}
                   disabled={loading}
                   className="min-h-[100px] border-0 resize-none focus-visible:ring-0 p-0 disabled:opacity-50"
                   style={{
@@ -665,7 +671,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
                     fontSize: '0.875rem'
                   }}
                 >
-                  Bỏ qua
+                  {t('journal:modal.skip')}
                 </Button>
                 <Button
                   onClick={handleSave}
@@ -676,7 +682,7 @@ export function JournalScreen({ onNavigate }: JournalScreenProps) {
                     color: '#747474'
                   }}
                 >
-                  {loading ? 'Đang lưu...' : 'Lưu lại 💫'}
+                  {loading ? t('journal:modal.saving') : t('journal:modal.save')}
                 </Button>
               </div>
             </div>

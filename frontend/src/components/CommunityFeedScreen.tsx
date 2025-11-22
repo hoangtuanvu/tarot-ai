@@ -4,6 +4,8 @@ import { Heart, MessageCircle, Bookmark, ThumbsUp, X } from 'lucide-react';
 import { MarkdownContent } from './MarkdownContent';
 import { CreateCommunityPostModal } from './CreateCommunityPostModal';
 import { toast } from 'sonner';
+import { useCommunityI18n } from '../hooks/useCommunityI18n';
+import i18n from 'i18next';
 import {
     utcToLocalDate,
     formatUTCTime,
@@ -52,13 +54,6 @@ interface CommunityFeedScreenProps {
     onNavigate: (screen: string) => void;
 }
 
-const REACTION_TYPES = [
-    { type: 'love', emoji: '💝', label: 'Yêu thương' },
-    { type: 'support', emoji: '🤝', label: 'Ủng hộ' },
-    { type: 'healing', emoji: '🌿', label: 'Chữa lành' },
-    { type: 'strength', emoji: '💪', label: 'Sức mạnh' },
-    { type: 'gratitude', emoji: '🙏', label: 'Biết ơn' },
-];
 
 const MOOD_COLORS: Record<string, string> = {
     peaceful: '#9FD8D6',
@@ -73,6 +68,7 @@ const MOOD_COLORS: Record<string, string> = {
 const USER_DATA_KEY = 'user_data';
 
 export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
+    const i18n = useCommunityI18n();
     const [posts, setPosts] = useState<CommunityPost[]>([]);
     const [filteredPosts, setFilteredPosts] = useState<CommunityPost[]>([]);
     const [loading, setLoading] = useState(false);
@@ -103,6 +99,14 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
     const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:6868';
     const FRONT_END = import.meta.env.VITE_FRONTEND_URL || 'http://localhost:8082';
     const AUTH_TOKEN_KEY = 'auth_token';
+
+    const REACTION_TYPES = [
+        { type: 'love', emoji: '💝', label: i18n.reactions.love },
+        { type: 'support', emoji: '🤝', label: i18n.reactions.support },
+        { type: 'healing', emoji: '🌿', label: i18n.reactions.healing },
+        { type: 'strength', emoji: '💪', label: i18n.reactions.strength },
+        { type: 'gratitude', emoji: '🙏', label: i18n.reactions.gratitude },
+    ];
 
     // Helper function to construct full image URL
     const getImageUrl = (imagePath: string): string => {
@@ -267,27 +271,24 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
 
             // Check if reaction was removed or added/replaced
             if (data.removed === true) {
-                // Reaction was toggled off
                 setUserReactions(prev => {
                     const updated = { ...prev };
                     delete updated[postId];
                     return updated;
                 });
-                toast.success('Đã bỏ phản ứng! 💫');
+                toast.success(i18n.post.reactionRemoved);
             } else if (data.replaced === true) {
-                // Reaction was replaced with new type
                 setUserReactions(prev => ({
                     ...prev,
                     [postId]: reactionType,
                 }));
-                toast.success('Đã thay đổi phản ứng! ✨');
+                toast.success(i18n.post.reactionChanged);
             } else {
-                // New reaction was added
                 setUserReactions(prev => ({
                     ...prev,
                     [postId]: reactionType,
                 }));
-                toast.success('Cảm ơn bạn đã chia sẻ năng lượng! 💝');
+                toast.success(i18n.post.reactionAdded);
             }
         } catch (e) {
             console.error('Error adding reaction:', e);
@@ -376,7 +377,7 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
                             id: newCommentData.id,
                             content: commentText,
                             is_anonymous: isAnonymous,
-                            pseudonym: newCommentData.pseudonym || 'Ẩn danh',
+                            pseudonym: newCommentData.pseudonym || i18n.post.anonymous,
                             created_at: new Date().toISOString(),
                         }
                     ],
@@ -396,7 +397,7 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
                                     id: newCommentData.id,
                                     content: commentText,
                                     is_anonymous: isAnonymous,
-                                    pseudonym: newCommentData.pseudonym || 'Ẩn danh',
+                                    pseudonym: newCommentData.pseudonym || i18n.post.anonymous,
                                     created_at: new Date().toISOString(),
                                 }
                             ],
@@ -408,12 +409,11 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
 
             setCommentText('');
             
-            // Reset textarea height to initial state
             if (commentTextareaRef.current) {
                 commentTextareaRef.current.style.height = '48px';
             }
             
-            toast.success('Bình luận của bạn đã được gửi! 🙏');
+            toast.success(i18n.post.commentSent);
 
             // Scroll to newest comment
             setTimeout(() => {
@@ -449,7 +449,7 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
         const diffHours = Math.floor(diffMs / 3600000);
         const diffDays = Math.floor(diffMs / 86400000);
 
-        if (diffMins < 1) return 'Vừa mới';
+        if (diffMins < 1) return i18n.post.justNow;
         if (diffMins < 60) return `${diffMins}m`;
         if (diffHours < 24) return `${diffHours}h`;
         if (diffDays < 7) return `${diffDays}d`;
@@ -541,7 +541,7 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
         const token = localStorage.getItem(AUTH_TOKEN_KEY);
     
         if (!token) {
-            toast.error('Vui lòng đăng nhập để lưu bài viết 🔐');
+            toast.error(i18n.post.saveLoginRequired);
             return;
         }
 
@@ -561,10 +561,10 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
 
             if (isSaved) {
                 newSavedPosts.delete(postId);
-                toast.success('Đã bỏ lưu bài viết 📌');
+                toast.success(i18n.post.unsaveSuccess);
             } else {
                 newSavedPosts.add(postId);
-                toast.success('Đã lưu bài viết để xem lại sau 💫');
+                toast.success(i18n.post.saveSuccess);
             }
 
             setSavedPosts(newSavedPosts);
@@ -581,10 +581,10 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
             <div className="space-y-8 fade-in">
                 <div className="text-center space-y-2">
                     <h2 style={{ fontFamily: 'Lora, serif', color: '#747474', fontSize: '1.5rem', fontWeight: 400 }}>
-                        Cộng đồng chữa lành 🌍
+                        {i18n.header.title}
                     </h2>
                     <p className="affirmation">
-                        Nơi chia sẻ câu chuyện chữa lành và truyền cảm hứng
+                        {i18n.header.subtitle}
                     </p>
                 </div>
 
@@ -651,7 +651,7 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
                                         fontWeight: 500,
                                         margin: 0,
                                     }}>
-                                        Bạn đang cảm thấy thế nào?
+                                        {i18n.composer.placeholder}
                                     </p>
                                 </div>
                             </div>
@@ -673,10 +673,10 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
                                     <Bookmark className="w-4 h-4" style={{ color: '#5D4E75' }} />
                                     <div>
                                         <p style={{ fontSize: '0.875rem', color: '#4A4A4A', fontWeight: 500 }}>
-                                            Bài viết đã lưu ({savedPosts.size})
+                                            {i18n.saved_posts.title} ({savedPosts.size})
                                         </p>
                                         <p style={{ fontSize: '0.75rem', color: '#7A7A7A' }}>
-                                            Đọc lại những bài viết truyền cảm hứng
+                                            {i18n.saved_posts.subtitle}
                                         </p>
                                     </div>
                                 </div>
@@ -693,16 +693,16 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
                         <div className="flex items-center justify-center py-12">
                             <div className="text-center space-y-3">
                                 <div className="text-4xl">✨</div>
-                                <p style={{ color: '#7A7A7A' }}>Đang tải cộng đồng...</p>
+                                <p style={{ color: '#7A7A7A' }}>{i18n.post.loading}</p>
                             </div>
                         </div>
                     ) : filteredPosts.length === 0 ? (
                         <div className="flex items-center justify-center py-12">
                             <div className="text-center space-y-3">
                                 <div className="text-5xl">🌱</div>
-                                <p style={{ color: '#7A7A7A' }}>Hãy là người đầu tiên chia sẻ!</p>
+                                <p style={{ color: '#7A7A7A' }}>{i18n.emptyState.title}</p>
                                 <p style={{ fontSize: '0.875rem', color: '#A89BB9' }}>
-                                    Chia sẻ câu chuyện chữa lành của bạn để truyền cảm hứng
+                                    {i18n.emptyState.subtitle}
                                 </p>
                                 <Button
                                     onClick={() => setShowCreatePostModal(true)}
@@ -712,7 +712,7 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
                                         marginTop: '8px',
                                     }}
                                 >
-                                    ✍️ Viết bài đầu tiên
+                                    {i18n.emptyState.button}
                                 </Button>
                             </div>
                         </div>
@@ -765,7 +765,7 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
                                                         color: '#2D2438',
                                                         margin: 0,
                                                     }}>
-                                                        {post.is_anonymous ? (post.pseudonym || 'Ẩn danh') : (post.user_name || 'Người dùng')}
+                                                        {post.is_anonymous ? (post.pseudonym || i18n.post.anonymous) : (post.user_name || 'Người dùng')}
                                                     </p>
                                                 </div>
                                                 
@@ -920,7 +920,7 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
                                                             fontSize: '0.875rem',
                                                         }}
                                                     >
-                                                        {post.comment_count} bình luận
+                                                        {post.comment_count} {i18n.post.comments}
                                                     </button>
                                                 )}
                                             </div>
@@ -975,8 +975,8 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
                                                         )}
                                                         <span>
                                                             {userReactions[post.id]
-                                                                ? REACTION_TYPES.find(r => r.type === userReactions[post.id])?.label
-                                                                : 'Thích'
+                                                                ? i18n.reactions[userReactions[post.id] as keyof typeof i18n.reactions]
+                                                                : i18n.actions.like
                                                             }
                                                         </span>
                                                     </button>
@@ -1047,7 +1047,7 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
                                                 }}
                                             >
                                                 <MessageCircle className="w-4 h-4" />
-                                                <span>Bình luận</span>
+                                                <span>{i18n.actions.comment}</span>
                                             </button>
 
                                             {/* Save/Bookmark Button */}
@@ -1076,7 +1076,7 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
                                                     className="w-4 h-4" 
                                                     fill={savedPosts.has(post.id) ? 'currentColor' : 'none'}
                                                 />
-                                                <span>{savedPosts.has(post.id) ? 'Đã lưu' : 'Lưu'}</span>
+                                                <span>{savedPosts.has(post.id) ? i18n.actions.saved : i18n.actions.save}</span>
                                             </button>
                                         </div>
                                     </div>
@@ -1088,7 +1088,9 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
                                 <div className="flex items-center justify-center py-6">
                                     <div className="text-center">
                                         <div className="text-2xl animate-bounce mb-2">✨</div>
-                                        <p style={{ fontSize: '0.875rem', color: '#7A7A7A' }}>Đang tải thêm...</p>
+                                        <p style={{ fontSize: '0.875rem', color: '#7A7A7A' }}>
+                                            {i18n.post.loadingMore}
+                                        </p>
                                     </div>
                                 </div>
                             )}
@@ -1151,7 +1153,7 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
                                         fontWeight: 600,
                                         marginBottom: '2px',
                                     }}>
-                                        {selectedPost.is_anonymous ? (selectedPost.pseudonym || 'Ẩn danh') : (selectedPost.user_name || 'Người dùng')}
+                                        {selectedPost.is_anonymous ? (selectedPost.pseudonym || i18n.post.anonymous) : (selectedPost.user_name || 'Người dùng')}
                                     </p>
                                     <p style={{
                                         fontSize: '0.75rem',
@@ -1289,10 +1291,10 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
                                         color: '#2D2438',
                                         letterSpacing: '-0.01em',
                                     }}>
-                                        Bình luận ({selectedPost.comments?.length || 0})
+                                        {i18n.modal.commentsTitle} ({selectedPost.comments?.length || 0})
                                     </p>
                                 </div>
-
+                                
                                 {/* Comments List - Scrollable */}
                                 <div className="space-y-4 pb-4">
                                     {selectedPost.comments?.map((comment, idx) => (
@@ -1336,7 +1338,7 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
                                                             fontWeight: 700,
                                                             color: '#2D2438',
                                                         }}>
-                                                            {comment.is_anonymous ? (comment.pseudonym || 'Ẩn danh') : (comment.user_name || userName || 'Người dùng')}
+                                                            {comment.is_anonymous ? (comment.pseudonym || i18n.post.anonymous) : (comment.user_name || userName || 'Người dùng')}
                                                         </p>
                                                         <p style={{
                                                             fontSize: '0.6875rem',
@@ -1399,7 +1401,7 @@ export function CommunityFeedScreen({ onNavigate }: CommunityFeedScreenProps) {
                                             handleAddComment();
                                         }
                                     }}
-                                    placeholder="Viết bình luận..."
+                                    placeholder={i18n.modal.writeComment}
                                     className="flex-1 rounded-3xl px-5 py-3 border outline-none transition-all resize-none"
                                     style={{
                                         borderColor: 'rgba(212, 197, 232, 0.25)',

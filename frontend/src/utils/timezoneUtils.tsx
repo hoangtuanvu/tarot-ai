@@ -1,3 +1,5 @@
+import i18n from 'i18next';
+
 /**
  * Timezone utilities for converting UTC to local time
  * All backend data is stored in UTC, display in user's local timezone
@@ -162,7 +164,7 @@ export const formatDateRelative = (dateStr: string): string => {
     const date = new Date(year, month - 1, day);
 
     if (dateStr === today) {
-        return 'Hôm nay';
+        return i18n.t('common:timezone.today');
     }
 
     const yesterday = new Date();
@@ -170,11 +172,14 @@ export const formatDateRelative = (dateStr: string): string => {
     const yesterdayStr = getLocalDateString(yesterday);
 
     if (dateStr === yesterdayStr) {
-        return 'Hôm qua';
+        return i18n.t('common:timezone.yesterday');
     }
 
-    const days = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
-    return `${days[date.getDay()]}, ${day}/${month}`;
+    const dayKeys = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+    const dayName = i18n.t(`common:timezone.days.${dayKeys[date.getDay()]}`);
+    const dateFormat = i18n.t('common:timezone.dateFormat');
+    
+    return `${dayName}, ${dateFormat.replace('{day}', String(day)).replace('{month}', String(month))}`;
 };
 
 /**
@@ -182,11 +187,10 @@ export const formatDateRelative = (dateStr: string): string => {
  */
 export const formatMonthYear = (monthKey: string): string => {
     const [year, month] = monthKey.split('-');
-    const months = [
-        'Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6',
-        'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'
-    ];
-    return `${months[parseInt(month) - 1]} ${year}`;
+    const monthNum = parseInt(month);
+    const monthKeys = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+    const monthName = i18n.t(`common:timezone.months.${monthKeys[monthNum - 1]}`);
+    return `${monthName} ${year}`;
 };
 
 

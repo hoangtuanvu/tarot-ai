@@ -1,0 +1,132 @@
+{
+  "bottom_nav": {
+    "home": "Today",
+    "cam_xuc": "Emotions",
+    "tarot": "Tarot",
+    "biet_on": "Gratitude",
+    "community_feed": "Community",
+    "ca_nhan": "Me"
+  },
+  "routes": {
+    "home": {
+      "label": "Today",
+      "description": "Your daily healing journey"
+    },
+    "cam_xuc": {
+      "label": "Emotions",
+      "description": "Journal and explore your feelings"
+    },
+    "tarot": {
+      "label": "Tarot",
+      "description": "Draw cards and discover yourself"
+    },
+    "biet_on": {
+      "label": "Gratitude",
+      "description": "Practice gratitude daily",
+      "subtitle": "Moment of gratitude 🌸"
+    },
+    "ca_nhan": {
+      "label": "Me",
+      "description": "Your personal profile and stats"
+    },
+    "bai_viet": {
+      "label": "Articles",
+      "description": "Healing and guidance articles",
+      "header": "Peaceful corner 🌿",
+      "note": "Articles to help you feel lighter"
+    },
+    "onboarding": {
+      "label": "Guide",
+      "description": "Getting started guide"
+    },
+    "tarot_share": {
+      "label": "Shared Tarot",
+      "description": "View shared tarot reading"
+    },
+    "community_feed": {
+      "label": "Community",
+      "description": "Community and sharing",
+      "icon": "🌍"
+    },
+    "community_challenges": {
+      "label": "Challenges",
+      "description": "Join community challenges",
+      "icon": "🏆"
+    },
+    "saved_posts": {
+      "label": "Saved",
+      "description": "Your saved posts",
+      "icon": "🔖"
+    }
+  },
+  "journey_actions": {
+    "feel": {
+      "title": "Understand Yourself",
+      "subtitle": "Recognize what you're feeling",
+      "label": "Today's emotion",
+      "completed": "Peaceful - serene"
+    },
+    "reflect": {
+      "title": "Reflect",
+      "subtitle": "Draw a tarot card for guidance",
+      "label": "Draw a card",
+      "completed": "Card drawn"
+    },
+    "gratitude": {
+      "title": "Give Thanks",
+      "subtitle": "Notice small moments of gratitude",
+      "label": "Add gratitude",
+      "completed": "Grateful heart"
+    }
+  },
+  "feedback": {
+    "title": "Help Us Improve",
+    "subtitle": "Every suggestion makes Healing Minimal more meaningful"
+  },
+  "actions": {
+    "back": "Back",
+    "close": "Close",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "share": "Share",
+    "home": "Home",
+    "next": "Next",
+    "previous": "Previous",
+    "view_more": "View more",
+    "see_more": "See more",
+    "read_more": "Read more",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "loading": "Loading...",
+    "confirm": "Confirm"
+  },
+  "messages": {
+    "journey_complete": "You've completed today's journey",
+    "one_step_left": "One more step to go 💫",
+    "two_steps_left": "Two more steps 🌸",
+    "just_started": "You've just started 🌿"
+  },
+  "greetings": {
+    "today_journey": "Three steps to healing",
+    "three_steps": "Feel, Reflect, Gratitude",
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening",
+    "completed": "You've completed today's journey"
+  },
+  "progress": {
+    "started": "You're on your way 🌿",
+    "one_step_left": "One more step to complete your journey 🌙"
+  },
+  "affirmations": [
+    "You don't need to be perfect to deserve peace 🌿",
+    "Today, give yourself permission to just be",
+    "Small moments deserve to be cherished",
+    "You're doing better than you think 🌸",
+    "Self-love is a journey, not a destination",
+    "Your emotions have value, even the difficult ones",
+    "Be as gentle with yourself as you are with a close friend"
+  ]
+}

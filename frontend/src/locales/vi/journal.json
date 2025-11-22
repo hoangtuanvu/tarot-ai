@@ -1,0 +1,43 @@
+{
+  "title": "Nhật ký cảm xúc 💭",
+  "prompt": "Bạn đang cảm thấy thế nào?",
+  "emotions": {
+    "peaceful": "Bình yên",
+    "happy": "Hạnh phúc",
+    "sad": "Buồn bã",
+    "angry": "Tức giận",
+    "excited": "Hào hứng",
+    "anxious": "Lo lắng",
+    "fragile": "Mong manh",
+    "overwhelmed": "Choáng ngợp",
+    "stressed": "Stress",
+    "reflective": "Suy tư",
+    "confused": "Bối rối",
+    "strong": "Mạnh mẽ",
+    "serene": "Bình an"
+  },
+  "history": {
+    "emotionCount": "cảm xúc",
+    "empty": "Chưa có cảm xúc nào ghi nhận hôm nay"
+  },
+  "affirmations": {
+    "afterSave": "Cảm ơn bạn đã thành thật với mình hôm nay.",
+    "tarotPrompt": "Muốn soi chiếu sâu hơn qua tarot không?",
+    "tarotDescription": "Tarot có thể giúp bạn hiểu sâu hơn về cảm xúc này",
+    "general": "Mọi cảm xúc đều xứng đáng được lắng nghe 🌸"
+  },
+  "modal": {
+    "placeholder": "Bạn muốn viết gì thêm không? (Không bắt buộc)",
+    "skip": "Bỏ qua",
+    "save": "Lưu lại 💫",
+    "saving": "Đang lưu..."
+  },
+  "buttons": {
+    "tarot": "Trải bài ngay 🔮",
+    "home": "Về trang chủ"
+  },
+  "messages": {
+    "loadingError": "Không thể lưu cảm xúc. Vui lòng thử lại.",
+    "loading": "Đang tải..."
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "header": {
+    "title": "Khoảnh khắc biết ơn 🌸",
+    "subtitle": "Dành vài phút để trân trọng những điều tốt đẹp"
+  },
+  "cta": {
+    "title": "Bắt đầu ghi nhật ký biết ơn",
+    "description": "Tôn vinh những khoảnh khắc đẹp, dù là điều rất nhỏ",
+    "button_with_pause": "Bắt đầu với khoảnh khắc yên tĩnh 🌸",
+    "button_direct": "Viết ngay"
+  },
+  "breathing": {
+    "inhale": "Hít nhẹ vào...",
+    "exhale": "Thở ra chậm...",
+    "hint": "Để lòng yên lại một chút",
+    "skip": "Bỏ qua"
+  },
+  "writing": {
+    "placeholder": "Mình biết ơn vì...",
+    "character_counter": "{{count}}/1000 ký tự",
+    "character_hint": "Viết biết ơn của bạn",
+    "good_length": "✓ Tốt",
+    "clear": "Xóa",
+    "close": "Đóng",
+    "save": "Lưu lại 🌸",
+    "saving": "Đang lưu..."
+  },
+  "affirmations": [
+    "Cảm ơn bạn đã dành thời gian honor những điều tốt đẹp này",
+    "Bạn vừa gieo một hạt bình yên nhỏ cho chính mình",
+    "Những khoảnh khắc này xứng đáng được ghi nhớ"
+  ],
+  "tarot_cta": {
+    "question": "Muốn soi chiếu sâu hơn qua tarot không?",
+    "reflect": "Soi chiếu 🔮",
+    "home": "Về trang chủ"
+  },
+  "history": {
+    "title": "Những điều đã ghi nhớ 📖",
+    "count": "{{count}} điều",
+    "empty": "Chưa có điều biết ơn nào ghi nhận",
+    "affirmation": "Mỗi khoảnh khắc biết ơn là một bước chữa lành 🌿",
+    "gratitude_label": "Biết ơn"
+  },
+  "prompts": [
+    "Hôm nay có điều gì khiến bạn mỉm cười?",
+    "Ai đó đã khiến bạn thấy được quan tâm?",
+    "Bạn đã làm gì tốt cho bản thân hôm nay?",
+    "Khoảnh khắc nào hôm nay khiến bạn cảm thấy nhẹ lòng?",
+    "Điều nhỏ nhặt nào hôm nay làm bạn thấy biết ơn?"
+  ],
+  "messages": {
+    "loading": "Đang tải..."
+  }
+}

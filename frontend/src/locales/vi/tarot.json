@@ -1,0 +1,169 @@
+{
+  "header": {
+    "title": "Trải bài hôm nay",
+    "reading_title": "Làm rõ hơn",
+    "subtitle": "Hãy đặt câu hỏi từ trái tim bạn"
+  },
+  "breathing": {
+    "title": "Hít thở để chuẩn bị",
+    "description": "3 chu kỳ hít thở để tâm trí bình yên",
+    "button": "Bắt đầu hít thở →",
+    "info": "3s hít  •  3s giữ  •  3s thở (3 chu kỳ = 27 giây)",
+    "cycle": "Chu kỳ {{count}}/3",
+    "state": {
+      "inhale": "Hít vào",
+      "hold": "Giữ",
+      "exhale": "Thở ra"
+    },
+    "completed": "✨ Bạn đã chuẩn bị tâm trí. Năng lượng của bạn sẵn sàng.",
+    "hint": "3 chu kỳ hít thở nhẹ nhàng để chuẩn bị"
+  },
+  "input": {
+    "placeholder": "Ví dụ: Tôi nên làm gì tiếp theo với công việc hiện tại?",
+    "characterHint": "Viết câu hỏi của bạn",
+    "characterCounter": "{{count}}/1000 ký tự",
+    "requiredAsk":"Nhập câu hỏi để tiếp tục",
+    "good": "✓ Tốt",
+    "clear": "Xóa",
+    "suggestions": "💭 Gợi ý câu hỏi:",
+    "example1": "Ngày mới của tôi thế nào?",
+    "example2": "Tôi cần học hỏi gì?",
+    "example3": "Năng lượng nào cần hướng tới?",
+    "button": "Bắt đầu trải bài ✨",
+    "buttonDisabled": "Nhập câu hỏi để tiếp tục"
+  },
+  "loading_spinner": {
+    "analyzing": "Phân tích câu hỏi của bạn...",
+    "energizing": "Năng lượng của bạn đang được khơi gợi"
+  },
+  "spreadSelect": {
+    "header": "Chọn cách trải bài",
+    "subtitle": "Chọn cách bạn muốn khám phá",
+    "analyzing": "Phân tích câu hỏi của bạn...",
+    "reason": "💡 {{reason}}",
+    "positionPreview": "{{count}} lá bài"
+  },
+  "reading": {
+    "progress": "Lá bài {{revealed}}/{{total}} đã mở",
+    "allRevealed": "✨ Hoàn thành",
+    "hint": "Vuốt sang phải để mở lá tiếp theo",
+    "tapToOpen": "Chạm để mở",
+    "loadingCard": "Khai mở...",
+    "summarizeButton": "✨ Tổng kết & Lời khuyên",
+    "summarizing": "Đang tổng hợp..."
+  },
+  "card": {
+    "position": "✨",
+    "reversed": "↻ Ngược",
+    "tapToExpand": "Chạm để xem full ảnh",
+    "healingMessage": "💝 Đón nhận thông điệp này một cách nhẹ nhàng."
+  },
+  "summary": {
+    "header": "Thông điệp từ vũ trụ",
+    "advice": {
+      "title": "Lời khuyên từ năng lượng vũ trụ",
+      "item": "✓"
+    },
+    "cautions": {
+      "title": "Điều cần lưu ý",
+      "item": "⚠"
+    },
+    "energy": {
+      "title": "Cách align với năng lượng hiện tại",
+      "item": ""
+    },
+    "details": "Xem chi tiết từng lá bài ↓",
+    "followUp": {
+      "button": "🌟 Xem thêm options (clarify / trải mới)",
+      "title": "Bạn muốn khám phá thêm không?",
+      "subtitle": "Trong Tarot, hành trình không kết thúc ở một lần đọc. Hãy chọn bước tiếp theo của bạn.",
+      "suggestedSpread": "Gợi ý trải bài làm rõ",
+      "suggestedSpreadDesc": "Hệ thống gợi ý trải bài phù hợp để làm rõ hơn",
+      "customQuestion": "Tự đặt câu hỏi làm rõ",
+      "customQuestionDesc": "Có điều gì bạn muốn làm rõ hơn từ lần đọc này?",
+      "newReading": "Trải bài mới hoàn toàn",
+      "newReadingDesc": "Chủ đề khác, năng lượng mới, câu hỏi khác",
+      "back": "Quay lại"
+    }
+  },
+  "clarify": {
+    "spreadSelect": {
+      "header": "Chọn cách trải bài làm rõ",
+      "subtitle": "Hệ thống gợi ý spread phù hợp để làm rõ",
+      "context": "🔮 Câu hỏi gốc"
+    },
+    "questionInput": {
+      "header": "Hãy đặt câu hỏi làm rõ",
+      "placeholder": "Ví dụ: Tôi nên làm gì tiếp theo với công việc hiện tại?",
+      "hint": "Có điều gì bạn muốn làm rõ từ lần đọc này?"
+    },
+    "reading": {
+      "header": "Đang làm rõ..."
+    }
+  },
+  "completion": {
+    "affirmation": "Bạn đã nhìn thấy điều mình cần thấy",
+    "reflection": {
+      "title": "Cảm nhận của bạn",
+      "placeholder": "Bạn cảm nhận gì từ lần trải bài này?",
+      "button": "Lưu lại suy nghĩ 💫"
+    }
+  },
+  "share": {
+    "title": "Chia sẻ kết quả",
+    "subtitle": "Chọn cách bạn muốn chia sẻ",
+    "copy": "Sao chép",
+    "copyLink": "Sao chép liên kết",
+    "copyDescription": "Copy URL để chia sẻ",
+    "copied": "Đã sao chép!",
+    "copiedDesc": "Liên kết đã được sao chép",
+    "shareApp": "Chia sẻ",
+    "shareAppDesc": "Qua ứng dụng khác",
+    "linkLabel": "Liên kết",
+    "info": "✨ Liên kết có hiệu lực trong 1 năm",
+    "error": "Không thể sao chép liên kết",
+    "cardTitle": "Kết quả trải bài Tarot",
+    "cardText": "Kết quả trải bài Tarot của tôi",
+    "recommendations": "💡 Khuyến nghị",
+    "cautions": "⚠️ Lưu ý",
+    "energy": "✨ Năng lượng",
+    "shared_by": "✨ Được chia sẻ từ Healing Minimal 🌙"
+  },
+  "spreads": {
+    "threeCard": {
+      "name": "3 lá – Hiện tại / Thử thách / Hướng đi",
+      "description": "Tìm hiểu tình huống hiện tại, thử thách bạn đang đối mặt, và con đường phía trước"
+    },
+    "fiveCard": {
+      "name": "5 lá – Quá khứ / Hiện tại / Tương lai / Nguyên nhân / Giải pháp",
+      "description": "Khám phá toàn cảnh từ quá khứ đến tương lai với lời khuyên cụ thể"
+    },
+    "singleCard": {
+      "name": "1 lá – Thông điệp của ngày",
+      "description": "Một thông điệp đơn giản nhưng sâu sắc cho ngày hôm nay của bạn"
+    },
+    "clarityThree": {
+      "name": "3 lá – Làm rõ thông điệp",
+      "description": "Đào sâu hơn vào thông điệp để hiểu rõ bản chất / Hành động cần làm / Kết quả mong đợi"
+    },
+    "actionThree": {
+      "name": "3 lá – Hành động cụ thể",
+      "description": "Tìm hiểu điều gì đang cản trở / Điều gì sẽ giúp ích / Bước tiếp theo"
+    }
+  },
+  "emotions": {
+    "peaceful": "Bình yên",
+    "hopeful": "Hy vọng",
+    "grateful": "Biết ơn",
+    "reflective": "Suy ngẫm",
+    "strengthened": "Mạnh mẽ",
+    "calm": "Yên tĩnh"
+  },
+  "messages": {
+    "loading": "Đang tải...",
+    "error": "Có lỗi xảy ra",
+    "success": "Thành công!",
+    "followUpReading": "Reading làm rõ",
+    "previousQuestion": "🔮 Câu hỏi gốc"
+  }
+}

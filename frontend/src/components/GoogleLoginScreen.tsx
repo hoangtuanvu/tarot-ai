@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Button } from './ui/button';
 import { X } from 'lucide-react';
 import { useAnalytics } from '../hooks/useAnalytics';
+import { useGoogleLoginI18n } from '../hooks/useGoogleLoginI18n';
 
 interface GoogleLoginScreenProps {
     onLoginSuccess: (userData: { name: string; email: string; avatar: string; token: string }) => void;
@@ -19,6 +20,7 @@ declare global {
 
 export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScreenProps) {
     const { trackEvent } = useAnalytics();
+    const i18n = useGoogleLoginI18n();
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [googleReady, setGoogleReady] = useState(false);
@@ -37,7 +39,7 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
                 const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
                 if (!clientId || clientId === 'YOUR_GOOGLE_CLIENT_ID') {
-                    setError('Google Client ID not configured. Please check your .env file.');
+                    setError(i18n.errors.googleClientId);
                     return;
                 }
 
@@ -73,7 +75,7 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
         };
 
         script.onerror = () => {
-            setError('Failed to load Google SDK');
+            setError(i18n.errors.failedToLoad);
         };
 
         return () => {
@@ -81,7 +83,7 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
                 document.head.removeChild(script);
             }
         };
-    }, []);
+    }, [i18n.errors]);
 
     const handleCredentialResponse = async (response: any) => {
         setIsLoading(true);
@@ -137,11 +139,11 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
             } else {
                 const errorText = await backendRes.text();
                 console.error('Backend error:', errorText);
-                setError('Lỗi máy chủ. Vui lòng thử lại.');
+                setError(i18n.errors.serverError);
             }
         } catch (error) {
             console.error('Login failed:', error);
-            setError('Đăng nhập thất bại. Vui lòng thử lại.');
+            setError(i18n.errors.loginFailed);
 
             trackEvent('user_login_failed', {
                 error_type: error instanceof Error ? error.message : 'unknown_error'
@@ -220,10 +222,10 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
                         color: '#4A4A4A',
                         fontSize: '1.5rem'
                     }}>
-                        Đăng nhập để đồng bộ
+                        {i18n.header.title}
                     </h2>
                     <p className="affirmation" style={{ padding: '0 16px' }}>
-                        Lưu trữ hành trình healing của bạn an toàn trên cloud
+                        {i18n.header.subtitle}
                     </p>
                 </div>
 
@@ -259,7 +261,7 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
                         <div className="text-center py-4">
                             <div className="breathe text-4xl mb-3">🌿</div>
                             <p style={{ color: '#7A7A7A', fontSize: '0.875rem' }}>
-                                Đang xác thực...
+                                {i18n.loading.message}
                             </p>
                         </div>
                     )}
@@ -302,7 +304,7 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
                                         <path d="M3.96409 10.7098C3.78409 10.1698 3.68182 9.59301 3.68182 8.99983C3.68182 8.40665 3.78409 7.82983 3.96409 7.28983V4.95801H0.957273C0.347727 6.17301 0 7.54755 0 8.99983C0 10.4521 0.347727 11.8266 0.957273 13.0416L3.96409 10.7098Z" fill="#FBBC05" />
                                         <path d="M8.99976 3.57955C10.3211 3.57955 11.5075 4.03364 12.4402 4.92545L15.0216 2.34409C13.4629 0.891818 11.4257 0 8.99976 0C5.48158 0 2.43794 2.01682 0.957031 4.95818L3.96385 7.29C4.67158 5.16273 6.65567 3.57955 8.99976 3.57955Z" fill="#EA4335" />
                                     </svg>
-                                    <span>Tiếp tục với Google</span>
+                                    <span>{i18n.form.button}</span>
                                 </div>
                             </Button>
 
@@ -321,7 +323,7 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
                                         textAlign: 'center',
                                         lineHeight: '1.5'
                                     }}>
-                                        💡 Nhấn nút phía trên để đăng nhập
+                                        {i18n.form.hint}
                                     </p>
                                 </div>
                             )}
@@ -339,7 +341,7 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
                             lineHeight: '1.6',
                             textAlign: 'center'
                         }}>
-                            💡 Dữ liệu của bạn được mã hóa và lưu trữ an toàn. Bạn có thể truy cập từ bất kỳ thiết bị nào.
+                            {i18n.form.info}
                         </p>
                     </div>
                 </div>
@@ -366,7 +368,7 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
                         e.currentTarget.style.transform = 'translateY(0)';
                     }}
                 >
-                    Quay lại
+                    {i18n.form.cancel}
                 </Button>
             </div>
         </div>

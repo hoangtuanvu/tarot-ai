@@ -19,6 +19,9 @@ import {
 import { useAnalytics } from '../hooks/useAnalytics';
 import { FeedbackDialog } from './FeedbackDialog';
 import { ShareDialog } from './ShareDialog';
+import { LanguageSwitcher } from './LanguageSwitcher';
+import { useTranslation } from 'react-i18next';
+import { useShareDialogI18n } from '../hooks/useShareDialogI18n';
 
 interface ProfileScreenProps {
   onNavigate: (screen: string) => void;
@@ -87,6 +90,8 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
   const [shareUrl, setShareUrl] = useState('');
   const formatDate = (dateStr: string): string => formatDateRelative(dateStr);
   const today = getTodayString();
+  const { t } = useTranslation(['profile', 'feedback', 'googleLogin', 'shareDialog', 'common']);
+  const shareI18n = useShareDialogI18n();
 
   // Load user data and entries on mount
   useEffect(() => {
@@ -352,7 +357,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
     const token = localStorage.getItem(AUTH_TOKEN_KEY);
 
     if (!userData) {
-      alert('Không có dữ liệu để sao lưu');
+      alert(t('profile:messages.no_backup'));
       return;
     }
 
@@ -374,10 +379,10 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
 
-      alert('Dữ liệu của bạn đã được sao lưu thành công! 🌿');
+      alert(t('profile:messages.backup_success'));
     } catch (e) {
       console.error('Backup error:', e);
-      alert('Lỗi khi sao lưu dữ liệu');
+      alert(t('profile:messages.backup_error'));
     }
   };
 
@@ -415,7 +420,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
   };
 
   const handleLogout = async () => {
-    if (!confirm('Bạn có chắc muốn đăng xuất? Dữ liệu của bạn sẽ được lưu lại.')) return;
+    if (!confirm(t('profile:messages.confirm_logout'))) return;
 
     setIsLoggingOut(true);
 
@@ -451,7 +456,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
   };
 
   const handleResetOnboarding = () => {
-    if (confirm('Bạn có chắc muốn xem lại hướng dẫn?')) {
+      if (confirm(t('profile:messages.confirm_reset'))) {
       localStorage.removeItem('onboarding_complete');
       localStorage.removeItem('user_data');
       localStorage.removeItem(AUTH_TOKEN_KEY);
@@ -475,11 +480,11 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
   const getTypeLabel = (type: 'emotion' | 'tarot' | 'gratitude') => {
     switch (type) {
       case 'emotion':
-        return 'Cảm xúc';
+        return t('profile:loggedIn.stats.emotion');
       case 'tarot':
-        return 'Tarot';
+        return t('profile:loggedIn.stats.tarot');
       case 'gratitude':
-        return 'Biết ơn';
+        return t('profile:loggedIn.stats.gratitude');
       default:
         return '';
     }
@@ -555,7 +560,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
         >
           {loadingReadingDetail ? (
             <div className="p-6 text-center">
-              <p style={{ color: '#7A7A7A' }}>Đang tải chi tiết...</p>
+              <p style={{ color: '#7A7A7A' }}>{t('profile:messages.loading')}</p>
             </div>
           ) : selectedReading ? (
             <div className="p-6 space-y-6">
@@ -574,7 +579,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                           fontWeight: 600
                         }}
                       >
-                        Trải bài của bạn
+                        {t('profile:reading.modal.title')}
                       </DialogTitle>
                     </div>
 
@@ -591,7 +596,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                         cursor: 'pointer',
                         boxShadow: '0 2px 8px rgba(159, 216, 214, 0.3)'
                       }}
-                      title="Tạo liên kết chia sẻ"
+                      title={t('profile:reading.modal.share')}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.transform = 'scale(1.05)';
                         e.currentTarget.style.boxShadow = '0 4px 12px rgba(159, 216, 214, 0.4)';
@@ -608,13 +613,13 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                         fontWeight: 500,
                         fontFamily: 'DM Sans, sans-serif'
                       }}>
-                        Chia sẻ
+                        {t('profile:reading.modal.share')}
                       </span>
                     </button>
                   </div>
 
                   <DialogDescription style={{ display: 'none' }}>
-                    Chi tiết lần trải bài Tarot
+                    {t('profile:reading.modal.title')}
                   </DialogDescription>
 
                   {/* Question */}
@@ -632,7 +637,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                       textTransform: 'uppercase',
                       letterSpacing: '0.05em'
                     }}>
-                      Câu hỏi
+                      {t('profile:reading.modal.question')}
                     </p>
                     <p style={{
                       color: '#2D2438',
@@ -701,8 +706,8 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                               boxShadow: '0 4px 12px rgba(160, 135, 198, 0.4)'
                             }}
                           >
-                            ✨ {card.position}
-                            {card.reversed && ' (Lá bài ngược)'}
+                            {t('profile:reading.card.position')} {card.position}
+                            {card.reversed && ` ${t('profile:reading.card.reversed')}`}
                           </span>
                         </div>
 
@@ -779,7 +784,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                               fontStyle: 'italic',
                             }}
                           >
-                            💝 {card.healingMessage}
+                            {t('profile:reading.healing')} {card.healingMessage}
                           </p>
                         </div>
                       </div>
@@ -805,7 +810,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                     letterSpacing: '0.05em',
                     fontWeight: 600
                   }}>
-                    💡 Khuyến nghị
+                    {t('profile:reading.card.recommendations')}
                   </p>
                   <ul style={{ paddingLeft: '16px' }}>
                     {selectedReading.recommendations.map((rec, idx) => (
@@ -839,7 +844,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                     letterSpacing: '0.05em',
                     fontWeight: 600
                   }}>
-                    ⚠️ Lưu ý
+                    {t('profile:reading.card.cautions')}
                   </p>
                   <ul style={{ paddingLeft: '16px' }}>
                     {selectedReading.cautions.map((cau, idx) => (
@@ -873,7 +878,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                     letterSpacing: '0.05em',
                     fontWeight: 600
                   }}>
-                    ✨ Năng lượng
+                    {t('profile:reading.card.energy')}
                   </p>
                   <p style={{
                     fontSize: '0.875rem',
@@ -899,7 +904,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                   boxShadow: '0 4px 16px rgba(160, 135, 198, 0.25)'
                 }}
               >
-                Đóng
+                {t('profile:reading.modal.close')}
               </Button>
             </div>
           ) : null}
@@ -925,9 +930,14 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                 fontSize: '1.5rem',
                 color: '#747474'
               }}>
-                Hành trình của tôi
+                {t('profile:header.title')}
               </h1>
             </div>
+            
+            {/* Header Actions - Language Switcher & Account Menu */}
+            <div className="flex items-center gap-2">
+              {/* Language Switcher */}
+              <LanguageSwitcher />
 
             {/* Account Menu Button */}
             <div className="relative">
@@ -1019,7 +1029,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                             fontWeight: 500,
                             letterSpacing: '0.03em'
                           }}>
-                            Tổng ghi chép
+                            {t('profile:account.menu.stats.total')}
                           </p>
                         </div>
                         <div className="text-center">
@@ -1071,10 +1081,10 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                         <Download className="w-4 h-4 flex-shrink-0" style={{ color: '#7A7A7A' }} />
                         <div className="flex-1">
                           <p style={{ fontSize: '0.875rem', color: '#4A4A4A', fontWeight: 500 }}>
-                            Sao lưu dữ liệu
+                            {t('profile:account.menu.backup')}
                           </p>
                           <p style={{ fontSize: '0.65rem', color: '#A0A0A0' }}>
-                            Xuất dữ liệu của bạn
+                            {t('profile:account.menu.backupMsg')}
                           </p>
                         </div>
                       </button>
@@ -1106,10 +1116,10 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                         <MessageCircle className="w-4 h-4 flex-shrink-0" style={{ color: '#7A7A7A' }} />
                         <div className="flex-1">
                           <p style={{ fontSize: '0.875rem', color: '#4A4A4A', fontWeight: 500 }}>
-                            Giúp chúng tôi tốt hơn
+                            {t('profile:account.menu.feedback')}
                           </p>
                           <p style={{ fontSize: '0.65rem', color: '#A0A0A0' }}>
-                            Gửi phản hồi
+                            {t('profile:account.menu.feedbackMsg')}
                           </p>
                         </div>
                       </button>
@@ -1160,10 +1170,10 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                             <LogOut className="w-4 h-4 flex-shrink-0" style={{ color: '#FF6B6B' }} />
                             <div className="flex-1">
                               <p style={{ fontSize: '0.875rem', color: '#FF6B6B', fontWeight: 500 }}>
-                                Đăng xuất
+                                {t('profile:account.menu.logout')}
                               </p>
                               <p style={{ fontSize: '0.65rem', color: '#A0A0A0' }}>
-                                Tạm biệt 👋
+                                {t('profile:account.menu.logoutMsg')}
                               </p>
                             </div>
                           </>
@@ -1246,6 +1256,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                 />
               )}
             </div>
+            </div>
           </div>
         </div>
 
@@ -1270,14 +1281,14 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                   fontWeight: 600,
                   lineHeight: '1.4'
                 }}>
-                  Lưu trữ hành trình của bạn
+                  {t('profile:notLoggedIn.cta.title')}
                 </h2>
                 <p style={{
                   fontSize: '0.9375rem',
                   color: '#747474',
                   lineHeight: '1.6'
                 }}>
-                  Đăng nhập để đồng bộ dữ liệu trên tất cả thiết bị
+                  {t('profile:notLoggedIn.cta.subtitle')}
                 </p>
               </div>
 
@@ -1293,7 +1304,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                   boxShadow: '0 4px 16px rgba(0, 0, 0, 0.1)'
                 }}
               >
-                Đăng nhập với Google
+                {t('profile:notLoggedIn.cta.button')}
               </Button>
 
               {/* Benefits List */}
@@ -1301,19 +1312,19 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                 <div className="flex items-center gap-3">
                   <span style={{ fontSize: '1.2rem' }}>☁️</span>
                   <p style={{ fontSize: '0.8125rem', color: '#747474' }}>
-                    Đồng bộ trên tất cả thiết bị
+                    {t('profile:notLoggedIn.cta.benefits.sync')}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
                   <span style={{ fontSize: '1.2rem' }}>🔒</span>
                   <p style={{ fontSize: '0.8125rem', color: '#747474' }}>
-                    Bảo mật cao, chỉ bạn xem được
+                    {t('profile:notLoggedIn.cta.benefits.security')}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
                   <span style={{ fontSize: '1.2rem' }}>💾</span>
                   <p style={{ fontSize: '0.8125rem', color: '#747474' }}>
-                    Sao lưu dữ liệu tự động
+                    {t('profile:notLoggedIn.cta.benefits.backup')}
                   </p>
                 </div>
               </div>
@@ -1325,7 +1336,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                 fontStyle: 'italic',
                 opacity: 0.8
               }}>
-                💡 Dữ liệu cục bộ của bạn vẫn an toàn nếu bạn chọn không đăng nhập
+                {t('profile:notLoggedIn.cta.info')}
               </p>
             </div>
 
@@ -1368,7 +1379,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                     fontWeight: 600,
                     letterSpacing: '0.01em',
                   }}>
-                    Giúp chúng tôi tốt hơn
+                    {t('profile:notLoggedIn.feedback.title')}
                   </h4>
                   <p style={{
                     fontSize: '0.8125rem',
@@ -1376,7 +1387,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                     lineHeight: '1.6',
                     opacity: 0.9,
                   }}>
-                    Mỗi góp ý đều giúp Healing Minimal ý nghĩa hơn
+                    {t('profile:notLoggedIn.feedback.subtitle')}
                   </p>
                 </div>
 
@@ -1395,14 +1406,14 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
               color: '#7A7A7A',
               lineHeight: '1.6'
             }}>
-              Mỗi bước đi đều có ý nghĩa của nó 🌙
+              {t('profile:loggedIn.subtitle')}
             </p>
 
             {/* QUICK STATS - Compact Grid */}
             <div className="grid grid-cols-3 gap-3">
               <StatCard
                 count={getTotalByType('emotion')}
-                label="Cảm xúc"
+                label={t('profile:loggedIn.stats.emotion')}
                 emoji="💭"
                 color="linear-gradient(180deg, #F9F5F1 0%, #EDE8E3 50%, #E8E3E0 100%)"
                 isActive={selectedFilter === 'emotion'}
@@ -1413,7 +1424,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
               />
               <StatCard
                 count={getTotalByType('gratitude')}
-                label="Biết ơn"
+                label={t('profile:loggedIn.stats.gratitude')}
                 emoji="🌸"
                 color='linear-gradient(180deg, #F9F5F1 0%, #ffeae2ff 100%)'
                 isActive={selectedFilter === 'gratitude'}
@@ -1424,7 +1435,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
               />
               <StatCard
                 count={getTotalByType('tarot')}
-                label="Tarot"
+                label={t('profile:loggedIn.stats.tarot')}
                 emoji="🔮"
                 color="linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)"
                 isActive={selectedFilter === 'tarot'}
@@ -1449,7 +1460,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                   color: '#747474',
                   fontWeight: 600
                 }}>
-                  Bộ lọc: {getTypeLabel(selectedFilter)}
+                  {t('profile:loggedIn.filter.label')} {getTypeLabel(selectedFilter)}
                 </span>
                 <button
                   onClick={() => setSelectedFilter(null)}
@@ -1493,7 +1504,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                     cursor: 'pointer'
                   }}
                 >
-                  Lịch sử
+                  {t('profile:loggedIn.tabs.timeline')}
                 </TabsTrigger>
                 <TabsTrigger
                   value="insights"
@@ -1504,18 +1515,18 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                     cursor: 'pointer'
                   }}
                 >
-                  Thống kê
+                  {t('profile:loggedIn.tabs.insights')}
                 </TabsTrigger>
               </TabsList>
 
               {/* TIMELINE TAB */}
               <TabsContent value="timeline" className="mt-6 space-y-4">
                 {loadingEntries ? (
-                  <p style={{ color: '#999', textAlign: 'center', fontSize: '0.875rem' }}>Đang tải...</p>
+                  <p style={{ color: '#999', textAlign: 'center', fontSize: '0.875rem' }}>{t('profile:messages.loading')}</p>
                 ) : getFilteredEntries().length === 0 ? (
                   <div className="text-center py-12">
                     <p style={{ color: '#7A7A7A', fontSize: '0.875rem' }}>
-                      {selectedFilter ? `Không có ${getTypeLabel(selectedFilter).toLowerCase()}` : 'Chưa có dữ liệu'}
+                      {selectedFilter ? t('profile:loggedIn.timeline.noEntries', { type: getTypeLabel(selectedFilter).toLowerCase() }) : t('profile:loggedIn.timeline.empty')}
                     </p>
                   </div>
                 ) : (
@@ -1639,7 +1650,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                     color: '#4A4A4A',
                     fontWeight: 600
                   }}>
-                    🏆 Thành tựu
+                    {t('profile:loggedIn.insights.achievements')}
                   </h3>
 
                   <div className="grid grid-cols-3 gap-3">
@@ -1670,7 +1681,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                       color: '#7A7A7A',
                       fontStyle: 'italic'
                     }}>
-                      Tiếp tục hành trình để mở khóa thêm 🌟
+                      {t('profile:loggedIn.insights.continueJourney')}
                     </p>
                   </div>
                 </div>
@@ -1684,7 +1695,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                     fontWeight: 600,
                     marginBottom: '8px'
                   }}>
-                    📊 Thống kê
+                    {t('profile:loggedIn.insights.statistics')}
                   </h3>
 
                   <div className="grid grid-cols-2 gap-3">
@@ -1711,7 +1722,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                         fontWeight: 500,
                         letterSpacing: '0.03em'
                       }}>
-                        Nhật ký cảm xúc
+                        {t('profile:loggedIn.insights.emotionJournal')}
                       </p>
                     </div>
 
@@ -1738,7 +1749,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                         fontWeight: 500,
                         letterSpacing: '0.03em'
                       }}>
-                        Lần trải bài
+                        {t('profile:loggedIn.insights.tarotReadings')}
                       </p>
                     </div>
 
@@ -1765,7 +1776,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                         fontWeight: 500,
                         letterSpacing: '0.03em'
                       }}>
-                        Điều biết ơn
+                        {t('profile:loggedIn.insights.gratitudeNotes')}
                       </p>
                     </div>
 
@@ -1792,7 +1803,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                         fontWeight: 500,
                         letterSpacing: '0.03em'
                       }}>
-                        Tổng ghi chép
+                        {t('profile:loggedIn.insights.total')}
                       </p>
                     </div>
                   </div>
@@ -1806,7 +1817,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                     fontStyle: 'italic',
                     lineHeight: '1.6'
                   }}>
-                    💫 Bạn đã đi được một chặng đường dài rồi 🌿
+                    {t('profile:loggedIn.affirmation')}
                   </p>
                 </div>
               </TabsContent>
@@ -1824,7 +1835,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                 paddingBottom: '8px'
               }}
             >
-              Xem lại hướng dẫn
+              {t('profile:account.actions.resetOnboarding')}
             </button>
           </>
         )}

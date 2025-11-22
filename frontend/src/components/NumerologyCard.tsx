@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Sparkles } from 'lucide-react';
+import { useNumerologyI18n } from '../hooks/useNumerologyI18n';
 import {
   loadNumerologyProfile,
   getDailyEnergy,
@@ -11,6 +12,7 @@ interface NumerologyCardProps {
 }
 
 export function NumerologyCard({ onOpenModal }: NumerologyCardProps) {
+  const i18n = useNumerologyI18n();
   const [profile, setProfile] = useState<ReturnType<typeof loadNumerologyProfile>>(null);
   const [dailyEnergy, setDailyEnergy] = useState<number | null>(null);
 
@@ -66,14 +68,14 @@ export function NumerologyCard({ onOpenModal }: NumerologyCardProps) {
               color: '#4A4A4A',
               lineHeight: '1.3'
             }}>
-              🌕 Khám phá năng lượng bản thân
+              {i18n.card.empty.title}
             </h3>
             <p style={{
               fontSize: '0.9375rem',
               color: '#7A7A7A',
               lineHeight: '1.6'
             }}>
-              Nhập ngày sinh để xem thông điệp Thần số học cá nhân hàng ngày của bạn.
+              {i18n.card.empty.subtitle}
             </p>
           </div>
 
@@ -88,7 +90,7 @@ export function NumerologyCard({ onOpenModal }: NumerologyCardProps) {
               boxShadow: '0 2px 8px rgba(212, 175, 55, 0.2)'
             }}
           >
-            Nhập thông tin của bạn 🌿
+            {i18n.card.empty.button}
           </div>
         </div>
       </button>
@@ -96,7 +98,7 @@ export function NumerologyCard({ onOpenModal }: NumerologyCardProps) {
   }
 
   // Render with profile
-  const energyMeaning = dailyEnergy ? numberMeanings[dailyEnergy] : null;
+  const energyMeaning = dailyEnergy ? i18n.numbers[dailyEnergy as keyof typeof i18n.numbers] : null;
 
   return (
     <button
@@ -157,7 +159,7 @@ export function NumerologyCard({ onOpenModal }: NumerologyCardProps) {
                 lineHeight: '1.3',
                 marginBottom: '2px'
               }}>
-                Năng lượng hôm nay
+                {i18n.card.loaded.title}
               </h3>
               <span style={{
                 fontSize: '0.75rem',
@@ -165,7 +167,7 @@ export function NumerologyCard({ onOpenModal }: NumerologyCardProps) {
                 fontWeight: 500,
                 letterSpacing: '0.02em'
               }}>
-                Dành riêng cho bạn
+                {i18n.card.loaded.subtitle}
               </span>
             </div>
           </div>
@@ -179,8 +181,8 @@ export function NumerologyCard({ onOpenModal }: NumerologyCardProps) {
                 background: 'linear-gradient(135deg, #FFF8DC 0%, #F5E6D3 100%)', // Light golden gradient
                 backdropFilter: 'blur(8px)',
                 fontSize: '1.25rem',
-                fontWeight: 700, // Bolder
-                color: '#B8860B', // DarkGoldenrod
+                fontWeight: 700,
+                color: '#B8860B',
                 fontFamily: 'Lora, serif',
                 border: '1.5px solid rgba(212, 175, 55, 0.3)',
                 boxShadow: 'inset 0 1px 2px rgba(255, 255, 255, 0.5), 0 2px 8px rgba(212, 175, 55, 0.25)'
@@ -208,7 +210,7 @@ export function NumerologyCard({ onOpenModal }: NumerologyCardProps) {
               color: '#7A7A7A',
               lineHeight: '1.5'
             }}>
-              Số {dailyEnergy} – {energyMeaning.title}
+              {i18n.numbers[dailyEnergy as keyof typeof i18n.numbers]?.title}
             </p>
           </div>
         )}
@@ -224,7 +226,7 @@ export function NumerologyCard({ onOpenModal }: NumerologyCardProps) {
             boxShadow: '0 2px 8px rgba(212, 175, 55, 0.25)'
           }}
         >
-          Xem hồ sơ năng lượng ✨
+          {i18n.modal.title} ✨
         </div>
       </div>
 

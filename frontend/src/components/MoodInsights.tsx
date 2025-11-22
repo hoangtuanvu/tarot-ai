@@ -1,10 +1,14 @@
+import { useTranslation } from 'react-i18next';
+
 interface MoodInsightsProps {
   period?: 'week' | 'month';
-  entries?: Array<{ emoji: string; summary: string; type: string; }>; // Thêm props
+  entries?: Array<{ emoji: string; summary: string; type: string; }>;
 }
 
 export function MoodInsights({ period = 'week', entries = [] }: MoodInsightsProps) {
-  // Tính toán từ entries thực tế
+  const { t } = useTranslation(['components']);
+
+  // Calculate from real entries
   const emotionCounts: Record<string, { emoji: string; summary: string; count: number }> = {};
 
   entries.forEach(entry => {
@@ -26,23 +30,28 @@ export function MoodInsights({ period = 'week', entries = [] }: MoodInsightsProp
     }))
     .sort((a, b) => b.count - a.count);
 
-  const periodText = period === 'week' ? '7 ngày qua' : '30 ngày qua';
+  const periodKey = period === 'week' ? 'subtitle_week' : 'subtitle_month';
+  const periodText = t(`components:moodInsights.header.${periodKey}`);
 
   // Generate dynamic insight
   const generateInsight = () => {
     if (moodData.length === 0) {
-      return '💭 Hãy ghi lại cảm xúc của bạn để nhận thông tin chi tiết';
+      return t('components:moodInsights.insights.noData');
     }
 
     const topMood = moodData[0];
     const topPercentage = topMood.percentage;
 
     if (topPercentage >= 50) {
-      return `🌟 Bạn chủ yếu cảm thấy ${topMood.emotion.toLowerCase()} ${topMood.emoji} trong ${periodText}`;
+      return t('components:moodInsights.insights.topMoodHigh', {
+        emotion: topMood.emotion.toLowerCase(),
+        emoji: topMood.emoji,
+        period: periodText.toLowerCase()
+      });
     } else if (moodData.length >= 3) {
-      return `🎭 Cảm xúc của bạn rất đa dạng! Bạn trải qua nhiều trạng thái khác nhau`;
+      return t('components:moodInsights.insights.diverseMood');
     } else {
-      return `✨ Hành trình cảm xúc của bạn đang được ghi lại. Tiếp tục nhé!`;
+      return t('components:moodInsights.insights.learningJourney');
     }
   };
 
@@ -61,7 +70,7 @@ export function MoodInsights({ period = 'week', entries = [] }: MoodInsightsProp
             fontSize: '1.5rem',
             color: '#4A4A4A'
           }}>
-            Cảm xúc của bạn 📊
+            {t('components:moodInsights.header.title')} 📊
           </h3>
           <p style={{
             fontSize: '0.875rem',
@@ -125,7 +134,7 @@ export function MoodInsights({ period = 'week', entries = [] }: MoodInsightsProp
                   color: '#7A7A7A',
                   textAlign: 'center'
                 }}>
-                  {mood.count} lần, chiếm ({mood.percentage}%)
+                  {t('components:moodInsights.stats.count', { count: mood.count })} {t('components:moodInsights.stats.percentage', { percentage: mood.percentage })}
                 </div>
               </div>
             ))
@@ -135,7 +144,7 @@ export function MoodInsights({ period = 'week', entries = [] }: MoodInsightsProp
                 fontSize: '0.875rem',
                 color: '#7A7A7A'
               }}>
-                Chưa có dữ liệu cảm xúc
+                {t('components:moodInsights.insights.noData')}
               </p>
             </div>
           )}
