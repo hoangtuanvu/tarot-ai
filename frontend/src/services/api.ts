@@ -22,17 +22,31 @@ class APIClient {
   }
 
   async get<T = any>(endpoint: string): Promise<T> {
-    const response = await this.client.get(endpoint, {
-      headers: this.getAuthHeaders()
-    });
-    return response.data;
+    try {
+      const response = await this.client.get(endpoint, {
+        headers: this.getAuthHeaders()
+      });
+      return response.data;
+    } catch (error: any) {
+      if (error.response?.status === 401) {
+        this.handleExpiredToken();
+      }
+      throw error;
+    }
   }
 
   async post<T = any>(endpoint: string, data: any): Promise<T> {
-    const response = await this.client.post(endpoint, data, {
-      headers: this.getAuthHeaders()
-    });
-    return response.data;
+    try {
+      const response = await this.client.post(endpoint, data, {
+        headers: this.getAuthHeaders()
+      });
+      return response.data;
+    } catch (error: any) {
+      if (error.response?.status === 401) {
+        this.handleExpiredToken();
+      }
+      throw error;
+    }
   }
 
   // Numerology endpoints
@@ -58,6 +72,13 @@ class APIClient {
     action_context: string;
   }) {
     return this.post('/numerology/action', data);
+  }
+
+  private handleExpiredToken() {
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+    localStorage.removeItem('user_data');
+    // Optionally redirect to login or reload
+    window.location.reload();
   }
 }
 

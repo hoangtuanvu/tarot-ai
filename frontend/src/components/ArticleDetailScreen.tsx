@@ -198,6 +198,222 @@ const articlesData = {
             }
         ]
     },
+    "stress-test-hieu-muc-do-cang-thang": {
+        id: "stress-test-hieu-muc-do-cang-thang",
+        title: 'Stress Test – Hiểu mức độ căng thẳng & Cách giảm stress nhẹ nhàng',
+        description: 'Không cần bài test phức tạp, bạn có thể tự đo mức độ stress bằng cách lắng nghe cơ thể và ghi lại cảm xúc mỗi ngày',
+        image: 'https://images.unsplash.com/photo-1499209974431-9dddcece7f88?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxzdHJlc3MlMjByZWxpZWYlMjBjYWxtfGVufDF8fHx8MTc2MTQ5NDQ4NXww&ixlib=rb-4.1.0&q=80&w=1080',
+        tag: 'Tự chăm sóc',
+        category: 'self-care',
+        readTime: '8 phút',
+        date: 'Hôm nay',
+        color: 'rgba(251, 231, 213, 0.3)',
+        content: [
+            {
+                type: 'heading',
+                level: 2,
+                text: '1️⃣ Stress là gì và vì sao ta dễ bị căng thẳng?'
+            },
+            {
+                type: 'paragraph',
+                text: 'Stress không xấu. \nĐó là **cách cơ thể phản ứng khi bạn cảm thấy quá tải**. \nNhưng khi nó kéo dài, stress sẽ biến thành lo âu, kiệt sức, và dần làm bạn "mất kết nối" với chính mình.'
+            },
+            {
+                type: 'paragraph',
+                text: 'Có khi bạn không cần "test", bạn chỉ cần thừa nhận rằng:\n"Mình đang mệt, và mình cần dừng lại một chút."'
+            },
+            {
+                type: 'heading',
+                level: 2,
+                text: '2️⃣ Làm sao để biết mình đang stress?'
+            },
+            {
+                type: 'paragraph',
+                text: 'Không cần thang đo, bạn có thể **quan sát 3 nhóm dấu hiệu**:'
+            },
+            {
+                type: 'heading',
+                level: 3,
+                text: '💭 1. Trong tâm trí'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Nghĩ mãi về 1 việc không dừng được',
+                    'Lo sợ, bất an dù không có lý do rõ',
+                    'Tự trách hoặc tự nghi ngờ mình'
+                ]
+            },
+            {
+                type: 'heading',
+                level: 3,
+                text: '💓 2. Trong cơ thể'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Khó ngủ, tim đập nhanh, nhức đầu, đau cổ vai gáy',
+                    'Mệt nhưng không thể nghỉ',
+                    'Cảm thấy "chẳng có năng lượng"'
+                ]
+            },
+            {
+                type: 'heading',
+                level: 3,
+                text: '💬 3. Trong hành vi'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Dễ cáu, dễ im lặng',
+                    'Trốn tránh, không muốn gặp ai',
+                    'Làm việc nhiều hơn để quên mệt'
+                ]
+            },
+            {
+                type: 'paragraph',
+                text: 'Nếu bạn thấy **từ 2 nhóm trở lên lặp lại hơn 1 tuần**, đó chính là tín hiệu của stress.'
+            },
+            {
+                type: 'heading',
+                level: 2,
+                text: '3️⃣ Đo mức độ stress bằng cách ghi cảm xúc'
+            },
+            {
+                type: 'paragraph',
+                text: 'Bạn không cần bảng điểm.\nBạn có thể "đo stress" bằng cách **ghi lại cảm xúc trung thực mỗi ngày**.'
+            },
+            {
+                type: 'paragraph',
+                text: 'Ví dụ:'
+            },
+            {
+                type: 'quote',
+                text: '"Hôm nay mình thấy kiệt sức." \n\n"Mình thấy sợ khi người khác im lặng với mình."\n\n"Mình không hiểu vì sao mình thấy buồn như vậy."'
+            },
+            {
+                type: 'paragraph',
+                text: 'Khi bạn viết, bạn **tự nhìn lại cơ thể và tâm trí**.\nĐó chính là cách "test stress" chân thật nhất — không phải bằng con số, mà bằng sự thành thật với cảm xúc.'
+            },
+            {
+                type: 'paragraph',
+                text: '👉 Bạn có thể thử ngay tại **[Healing Minimal](https://healinglinh.life/app/cam-xuc)** – nơi bạn chỉ cần viết vài dòng, không bị chấm điểm, không bị phán xét.'
+            },
+            {
+                type: 'heading',
+                level: 2,
+                text: '4️⃣ Nguyên nhân gốc khiến bạn bị stress'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Quá tải kỳ vọng – Bạn ôm quá nhiều việc và sợ người khác thất vọng',
+                    'Thiếu an toàn cảm xúc – Không dám nói ra điều thật',
+                    'Mất kết nối với cơ thể – Quên ăn, quên nghỉ, quên hít thở',
+                    'So sánh bản thân – Luôn nghĩ mình "chưa đủ tốt"',
+                    'Không có thời gian tĩnh lặng – Mọi thứ quá ồn ào'
+                ]
+            },
+            {
+                type: 'heading',
+                level: 2,
+                text: '5️⃣ 6 cách giảm stress tự nhiên – không cần test, không cần thuốc'
+            },
+            {
+                type: 'heading',
+                level: 3,
+                text: '🌬 1. Hít thở sâu 3 lần mỗi khi thấy căng'
+            },
+            {
+                type: 'paragraph',
+                text: 'Chỉ 1 phút cũng giúp reset lại cơ thể.'
+            },
+            {
+                type: 'heading',
+                level: 3,
+                text: '✍️ 2. Viết 3 dòng cảm xúc mỗi tối'
+            },
+            {
+                type: 'paragraph',
+                text: 'Đừng cố viết hay, chỉ cần thật.\n\n→ Dùng Nhật ký cảm xúc tại **[Healing Minimal](https://healinglinh.life/app/biet-on)**.'
+            },
+            {
+                type: 'heading',
+                level: 3,
+                text: '💧 3. Uống nước chậm lại'
+            },
+            {
+                type: 'paragraph',
+                text: 'Nghe đơn giản, nhưng khi bạn uống nước chậm, tim và nhịp thở cũng dịu đi.'
+            },
+            {
+                type: 'heading',
+                level: 3,
+                text: '📵 4. Tắt điện thoại trước khi ngủ'
+            },
+            {
+                type: 'paragraph',
+                text: 'Giúp não nghỉ ngơi thật sự.'
+            },
+            {
+                type: 'heading',
+                level: 3,
+                text: '🎧 5. Nghe nhạc nhẹ hoặc thiền 5 phút'
+            },
+            {
+                type: 'paragraph',
+                text: 'Giúp cơ thể trở về trạng thái an toàn.'
+            },
+            {
+                type: 'heading',
+                level: 3,
+                text: '💌 6. Viết thư cho chính mình'
+            },
+            {
+                type: 'paragraph',
+                text: 'Hãy viết: "Mình đã cố gắng nhiều rồi. Giờ mình được phép nghỉ ngơi."'
+            },
+            {
+                type: 'heading',
+                level: 2,
+                text: '6️⃣ Khi nào nên tìm sự giúp đỡ?'
+            },
+            {
+                type: 'paragraph',
+                text: 'Nếu bạn:'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Mất ngủ hơn 2 tuần',
+                    'Khó kiểm soát cảm xúc',
+                    'Cảm thấy vô vọng hoặc muốn biến mất'
+                ]
+            },
+            {
+                type: 'paragraph',
+                text: '→ Hãy nói chuyện với người bạn tin tưởng, hoặc tìm đến chuyên viên tâm lý.\nKhông ai nên đi qua stress một mình.'
+            },
+            {
+                type: 'heading',
+                level: 2,
+                text: '7️⃣ Healing không phải loại bỏ stress'
+            },
+            {
+                type: 'paragraph',
+                text: 'Healing là học cách nhìn stress bằng ánh mắt dịu dàng hơn.\nKhông chạy trốn, không đè nén.\nChỉ là dừng lại, thở chậm, và hỏi:'
+            },
+            {
+                type: 'quote',
+                text: '"Cơ thể mình đang muốn nói điều gì với mình vậy?"'
+            },
+            {
+                type: 'cta',
+                text: 'Hôm nay, thay vì làm một bài test, hãy thử viết 3 dòng cảm xúc thật của bạn tại Healing Minimal.\nĐó chính là Stress Test của riêng bạn.',
+                action: 'cam-xuc'
+            }
+        ]
+    },
     "nghe-thuat-tho-de-tim-lai-binh-yen": {
         id: "nghe-thuat-tho-de-tim-lai-binh-yen",
         title: 'Nghệ thuật thở để tìm lại bình yên',
@@ -1108,7 +1324,7 @@ export function ArticleDetailScreen({ articleId, onNavigate, fromScreen = 'home'
                         {content.map((block, index) => {
                             if (block.type === 'paragraph') {
                                 return (
-                                    <p
+                                    <div
                                         key={index}
                                         style={{
                                             fontSize: '0.9375rem',
@@ -1118,7 +1334,7 @@ export function ArticleDetailScreen({ articleId, onNavigate, fromScreen = 'home'
                                         }}
                                     >
                                         <MarkdownContent content={block.text} />
-                                    </p>
+                                    </div>
                                 );
                             }
 
@@ -1195,7 +1411,7 @@ export function ArticleDetailScreen({ articleId, onNavigate, fromScreen = 'home'
                                             animation: `fadeIn 0.5s ease-out ${0.2 + index * 0.05}s both`
                                         }}
                                     >
-                                        <p
+                                        <div
                                             className="mb-2"
                                             style={{
                                                 fontFamily: 'Lora, serif',
@@ -1205,8 +1421,8 @@ export function ArticleDetailScreen({ articleId, onNavigate, fromScreen = 'home'
                                                 color: '#4A4A4A'
                                             }}
                                         >
-                                            "{block.text}"
-                                        </p>
+                                            <MarkdownContent content={block.text} />
+                                        </div>
                                         {block.author && (
                                             <p style={{
                                                 fontSize: '0.8125rem',
@@ -1240,7 +1456,7 @@ export function ArticleDetailScreen({ articleId, onNavigate, fromScreen = 'home'
                                             e.currentTarget.style.transform = 'translateY(0)';
                                         }}
                                     >
-                                        <p
+                                        <div
                                             style={{
                                                 fontFamily: 'Lora, serif',
                                                 fontSize: '1.0625rem',
@@ -1250,7 +1466,7 @@ export function ArticleDetailScreen({ articleId, onNavigate, fromScreen = 'home'
                                             }}
                                         >
                                             <MarkdownContent content={block.text} />
-                                        </p>
+                                        </div>
                                     </button>
                                 );
                             }

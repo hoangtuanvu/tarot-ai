@@ -9,6 +9,17 @@ interface ArticlesScreenProps {
 
 // Extended articles data
 const allArticles = [
+    // Tự chăm sóc
+    {
+        id: "stress-test-hieu-muc-do-cang-thang",
+        title: 'Stress Test – Hiểu mức độ căng thẳng & Cách giảm stress nhẹ nhàng',
+        description: 'Không cần bài test phức tạp, bạn có thể tự đo mức độ stress bằng cách lắng nghe cơ thể và ghi lại cảm xúc mỗi ngày',
+        image: 'https://images.unsplash.com/photo-1499209974431-9dddcece7f88?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxzdHJlc3MlMjByZWxpZWYlMjBjYWxtfGVufDF8fHx8MTc2MTQ5NDQ4NXww&ixlib=rb-4.1.0&q=80&w=1080',
+        tag: 'Tự chăm sóc',
+        category: 'self-care',
+        readTime: '8 phút',
+        color: 'rgba(251, 231, 213, 0.3)'
+    },
     // Tarot
     {
         id: "tarot-hang-ngay",
@@ -61,8 +72,6 @@ const allArticles = [
         readTime: '5 phút',
         color: 'rgba(230, 223, 239, 0.3)'
     },
-
-    // Tự chăm sóc
     {
         id: "viet-nhat-ky-khong-de-nho-ma-de-tha",
         title: 'Viết nhật ký - không để nhớ mà để thả',

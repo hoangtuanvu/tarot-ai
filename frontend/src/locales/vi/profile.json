@@ -91,6 +91,7 @@
     "share_error": "Lỗi khi tạo liên kết chia sẻ",
     "confirm_logout": "Bạn có chắc muốn đăng xuất? Dữ liệu của bạn sẽ được lưu lại.",
     "confirm_reset": "Bạn có chắc muốn xem lại hướng dẫn?",
-    "no_backup": "Không có dữ liệu để sao lưu"
+    "no_backup": "Không có dữ liệu để sao lưu",
+    "session_expired": "Phiên của bạn đã hết hạn. Vui lòng đăng nhập lại."
   }
 }

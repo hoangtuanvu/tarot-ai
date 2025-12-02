@@ -91,6 +91,7 @@
     "share_error": "Error creating share link",
     "confirm_logout": "Are you sure you want to sign out? Your data will be saved.",
     "confirm_reset": "Are you sure you want to view the guide again?",
-    "no_backup": "No data to backup"
+    "no_backup": "No data to backup",
+    "session_expired": "Your session has expired. Please sign in again."
   }
 }

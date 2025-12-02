@@ -85,6 +85,13 @@ function AppContent() {
 
     const validRouteId = screen as RouteId;
     const path = getRoutePath(validRouteId, params);
+
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: 'smooth'
+    });
+
     // Navigate to /app/path instead of just /path
     navigate(`/app${path}`);
   };

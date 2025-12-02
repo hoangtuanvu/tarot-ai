@@ -17,6 +17,16 @@ interface HomeScreenProps {
 // Healing content
 const healingContent = [
   {
+    id: "stress-test-hieu-muc-do-cang-thang",
+    title: 'Stress Test – Hiểu mức độ căng thẳng & Cách giảm stress nhẹ nhàng',
+    description: 'Không cần bài test phức tạp, bạn có thể tự đo mức độ stress bằng cách lắng nghe cơ thể và ghi lại cảm xúc mỗi ngày',
+    image: 'https://images.unsplash.com/photo-1499209974431-9dddcece7f88?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxzdHJlc3MlMjByZWxpZWYlMjBjYWxtfGVufDF8fHx8MTc2MTQ5NDQ4NXww&ixlib=rb-4.1.0&q=80&w=1080',
+    tag: 'Tự chăm sóc',
+    category: 'self-care',
+    readTime: '8 phút',
+    color: 'rgba(251, 231, 213, 0.3)'
+  },
+  {
     id: "tarot-hang-ngay",
     title: 'Tarot của ngày – Thông điệp cảm xúc bạn cần hôm nay',
     description: 'Rút 1 lá bài để hiểu điều bạn đang cần đối diện, buông bỏ hoặc chữa lành',

@@ -111,6 +111,50 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
     }
   }, []);
 
+  // Validate token and set auth state
+  useEffect(() => {
+    const token = localStorage.getItem(AUTH_TOKEN_KEY);
+    if (token) {
+      // Validate token before using it
+      validateAndSetAuth(token);
+    } else {
+      setIsLoggedIn(false);
+    }
+  }, []);
+
+  const validateAndSetAuth = async (token: string) => {
+    try {
+      // Try a simple authenticated request to validate token
+      const res = await fetch(`${API_BASE}/api/v1/tarot-ai/journal/entries?days=1`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+
+      if (res.status === 401) {
+        // Token expired or invalid
+        handleExpiredToken();
+      } else if (res.ok) {
+        setIsLoggedIn(true);
+        const userData = localStorage.getItem('user_data');
+        if (userData) {
+          setUserData(JSON.parse(userData));
+        }
+      }
+    } catch (e) {
+      console.error('Error validating token:', e);
+      handleExpiredToken();
+    }
+  };
+
+  const handleExpiredToken = () => {
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+    localStorage.removeItem('user_data');
+    setUserData(null);
+    setIsLoggedIn(false);
+    setAllEntries([]);
+    // Optionally show a message
+    alert(t('profile:messages.session_expired'));
+  };
+
   // Load entries after auth state is determined
   useEffect(() => {
     if (isLoggedIn) {
@@ -135,6 +179,12 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
             headers: { 'Authorization': `Bearer ${token}` }
           })
         ]);
+
+        // Check if any request returned 401 (token expired)
+        if ([emotionRes, readingsRes, gratitudeRes].some((res: any) => res.status === 401)) {
+          handleExpiredToken();
+          return;
+        }
 
         const entries: JournalEntry[] = [];
 
