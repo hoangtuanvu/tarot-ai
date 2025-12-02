@@ -159,9 +159,46 @@ export function SEOHead() {
         }
       ]
     };
+
+    const siteNavigationSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      'itemListElement': [
+        {
+          '@type': 'SiteNavigationElement',
+          'position': 1,
+          'name': 'Đăng nhập',
+          'url': 'https://healinglinh.life/app/ca-nhan'
+        },
+        {
+          '@type': 'SiteNavigationElement',
+          'position': 2,
+          'name': 'Nhật ký cảm xúc',
+          'url': 'https://healinglinh.life/app/cam-xuc'
+        },
+        {
+          '@type': 'SiteNavigationElement',
+          'position': 3,
+          'name': 'Trải bài Tarot',
+          'url': 'https://healinglinh.life/app/tarot'
+        },
+        {
+          '@type': 'SiteNavigationElement',
+          'position': 4,
+          'name': 'Thần số học',
+          'url': 'https://healinglinh.life/app/'
+        },
+        {
+          '@type': 'SiteNavigationElement',
+          'position': 5,
+          'name': 'Cộng đồng',
+          'url': 'https://healinglinh.life/app/community-feed'
+        }
+      ]
+    };
     
     // Inject schemas
-    const schemas = [organizationSchema, localBusinessSchema, websiteSchema, appSchema, breadcrumbSchema];
+    const schemas = [organizationSchema, localBusinessSchema, websiteSchema, appSchema, breadcrumbSchema, siteNavigationSchema];
     schemas.forEach((schema, index) => {
       let script = document.querySelector(`script[type="application/ld+json"][data-schema="${index}"]`);
       if (!script) {
