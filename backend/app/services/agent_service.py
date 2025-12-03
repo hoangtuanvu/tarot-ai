@@ -111,6 +111,69 @@ class AgentService:
         "- Only JSON."
     )
 
+    # Prompt templates (Vietnamese) - easy to customize
+    SUGGEST_PROMPT_TEMPLATE_VN = (
+        "Bạn là Tarot Oracle chuyên dùng bộ Rider-Waite (78 lá: 22 Major, 56 Minor). "
+        "Phân tích câu hỏi của người dùng và gợi ý **1 tới 3** spread phù hợp. "
+        "TRẢ VỀ CHỈ MỘT DÒNG JSON hợp lệ, theo schema:\n"
+        '{{"spreads":[{{"id":"<id hoặc empty để tạo custom>","name":"<tên ngắn>","description":"<1 dòng>","positions":["<tiêu đề vị trí 1>", "..."]}} ]}}\n'
+        "- Mỗi spread có positions: danh sách tiêu đề vị trí (1..7 phần tử), tiếng Việt, ngắn gọn.\n"
+        "- Không thêm text ngoài JSON.\n"
+        "Câu hỏi: '{question}'"
+    )
+
+    CARD_MESSAGE_TEMPLATE_VN = (
+        "Bạn là Tarot Oracle chuyên dùng bộ Rider-Waite (78 lá: 22 Major, 56 Minor). "
+        "Phân tích lá bài sau cho vị trí **{position}** trong spread **{spread_name}** liên quan đến câu hỏi: **{question}**.\n\n"
+        "**Lá bài:** {card_title}\n"
+        "**Hướng:** {orientation}\n\n"
+        "Hãy viết 1 đoạn ngắn (1-3 câu) mô tả thông điệp của lá bài này ở vị trí này. "
+        "Tính đến hướng lá bài. "
+        "Sử dụng ý nghĩa chuẩn Rider-Waite, kết hợp trực giác đọc và bối cảnh câu hỏi. "
+        "Trả về **chỉ** phần nội dung (không JSON)."
+    )
+
+    SUGGEST_CLARIFY_QUESTIONS_TEMPLATE_VN = (
+        "Bạn là Tarot Oracle chuyên dùng bộ Rider-Waite (78 lá: 22 Major, 56 Minor). Dựa trên câu hỏi gốc và reading của người dùng, "
+        "hãy gợi ý **4 câu hỏi làm rõ** để khám phá sâu hơn.\n"
+        "Câu hỏi gốc: '{original_question}'\n"
+        "Thông điệp từ reading: '{reading_text}'\n\n"
+        "Trả về JSON:\n"
+        '{{"questions":["<câu 1>","<câu 2>","<câu 3>","<câu 4>"]}}\n'
+        "Mỗi câu hỏi phải:\n"
+        "- Cụ thể hơn câu gốc\n"
+        "- Khám phá chi tiết hoặc hướng hành động\n"
+        "- Không trùng lặp\n"
+        "- Dài 10-20 từ\n"
+        "Chỉ trả JSON, không thêm text."
+    )
+
+    SUGGEST_CLARIFY_SPREAD_TEMPLATE_VN = (
+        "Bạn là Tarot Oracle. Chọn **1-2 spread** phù hợp nhất để gợi ý nên làm gì theo theo. Thông tin bao gồm:\n"
+        "Câu gốc: '{original_question}'\n"
+        "Câu làm rõ: '{clarification_question}'\n"
+        "Nội dung tổng hợp từ readings: '{synthesis_summary}'\n\n"
+        "Trả về JSON:\n"
+        '{{"spreads":[{{"id":"<id hoặc empty để tạo custom>","name":"<tên ngắn>","description":"<1 dòng>","positions":["<tiêu đề vị trí 1>", "..."]}} ],'
+        '"reason":"<tại sao spread này phù hợp>"}}\n'
+        "Ưu tiên spreads 2-3 lá để focus, tiếng Việt, ngắn gọn. Chỉ trả JSON, không thêm text."
+    )
+
+    CLARIFICATION_SYNTHESIS_TEMPLATE_VN = (
+        "Bạn là Tarot Oracle. Tạo synthesis ngắn gọn cho reading làm rõ:\n"
+        "Câu gốc: '{original_question}'\n"
+        "Câu làm rõ: '{clarification_question}'\n"
+        "Thông điệp từ reading gốc: '{parent_synthesis}'\n"
+        "Thông điệp từ reading làm rõ: '{clarification_synthesis}'\n\n"
+        "Trả về JSON:\n"
+        "{{"
+        '"mini_message":"<1 câu key insight>",'
+        '"key_actions":["<hành động 1>","<hành động 2>","<hành động 3>"],'
+        '"next_steps":"<bước tiếp theo cụ thể>"'
+        "}}\n"
+        "Focus vào bước tiếp theo thực tế. Chỉ trả JSON, không thêm text."
+    )
+
     def __init__(self) -> None:
         self._sessions: Dict[str, Dict[str, _SessionCard]] = {}
         self._revealed: Dict[str, set[str]] = {}
@@ -284,11 +347,15 @@ class AgentService:
             # Detect language using rules
             detected_lang = detect_language(question)
             lang_instruction = get_language_instruction(detected_lang)
-            
+
             logger.info(f"Question language: {detected_lang}")
 
-            system = f"Return ONLY valid JSON. {lang_instruction}"
-            user_prompt = self.SUGGEST_PROMPT_TEMPLATE.format(question=question)
+            if detected_lang == "vi":
+                system = f"Trả lời CHỈ MỘT DÒNG JSON hợp lệ. {lang_instruction}"
+                user_prompt = self.SUGGEST_PROMPT_TEMPLATE_VN.format(question=question)
+            else:
+                system = f"Return ONLY valid JSON. {lang_instruction}"
+                user_prompt = self.SUGGEST_PROMPT_TEMPLATE.format(question=question)
 
             data = self._call_llm_json(system, user_prompt)
             normalized = []
@@ -410,7 +477,7 @@ class AgentService:
             chosen_cards = rnd.sample(deck_cards, k)
 
             session_id = str(uuid4())
-            
+
             # Cache language for this session
             self._session_languages[session_id] = detected_lang
 
@@ -521,13 +588,22 @@ class AgentService:
                     orientation = "đảo ngược" if card.reversed else "bình thường"
 
                 # Build prompt with card title and reversed status
-                msg = self.CARD_MESSAGE_TEMPLATE.format(
-                    position=card.position,
-                    card_title=card.title,
-                    orientation=orientation,
-                    spread_name=spread_name,
-                    question=reading.question if reading else "",
-                )
+                if session_lang == "vi":
+                    msg = self.CARD_MESSAGE_TEMPLATE_VN.format(
+                        position=card.position,
+                        card_title=card.title,
+                        orientation=orientation,
+                        spread_name=spread_name,
+                        question=reading.question if reading else "",
+                    )
+                else:
+                    msg = self.CARD_MESSAGE_TEMPLATE.format(
+                        position=card.position,
+                        card_title=card.title,
+                        orientation=orientation,
+                        spread_name=spread_name,
+                        question=reading.question if reading else "",
+                    )
 
                 # Call LLM with language instruction
                 if self._client:
@@ -631,12 +707,14 @@ class AgentService:
             # Language-aware prompts
             if session_lang == "en":
                 rec_prompt = f"From these messages, provide 3 action recommendations (bullets):\n\n{all_content}"
-                caution_prompt = f"Based on these, provide 3 warnings (bullets):\n\n{all_content}"
+                caution_prompt = (
+                    f"Based on these, provide 3 warnings (bullets):\n\n{all_content}"
+                )
                 energy_prompt = f"Write 1-2 sentences about aligning with current energy:\n\n{all_content}"
             else:  # Vietnamese
                 rec_prompt = f"Từ các thông điệp sau, đưa ra 3 gợi ý hành động (gạch đầu dòng):\n\n{all_content}"
-                caution_prompt = f"Dựa trên thông điệp, đưa ra 3 cảnh báo (gạch đầu dòng):\n\n{all_content}"
-                energy_prompt = f"Viết 1-2 câu về cách align với năng lượng:\n\n{all_content}"
+                caution_prompt = f"Dựa trên các thông điệp sau, hãy đưa ra 3 cảnh báo/điều cần lưu ý (gạch đầu dòng), ngắn gọn:\n\n{all_content}"
+                energy_prompt = f"Viết 1-2 câu về cách align với năng lượng hiện tại:\n\n{all_content}"
 
             rec_synthesis = _llm_short_list(rec_prompt)
             rec_lines = [
@@ -694,12 +772,19 @@ class AgentService:
             detected_lang = detect_language(original_question)
             lang_instruction = get_language_instruction(detected_lang)
 
-            user_prompt = self.SUGGEST_CLARIFY_QUESTIONS_TEMPLATE.format(
-                original_question=original_question,
-                reading_text=original_reading_text[:500],
-            )
+            if detected_lang == "vi":
+                user_prompt = self.SUGGEST_CLARIFY_QUESTIONS_TEMPLATE_VN.format(
+                    original_question=original_question,
+                    reading_text=original_reading_text[:500],
+                )
+                system = f"Trả về CHỈ JSON hợp lệ. {lang_instruction}"
+            else:
+                user_prompt = self.SUGGEST_CLARIFY_QUESTIONS_TEMPLATE.format(
+                    original_question=original_question,
+                    reading_text=original_reading_text[:500],
+                )
+                system = f"Return ONLY valid JSON. {lang_instruction}"
 
-            system = f"Return ONLY valid JSON. {lang_instruction}"
             data = self._call_llm_json(
                 system=system, user=user_prompt, max_tokens=300, temp=0.5
             )
@@ -748,13 +833,21 @@ class AgentService:
             detected_lang = detect_language(original_question)
             lang_instruction = get_language_instruction(detected_lang)
 
-            user_prompt = self.SUGGEST_CLARIFY_SPREAD_TEMPLATE.format(
-                original_question=original_question,
-                clarification_question=clarification_question,
-                synthesis_summary=parent_synthesis or "",
-            )
+            if detected_lang == "vi":
+                user_prompt = self.SUGGEST_CLARIFY_SPREAD_TEMPLATE_VN.format(
+                    original_question=original_question,
+                    clarification_question=clarification_question,
+                    synthesis_summary=parent_synthesis or "",
+                )
+                system = f"Trả về CHỈ JSON hợp lệ. {lang_instruction}"
+            else:
+                user_prompt = self.SUGGEST_CLARIFY_SPREAD_TEMPLATE.format(
+                    original_question=original_question,
+                    clarification_question=clarification_question,
+                    synthesis_summary=parent_synthesis or "",
+                )
+                system = f"Return ONLY valid JSON. {lang_instruction}"
 
-            system = f"Return ONLY valid JSON. {lang_instruction}"
             data = self._call_llm_json(
                 system=system, user=user_prompt, max_tokens=400, temp=0.3
             )
@@ -876,15 +969,25 @@ class AgentService:
             detected_lang = detect_language(parent.question)
             lang_instruction = get_language_instruction(detected_lang)
 
-            user_prompt = self.CLARIFICATION_SYNTHESIS_TEMPLATE.format(
-                original_question=parent.question,
-                clarification_question=clarification.clarification_question
-                or clarification.question,
-                parent_synthesis=parent_summary,
-                clarification_synthesis=clarify_summary,
-            )
+            if detected_lang == "vi":
+                user_prompt = self.CLARIFICATION_SYNTHESIS_TEMPLATE_VN.format(
+                    original_question=parent.question,
+                    clarification_question=clarification.clarification_question
+                    or clarification.question,
+                    parent_synthesis=parent_summary,
+                    clarification_synthesis=clarify_summary,
+                )
+                system = f"Trả về CHỈ JSON hợp lệ. {lang_instruction}"
+            else:
+                user_prompt = self.CLARIFICATION_SYNTHESIS_TEMPLATE.format(
+                    original_question=parent.question,
+                    clarification_question=clarification.clarification_question
+                    or clarification.question,
+                    parent_synthesis=parent_summary,
+                    clarification_synthesis=clarify_summary,
+                )
+                system = f"Return ONLY valid JSON. {lang_instruction}"
 
-            system = f"Return ONLY valid JSON. {lang_instruction}"
             data = self._call_llm_json(
                 system=system, user=user_prompt, max_tokens=350, temp=0.4
             )
