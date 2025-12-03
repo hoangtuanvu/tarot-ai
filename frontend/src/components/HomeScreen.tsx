@@ -17,6 +17,16 @@ interface HomeScreenProps {
 // Healing content
 const healingContent = [
   {
+    id: "chua-lanh-cam-xuc-101",
+    title: 'Chữa lành cảm xúc 101 – Bắt đầu từ hiểu mình, không phải quên đi nỗi đau',
+    description: '"Chữa lành cảm xúc" không phải quên đi quá khứ, mà là học cách nhìn lại, hiểu, và chăm sóc cảm xúc của chính mình',
+    image: 'https://images.unsplash.com/photo-1627586718259-20c7fc926a01?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjYWxtJTIwbWVkaXRhdGlvbiUyMG1vcm5pbmd8ZW58MXx8fHwxNzYxNDk0MTI2fDA&ixlib=rb-4.1.0&q=80&w=1080',
+    tag: 'Chữa lành',
+    category: 'healing',
+    readTime: '12 phút',
+    color: 'rgba(201, 229, 233, 0.3)'
+  },
+  {
     id: "stress-test-hieu-muc-do-cang-thang",
     title: 'Stress Test – Hiểu mức độ căng thẳng & Cách giảm stress nhẹ nhàng',
     description: 'Không cần bài test phức tạp, bạn có thể tự đo mức độ stress bằng cách lắng nghe cơ thể và ghi lại cảm xúc mỗi ngày',

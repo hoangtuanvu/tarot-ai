@@ -11,6 +11,255 @@ interface ArticleDetailScreenProps {
 
 // Full article data with detailed content
 const articlesData = {
+    "chua-lanh-cam-xuc-101": {
+        id: "chua-lanh-cam-xuc-101",
+        title: 'Chữa lành cảm xúc 101 – Bắt đầu từ hiểu mình, không phải quên đi nỗi đau',
+        description: '"Chữa lành cảm xúc" không phải quên đi quá khứ, mà là học cách nhìn lại, hiểu, và chăm sóc cảm xúc của chính mình',
+        image: 'https://images.unsplash.com/photo-1627586718259-20c7fc926a01?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjYWxtJTIwbWVkaXRhdGlvbiUyMG1vcm5pbmd8ZW58MXx8fHwxNzYxNDk0MTI2fDA&ixlib=rb-4.1.0&q=80&w=1080',
+        tag: 'Chữa lành',
+        category: 'healing',
+        readTime: '12 phút',
+        date: 'Hôm nay',
+        color: 'rgba(201, 229, 233, 0.3)',
+        content: [
+            {
+                type: 'heading',
+                level: 2,
+                text: '1️⃣ Chữa lành cảm xúc là gì?'
+            },
+            {
+                type: 'paragraph',
+                text: '"Chữa lành cảm xúc" (Emotional Healing) là quá trình **nhận diện, hiểu, và xử lý những tổn thương bên trong**.\n\nKhông phải là "hết buồn", mà là **học cách đi qua nỗi buồn một cách nhẹ nhàng hơn.**'
+            },
+            {
+                type: 'quote',
+                text: 'Healing không khiến bạn quên mọi chuyện.\n\nHealing giúp bạn cảm được mọi chuyện – nhưng không còn bị nó điều khiển.'
+            },
+            {
+                type: 'heading',
+                level: 2,
+                text: '2️⃣ Vì sao con người cần healing?'
+            },
+            {
+                type: 'paragraph',
+                text: 'Bởi vì ai trong chúng ta cũng từng bị tổn thương — từ những điều tưởng như rất nhỏ:'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Lời chê của bố mẹ',
+                    'Sự im lặng của người mình yêu',
+                    'Một lần bị bỏ rơi hay không được lắng nghe'
+                ]
+            },
+            {
+                type: 'paragraph',
+                text: 'Theo thời gian, **những cảm xúc bị nén lại** không biến mất. \n\nChúng chỉ nằm yên trong cơ thể — cho đến khi một sự kiện khác kích hoạt, và ta phản ứng quá mạnh so với tình huống.\n\nHealing chính là hành trình hiểu và giải phóng năng lượng bị mắc kẹt đó.'
+            },
+            {
+                type: 'heading',
+                level: 2,
+                text: '3️⃣ 5 dấu hiệu bạn đang mang tổn thương cảm xúc'
+            },
+            {
+                type: 'table',
+                headers: ['Dấu hiệu', 'Mô tả'],
+                rows: [
+                    ['💔 Nhạy cảm quá mức', 'Một lời nói nhỏ cũng khiến bạn đau'],
+                    ['💤 Cảm thấy mệt vô cớ', 'Cơ thể luôn kiệt sức dù không làm gì'],
+                    ['💭 Overthinking', 'Nghĩ lại chuyện cũ mãi không dứt'],
+                    ['💬 Sợ bị bỏ rơi / bị hiểu lầm', 'Luôn muốn làm hài lòng người khác'],
+                    ['💧 Khó biểu lộ cảm xúc', 'Không dám khóc, không dám giận']
+                ]
+            },
+            {
+                type: 'paragraph',
+                text: 'Nếu bạn thấy mình trong những dòng này, đó không phải là yếu đuối — mà là tín hiệu rằng bạn đã chịu đựng quá lâu.'
+            },
+            {
+                type: 'heading',
+                level: 2,
+                text: '4️⃣ Hiểu vòng đời của cảm xúc'
+            },
+            {
+                type: 'paragraph',
+                text: 'Cảm xúc cũng có vòng đời: **sinh ra – đạt đỉnh – rồi biến mất**.\nNhưng nếu bạn kìm nén nó, cảm xúc sẽ **kẹt lại trong cơ thể.**'
+            },
+            {
+                type: 'paragraph',
+                text: 'Ví dụ:'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Khi tức giận mà không dám nói → năng lượng kẹt ở ngực',
+                    'Khi buồn mà không cho phép mình khóc → năng lượng kẹt ở bụng',
+                    'Khi sợ hãi mà giả vờ "ổn" → năng lượng kẹt trong đầu'
+                ]
+            },
+            {
+                type: 'quote',
+                text: 'Healing là cho phép cảm xúc đi trọn vòng đời của nó, thay vì dừng giữa chừng.'
+            },
+            {
+                type: 'heading',
+                level: 2,
+                text: '5️⃣ Các giai đoạn của hành trình chữa lành'
+            },
+            {
+                type: 'list',
+                items: [
+                    '1️⃣ Nhận biết: "À, mình đang bị tổn thương."',
+                    '2️⃣ Thừa nhận: Không phủ nhận, không chạy trốn.',
+                    '3️⃣ Diễn đạt: Viết, nói, hoặc thể hiện ra bằng cách an toàn.',
+                    '4️⃣ Hiểu gốc rễ: Cảm xúc này đến từ đâu – hiện tại hay quá khứ?',
+                    '5️⃣ Thay đổi: Tập phản ứng khác đi, dịu dàng hơn với chính mình.'
+                ]
+            },
+            {
+                type: 'paragraph',
+                text: 'Healing là con đường xoắn ốc – bạn sẽ gặp lại nỗi đau cũ, nhưng mỗi lần, bạn sẽ thấy mình mạnh mẽ hơn.'
+            },
+            {
+                type: 'heading',
+                level: 2,
+                text: '6️⃣ 7 cách chữa lành cảm xúc hiệu quả'
+            },
+            {
+                type: 'heading',
+                level: 3,
+                text: '🌿 1. Viết nhật ký cảm xúc'
+            },
+            {
+                type: 'paragraph',
+                text: 'Ghi lại cảm xúc mỗi ngày giúp bạn "dọn dẹp" tâm trí. Bạn có thể bắt đầu với 3 câu:'
+            },
+            {
+                type: 'list',
+                items: [
+                    '"Hôm nay mình cảm thấy…"',
+                    '"Điều khiến mình như vậy là…"',
+                    '"Mình muốn nhắn nhủ bản thân…"'
+                ]
+            },
+            {
+                type: 'paragraph',
+                text: '👉 Thực hành ngay tại **[Healing Minimal](https://healinglinh.life/app/cam-xuc)**'
+            },
+            {
+                type: 'heading',
+                level: 3,
+                text: '💗 2. Cho phép mình được cảm'
+            },
+            {
+                type: 'paragraph',
+                text: 'Không cần tỏ ra ổn. \n\nKhóc, tức giận, thất vọng — đều là cảm xúc hợp lệ. \n\nHãy cho chúng được chảy qua, thay vì bị chôn vùi.'
+            },
+            {
+                type: 'heading',
+                level: 3,
+                text: '🌸 3. Thiền và hít thở'
+            },
+            {
+                type: 'paragraph',
+                text: 'Hít vào 4s – Giữ 7s – Thở ra 8s.\n\nHơi thở là cầu nối giữa cơ thể và tâm trí. Mỗi hơi thở chậm lại là một lần bạn trở về với chính mình.'
+            },
+            {
+                type: 'heading',
+                level: 3,
+                text: '🪞 4. Viết thư cho bản thân trong quá khứ'
+            },
+            {
+                type: 'paragraph',
+                text: 'Một lá thư cho "mình năm 10 tuổi" hay "mình của ngày tổn thương". Không cần hoa mỹ, chỉ cần thành thật.'
+            },
+            {
+                type: 'quote',
+                text: '"Tôi xin lỗi vì đã không bảo vệ bạn.\nGiờ tôi ở đây, và bạn được an toàn rồi."'
+            },
+            {
+                type: 'heading',
+                level: 3,
+                text: '☁️ 5. Giảm tiếp xúc với điều tiêu cực'
+            },
+            {
+                type: 'paragraph',
+                text: 'Tạm xa mạng xã hội, những người khiến bạn kiệt sức, hoặc công việc quá tải. Không phải trốn chạy — mà là **trao cho bản thân không gian hồi phục.**'
+            },
+            {
+                type: 'heading',
+                level: 3,
+                text: '💬 6. Chia sẻ với người đáng tin'
+            },
+            {
+                type: 'paragraph',
+                text: 'Một người bạn, người thân, hoặc cộng đồng healing. Khi nói ra, bạn không còn phải mang mọi thứ một mình.'
+            },
+            {
+                type: 'heading',
+                level: 3,
+                text: '🌷 7. Nuôi dưỡng cơ thể'
+            },
+            {
+                type: 'paragraph',
+                text: 'Ăn đúng giờ, ngủ đủ, đi bộ, nghe nhạc nhẹ. Cơ thể là ngôi nhà của cảm xúc — nếu bạn chăm sóc nó, bạn cũng đang chữa lành tâm hồn mình.'
+            },
+            {
+                type: 'heading',
+                level: 2,
+                text: '7️⃣ Những sai lầm thường gặp khi "healing"'
+            },
+            {
+                type: 'list',
+                items: [
+                    'Muốn hết đau ngay lập tức - Healing không phải phép màu – nó cần thời gian',
+                    'Tự cô lập - Bạn không cần phải chữa lành một mình',
+                    'So sánh hành trình của mình với người khác - Không ai "healed" hơn ai – chỉ là họ đang ở giai đoạn khác',
+                    'Ép mình phải tích cực mọi lúc - Tích cực giả tạo chỉ khiến cảm xúc thật bị kìm nén. Hãy cho phép mình được bình thường hóa việc không ổn'
+                ]
+            },
+            {
+                type: 'heading',
+                level: 2,
+                text: '8️⃣ Healing không phải chạy trốn – mà là trở về'
+            },
+            {
+                type: 'paragraph',
+                text: 'Bạn không cần "trở thành người mới". Bạn chỉ cần **trở lại làm người cũ – nhưng với trái tim được ôm ấp nhiều hơn.**'
+            },
+            {
+                type: 'quote',
+                text: 'Healing là hành trình trở về,\nvề với hơi thở, với cơ thể, và với cảm xúc thật của chính bạn.'
+            },
+            {
+                type: 'heading',
+                level: 2,
+                text: '9️⃣ Bắt đầu hành trình healing tại Healing Minimal'
+            },
+            {
+                type: 'paragraph',
+                text: 'Tại Healing Minimal, bạn có thể:'
+            },
+            {
+                type: 'list',
+                items: [
+                    '🌿 Viết Nhật ký cảm xúc mỗi ngày',
+                    '🌸 Rút Tarot của ngày để hiểu thông điệp cảm xúc',
+                    '💫 Theo dõi Hành trình cảm xúc (Emotion Timeline)',
+                    '💌 Gửi thư cho chính mình hoặc cho inner child'
+                ]
+            },
+            {
+                type: 'paragraph',
+                text: 'Healing không phải con đường xa, chỉ là mỗi ngày – một hơi thở, một dòng chữ, một giây bạn ở bên chính mình. 🌙'
+            },
+            {
+                type: 'cta',
+                text: '✍️ Hãy bắt đầu hành trình chữa lành cảm xúc của bạn tại Healing Minimal – nơi mỗi dòng chữ đều là một bước về với chính mình.',
+                action: 'home'
+            }
+        ]
+    },
     "tarot-hang-ngay":
     {
         id: "tarot-hang-ngay",
@@ -1431,6 +1680,76 @@ export function ArticleDetailScreen({ articleId, onNavigate, fromScreen = 'home'
                                                 — {block.author}
                                             </p>
                                         )}
+                                    </div>
+                                );
+                            }
+
+                            if (block.type === 'table') {
+                                return (
+                                    <div
+                                        key={index}
+                                        className="my-6 overflow-x-auto"
+                                        style={{
+                                            animation: `fadeIn 0.5s ease-out ${0.2 + index * 0.05}s both`
+                                        }}
+                                    >
+                                        <table
+                                            style={{
+                                                width: '100%',
+                                                borderCollapse: 'collapse',
+                                                fontSize: '0.875rem',
+                                                background: 'rgba(254, 253, 251, 0.8)',
+                                                border: '1px solid rgba(230, 223, 239, 0.3)',
+                                                borderRadius: '12px',
+                                                overflow: 'hidden'
+                                            }}
+                                        >
+                                            <thead>
+                                                <tr style={{
+                                                    background: 'linear-gradient(135deg, rgba(230, 223, 239, 0.2) 0%, rgba(201, 229, 233, 0.2) 100%)',
+                                                }}>
+                                                    {block.headers?.map((header, i) => (
+                                                        <th
+                                                            key={i}
+                                                            style={{
+                                                                padding: '12px 16px',
+                                                                textAlign: 'left',
+                                                                fontWeight: 600,
+                                                                color: '#4A4A4A',
+                                                                borderBottom: '2px solid rgba(230, 223, 239, 0.4)'
+                                                            }}
+                                                        >
+                                                            {header}
+                                                        </th>
+                                                    ))}
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {block.rows?.map((row, rowIndex) => (
+                                                    <tr
+                                                        key={rowIndex}
+                                                        style={{
+                                                            borderBottom: rowIndex < (block.rows?.length || 0) - 1
+                                                                ? '1px solid rgba(230, 223, 239, 0.2)'
+                                                                : 'none'
+                                                        }}
+                                                    >
+                                                        {row.map((cell, cellIndex) => (
+                                                            <td
+                                                                key={cellIndex}
+                                                                style={{
+                                                                    padding: '12px 16px',
+                                                                    color: '#4A4A4A',
+                                                                    lineHeight: '1.6'
+                                                                }}
+                                                            >
+                                                                {cell}
+                                                            </td>
+                                                        ))}
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
                                     </div>
                                 );
                             }

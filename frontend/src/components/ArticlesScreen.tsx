@@ -9,7 +9,16 @@ interface ArticlesScreenProps {
 
 // Extended articles data
 const allArticles = [
-    // Tự chăm sóc
+    {
+        id: "chua-lanh-cam-xuc-101",
+        title: 'Chữa lành cảm xúc 101 – Bắt đầu từ hiểu mình, không phải quên đi nỗi đau',
+        description: '"Chữa lành cảm xúc" không phải quên đi quá khứ, mà là học cách nhìn lại, hiểu, và chăm sóc cảm xúc của chính mình',
+        image: 'https://images.unsplash.com/photo-1627586718259-20c7fc926a01?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjYWxtJTIwbWVkaXRhdGlvbiUyMG1vcm5pbmd8ZW58MXx8fHwxNzYxNDk0MTI2fDA&ixlib=rb-4.1.0&q=80&w=1080',
+        tag: 'Chữa lành',
+        category: 'healing',
+        readTime: '12 phút',
+        color: 'rgba(201, 229, 233, 0.3)'
+    },
     {
         id: "stress-test-hieu-muc-do-cang-thang",
         title: 'Stress Test – Hiểu mức độ căng thẳng & Cách giảm stress nhẹ nhàng',
@@ -20,7 +29,6 @@ const allArticles = [
         readTime: '8 phút',
         color: 'rgba(251, 231, 213, 0.3)'
     },
-    // Tarot
     {
         id: "tarot-hang-ngay",
         title: 'Tarot của ngày – Thông điệp cảm xúc bạn cần hôm nay',
@@ -31,7 +39,6 @@ const allArticles = [
         readTime: '8 phút',
         color: 'rgba(201, 229, 233, 0.3)'
     },
-    // Chánh niệm
     {
         id: "nghe-thuat-tho-de-tim-lai-binh-yen",
         title: 'Nghệ thuật thở để tìm lại bình yên',
@@ -112,8 +119,6 @@ const allArticles = [
         readTime: '5 phút',
         color: 'rgba(251, 231, 213, 0.3)'
     },
-
-    // Healing
     {
         id: "yeu-ban-than-moi-ngay-khong-can-tien",
         title: 'Yêu bản thân mỗi ngày không cần tiền',
