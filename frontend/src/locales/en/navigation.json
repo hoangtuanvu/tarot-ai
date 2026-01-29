@@ -4,7 +4,7 @@
     "cam_xuc": "Emotions",
     "tarot": "Tarot",
     "biet_on": "Gratitude",
-    "community_feed": "Community",
+    "numerology": "Numerology",
     "ca_nhan": "Me"
   },
   "routes": {
@@ -43,15 +43,10 @@
       "label": "Shared Tarot",
       "description": "View shared tarot reading"
     },
-    "community_feed": {
-      "label": "Community",
-      "description": "Community and sharing",
-      "icon": "🌍"
-    },
-    "community_challenges": {
-      "label": "Challenges",
-      "description": "Join community challenges",
-      "icon": "🏆"
+    "numerology": {
+      "label": "Numerology",
+      "description": "Discover your numerology energy",
+      "icon": "✨"
     },
     "saved_posts": {
       "label": "Saved",

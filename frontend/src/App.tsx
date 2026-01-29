@@ -9,15 +9,14 @@ import { ProfileScreen } from './components/ProfileScreen';
 import { ArticlesScreen } from './components/ArticlesScreen';
 import { ArticleDetailScreen } from './components/ArticleDetailScreen';
 import { TarotShareScreen } from './components/TarotShareScreen';
+import { NumerologyShareScreen } from './components/NumerologyShareScreen';
 import { JourneyProvider } from './components/contexts/JourneyContext';
 import { NumerologyProvider, useNumerology } from './components/contexts/NumerologyContext';
 import { NumerologyModal } from './components/NumerologyModal';
 import { parsePathToRoute, getRoutePath, RouteId } from './router/routes';
 import { BottomNav } from './components/BottomNav';
-import { Toaster } from 'sonner';
-import { CommunityFeedScreen } from './components/CommunityFeedScreen';
-import { CommunityChallengeScreen } from './components/CommunityChallengeScreen';
-import { SavedPostsScreen } from './components/SavedPostsScreen';
+import { Toaster, toast } from 'sonner';
+import { NumerologyScreen } from './components/NumerologyScreen';
 import "./index.css";
 import './i18n';
 import { BrowserRouter as Router } from 'react-router-dom';
@@ -71,6 +70,30 @@ function AppContent() {
   };
 
   const handleNavigate = (screen: string, params?: any) => {
+    // Check authentication for numerology feature
+    if (screen === 'numerology') {
+      const token = localStorage.getItem('auth_token');
+      if (!token) {
+        // Show toast notification
+        toast.info('Vui lòng đăng nhập để sử dụng tính năng Thần số học', {
+          duration: 4000,
+          style: {
+            background: 'linear-gradient(135deg, rgba(232, 216, 177, 0.95) 0%, rgba(249, 245, 241, 0.95) 100%)',
+            color: '#4A4A4A',
+            border: '1.5px solid rgba(184, 134, 11, 0.3)',
+            borderRadius: '12px',
+            fontSize: '0.9375rem',
+            fontWeight: 500,
+            padding: '16px',
+            boxShadow: '0 4px 12px rgba(184, 134, 11, 0.2)'
+          }
+        });
+        // Redirect to profile for login
+        navigate('/app/ca-nhan');
+        return;
+      }
+    }
+
     // Store params for the target screen
     if (screen === 'tarot' && params?.prefilledQuestion) {
       setTarotPrefilledQuestion(params.prefilledQuestion);
@@ -130,12 +153,15 @@ function AppContent() {
             onBack={() => navigate('/app/')}
           />
         );
-      case 'community-feed':
-        return <CommunityFeedScreen onNavigate={handleNavigate} />;
-      case 'community-challenges':
-        return <CommunityChallengeScreen onNavigate={handleNavigate} />;
-      case 'saved-posts':
-        return <SavedPostsScreen onNavigate={handleNavigate} />;
+      case 'numerology':
+        return <NumerologyScreen onNavigate={handleNavigate} />;
+      case 'numerology-share':
+        return (
+          <NumerologyShareScreen
+            shareToken={routeParams.shareToken || ''}
+            onBack={() => navigate('/app/')}
+          />
+        );
       default:
         return <HomeScreen onNavigate={handleNavigate} />;
     }
@@ -176,7 +202,7 @@ function AppContent() {
           <div
             className="w-full flex flex-col"
             style={{
-              maxWidth: '480px',
+              maxWidth: '512px',
               minHeight: '100vh',
               background: '#F9F5F1',
               boxShadow: currentRoute === 'tarot-share' ? undefined : 'rgba(0, 0, 0, 0.1) 0px 20px 60px',

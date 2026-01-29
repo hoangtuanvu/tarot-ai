@@ -74,6 +74,42 @@ class APIClient {
     return this.post('/numerology/action', data);
   }
 
+  // Compatibility endpoints
+  async calculateCompatibility(data: {
+    relationship_type: string;
+    their_birth_date: string;
+    language?: string;
+  }) {
+    return this.post('/numerology/compatibility', data);
+  }
+
+  async getCompatibilityHistory(limit: number = 10, offset: number = 0) {
+    return this.get(`/numerology/compatibility/history?limit=${limit}&offset=${offset}`);
+  }
+
+  async getCompatibilityById(readingId: number) {
+    return this.get(`/numerology/compatibility/${readingId}`);
+  }
+
+  async deleteCompatibility(readingId: number) {
+    const response = await this.client.delete(`/numerology/compatibility/${readingId}`, {
+      headers: this.getAuthHeaders()
+    });
+    return response.data;
+  }
+
+  async createCompatibilityShareLink(readingId: number): Promise<{
+    share_token: string;
+    share_url: string;
+    expires_at: string;
+  }> {
+    return this.post(`/numerology/compatibility/${readingId}/share`, {});
+  }
+
+  async getSharedCompatibility(shareToken: string) {
+    return this.get(`/numerology/compatibility/share/${shareToken}`);
+  }
+
   private handleExpiredToken() {
     localStorage.removeItem(AUTH_TOKEN_KEY);
     localStorage.removeItem('user_data');

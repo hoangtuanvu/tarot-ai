@@ -53,3 +53,34 @@ class NumerologyAction(Base):
     action_type = Column(String(50), nullable=False)
     action_context = Column(String(50), nullable=False)
     performed_at = Column(DateTime, default=datetime.utcnow)
+
+
+class CompatibilityReading(Base):
+    __tablename__ = "compatibility_readings"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, nullable=False, index=True)
+
+    # Partner information
+    relationship_type = Column(
+        String(20), nullable=False
+    )  # crush, partner, friend, family, colleague
+    their_birth_date = Column(Date, nullable=False)
+    their_life_path_number = Column(Integer, nullable=False)
+
+    # Compatibility data
+    compatibility_score = Column(Integer, nullable=False)
+    your_life_path_number = Column(Integer, nullable=False)
+
+    # AI-generated insights (4 sections)
+    energy_explanation = Column(Text, nullable=True)
+    core_strength = Column(Text, nullable=True)
+    growth_area = Column(Text, nullable=True)
+    personal_message = Column(Text, nullable=True)
+
+    # Metadata
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    # Cache key for deduplication (user_id + relationship_type + your_lp + their_lp)
+    cache_key = Column(String(100), unique=True, index=True)

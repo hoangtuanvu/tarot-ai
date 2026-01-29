@@ -8,8 +8,8 @@ export type RouteId =
     | 'bai-viet-detail'
     | 'onboarding'
     | 'tarot-share'
-    | 'community-feed'
-    | 'community-challenges'
+    | 'numerology'
+    | 'numerology-share'
     | 'saved-posts';
 
 export interface RouteConfig {
@@ -122,27 +122,25 @@ export const routes: Record<RouteId, RouteConfig> = {
         requiresAuth: false,
         description: 'Xem bài Tarot được chia sẻ'
     },
-    'community-feed': {
-        id: 'community-feed',
-        path: '/community-feed',
-        label: 'Cộng đồng',
-        icon: '🌍',
-        color: '#E6DFEF',
-        gradient: 'linear-gradient(135deg, #E6DFEF 0%, #F0EBF5 100%)',
+    'numerology': {
+        id: 'numerology',
+        path: '/numerology',
+        label: 'Thần Số Học',
+        icon: '🔢',
+        gradient: 'linear-gradient(180deg, #F9F5F1 0%, #ffeae2ff 100%)',
         category: 'main',
         requiresAuth: false,
-        description: 'Cộng đồng và chia sẻ',
+        description: 'Khám phá năng lượng thần số học',
     },
-    'community-challenges': {
-        id: 'community-challenges',
-        path: '/community-challenges',
-        label: 'Thử Thách Cộng Đồng',
-        icon: '🏆',
-        color: '#F4A896',
-        gradient: 'linear-gradient(135deg, #F9D5CC 0%, #FFE8E0 100%)',
-        category: 'main',
+    'numerology-share': {
+        id: 'numerology-share',
+        path: '/numerology/share/:shareToken',
+        label: 'Chia sẻ Độ hợp',
+        icon: '🔗',
+        gradient: 'linear-gradient(135deg, #D4C5E8 0%, #E6DFEF 100%)',
+        category: 'util',
         requiresAuth: false,
-        description: 'Tham gia các thử thách cộng đồng',
+        description: 'Xem kết quả tính độ hợp được chia sẻ'
     },
     'saved-posts': {
         id: 'saved-posts',

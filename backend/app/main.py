@@ -17,7 +17,7 @@ from app.api.v1.gratitude import router as gratitude_router
 from app.api.v1.readings import router as readings_router
 from app.api.v1.numerology import router as numerology_router
 from app.api.v1.feedback import router as feedback_router
-from app.api.v1.community import router as community_router
+# from app.api.v1.community import router as community_router  # Disabled - replaced by Numerology
 from app.core.config import settings
 from app.core.logger import configure_logging
 from app.core.cache import cache
@@ -104,9 +104,10 @@ app.include_router(
 app.include_router(
     feedback_router, prefix=f"{settings.API_V1_STR}/feedback", tags=["feedback"]
 )
-app.include_router(
-    community_router, prefix=f"{settings.API_V1_STR}/community", tags=["community"]
-)
+# Community router disabled - replaced by Numerology feature
+# app.include_router(
+#     community_router, prefix=f"{settings.API_V1_STR}/community", tags=["community"]
+# )
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@
     "cam_xuc": "Cảm xúc",
     "tarot": "Tarot",
     "biet_on": "Biết ơn",
-    "community_feed": "Cộng đồng",
+    "numerology": "Thần Số",
     "ca_nhan": "Tôi"
   },
   "routes": {
@@ -43,15 +43,10 @@
       "label": "Chia sẻ Tarot",
       "description": "Xem bài Tarot được chia sẻ"
     },
-    "community_feed": {
-      "label": "Cộng đồng",
-      "description": "Cộng đồng và chia sẻ",
-      "icon": "🌍"
-    },
-    "community_challenges": {
-      "label": "Thử thách",
-      "description": "Tham gia các thử thách cộng đồng",
-      "icon": "🏆"
+    "numerology": {
+      "label": "Thần Số Học",
+      "description": "Khám phá năng lượng thần số học",
+      "icon": "✨"
     },
     "saved_posts": {
       "label": "Đã lưu",

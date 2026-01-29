@@ -82,7 +82,18 @@
     "loginRequired": "Please sign in to save your detailed results 🔐",
     "success": "Profile created successfully ✨",
     "error": "Unable to save profile. Please try again.",
-    "actionTracked": "Thank you for engaging with your energy! 💫"
+    "actionTracked": "Thank you for engaging with your energy! 💫",
+    "createProfileFirst": "Please create a profile first",
+    "requireLogin": "Login required to view detailed profile",
+    "noDataToday": "No data available for today",
+    "noDataMonth": "No data available for this month",
+    "noDataYear": "No data available for this year",
+    "cannotCopyAuto": "Cannot copy automatically"
+  },
+  "tabs": {
+    "today": "Today",
+    "profile": "Profile",
+    "compatibility": "Compatibility"
   },
   "numbers": {
     "1": {
@@ -146,5 +157,122 @@
   "personalityNumbers": {
     "meaning": "Personality Number",
     "description": "How others perceive you"
+  },
+  "lifePathProfile": {
+    "title": "Life Path",
+    "strengthsTitle": "Strengths",
+    "challengesTitle": "Challenges",
+    "relationshipTitle": "In Relationships",
+    "1": {
+      "mission": "The pioneer, leader, and inspiration igniter",
+      "strengths": ["Independent and autonomous", "Decisive in action", "Bold and daring"],
+      "challenges": ["Too stubborn with own opinions", "Difficulty working in teams", "Lack of patience"],
+      "relationships": "You need a partner who respects your personal space and independence",
+      "affirmation": "I lead myself with courage and an open heart",
+      "emotionalNote": "You were born to lead, but remember - true strength lies in knowing how to listen."
+    },
+    "2": {
+      "mission": "The peacemaker, connector, and relationship healer",
+      "strengths": ["Sensitive to others' emotions", "Patient and tactful", "Creates safe spaces"],
+      "challenges": ["Overly sensitive to words", "Difficulty making decisions", "Fear of conflict"],
+      "relationships": "You need someone who loves genuinely and respects your sensitivity",
+      "affirmation": "My sensitivity is a gift, not a weakness",
+      "emotionalNote": "Your heart feels deeply. Protect your energy, don't absorb everything."
+    },
+    "3": {
+      "mission": "The creator, inspirer, and joy spreader",
+      "strengths": ["Overflowing with creative energy", "Natural communicator", "Optimistic and cheerful"],
+      "challenges": ["Easily distracted, lack of focus", "Fear of judgment", "Avoiding seriousness"],
+      "relationships": "You need a partner who gives you creative freedom and doesn't judge",
+      "affirmation": "My creativity heals and inspires everyone",
+      "emotionalNote": "You make the world brighter. Don't hide your light for fear of shining too bright."
+    },
+    "4": {
+      "mission": "The foundation builder, creating stability and trust",
+      "strengths": ["Disciplined and responsible", "Reliable and trustworthy", "Persistent to the end"],
+      "challenges": ["Too rigid with rules", "Difficulty adapting to change", "Lack of flexibility"],
+      "relationships": "You need a partner who values stability and long-term commitment",
+      "affirmation": "I build a solid life one small step at a time",
+      "emotionalNote": "You are the foundation others rely on. But remember, sometimes you need to bend, not just stand firm."
+    },
+    "5": {
+      "mission": "The explorer, freedom seeker, and change inspirer",
+      "strengths": ["Flexible and quick to adapt", "Curious about new things", "Dynamic and enthusiastic"],
+      "challenges": ["No long-term commitment", "Easily bored and quick to quit", "Lack of stability"],
+      "relationships": "You need a partner who gives you freedom and explores the world with you",
+      "affirmation": "I fly free, and I know where home is",
+      "emotionalNote": "You were born to explore. But remember - true freedom is knowing what you want."
+    },
+    "6": {
+      "mission": "The caretaker, lover, and family harmonizer",
+      "strengths": ["Caring for others", "Creating warm spaces", "Responsible to family"],
+      "challenges": ["Forgetting self-care", "Controlling others too much", "Expecting perfection"],
+      "relationships": "You need a partner who appreciates your care and loves you back",
+      "affirmation": "I deserve to receive love as I have given",
+      "emotionalNote": "Your heart is vast. But remember - you also need to be cared for."
+    },
+    "7": {
+      "mission": "The truth seeker, wisdom keeper, and spiritual depth explorer",
+      "strengths": ["Deep and wise", "Strong intuition", "Seeking meaning"],
+      "challenges": ["Detached from reality", "Difficulty connecting emotionally", "Over-analyzing"],
+      "relationships": "You need a partner who understands your soul's depth and personal space",
+      "affirmation": "I trust my intuition and inner wisdom",
+      "emotionalNote": "Your mind sees far. But remember - sometimes you need to live in the present."
+    },
+    "8": {
+      "mission": "The empire builder, wielding power and material success",
+      "strengths": ["Ambitious and determined", "Good at managing", "Creating prosperity"],
+      "challenges": ["Too focused on material things", "Controlling others", "Lack of balance"],
+      "relationships": "You need an equally strong partner who respects your ambition",
+      "affirmation": "I create prosperity from the heart, not just the mind",
+      "emotionalNote": "You were born to win. But remember - true success is happiness within."
+    },
+    "9": {
+      "mission": "The cycle completer, compassionate one, serving humanity",
+      "strengths": ["Compassionate heart", "Deep understanding of people", "Sacrificing for greater good"],
+      "challenges": ["Forgetting personal boundaries", "Enduring too much", "Difficulty letting go"],
+      "relationships": "You need a mature partner who won't exploit your kindness",
+      "affirmation": "I serve the world from a full heart, not an empty one",
+      "emotionalNote": "Your soul is as vast as the universe. But remember - you're also just human."
+    }
+  },
+  "compatibility": {
+    "title": "Choose relationship type",
+    "theirBirthday": "Their birthday",
+    "calculateButton": "Calculate Compatibility",
+    "calculating": "Calculating...",
+    "success": "Compatibility calculated!",
+    "historyTitle": "History",
+    "historyEmpty": "No history yet",
+    "historyLoading": "Loading history...",
+    "relationshipTypes": {
+      "crush": {
+        "label": "Crush",
+        "desc": "Someone you have feelings for"
+      },
+      "partner": {
+        "label": "Partner",
+        "desc": "Dating or married"
+      },
+      "friend": {
+        "label": "Friend",
+        "desc": "Close friend"
+      },
+      "family": {
+        "label": "Family",
+        "desc": "Parents, siblings"
+      },
+      "colleague": {
+        "label": "Colleague",
+        "desc": "Boss or coworker"
+      }
+    },
+    "sections": {
+      "energyExplanation": "How are you two together?",
+      "coreStrength": "Foundation of this relationship",
+      "growthArea": "What needs nurturing",
+      "personalMessage": "Personal message for you",
+      "loading": "Loading information..."
+    }
   }
 }
