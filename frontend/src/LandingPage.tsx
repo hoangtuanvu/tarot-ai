@@ -1,4 +1,4 @@
-import { Sparkles, BookOpen, Stars, Heart, ArrowRight, CheckCircle2, TrendingUp, Users, ChevronDown, Search, Calendar, Zap, Shield, PlayCircle, Download, Mail, Lock, Globe, Smartphone, ChevronRight, Award, Star } from 'lucide-react';
+import { Sparkles, BookOpen, Stars, Heart, ArrowRight, CheckCircle2, TrendingUp, Users, ChevronDown, Search, Calendar, Zap, Shield, PlayCircle, Download, Mail, Lock, Globe, Smartphone, ChevronRight, Award, Star, Facebook, Music } from 'lucide-react';
 import { SEOHead } from './components/SEOHead';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { useState } from 'react';
@@ -952,13 +952,13 @@ export default function App() {
                 <p className="text-[#64748B] mb-6 leading-relaxed" dangerouslySetInnerHTML={renderHTML(i18n.footer.brand.description)} />
                 <div className="flex gap-3">
                   <a href="https://www.facebook.com/profile.php?id=61584278842354" target="_blank" rel="noopener noreferrer" className="w-11 h-11 rounded-xl bg-[#9D4EDD]/10 flex items-center justify-center hover:bg-[#9D4EDD] hover:text-white transition-all" aria-label="Facebook">
-                    <span className="font-semibold">f</span>
+                    <Facebook className="w-5 h-5" />
                   </a>
-                  <a href="#instagram" className="w-11 h-11 rounded-xl bg-[#FF6B9D]/10 flex items-center justify-center hover:bg-[#FF6B9D] hover:text-white transition-all" aria-label="Instagram">
+                  {/* <a href="#instagram" className="w-11 h-11 rounded-xl bg-[#FF6B9D]/10 flex items-center justify-center hover:bg-[#FF6B9D] hover:text-white transition-all" aria-label="Instagram">
                     <span className="font-semibold">ig</span>
-                  </a>
-                  <a href="#tiktok" className="w-11 h-11 rounded-xl bg-[#06D6A0]/10 flex items-center justify-center hover:bg-[#06D6A0] hover:text-white transition-all" aria-label="TikTok">
-                    <span className="font-semibold">tt</span>
+                  </a> */}
+                  <a href="https://www.tiktok.com/@healinglinh6?_r=1&_t=ZS-93TndfibmEr" target="_blank" rel="noopener noreferrer" className="w-11 h-11 rounded-xl bg-[#06D6A0]/10 flex items-center justify-center hover:bg-[#06D6A0] hover:text-white transition-all" aria-label="TikTok">
+                    <Music className="w-5 h-5" />
                   </a>
                 </div>
               </div>
