@@ -214,7 +214,7 @@ function AppContent() {
             </div>
 
             {/* Bottom Nav - only show on main screens */}
-            {!showOnboarding && currentRoute !== 'bai-viet-detail' && currentRoute !== 'tarot-share' && (
+            {!showOnboarding && currentRoute !== 'bai-viet-detail' && currentRoute !== 'tarot-share' && currentRoute !== 'numerology-share' && (
               <BottomNav
                 currentTab={currentRoute}
                 onNavigate={handleNavigate}

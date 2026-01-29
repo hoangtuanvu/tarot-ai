@@ -551,7 +551,7 @@ export default function App() {
               </article>
 
               {/* Feature 3 - Numerology */}
-              <article onClick={handleOpenNumerology} role="button" className="group relative p-8 md:p-10 rounded-[32px] bg-white border-3 border-[#06D6A0]/20 shadow-xl hover:shadow-2xl hover:-translate-y-2 hover:border-[#06D6A0]/40 transition-all duration-500 cursor-pointer">
+              <article onClick={() => handleNavigateToApp('/numerology')} role="button" className="group relative p-8 md:p-10 rounded-[32px] bg-white border-3 border-[#06D6A0]/20 shadow-xl hover:shadow-2xl hover:-translate-y-2 hover:border-[#06D6A0]/40 transition-all duration-500 cursor-pointer">
                 {/* Feature Image */}
                 <div className="mb-6 rounded-2xl overflow-hidden shadow-lg">
                   <ImageWithFallback
@@ -735,7 +735,7 @@ export default function App() {
               </article>
 
               {/* Guide 3 - Numerology */}
-              <article onClick={handleOpenNumerology} role="button" className="p-8 rounded-3xl bg-white border-2 border-[#06D6A0]/20 hover:border-[#06D6A0]/40 hover:shadow-xl transition-all cursor-pointer">
+              <article onClick={() => handleNavigateToApp('/numerology')} role="button" className="p-8 rounded-3xl bg-white border-2 border-[#06D6A0]/20 hover:border-[#06D6A0]/40 hover:shadow-xl transition-all cursor-pointer">
                 <div className="w-14 h-14 mb-6 rounded-2xl bg-gradient-to-br from-[#06D6A0] to-[#04A777] flex items-center justify-center shadow-lg">
                   <Sparkles className="w-7 h-7 text-white" strokeWidth={2} />
                 </div>
@@ -969,7 +969,7 @@ export default function App() {
                 <ul className="space-y-3 text-[#64748B]">
                   <li><a href="/app/biet-on" onClick={(e) => { e.preventDefault(); handleNavigateToApp('/biet-on') }} className="hover:text-[#9D4EDD] transition-colors cursor-pointer">{i18n.footer.product.journal}</a></li>
                   <li><a href="/app/tarot" onClick={(e) => { e.preventDefault(); handleNavigateToApp('/tarot') }} className="hover:text-[#9D4EDD] transition-colors cursor-pointer">{i18n.footer.product.tarot}</a></li>
-                  <li><a onClick={handleOpenNumerology} className="hover:text-[#9D4EDD] transition-colors cursor-pointer">{i18n.footer.product.numerology}</a></li>
+                  <li><a onClick={() => handleNavigateToApp('/numerology')} className="hover:text-[#9D4EDD] transition-colors cursor-pointer">{i18n.footer.product.numerology}</a></li>
                   <li><a href="/app/cam-xuc" onClick={(e) => { e.preventDefault(); handleNavigateToApp('/cam-xuc') }} className="hover:text-[#9D4EDD] transition-colors cursor-pointer">{i18n.footer.product.emotions}</a></li>
                 </ul>
               </div>
