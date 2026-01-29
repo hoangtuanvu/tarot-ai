@@ -951,7 +951,7 @@ export default function App() {
                 </div>
                 <p className="text-[#64748B] mb-6 leading-relaxed" dangerouslySetInnerHTML={renderHTML(i18n.footer.brand.description)} />
                 <div className="flex gap-3">
-                  <a href="#facebook" className="w-11 h-11 rounded-xl bg-[#9D4EDD]/10 flex items-center justify-center hover:bg-[#9D4EDD] hover:text-white transition-all" aria-label="Facebook">
+                  <a href="https://www.facebook.com/profile.php?id=61584278842354" target="_blank" rel="noopener noreferrer" className="w-11 h-11 rounded-xl bg-[#9D4EDD]/10 flex items-center justify-center hover:bg-[#9D4EDD] hover:text-white transition-all" aria-label="Facebook">
                     <span className="font-semibold">f</span>
                   </a>
                   <a href="#instagram" className="w-11 h-11 rounded-xl bg-[#FF6B9D]/10 flex items-center justify-center hover:bg-[#FF6B9D] hover:text-white transition-all" aria-label="Instagram">
