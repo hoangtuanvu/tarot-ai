@@ -1,0 +1,361 @@
+# Healing Tarot — Mobile App
+
+React Native + Expo mobile app for iOS (Android coming in Phase 2).
+
+## Tech Stack
+
+- **React Native** 0.74.5
+- **Expo** 51 + Expo Router (file-based routing)
+- **TypeScript** with strict mode
+- **State Management**: Zustand (client), TanStack React Query (server)
+- **Styling**: Nativewind (TailwindCSS for React Native)
+- **i18n**: i18next with EN/VI translations
+- **Auth**: Google Sign-In + Apple Sign-In (OAuth)
+- **API**: Axios with auth interceptors + typed endpoints
+
+## Project Structure
+
+```
+mobile/
+├── app/                    # Expo Router screens (file-based routing)
+│   ├── _layout.tsx        # Root layout with providers
+│   ├── index.tsx          # Entry redirect
+│   ├── login.tsx          # Login screen
+│   ├── (tabs)/            # Bottom tab navigation
+│   │   ├── _layout.tsx    # Tab navigator (Home/Reflect/Tarot/Profile)
+│   │   ├── home.tsx       # Today dashboard
+│   │   ├── tarot.tsx      # Spread selection
+│   │   ├── reflect.tsx    # Phase 2 placeholder
+│   │   └── profile.tsx    # Settings + sign out
+│   └── tarot/             # Tarot flow (stack navigation)
+│       ├── reading.tsx    # Question input
+│       └── result.tsx     # AI interpretation
+├── components/            # Reusable UI components
+│   └── ScreenHeader.tsx   # Back button + title
+├── constants/             # Theme tokens + context
+│   ├── theme.ts           # Color palette
+│   └── ThemeContext.tsx   # Light/dark/auto mode
+├── i18n/                  # Internationalization
+│   ├── index.ts           # i18next setup
+│   └── locales/
+│       ├── en.ts          # English translations (76 keys)
+│       └── vi.ts          # Vietnamese translations (76 keys)
+├── services/              # External integrations
+│   ├── api.ts             # Axios instance + all endpoints
+│   └── googleSignIn.ts    # Google OAuth native config
+├── store/                 # Zustand state management
+│   ├── authStore.ts       # JWT auth + user state
+│   └── settingsStore.ts   # Language preference
+├── scripts/               # Utility scripts
+│   └── check-i18n-parity.mjs  # Validate EN/VI key parity
+├── app.config.ts          # Expo configuration
+├── eas.json               # EAS Build profiles
+└── package.json
+```
+
+## Setup
+
+### 1. Install Dependencies
+
+```bash
+npm install
+```
+
+### 2. Environment Configuration
+
+Create `.env.local` (development):
+
+```bash
+# Backend API (local development)
+EXPO_PUBLIC_API_URL=http://localhost:6868
+
+# Google Sign-In (iOS)
+EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID=your-ios-client-id.apps.googleusercontent.com
+EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=your-web-client-id.apps.googleusercontent.com
+```
+
+### 3. Start Development Server
+
+```bash
+# Start Expo dev server
+npm start
+
+# Start with cache clear
+npm start -- --clear
+
+# iOS simulator (requires Xcode)
+npm run ios
+
+# Physical device (scan QR code with Expo Go app)
+npm start
+```
+
+## Development
+
+### File-Based Routing (Expo Router)
+
+Expo Router uses the file system for navigation:
+
+- `app/index.tsx` → `/` (redirects to `/login` or `/(tabs)/home`)
+- `app/login.tsx` → `/login`
+- `app/(tabs)/home.tsx` → `/(tabs)/home` (Home tab)
+- `app/tarot/reading.tsx` → `/tarot/reading`
+
+**Navigation:**
+```typescript
+import { router } from 'expo-router';
+
+// Push new screen
+router.push('/tarot/reading');
+
+// Replace current screen
+router.replace('/login');
+
+// Go back
+router.back();
+
+// Dismiss all modals
+router.dismissAll();
+```
+
+### State Management
+
+**Zustand (client state):**
+```typescript
+import { useAuthStore } from '@/store/authStore';
+
+function MyComponent() {
+  const { user, logout } = useAuthStore();
+  // ...
+}
+```
+
+**TanStack Query (server state):**
+```typescript
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { readingsApi } from '@/services/api';
+
+function MyComponent() {
+  const { data, isLoading } = useQuery({
+    queryKey: ['readings'],
+    queryFn: readingsApi.getReadings,
+  });
+
+  const mutation = useMutation({
+    mutationFn: readingsApi.createReading,
+    onSuccess: () => queryClient.invalidateQueries(['readings']),
+  });
+}
+```
+
+### Styling with Nativewind
+
+Nativewind v4 uses Tailwind-style class names:
+
+```typescript
+import { View, Text } from 'react-native';
+
+function Card() {
+  return (
+    <View className="bg-white dark:bg-gray-800 p-4 rounded-xl">
+      <Text className="text-lg font-bold text-gray-900 dark:text-white">
+        Hello
+      </Text>
+    </View>
+  );
+}
+```
+
+**Theme-aware styling (recommended for this project):**
+```typescript
+import { useTheme } from '@/constants/ThemeContext';
+
+function Card() {
+  const { colors } = useTheme();
+  return (
+    <View style={{ backgroundColor: colors.cardBg, padding: 16 }}>
+      <Text style={{ color: colors.textPrimary }}>Hello</Text>
+    </View>
+  );
+}
+```
+
+### i18n (Internationalization)
+
+Add translations to `i18n/locales/en.ts` and `i18n/locales/vi.ts`:
+
+```typescript
+// en.ts
+export default {
+  home: {
+    greeting: 'Good {{timeOfDay}}',
+  },
+};
+
+// vi.ts
+export default {
+  home: {
+    greeting: 'Chào {{timeOfDay}}',
+  },
+};
+```
+
+**Usage:**
+```typescript
+import { useTranslation } from 'react-i18next';
+
+function Greeting() {
+  const { t } = useTranslation();
+  return <Text>{t('home.greeting', { timeOfDay: 'morning' })}</Text>;
+}
+```
+
+**Validate parity:**
+```bash
+node scripts/check-i18n-parity.mjs
+```
+
+## Testing
+
+### Type Checking
+
+```bash
+npx tsc --noEmit
+```
+
+### Linting
+
+```bash
+npm run lint
+```
+
+### i18n Parity Check
+
+```bash
+npm run i18n:check
+```
+
+## Building
+
+### Development Build
+
+```bash
+# iOS simulator
+eas build --profile development --platform ios
+
+# Install on simulator
+eas build:run --profile development --platform ios
+```
+
+### Preview Build (Internal Distribution)
+
+```bash
+eas build --profile preview --platform ios
+```
+
+### Production Build
+
+```bash
+eas build --profile production --platform ios
+```
+
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for complete deployment guide.
+
+## Available Scripts
+
+- `npm start` — Start Expo dev server
+- `npm run ios` — Start iOS simulator
+- `npm run lint` — Run ESLint
+- `npm run type-check` — Run TypeScript type checking
+- `npm run i18n:check` — Validate EN/VI translation parity
+
+## API Integration
+
+All backend endpoints are typed in `services/api.ts`:
+
+```typescript
+import { authApi, readingsApi, agentApi } from '@/services/api';
+
+// Auth
+await authApi.signinGoogle({ idToken });
+await authApi.signinApple({ identityToken });
+
+// Tarot readings
+await agentApi.query({ question, spread: 'single' });
+const readings = await readingsApi.getReadings();
+
+// Push notifications
+await notificationsApi.register({ expo_push_token, device_id });
+```
+
+The Axios instance automatically:
+- Adds `Authorization: Bearer <token>` header
+- Adds `Accept-Language` header based on user preference
+- Refreshes token if expired
+- Redirects to `/login` on 401 errors
+
+## Troubleshooting
+
+### "Metro bundler error"
+
+Clear cache and restart:
+```bash
+npx expo start --clear
+```
+
+### "Module not found"
+
+Re-install dependencies:
+```bash
+rm -rf node_modules package-lock.json
+npm install
+```
+
+### "TypeScript errors in node_modules"
+
+Skip lib check (already configured in `tsconfig.json`):
+```json
+{
+  "compilerOptions": {
+    "skipLibCheck": true
+  }
+}
+```
+
+### "Cannot connect to backend"
+
+Ensure backend is running:
+```bash
+cd ../backend
+docker compose up -d
+```
+
+Check API URL in `.env.local` — use your machine's local IP for physical device testing:
+```bash
+EXPO_PUBLIC_API_URL=http://192.168.1.100:6868
+```
+
+## Phase 2 Features (Planned)
+
+- [ ] Android support
+- [ ] Journal entries
+- [ ] Gratitude practice
+- [ ] Reflection prompts
+- [ ] Saved readings
+- [ ] Reading history with filters
+- [ ] Share readings
+- [ ] Push notification reminders
+- [ ] Offline mode with sync
+
+## Contributing
+
+1. Check i18n parity: `npm run i18n:check`
+2. Run type check: `npx tsc --noEmit`
+3. Test on iOS simulator
+4. Commit with conventional commits: `feat(mobile): add feature`
+
+## Support
+
+- **Backend API**: See [../backend/README.md](../backend/README.md)
+- **Deployment**: See [DEPLOYMENT.md](./DEPLOYMENT.md)
+- **Issues**: engineering@healingtarot.app
