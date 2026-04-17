@@ -26,7 +26,7 @@ try {
 export default function LoginScreen() {
   const { t } = useTranslation();
   const { colors, isDark } = useTheme();
-  const { loginWithGoogle, loginWithApple, isLoading } = useAuthStore();
+  const { loginWithGoogle, loginWithApple, loginAsDev, isLoading } = useAuthStore();
 
   const handleGoogleLogin = async () => {
     try {
@@ -82,6 +82,15 @@ export default function LoginScreen() {
       if (err.code === 'ERR_REQUEST_CANCELED') return;
       const message = err?.response?.data?.detail || err?.message || t('login.genericError');
       Alert.alert(t('login.loginFailed'), message);
+    }
+  };
+
+  const handleDevLogin = async () => {
+    try {
+      await loginAsDev();
+      router.replace('/(tabs)/home');
+    } catch (err: any) {
+      Alert.alert('Dev Login Failed', err?.message || 'Unknown error');
     }
   };
 
@@ -147,6 +156,24 @@ export default function LoginScreen() {
             </Text>
           </TouchableOpacity>
         )}
+
+        {/* Dev Mode Skip Auth Button */}
+        {process.env.EXPO_PUBLIC_BYPASS_AUTH === 'true' && (
+          <TouchableOpacity
+            style={[s.devBtn, { backgroundColor: colors.accent }]}
+            onPress={handleDevLogin}
+            disabled={isLoading}
+            activeOpacity={0.8}
+          >
+            {isLoading ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={[s.devBtnText, { color: '#fff' }]}>
+                🔧 {t('login.skipAuthDev')}
+              </Text>
+            )}
+          </TouchableOpacity>
+        )}
       </View>
     </View>
   );
@@ -174,4 +201,14 @@ const s = StyleSheet.create({
   dividerText: { paddingHorizontal: 12, fontSize: 13 },
   appleBtn: { width: '100%', height: 52 },
   disabled: { opacity: 0.5 },
+  devBtn: {
+    borderRadius: 12,
+    padding: 16,
+    marginTop: 16,
+    alignItems: 'center',
+  },
+  devBtnText: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
 });
