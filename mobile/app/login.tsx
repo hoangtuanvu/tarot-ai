@@ -1,0 +1,142 @@
+import React from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Platform,
+  Alert,
+  ActivityIndicator,
+} from 'react-native';
+import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import * as AppleAuthentication from 'expo-apple-authentication';
+import { useAuthStore } from '../store/authStore';
+import { useTheme } from '../constants/ThemeContext';
+import { GOOGLE_SIGNIN_ERROR_CODES } from '../services/googleSignIn';
+import { Sparkles } from 'lucide-react-native';
+
+export default function LoginScreen() {
+  const { t } = useTranslation();
+  const { colors, isDark } = useTheme();
+  const { loginWithGoogle, loginWithApple, isLoading } = useAuthStore();
+
+  const handleGoogleLogin = async () => {
+    try {
+      await loginWithGoogle();
+      router.replace('/(tabs)/home');
+    } catch (err: any) {
+      if (err?.code === GOOGLE_SIGNIN_ERROR_CODES.CANCELLED) return;
+      if (err?.code === GOOGLE_SIGNIN_ERROR_CODES.UNAVAILABLE) {
+        Alert.alert(t('login.errorTitle'), t('login.googleNativeUnavailable'));
+        return;
+      }
+      const message = err?.response?.data?.detail || err?.message || t('login.genericError');
+      Alert.alert(t('login.loginFailed'), message);
+    }
+  };
+
+  const handleAppleLogin = async () => {
+    try {
+      const credential = await AppleAuthentication.signInAsync({
+        requestedScopes: [
+          AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+          AppleAuthentication.AppleAuthenticationScope.EMAIL,
+        ],
+      });
+
+      if (!credential.identityToken) {
+        Alert.alert(t('login.errorTitle'), t('login.genericError'));
+        return;
+      }
+
+      const fullName = credential.fullName
+        ? [credential.fullName.givenName, credential.fullName.familyName].filter(Boolean).join(' ')
+        : undefined;
+
+      await loginWithApple(credential.identityToken, credential.email, fullName || undefined);
+      router.replace('/(tabs)/home');
+    } catch (err: any) {
+      if (err.code === 'ERR_REQUEST_CANCELED') return;
+      const message = err?.response?.data?.detail || err?.message || t('login.genericError');
+      Alert.alert(t('login.loginFailed'), message);
+    }
+  };
+
+  return (
+    <View style={[s.container, { backgroundColor: colors.bg }]}>
+      <View style={s.header}>
+        <Sparkles size={64} color={colors.accent} strokeWidth={1.5} />
+        <Text style={[s.title, { color: colors.textPrimary }]}>{t('login.title')}</Text>
+        <Text style={[s.subtitle, { color: colors.textMuted }]}>{t('login.subtitle')}</Text>
+      </View>
+
+      <View style={[s.card, { backgroundColor: colors.cardBg }]}>
+        {/* Google Sign-In */}
+        <TouchableOpacity
+          style={[s.googleBtn, { borderColor: colors.borderMed }, isLoading && s.disabled]}
+          onPress={handleGoogleLogin}
+          disabled={isLoading}
+          activeOpacity={0.8}
+        >
+          {isLoading ? (
+            <ActivityIndicator color={colors.textPrimary} />
+          ) : (
+            <>
+              <Text style={s.googleIcon}>G</Text>
+              <Text style={[s.btnText, { color: colors.textPrimary }]}>
+                {t('login.continueWithGoogle')}
+              </Text>
+            </>
+          )}
+        </TouchableOpacity>
+
+        {/* Divider */}
+        <View style={s.divider}>
+          <View style={[s.dividerLine, { backgroundColor: colors.border }]} />
+          <Text style={[s.dividerText, { color: colors.textMuted }]}>{t('login.orDivider')}</Text>
+          <View style={[s.dividerLine, { backgroundColor: colors.border }]} />
+        </View>
+
+        {/* Apple Sign-In */}
+        {Platform.OS === 'ios' && (
+          <AppleAuthentication.AppleAuthenticationButton
+            buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+            buttonStyle={
+              isDark
+                ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
+                : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
+            }
+            cornerRadius={12}
+            style={s.appleBtn}
+            onPress={handleAppleLogin}
+          />
+        )}
+      </View>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, justifyContent: 'center', paddingHorizontal: 24 },
+  header: { alignItems: 'center', marginBottom: 40 },
+  title: { fontSize: 28, fontWeight: '700', marginTop: 16, marginBottom: 8 },
+  subtitle: { fontSize: 15, lineHeight: 22, textAlign: 'center', paddingHorizontal: 20 },
+  card: { borderRadius: 24, padding: 24 },
+  googleBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 12,
+    borderWidth: 1,
+    padding: 16,
+    gap: 10,
+  },
+  googleIcon: { fontSize: 20, fontWeight: '700', color: '#4285F4' },
+  btnText: { fontSize: 15, fontWeight: '600' },
+  divider: { flexDirection: 'row', alignItems: 'center', marginVertical: 20 },
+  dividerLine: { flex: 1, height: 1 },
+  dividerText: { paddingHorizontal: 12, fontSize: 13 },
+  appleBtn: { width: '100%', height: 52 },
+  disabled: { opacity: 0.5 },
+});
