@@ -6,6 +6,7 @@ from sqlmodel import SQLModel
 
 from app.db.base import Base  # Import Base from your project
 from app.core.config import settings  # Import settings for DATABASE_URL
+from app.models.push_token import PushNotificationToken  # noqa: F401 — register model with Base metadata
 
 # this is the Alembic Config object, which provides access to the .ini file.
 config = context.config

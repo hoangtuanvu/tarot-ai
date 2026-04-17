@@ -17,6 +17,6 @@ cachetools
 slowapi
 passlib
 sqlmodel
-PyJWT
-psycopg2
+PyJWT[crypto]
+psycopg2-binary
 python-multipart

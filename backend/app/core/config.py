@@ -57,6 +57,9 @@ class Settings(BaseSettings):
     # Frontend URL
     FRONTEND_URL: str = "http://localhost:3000"
 
+    # Apple Sign-In
+    APPLE_BUNDLE_ID: str = "com.healinglinh.tarot"
+
     # Upload directory
     UPLOAD_DIR: str = "uploads/community"
 
