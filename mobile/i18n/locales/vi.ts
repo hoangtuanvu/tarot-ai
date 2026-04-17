@@ -72,6 +72,7 @@ export default {
     loginFailed: 'Đăng Nhập Thất Bại',
     genericError: 'Đã có lỗi xảy ra. Vui lòng thử lại.',
     googleNativeUnavailable: 'Google Sign-In không khả dụng trên thiết bị này.',
+    skipAuthDev: 'Bỏ qua xác thực (Chế độ Dev)',
   },
 
   common: {

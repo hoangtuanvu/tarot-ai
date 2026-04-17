@@ -78,6 +78,7 @@ export default {
     loginFailed: 'Login Failed',
     genericError: 'Something went wrong. Please try again.',
     googleNativeUnavailable: 'Google Sign-In is not available on this device.',
+    skipAuthDev: 'Skip Auth (Dev Mode)',
   },
 
   // Common
