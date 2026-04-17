@@ -98,37 +98,49 @@ eas build:run --profile development --platform ios
 See [DEPLOYMENT.md](./DEPLOYMENT.md) for complete build instructions.
 
 ### 3. Backend Connection
-npm install
-```
 
-### 2. Environment Configuration
+The mobile app connects to the backend API. By default, it uses the production URL configured in `app.config.ts`.
 
-Create `.env.local` (development):
+For local development:
 
-```bash
-# Backend API (local development)
-EXPO_PUBLIC_API_URL=http://localhost:6868
+1. Create `mobile/.env` (if not already created) with your local backend URL:
+   ```bash
+   EXPO_PUBLIC_API_BASE_URL=http://192.168.1.x:8000
+   ```
+   (Replace `192.168.1.x` with your machine's local IP address)
 
-# Google Sign-In (iOS)
-EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID=your-ios-client-id.apps.googleusercontent.com
-EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=your-web-client-id.apps.googleusercontent.com
-```
+2. Ensure your local backend is running (from project root):
+   ```bash
+   cd backend && source venv/bin/activate && uvicorn app.main:app --reload
+   ```
 
-### 3. Start Development Server
+3. Restart the Metro bundler:
+   ```bash
+   npm start
+   ```
 
-```bash
-# Start Expo dev server
-npm start
+### Developer Mode (Auth Bypass)
 
-# Start with cache clear
-npm start -- --clear
+To test the app without OAuth authentication:
 
-# iOS simulator (requires Xcode)
-npm run ios
+1. Create `mobile/.env` with:
+   ```bash
+   EXPO_PUBLIC_BYPASS_AUTH=true
+   ```
 
-# Physical device (scan QR code with Expo Go app)
-npm start
-```
+2. Restart the Metro bundler:
+   ```bash
+   npm start
+   ```
+
+3. On the login screen, tap "🔧 Skip Auth (Dev Mode)"
+
+**Note:** 
+- This button only appears when the environment variable is set
+- Mock authentication persists across app restarts
+- Mock JWT token won't work with backend APIs that validate tokens
+- Great for testing UI, navigation, and non-auth features
+- To test real OAuth, simply don't create the `.env` file (or set value to `false`)
 
 ## Development
 
