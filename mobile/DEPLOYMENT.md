@@ -97,7 +97,33 @@ EXPO_PUBLIC_SENTRY_DSN=your-sentry-dsn
 
 ### Development Build (Internal Testing)
 
+**⚠️ Important**: The app requires a custom development build to test authentication features. The stock Expo Go app does not include the native modules (Google Sign-In, Apple Authentication) used by this app.
+
+**Building a Development Client:**
+
 ```bash
+# iOS Development Build
+eas build --profile development --platform ios
+
+# Install on simulator
+eas build:run --profile development --platform ios
+
+# Or scan QR code from build output to install on physical device
+```
+
+**Benefits of Development Build:**
+- ✅ Full native module support (Google/Apple Sign-In)
+- ✅ Fast Refresh / Hot Reloading
+- ✅ Test on real device or simulator
+- ✅ Connect to local backend for debugging
+
+**Testing Without Development Build:**
+- The app will load in Expo Go
+- UI, navigation, and theming work correctly
+- Authentication buttons show informative error messages
+- Use development build for full feature testing
+
+### Production Build (TestFlight Beta)
 # Build for iOS simulator
 eas build --profile development --platform ios
 

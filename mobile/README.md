@@ -58,6 +58,46 @@ mobile/
 ### 1. Install Dependencies
 
 ```bash
+cd mobile
+npm install
+```
+
+### 2. Start Development Server
+
+```bash
+npm start
+```
+
+This starts the Expo Metro bundler. You can then:
+- Scan the QR code with Expo Go (iOS Camera or Android Expo Go app)
+- Press `i` to open iOS Simulator
+- Press `a` to open Android Emulator
+
+### **⚠️ Important: Expo Go Limitations**
+
+The app uses native modules (Google Sign-In, Apple Authentication) that are **not available in the stock Expo Go app**.
+
+When testing in Expo Go:
+- ✅ App loads and displays UI correctly
+- ✅ Navigation, theming, and translations work
+- ❌ Google Sign-In shows "requires development build" error
+- ❌ Apple Sign-In shows "requires development build" error
+
+**To test authentication features**, you need to build a custom development build:
+
+```bash
+# Build for iOS (requires Apple Developer account)
+eas build --profile development --platform ios
+
+# Install on simulator
+eas build:run --profile development --platform ios
+
+# Or scan QR code to install on physical device
+```
+
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for complete build instructions.
+
+### 3. Backend Connection
 npm install
 ```
 

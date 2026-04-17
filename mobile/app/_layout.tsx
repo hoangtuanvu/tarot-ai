@@ -20,7 +20,12 @@ import {
   DMSans_700Bold,
 } from '@expo-google-fonts/dm-sans';
 
-configureGoogleSignIn(Constants.expoConfig?.extra?.googleIosClientId as string | undefined);
+// Configure Google Sign-In if available (not available in Expo Go)
+try {
+  configureGoogleSignIn(Constants.expoConfig?.extra?.googleIosClientId as string | undefined);
+} catch (e) {
+  console.warn('Google Sign-In configuration skipped:', e);
+}
 
 async function registerForPushNotifications(): Promise<void> {
   if (Platform.OS === 'web') return;

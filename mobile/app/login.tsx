@@ -10,11 +10,18 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import * as AppleAuthentication from 'expo-apple-authentication';
 import { useAuthStore } from '../store/authStore';
 import { useTheme } from '../constants/ThemeContext';
 import { GOOGLE_SIGNIN_ERROR_CODES } from '../services/googleSignIn';
 import { Sparkles } from 'lucide-react-native';
+
+// Conditionally import Apple Authentication (not available in Expo Go)
+let AppleAuthentication: any = null;
+try {
+  AppleAuthentication = require('expo-apple-authentication');
+} catch (e) {
+  console.warn('Apple Authentication not available (requires development build)');
+}
 
 export default function LoginScreen() {
   const { t } = useTranslation();
@@ -31,12 +38,27 @@ export default function LoginScreen() {
         Alert.alert(t('login.errorTitle'), t('login.googleNativeUnavailable'));
         return;
       }
+      if (err?.code === GOOGLE_SIGNIN_ERROR_CODES.MODULE_NOT_AVAILABLE) {
+        Alert.alert(
+          t('login.errorTitle'),
+          'Google Sign-In requires a development build. Please build the app with EAS or use a simulator.'
+        );
+        return;
+      }
       const message = err?.response?.data?.detail || err?.message || t('login.genericError');
       Alert.alert(t('login.loginFailed'), message);
     }
   };
 
   const handleAppleLogin = async () => {
+    if (!AppleAuthentication) {
+      Alert.alert(
+        t('login.errorTitle'),
+        'Apple Sign-In requires a development build. Please build the app with EAS or use a simulator.'
+      );
+      return;
+    }
+    
     try {
       const credential = await AppleAuthentication.signInAsync({
         requestedScopes: [
@@ -99,7 +121,7 @@ export default function LoginScreen() {
         </View>
 
         {/* Apple Sign-In */}
-        {Platform.OS === 'ios' && (
+        {Platform.OS === 'ios' && AppleAuthentication && (
           <AppleAuthentication.AppleAuthenticationButton
             buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
             buttonStyle={
@@ -111,6 +133,19 @@ export default function LoginScreen() {
             style={s.appleBtn}
             onPress={handleAppleLogin}
           />
+        )}
+        
+        {/* Fallback for Expo Go */}
+        {Platform.OS === 'ios' && !AppleAuthentication && (
+          <TouchableOpacity
+            style={[s.appleBtn, s.googlebtn, { borderColor: colors.borderMed, backgroundColor: isDark ? '#fff' : '#000' }]}
+            onPress={handleAppleLogin}
+            activeOpacity={0.8}
+          >
+            <Text style={[s.btnText, { color: isDark ? '#000' : '#fff' }]}>
+              {t('login.continueWithApple')}
+            </Text>
+          </TouchableOpacity>
         )}
       </View>
     </View>
