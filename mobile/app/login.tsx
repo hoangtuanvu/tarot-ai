@@ -138,7 +138,7 @@ export default function LoginScreen() {
         {/* Fallback for Expo Go */}
         {Platform.OS === 'ios' && !AppleAuthentication && (
           <TouchableOpacity
-            style={[s.appleBtn, s.googlebtn, { borderColor: colors.borderMed, backgroundColor: isDark ? '#fff' : '#000' }]}
+            style={[s.appleBtn, s.googleBtn, { borderColor: colors.borderMed, backgroundColor: isDark ? '#fff' : '#000' }]}
             onPress={handleAppleLogin}
             activeOpacity={0.8}
           >

@@ -73,26 +73,33 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
+  // Dev mode bypass - sets mock credentials without API call
   loginAsDev: async () => {
-    const MOCK_USER = {
-      id: 999,
-      email: 'dev@test.local',
-      name: 'Dev User',
-    };
-    const MOCK_TOKEN = 'dev-mode-mock-jwt-token';
+    try {
+      set({ isLoading: true });
+      const MOCK_USER = {
+        id: 999,
+        email: 'dev@test.local',
+        name: 'Dev User',
+      };
+      const MOCK_TOKEN = 'dev-mode-mock-jwt-token';
 
-    await AsyncStorage.multiSet([
-      ['accessToken', MOCK_TOKEN],
-      ['user', JSON.stringify(MOCK_USER)],
-    ]);
-    setApiAccessToken(MOCK_TOKEN);
+      await AsyncStorage.multiSet([
+        ['accessToken', MOCK_TOKEN],
+        ['user', JSON.stringify(MOCK_USER)],
+      ]);
+      setApiAccessToken(MOCK_TOKEN);
 
-    set({
-      user: MOCK_USER,
-      accessToken: MOCK_TOKEN,
-      isAuthenticated: true,
-      isLoading: false,
-    });
+      set({
+        user: MOCK_USER,
+        accessToken: MOCK_TOKEN,
+        isAuthenticated: true,
+        isLoading: false,
+      });
+    } catch (error) {
+      set({ isLoading: false });
+      throw error;
+    }
   },
 
   logout: async () => {
