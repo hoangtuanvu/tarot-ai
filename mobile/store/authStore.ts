@@ -16,6 +16,7 @@ interface AuthState {
 
   loginWithGoogle: () => Promise<void>;
   loginWithApple: (identityToken: string, email?: string | null, name?: string | null) => Promise<void>;
+  loginAsDev: () => Promise<void>;
   logout: () => Promise<void>;
   loadStoredAuth: () => Promise<void>;
 }
@@ -70,6 +71,28 @@ export const useAuthStore = create<AuthState>((set) => ({
       set({ isLoading: false });
       throw error;
     }
+  },
+
+  loginAsDev: async () => {
+    const MOCK_USER = {
+      id: 999,
+      email: 'dev@test.local',
+      name: 'Dev User',
+    };
+    const MOCK_TOKEN = 'dev-mode-mock-jwt-token';
+
+    await AsyncStorage.multiSet([
+      ['accessToken', MOCK_TOKEN],
+      ['user', JSON.stringify(MOCK_USER)],
+    ]);
+    setApiAccessToken(MOCK_TOKEN);
+
+    set({
+      user: MOCK_USER,
+      accessToken: MOCK_TOKEN,
+      isAuthenticated: true,
+      isLoading: false,
+    });
   },
 
   logout: async () => {
