@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-type JourneyKey = 'feel' | 'heal' | 'reflect';
+export type JourneyKey = 'feel' | 'heal' | 'reflect';
 
 interface JourneyState {
   completedSteps: Record<JourneyKey, boolean>;
