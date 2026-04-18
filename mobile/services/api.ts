@@ -1,16 +1,86 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
+import { Platform } from 'react-native';
 import { runGoogleNativeSignIn } from './googleSignIn';
 
 const configuredApiBaseUrl =
   (Constants.expoConfig?.extra?.apiBaseUrl as string | undefined)?.trim() || '';
 
-const API_BASE_URL = (
-  configuredApiBaseUrl || (__DEV__ ? 'http://localhost:6868' : 'https://healinglinh.life')
-).replace(/\/$/, '');
+function detectExpoHost(): string | null {
+  const expoConfigHostUri = (Constants.expoConfig as { hostUri?: string } | null)?.hostUri;
+  if (expoConfigHostUri) {
+    return expoConfigHostUri.split(':')[0] ?? null;
+  }
+
+  const legacyManifestHost = (
+    (Constants as unknown as { manifest?: { debuggerHost?: string } }).manifest?.debuggerHost
+  );
+  if (legacyManifestHost) {
+    return legacyManifestHost.split(':')[0] ?? null;
+  }
+
+  return null;
+}
+
+function resolveApiBaseUrl(): string {
+  if (configuredApiBaseUrl) {
+    return configuredApiBaseUrl.replace(/\/$/, '');
+  }
+
+  if (!__DEV__) {
+    return 'https://healinglinh.life';
+  }
+
+  const expoHost = detectExpoHost();
+  if (expoHost && expoHost !== 'localhost' && expoHost !== '127.0.0.1') {
+    return `http://${expoHost}:6868`;
+  }
+
+  if (Platform.OS === 'android') {
+    return 'http://10.0.2.2:6868';
+  }
+
+  return 'http://localhost:6868';
+}
+
+export const API_BASE_URL = resolveApiBaseUrl();
 
 const API_PREFIX = '/api/v1/tarot-ai';
+const DEFAULT_DECK_ID = 1;
+
+const LEGACY_SPREAD_TO_ID: Record<string, string> = {
+  single: 'single-card',
+  three_card: 'three-card',
+  daily: 'single-card',
+  five_card: 'five-card',
+  clarity_three: 'clarity-three',
+  action_three: 'action-three',
+};
+
+export function buildAgentQueryPayload(data: {
+  question: string;
+  spread?: string;
+  spread_id?: string;
+  deck_id?: number;
+}) {
+  const spreadId = data.spread_id ?? (data.spread ? LEGACY_SPREAD_TO_ID[data.spread] ?? data.spread : 'single-card');
+
+  return {
+    question: data.question,
+    deck_id: data.deck_id ?? DEFAULT_DECK_ID,
+    spread_id: spreadId,
+  };
+}
+
+export function buildClarificationPayload(data: {
+  question: string;
+  spread?: string;
+  spread_id?: string;
+  deck_id?: number;
+}) {
+  return buildAgentQueryPayload(data);
+}
 
 let cachedAccessToken: string | null = null;
 let accessTokenHydrated = false;
@@ -103,6 +173,15 @@ export const authApi = {
     const response = await api.post(`${API_PREFIX}/auth/signout`);
     return response.data;
   },
+
+  // Dev-only helper used by bypass auth mode to receive a real backend JWT.
+  signInDev: async () => {
+    const response = await api.post(`${API_PREFIX}/auth/signin-google`, {
+      email: 'dev@test.local',
+      name: 'Dev User',
+    });
+    return response.data;
+  },
 };
 
 // ── Readings API ──────────────────────────────────────────────────────────────
@@ -123,6 +202,50 @@ export interface ReadingCard {
   reversed: boolean;
   content: string;
   card?: Card;
+}
+
+export interface ShareLinkResponse {
+  share_token: string;
+  share_url: string;
+  expires_at: string;
+}
+
+export interface SuggestedSpread {
+  id: string;
+  name: string;
+  description: string;
+  positions: string[];
+  reason: string;
+  card_count: number;
+}
+
+export interface SuggestSpreadsResponse {
+  spreads: SuggestedSpread[];
+}
+
+export interface FinalizeReadingResponse {
+  session_id: string;
+  recommendations: string[];
+  cautions: string[];
+  energy_alignment: string;
+  reading_id?: number;
+}
+
+export interface RevealedCardResponse {
+  id: string;
+  title: string;
+  deck_card_id: number;
+  image_url?: string;
+  content: string;
+  position?: string;
+}
+
+export interface SuggestClarifyQuestionsResponse {
+  questions: string[];
+}
+
+export interface SuggestClarifySpreadsResponse {
+  spreads: SuggestedSpread[];
 }
 
 export interface Card {
@@ -154,18 +277,65 @@ export const readingsApi = {
     const response = await api.get(`${API_PREFIX}/readings/entries`);
     return response.data;
   },
+
+  createShare: async (readingId: number): Promise<ShareLinkResponse> => {
+    const response = await api.post(`${API_PREFIX}/readings/${readingId}/share`);
+    return response.data;
+  },
 };
 
 // ── Agent API (AI) ────────────────────────────────────────────────────────────
 
 export const agentApi = {
-  suggestSpreads: async (question: string) => {
+  suggestSpreads: async (question: string): Promise<SuggestSpreadsResponse> => {
     const response = await api.post(`${API_PREFIX}/agent/suggest-spreads`, { question });
     return response.data;
   },
 
-  query: async (data: { question: string; spread: string; deck_id?: number }) => {
-    const response = await api.post(`${API_PREFIX}/agent/query`, data);
+  query: async (data: { question: string; spread?: string; spread_id?: string; deck_id?: number }) => {
+    const response = await api.post(`${API_PREFIX}/agent/query`, buildAgentQueryPayload(data));
+    return response.data;
+  },
+
+  finalize: async (sessionId: string): Promise<FinalizeReadingResponse> => {
+    const response = await api.post(`${API_PREFIX}/agent/${sessionId}/finalize`);
+    return response.data;
+  },
+
+  revealCard: async (
+    sessionId: string,
+    cardId: string,
+  ): Promise<RevealedCardResponse> => {
+    const response = await api.get(`${API_PREFIX}/agent/${sessionId}/cards/${cardId}`);
+    return response.data;
+  },
+
+  suggestClarifyQuestions: async (data: {
+    original_question: string;
+    original_reading_text: string;
+    clarification_round?: number;
+  }): Promise<SuggestClarifyQuestionsResponse> => {
+    const response = await api.post(`${API_PREFIX}/agent/suggest-clarify-questions`, data);
+    return response.data;
+  },
+
+  suggestClarifySpreads: async (data: {
+    original_question: string;
+    clarification_question: string;
+    current_synthesis?: Record<string, unknown>;
+  }): Promise<SuggestClarifySpreadsResponse> => {
+    const response = await api.post(`${API_PREFIX}/agent/suggest-clarify-spreads`, data);
+    return response.data;
+  },
+
+  createClarification: async (
+    parentReadingId: number,
+    data: { question: string; spread?: string; spread_id?: string; deck_id?: number },
+  ) => {
+    const response = await api.post(
+      `${API_PREFIX}/agent/readings/${parentReadingId}/clarify`,
+      buildClarificationPayload(data),
+    );
     return response.data;
   },
 };
