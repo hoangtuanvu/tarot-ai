@@ -15,9 +15,10 @@ export interface Spread {
 interface SpreadListCardProps {
   spread: Spread;
   onPress: () => void;
+  darkVariant?: boolean;
 }
 
-export function SpreadListCard({ spread, onPress }: SpreadListCardProps) {
+export function SpreadListCard({ spread, onPress, darkVariant }: SpreadListCardProps) {
   const { colors } = useTheme();
 
   const handlePress = () => {
@@ -25,26 +26,43 @@ export function SpreadListCard({ spread, onPress }: SpreadListCardProps) {
     onPress();
   };
 
+  // Dark variant colors for use on dark backgrounds
+  const darkColors = {
+    cardBg: 'rgba(255,255,255,0.07)',
+    cardBorder: 'rgba(199,125,255,0.2)',
+    nameTxt: '#F0E6FF',
+    descTxt: '#9B8CC4',
+    arrowColor: '#C77DFF',
+    iconBg: 'rgba(157,78,221,0.25)',
+  };
+
+  const cardBg = darkVariant ? darkColors.cardBg : colors.surfaceInteractive;
+  const borderColor = darkVariant ? darkColors.cardBorder : colors.surfaceBorderSoft;
+  const nameColor = darkVariant ? darkColors.nameTxt : colors.textPrimary;
+  const descColor = darkVariant ? darkColors.descTxt : colors.textMuted;
+  const badgeColor = darkVariant ? darkColors.arrowColor : colors.accent;
+  const iconBg = darkVariant ? darkColors.iconBg : colors.accentLight;
+
   return (
     <TouchableOpacity
       style={[
         s.row,
         {
-          backgroundColor: colors.surfaceInteractive,
-          borderColor: colors.surfaceBorderSoft,
+          backgroundColor: cardBg,
+          borderColor: borderColor,
         },
       ]}
       onPress={handlePress}
       activeOpacity={0.85}
     >
-      <View style={[s.iconWrap, { backgroundColor: colors.accentLight }]}>
+      <View style={[s.iconWrap, { backgroundColor: iconBg }]}>
         <Text style={s.icon}>{spread.icon}</Text>
       </View>
       <View style={s.textWrap}>
-        <Text style={[s.name, { color: colors.textPrimary }]}>{spread.name}</Text>
-        <Text style={[s.desc, { color: colors.textMuted }]}>{spread.description}</Text>
+        <Text style={[s.name, { color: nameColor }]}>{spread.name}</Text>
+        <Text style={[s.desc, { color: descColor }]}>{spread.description}</Text>
         {spread.badge ? (
-          <Text style={[s.badge, { color: colors.accent }]}>{spread.badge}</Text>
+          <Text style={[s.badge, { color: badgeColor }]}>{spread.badge}</Text>
         ) : null}
       </View>
     </TouchableOpacity>
