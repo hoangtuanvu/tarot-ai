@@ -24,15 +24,15 @@ mobile/
 │   ├── (tabs)/            # Bottom tab navigation
 │   │   ├── _layout.tsx    # Tab navigator (Home/Journal/Tarot/Gratitude/Profile)
 │   │   ├── home.tsx       # Today dashboard
-│   │   ├── journal.tsx    # Journal placeholder
+│   │   ├── journal.tsx    # Journal create/list flow
 │   │   ├── tarot.tsx      # Spread selection
-│   │   ├── gratitude.tsx  # Gratitude placeholder
+│   │   ├── gratitude.tsx  # Gratitude create/list flow
 │   │   └── profile.tsx    # Settings + sign out
 │   ├── numerology/        # Numerology stack route
-│   │   └── index.tsx      # Numerology placeholder
+│   │   └── index.tsx      # Profile + daily guidance flow
 │   ├── articles/          # Healing guides stack route
-│   │   ├── index.tsx      # Articles placeholder
-│   │   └── [id].tsx       # Article detail placeholder
+│   │   ├── index.tsx      # Articles list shell
+│   │   └── [id].tsx       # Article detail shell
 │   └── tarot/             # Tarot flow (stack navigation)
 │       ├── reading.tsx    # Question input
 │       └── result.tsx     # AI interpretation
@@ -111,13 +111,14 @@ For local development:
 
 1. Create `mobile/.env` (if not already created) with your local backend URL:
    ```bash
-   EXPO_PUBLIC_API_BASE_URL=http://192.168.1.x:8000
+   EXPO_PUBLIC_API_BASE_URL=http://192.168.1.x:6868
    ```
    (Replace `192.168.1.x` with your machine's local IP address)
 
 2. Ensure your local backend is running (from project root):
    ```bash
-   cd backend && source venv/bin/activate && uvicorn app.main:app --reload
+   docker compose up -d
+   docker compose exec backend alembic upgrade head
    ```
 
 3. Restart the Metro bundler:
@@ -391,23 +392,20 @@ Skip lib check (already configured in `tsconfig.json`):
 
 ### "Cannot connect to backend"
 
-Ensure backend is running:
+Ensure backend is running from repository root:
 ```bash
-cd ../backend
 docker compose up -d
+docker compose exec backend alembic upgrade head
 ```
 
-Check API URL in `.env.local` — use your machine's local IP for physical device testing:
+Check API URL in `mobile/.env` — use your machine's local IP for physical device testing:
 ```bash
-EXPO_PUBLIC_API_URL=http://192.168.1.100:6868
+EXPO_PUBLIC_API_BASE_URL=http://192.168.1.100:6868
 ```
 
-## Phase 2 Features (Planned)
+## Next Features (Planned)
 
 - [ ] Android support
-- [ ] Journal entries
-- [ ] Gratitude practice
-- [ ] Reflection prompts
 - [ ] Saved readings
 - [ ] Reading history with filters
 - [ ] Share readings

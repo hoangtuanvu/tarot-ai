@@ -20,6 +20,9 @@ Healing Tarot provides personalized tarot readings with AI interpretation, journ
 # Start backend and web frontend
 docker compose up -d
 
+# Apply database migrations (required on fresh/local DB)
+docker compose exec backend alembic upgrade head
+
 # Backend API: http://localhost:6868
 # Web frontend: http://localhost:3000
 ```
@@ -113,8 +116,10 @@ tarot-ai/
 
 **Mobile App:**
 - ✅ Google + Apple Sign-In authentication
-- ✅ 4-tab navigation (Home, Tarot, Reflect, Profile)
+- ✅ 5-tab navigation (Home, Journal, Tarot, Gratitude, Profile)
 - ✅ Tarot reading flow (spread selection, question, AI interpretation)
+- ✅ Journal and gratitude create/list flows
+- ✅ Numerology profile and daily guidance flows
 - ✅ Light/dark/auto theme
 - ✅ EN/VI internationalization
 - ✅ Push notification support
