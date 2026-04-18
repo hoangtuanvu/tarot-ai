@@ -4,6 +4,7 @@ import TestRenderer from 'react-test-renderer';
 
 import { EmotionChip } from './EmotionChip';
 import { HealingButton } from './HealingButton';
+import { SectionHeader } from './SectionHeader';
 
 jest.mock('../constants/ThemeContext', () => ({
   useTheme: () => ({
@@ -59,5 +60,26 @@ describe('interactive primitive accessibility', () => {
       disabled: false,
       selected: false,
     });
+  });
+
+  it('does not expose SectionHeader action as actionable when handler is missing', () => {
+    const tree = TestRenderer.create(
+      <SectionHeader title="Daily Reading" actionLabel="See All" />
+    );
+
+    expect(() => tree.root.findByType(Pressable)).toThrow();
+  });
+
+  it('keeps SectionHeader action actionable when handler is provided', () => {
+    const tree = TestRenderer.create(
+      <SectionHeader
+        title="Daily Reading"
+        actionLabel="See All"
+        onActionPress={() => undefined}
+      />
+    );
+
+    expect(tree.root.findByType(Pressable).props.accessibilityRole).toBe('button');
+    expect(tree.root.findByType(Pressable).props.accessibilityState).toEqual({ disabled: false });
   });
 });

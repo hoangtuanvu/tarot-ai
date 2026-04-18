@@ -23,12 +23,11 @@ export function SectionHeader({
   return (
     <View style={[s.row, style]}>
       <Text style={[s.title, { color: colors.textPrimary }]}>{title}</Text>
-      {actionLabel ? (
+      {actionLabel && onActionPress ? (
         <Pressable
           onPress={onActionPress}
-          disabled={!onActionPress}
           accessibilityRole="button"
-          accessibilityState={{ disabled: !onActionPress }}
+          accessibilityState={{ disabled: false }}
           accessibilityLabel={actionAccessibilityLabel ?? actionLabel}
           hitSlop={8}
         >
@@ -36,13 +35,15 @@ export function SectionHeader({
             style={[
               s.action,
               {
-                color: onActionPress ? colors.accent : colors.textMuted,
+                color: colors.accent,
               },
             ]}
           >
             {actionLabel}
           </Text>
         </Pressable>
+      ) : actionLabel ? (
+        <Text style={[s.action, { color: colors.textMuted }]}>{actionLabel}</Text>
       ) : null}
     </View>
   );
