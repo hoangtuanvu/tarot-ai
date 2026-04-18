@@ -1,109 +1,105 @@
 import { Platform } from 'react-native';
 
 export const Colors = {
-  // Backgrounds — warm healing tones
-  bg: '#F9F5F1',
-  cardBg: '#FFFFFF',
-  inputBg: '#F5F0EB',
-  subtleBg: '#F8F4EF',
+  // Base
+  bg:            '#F5F3FF',
+  cardBg:        'rgba(255,255,255,0.72)',
+  surfaceSoft:   'rgba(255,255,255,0.65)',
+
+  // Accent — vibrant purple
+  accent:        '#9D4EDD',
+  accentDark:    '#7B2CBF',
+  accentLight:   'rgba(157,78,221,0.12)',
+  accentMid:     'rgba(157,78,221,0.22)',
+  accentSubtle:  'rgba(157,78,221,0.06)',
+  accentGlow:    'rgba(157,78,221,0.4)',
+
+  // Rose accent (Gratitude screen)
+  roseAccent:    '#E54F80',
+  roseDark:      '#C4386A',
+  roseGlow:      'rgba(229,79,128,0.35)',
 
   // Text
-  textPrimary: '#4A4A4A',
-  textSecondary: '#6A5F56',
-  textTertiary: '#6B5A7E',
-  textMuted: '#746A61',
-  textPlaceholder: '#B0A3C2',
-
-  // Accent — mystic purple/gold
-  accent: '#7B68A6',
-  accentLight: 'rgba(123, 104, 166, 0.14)',
-  accentMid: 'rgba(123, 104, 166, 0.22)',
-  accentSubtle: 'rgba(123, 104, 166, 0.06)',
-  gold: '#D4A853',
-  goldLight: 'rgba(212, 168, 83, 0.14)',
-
-  // Semantic
-  error: '#EF4444',
-  errorBg: 'rgba(239, 68, 68, 0.06)',
-  errorText: '#B91C1C',
-  success: '#10B981',
-  successBg: 'rgba(16, 185, 129, 0.1)',
-  warning: '#F59E0B',
-  warningBg: 'rgba(245, 158, 11, 0.1)',
+  textPrimary:   '#2D1B4E',
+  textSecondary: '#64748b',
+  textMuted:     '#94a3b8',
 
   // Borders
-  border: '#E8E0D8',
-  borderMed: '#D4C9BE',
+  border:        'rgba(157,78,221,0.15)',
+  borderSubtle:  'rgba(157,78,221,0.08)',
 
   // Tab bar
-  tabBarBg: '#FFFFFF',
-  tabBarBorder: '#E8E0D8',
+  tabBarBg:      'rgba(255,255,255,0.72)',
+  tabBarBorder:  'rgba(157,78,221,0.18)',
 
-  // Badge
-  badgeRed: '#EF4444',
+  // Status / utility
+  white:         '#FFFFFF',
+  error:         '#EF4444',
+  success:       '#06D6A0',
 
-  // Modal
-  modalBg: '#FFFFFF',
-  overlay: 'rgba(45, 27, 78, 0.5)',
-
-  // Surface layering
-  surfaceSoft: 'rgba(255, 255, 255, 0.68)',
-  surfaceStrong: 'rgba(255, 255, 255, 0.88)',
-  surfaceBorderSoft: 'rgba(232, 230, 241, 0.95)',
-  surfaceInteractive: 'rgba(255, 255, 255, 0.76)',
+  // Compatibility tokens (used by existing screens — will be migrated per-screen)
+  inputBg:           'rgba(157,78,221,0.06)',
+  textPlaceholder:   '#94a3b8',
+  surfaceStrong:     'rgba(255,255,255,0.88)',
+  surfaceBorderSoft: 'rgba(157,78,221,0.12)',
+  surfaceInteractive:'rgba(255,255,255,0.76)',
 };
 
 export const DarkColors: typeof Colors = {
-  bg: '#1A1025',
-  cardBg: '#241735',
-  inputBg: '#2D1F42',
-  subtleBg: '#1F1530',
+  // Base
+  bg:            '#1A0A2E',
+  cardBg:        'rgba(45,23,66,0.72)',
+  surfaceSoft:   'rgba(45,23,66,0.65)',
 
-  textPrimary: '#F0E6FF',
-  textSecondary: '#D4C4E8',
-  textTertiary: '#B0A0C8',
-  textMuted: '#8E7FA3',
-  textPlaceholder: '#6B5A7E',
+  // Accent — vibrant purple (slightly lighter for dark)
+  accent:        '#B76FEC',
+  accentDark:    '#9D4EDD',
+  accentLight:   'rgba(183,111,236,0.12)',
+  accentMid:     'rgba(183,111,236,0.22)',
+  accentSubtle:  'rgba(183,111,236,0.06)',
+  accentGlow:    'rgba(183,111,236,0.4)',
 
-  accent: '#9B8CC4',
-  accentLight: 'rgba(155, 140, 196, 0.14)',
-  accentMid: 'rgba(155, 140, 196, 0.22)',
-  accentSubtle: 'rgba(155, 140, 196, 0.06)',
-  gold: '#E8C468',
-  goldLight: 'rgba(232, 196, 104, 0.14)',
+  // Rose accent (Gratitude screen)
+  roseAccent:    '#F06B96',
+  roseDark:      '#E54F80',
+  roseGlow:      'rgba(240,107,150,0.35)',
 
-  error: '#F87171',
-  errorBg: 'rgba(248, 113, 113, 0.1)',
-  errorText: '#FCA5A5',
-  success: '#34D399',
-  successBg: 'rgba(52, 211, 153, 0.1)',
-  warning: '#FBBF24',
-  warningBg: 'rgba(251, 191, 36, 0.1)',
+  // Text
+  textPrimary:   '#F0E6FF',
+  textSecondary: '#C4B8D8',
+  textMuted:     '#8E7FA3',
 
-  border: '#3D2B55',
-  borderMed: '#4A3666',
+  // Borders
+  border:        'rgba(183,111,236,0.2)',
+  borderSubtle:  'rgba(183,111,236,0.1)',
 
-  tabBarBg: '#1A1025',
-  tabBarBorder: '#2D1F42',
+  // Tab bar
+  tabBarBg:      'rgba(26,10,46,0.88)',
+  tabBarBorder:  'rgba(183,111,236,0.22)',
 
-  badgeRed: '#F87171',
+  // Status / utility
+  white:         '#FFFFFF',
+  error:         '#F87171',
+  success:       '#34D399',
 
-  modalBg: '#241735',
-  overlay: 'rgba(0, 0, 0, 0.6)',
-
-  surfaceSoft: 'rgba(45, 31, 66, 0.72)',
-  surfaceStrong: 'rgba(36, 23, 53, 0.9)',
-  surfaceBorderSoft: 'rgba(90, 66, 120, 0.92)',
-  surfaceInteractive: 'rgba(52, 38, 72, 0.82)',
+  // Compatibility tokens
+  inputBg:           'rgba(183,111,236,0.1)',
+  textPlaceholder:   '#8E7FA3',
+  surfaceStrong:     'rgba(36,23,53,0.9)',
+  surfaceBorderSoft: 'rgba(90,66,120,0.92)',
+  surfaceInteractive:'rgba(52,38,72,0.82)',
 };
 
 export const Gradients = {
-  home: ['#F9F5F1', '#FBE7D5'],
-  journal: ['#F9F5F1', '#EDE8E3', '#E8E3E0'],
-  tarot: ['#D4C5E8', '#B8E5E8'],
-  gratitude: ['#F9F5F1', '#FFEAE2'],
-  profile: ['#E6DFEF', '#F0EBF5'],
-} as const;
+  home:      ['#F5F3FF', '#EEF0FF', '#F0FDFA'] as const,
+  journal:   ['#F5F3FF', '#EEF0FF', '#F5FFFE'] as const,
+  tarot:     ['#1A0A2E', '#2D1B4E', '#0F3460'] as const,
+  gratitude: ['#FFF5F8', '#FFEEF4', '#FFF0FA'] as const,
+  profile:   ['#F0EEFF', '#F5F3FF', '#EEF5FF'] as const,
+};
+
+export const AccentGradient = ['#9D4EDD', '#7B2CBF'] as const;
+export const RoseGradient   = ['#E54F80', '#C4386A'] as const;
 
 export const Spacing = {
   xxs: 2,
