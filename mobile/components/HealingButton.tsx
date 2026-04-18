@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import {
   ActivityIndicator,
@@ -12,7 +13,7 @@ import {
 } from 'react-native';
 
 import { useTheme } from '../constants/ThemeContext';
-import { FontSizes, Radius, Spacing } from '../constants/theme';
+import { AccentGradient, Colors, FontSizes, Radius, Spacing } from '../constants/theme';
 
 type HealingButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
 type HealingButtonSize = 'sm' | 'md' | 'lg';
@@ -55,9 +56,9 @@ export function HealingButton({
       textColor: colors.cardBg,
     },
     secondary: {
-      backgroundColor: colors.accentLight,
-      borderColor: colors.accentLight,
-      textColor: colors.textPrimary,
+      backgroundColor: Colors.accentLight,
+      borderColor: 'rgba(157,78,221,0.2)',
+      textColor: Colors.accentDark,
     },
     outline: {
       backgroundColor: 'transparent',
@@ -89,6 +90,19 @@ export function HealingButton({
     },
   }[size];
 
+  const buttonContent = loading ? (
+    <ActivityIndicator color={palette.textColor} />
+  ) : (
+    <View style={s.contentRow}>
+      {leftSlot}
+      <Text
+        style={[s.label, { color: palette.textColor, fontSize: sizeStyles.labelSize }, textStyle]}
+      >
+        {title}
+      </Text>
+    </View>
+  );
+
   return (
     <Pressable
       onPress={onPress}
@@ -97,29 +111,42 @@ export function HealingButton({
       accessibilityState={{ disabled: isDisabled }}
       accessibilityLabel={accessibilityLabel ?? title}
       style={({ pressed }) => [
-        s.button,
-        {
-          backgroundColor: palette.backgroundColor,
-          borderColor: palette.borderColor,
-          opacity: isDisabled ? 0.5 : pressed ? 0.85 : 1,
-          minHeight: sizeStyles.minHeight,
-          paddingHorizontal: sizeStyles.paddingHorizontal,
-        },
+        { opacity: isDisabled ? 0.5 : pressed ? 0.85 : 1 },
         pressed && !isDisabled ? s.pressed : undefined,
-        style,
       ]}
       {...pressableProps}
     >
-      {loading ? (
-        <ActivityIndicator color={palette.textColor} />
+      {variant === 'primary' ? (
+        <LinearGradient
+          colors={AccentGradient}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[
+            s.button,
+            s.primaryButton,
+            {
+              minHeight: sizeStyles.minHeight,
+              paddingHorizontal: sizeStyles.paddingHorizontal,
+            },
+            style,
+          ]}
+        >
+          {buttonContent}
+        </LinearGradient>
       ) : (
-        <View style={s.contentRow}>
-          {leftSlot}
-          <Text
-            style={[s.label, { color: palette.textColor, fontSize: sizeStyles.labelSize }, textStyle]}
-          >
-            {title}
-          </Text>
+        <View
+          style={[
+            s.button,
+            {
+              backgroundColor: palette.backgroundColor,
+              borderColor: palette.borderColor,
+              minHeight: sizeStyles.minHeight,
+              paddingHorizontal: sizeStyles.paddingHorizontal,
+            },
+            style,
+          ]}
+        >
+          {buttonContent}
         </View>
       )}
     </Pressable>
@@ -132,6 +159,13 @@ const s = StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  primaryButton: {
+    shadowColor: Colors.accent,
+    shadowOpacity: 0.4,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 8,
   },
   contentRow: {
     flexDirection: 'row',
