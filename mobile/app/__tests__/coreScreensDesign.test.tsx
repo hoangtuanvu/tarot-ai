@@ -3,6 +3,7 @@ import { Text, View, StyleSheet } from 'react-native';
 import TestRenderer from 'react-test-renderer';
 import { Colors } from '../../constants/theme';
 import { LoraText } from '../../components/LoraText';
+import { useJourneyStore } from '../../store/journeyStore';
 
 const mockGradientScreen = jest.fn(
   ({ children }: { children: React.ReactNode }) => <View testID="gradient-screen">{children}</View>
@@ -137,6 +138,13 @@ jest.mock('expo-router', () => ({
   }),
 }));
 
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  getItem: jest.fn().mockResolvedValue(null),
+  setItem: jest.fn().mockResolvedValue(undefined),
+  removeItem: jest.fn().mockResolvedValue(undefined),
+  multiSet: jest.fn().mockResolvedValue(undefined),
+}));
+
 jest.mock('@tanstack/react-query', () => ({
   useMutation: () => ({
     mutate: jest.fn(),
@@ -223,5 +231,27 @@ describe('core mobile screens design primitives', () => {
     );
     expect(homeJourneyReflectCardCall).toBeDefined();
     expect(homeJourneyReflectCardCall?.[0]?.onPress).toBeDefined();
+  });
+});
+
+describe('journeyStore', () => {
+  beforeEach(() => {
+    useJourneyStore.setState({
+      completedSteps: { feel: false, heal: false, reflect: false },
+      lastResetDate: new Date().toISOString().split('T')[0],
+    });
+  });
+
+  it('starts with all steps incomplete', () => {
+    const { completedSteps } = useJourneyStore.getState();
+    expect(completedSteps.feel).toBe(false);
+    expect(completedSteps.heal).toBe(false);
+    expect(completedSteps.reflect).toBe(false);
+  });
+
+  it('marks a step complete', async () => {
+    await useJourneyStore.getState().markComplete('feel');
+    expect(useJourneyStore.getState().completedSteps.feel).toBe(true);
+    expect(useJourneyStore.getState().completedSteps.heal).toBe(false);
   });
 });
