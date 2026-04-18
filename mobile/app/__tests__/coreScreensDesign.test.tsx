@@ -1,0 +1,179 @@
+import React from 'react';
+import { Text, View } from 'react-native';
+import TestRenderer from 'react-test-renderer';
+
+const mockGradientScreen = jest.fn(
+  ({ children }: { children: React.ReactNode }) => <View testID="gradient-screen">{children}</View>
+);
+const mockHealingCard = jest.fn(
+  ({ children }: { children: React.ReactNode }) => <View testID="healing-card">{children}</View>
+);
+const mockHealingButton = jest.fn(
+  ({ title, children }: { title?: string; children?: React.ReactNode }) => (
+    <View testID="healing-button">
+      {title ? <Text>{title}</Text> : null}
+      {children}
+    </View>
+  )
+);
+const mockSectionHeader = jest.fn(
+  ({ title }: { title: string }) => (
+    <View testID="section-header">
+      <Text>{title}</Text>
+    </View>
+  )
+);
+
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string, options?: Record<string, unknown>) => {
+      if (key === 'home.greeting' && options?.timeOfDay) {
+        return `Good ${String(options.timeOfDay)}`;
+      }
+
+      return key;
+    },
+  }),
+}));
+
+jest.mock('../../constants/ThemeContext', () => ({
+  useTheme: () => ({
+    mode: 'light',
+    isDark: false,
+    setMode: jest.fn(),
+    colors: {
+      bg: '#f9f5f1',
+      cardBg: '#ffffff',
+      inputBg: '#f5f0eb',
+      subtleBg: '#f8f4ef',
+      border: '#e8e0d8',
+      borderMed: '#d4c9be',
+      textPrimary: '#4a4a4a',
+      textSecondary: '#6a5f56',
+      textMuted: '#746a61',
+      textPlaceholder: '#b0a3c2',
+      accent: '#7c3aed',
+      accentLight: 'rgba(124, 58, 237, 0.14)',
+      error: '#ef4444',
+    },
+  }),
+}));
+
+jest.mock('../../components/GradientScreen', () => ({
+  GradientScreen: (props: { children: React.ReactNode }) => mockGradientScreen(props),
+}));
+
+jest.mock('../../components/HealingCard', () => ({
+  HealingCard: (props: { children: React.ReactNode }) => mockHealingCard(props),
+}));
+
+jest.mock('../../components/HealingButton', () => ({
+  HealingButton: (props: { title?: string; children?: React.ReactNode }) => mockHealingButton(props),
+}));
+
+jest.mock('../../components/SectionHeader', () => ({
+  SectionHeader: (props: { title: string }) => mockSectionHeader(props),
+}));
+
+jest.mock('../../components/ScreenHeader', () => ({
+  ScreenHeader: ({ title }: { title: string }) => {
+    const React = require('react');
+    const { Text, View } = require('react-native');
+
+    return React.createElement(
+      View,
+      { testID: 'screen-header' },
+      React.createElement(Text, null, title)
+    );
+  },
+}));
+
+jest.mock('react-native-safe-area-context', () => ({
+  SafeAreaView: ({ children }: { children: React.ReactNode }) => {
+    const React = require('react');
+    const { View } = require('react-native');
+
+    return React.createElement(View, null, children);
+  },
+}));
+
+jest.mock('expo-router', () => ({
+  router: {
+    push: jest.fn(),
+    replace: jest.fn(),
+    dismissAll: jest.fn(),
+    back: jest.fn(),
+  },
+  useLocalSearchParams: () => ({
+    spread: 'single',
+    data: JSON.stringify({
+      cards: [{ name: 'The Star', reversed: false, content: 'Hope and clarity' }],
+      reading_text: 'A gentle reminder to trust your path.',
+    }),
+  }),
+}));
+
+jest.mock('@tanstack/react-query', () => ({
+  useMutation: () => ({
+    mutate: jest.fn(),
+    isPending: false,
+  }),
+}));
+
+jest.mock('../../services/api', () => ({
+  agentApi: {
+    query: jest.fn(),
+  },
+}));
+
+jest.mock('../../store/authStore', () => ({
+  useAuthStore: ((selector?: (state: any) => unknown) => {
+    const state = {
+      user: { name: 'Avery', email: 'avery@example.com' },
+      loginWithGoogle: jest.fn(),
+      loginWithApple: jest.fn(),
+      loginAsDev: jest.fn(),
+      logout: jest.fn(),
+      isLoading: false,
+    };
+
+    return typeof selector === 'function' ? selector(state) : state;
+  }) as any,
+}));
+
+jest.mock('../../store/settingsStore', () => ({
+  useSettingsStore: () => ({
+    language: 'en',
+    setLanguage: jest.fn(),
+  }),
+}));
+
+describe('core mobile screens design primitives', () => {
+  beforeEach(() => {
+    mockGradientScreen.mockClear();
+    mockHealingCard.mockClear();
+    mockHealingButton.mockClear();
+    mockSectionHeader.mockClear();
+  });
+
+  it('renders the redesigned core screens with shared primitives', () => {
+    const LoginScreen = require('../login').default;
+    const HomeScreen = require('../(tabs)/home').default;
+    const TarotScreen = require('../(tabs)/tarot').default;
+    const ReadingScreen = require('../tarot/reading').default;
+    const ResultScreen = require('../tarot/result').default;
+    const ProfileScreen = require('../(tabs)/profile').default;
+
+    expect(() => TestRenderer.create(<LoginScreen />)).not.toThrow();
+    expect(() => TestRenderer.create(<HomeScreen />)).not.toThrow();
+    expect(() => TestRenderer.create(<TarotScreen />)).not.toThrow();
+    expect(() => TestRenderer.create(<ReadingScreen />)).not.toThrow();
+    expect(() => TestRenderer.create(<ResultScreen />)).not.toThrow();
+    expect(() => TestRenderer.create(<ProfileScreen />)).not.toThrow();
+
+    expect(mockGradientScreen).toHaveBeenCalledTimes(6);
+    expect(mockHealingCard).toHaveBeenCalled();
+    expect(mockHealingButton).toHaveBeenCalled();
+    expect(mockSectionHeader).toHaveBeenCalled();
+  });
+});

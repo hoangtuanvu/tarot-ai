@@ -1,10 +1,14 @@
 import React from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import { User, Globe, Palette, Bell, MessageSquare, LogOut, ChevronRight } from 'lucide-react-native';
+import { GradientScreen } from '../../components/GradientScreen';
+import { HealingButton } from '../../components/HealingButton';
+import { HealingCard } from '../../components/HealingCard';
+import { SectionHeader } from '../../components/SectionHeader';
 import { useTheme } from '../../constants/ThemeContext';
+import { Gradients } from '../../constants/theme';
 import { useAuthStore } from '../../store/authStore';
 import { useSettingsStore } from '../../store/settingsStore';
 import type { SupportedLanguage } from '../../i18n';
@@ -67,61 +71,68 @@ export default function ProfileScreen() {
   const themeLabel = mode === 'light' ? t('profile.themeLight') : mode === 'dark' ? t('profile.themeDark') : t('profile.themeAuto');
 
   return (
-    <SafeAreaView style={[s.container, { backgroundColor: colors.bg }]}>
+    <GradientScreen colors={Gradients.profile}>
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-        <Text style={[s.title, { color: colors.textPrimary }]}>{t('profile.title')}</Text>
+        <Text style={[s.eyebrow, { color: colors.accent }]}>{t('profile.accountEyebrow')}</Text>
+        <SectionHeader title={t('profile.title')} style={s.titleRow} />
 
-        {/* User info */}
-        <View style={[s.userCard, { backgroundColor: colors.cardBg, borderColor: colors.border }]}>
+        <HealingCard variant="elevated" style={s.userCard}>
           <View style={[s.avatar, { backgroundColor: colors.accentLight }]}>
             <User size={24} color={colors.accent} />
           </View>
-          <View>
+          <View style={s.userMeta}>
             <Text style={[s.userName, { color: colors.textPrimary }]}>
               {user?.name || user?.email?.split('@')[0]}
             </Text>
             <Text style={[s.userEmail, { color: colors.textMuted }]}>{user?.email}</Text>
           </View>
-        </View>
+        </HealingCard>
 
-        {/* Settings */}
+        <HealingCard style={s.preferenceIntro}>
+          <SectionHeader title={t('profile.preferencesTitle')} />
+          <Text style={[s.preferenceCopy, { color: colors.textSecondary }]}>{t('profile.preferencesSubtitle')}</Text>
+        </HealingCard>
+
         <Text style={[s.section, { color: colors.textMuted }]}>{t('profile.settings')}</Text>
 
-        <View style={[s.settingsCard, { backgroundColor: colors.cardBg, borderColor: colors.border }]}>
+        <HealingCard style={s.settingsCard}>
           <SettingsRow icon={Globe} label={t('profile.language')} value={language.toUpperCase()} onPress={handleLanguageToggle} />
           <SettingsRow icon={Palette} label={t('profile.theme')} value={themeLabel} onPress={handleThemeCycle} />
           <SettingsRow icon={Bell} label={t('profile.notifications')} />
           <SettingsRow icon={MessageSquare} label={t('profile.feedback')} />
-        </View>
+        </HealingCard>
 
-        {/* Sign out */}
-        <TouchableOpacity style={[s.signOutBtn, { borderColor: colors.error }]} onPress={handleSignOut} activeOpacity={0.8}>
-          <LogOut size={18} color={colors.error} />
-          <Text style={[s.signOutText, { color: colors.error }]}>{t('profile.signOut')}</Text>
-        </TouchableOpacity>
+        <HealingButton
+          title={t('profile.signOut')}
+          variant="outline"
+          onPress={handleSignOut}
+          leftSlot={<LogOut size={18} color={colors.accent} />}
+          textStyle={{ color: colors.accent }}
+          style={{ borderColor: colors.accent }}
+        />
       </ScrollView>
-    </SafeAreaView>
+    </GradientScreen>
   );
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1 },
   scroll: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 100 },
-  title: { fontSize: 24, fontWeight: '700', marginBottom: 20 },
+  eyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 8 },
+  titleRow: { marginBottom: 20 },
   userCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
     gap: 14,
-    marginBottom: 28,
+    marginBottom: 16,
   },
   avatar: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  userMeta: { flex: 1 },
   userName: { fontSize: 16, fontWeight: '600' },
   userEmail: { fontSize: 13, marginTop: 2 },
+  preferenceIntro: { gap: 8, marginBottom: 18 },
+  preferenceCopy: { fontSize: 14, lineHeight: 21 },
   section: { fontSize: 12, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 12 },
-  settingsCard: { borderRadius: 16, borderWidth: 1, overflow: 'hidden', marginBottom: 28 },
+  settingsCard: { padding: 0, overflow: 'hidden', marginBottom: 28 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -132,14 +143,4 @@ const s = StyleSheet.create({
   rowLabel: { flex: 1, fontSize: 15 },
   rowRight: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   rowValue: { fontSize: 13 },
-  signOutBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 12,
-    borderWidth: 1,
-    padding: 14,
-    gap: 8,
-  },
-  signOutText: { fontSize: 15, fontWeight: '600' },
 });

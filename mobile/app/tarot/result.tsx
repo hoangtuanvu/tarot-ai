@@ -1,10 +1,14 @@
 import React from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Sparkles } from 'lucide-react-native';
+import { GradientScreen } from '../../components/GradientScreen';
+import { HealingButton } from '../../components/HealingButton';
+import { HealingCard } from '../../components/HealingCard';
+import { SectionHeader } from '../../components/SectionHeader';
 import { useTheme } from '../../constants/ThemeContext';
+import { Gradients } from '../../constants/theme';
 import { ScreenHeader } from '../../components/ScreenHeader';
 
 export default function ResultScreen() {
@@ -20,73 +24,74 @@ export default function ResultScreen() {
   }
 
   return (
-    <SafeAreaView style={[s.container, { backgroundColor: colors.bg }]}>
+    <GradientScreen colors={Gradients.tarot}>
       <ScreenHeader title={t('tarot.reading')} />
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
         {readingData ? (
           <>
-            {/* Cards */}
+            <HealingCard variant="elevated" style={s.summaryCard}>
+              <SectionHeader title={t('tarot.resultSummaryTitle')} />
+              <Text style={[s.summaryText, { color: colors.textSecondary }]}>
+                {readingData.reading_text || t('tarot.interpretation')}
+              </Text>
+            </HealingCard>
+
             {readingData.cards?.map((card: any, idx: number) => (
-              <View key={idx} style={[s.cardBox, { backgroundColor: colors.cardBg, borderColor: colors.border }]}>
+              <HealingCard key={idx} style={s.cardBox}>
                 <Text style={[s.cardName, { color: colors.accent }]}>
                   {card.name} {card.reversed ? `(${t('tarot.reversed')})` : `(${t('tarot.upright')})`}
                 </Text>
                 {card.content && (
                   <Text style={[s.cardContent, { color: colors.textSecondary }]}>{card.content}</Text>
                 )}
-              </View>
+              </HealingCard>
             ))}
 
-            {/* Interpretation */}
             {readingData.reading_text && (
-              <View style={[s.interpretation, { backgroundColor: colors.cardBg, borderColor: colors.border }]}>
+              <HealingCard variant="elevated" style={s.interpretation}>
                 <View style={s.interpHeader}>
                   <Sparkles size={18} color={colors.accent} />
-                  <Text style={[s.interpTitle, { color: colors.textPrimary }]}>{t('tarot.interpretation')}</Text>
+                  <SectionHeader title={t('tarot.interpretation')} style={s.interpretationHeader} />
                 </View>
                 <Text style={[s.interpText, { color: colors.textSecondary }]}>{readingData.reading_text}</Text>
-              </View>
+              </HealingCard>
             )}
           </>
         ) : (
-          <Text style={[s.errorText, { color: colors.textMuted }]}>{t('common.error')}</Text>
+          <HealingCard style={s.errorCard}>
+            <Text style={[s.errorText, { color: colors.textMuted }]}>{t('tarot.resultFallback')}</Text>
+          </HealingCard>
         )}
 
-        {/* New Reading Button */}
-        <TouchableOpacity
-          style={[s.newBtn, { backgroundColor: colors.accent }]}
+        <HealingButton
+          title={t('tarot.newReading')}
           onPress={() => router.dismissAll()}
-          activeOpacity={0.8}
-        >
-          <Text style={s.newBtnText}>{t('tarot.newReading')}</Text>
-        </TouchableOpacity>
+        />
       </ScrollView>
-    </SafeAreaView>
+    </GradientScreen>
   );
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1 },
   scroll: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 100 },
+  summaryCard: {
+    gap: 10,
+    marginBottom: 16,
+  },
+  summaryText: { fontSize: 14, lineHeight: 22 },
   cardBox: {
-    borderRadius: 16,
-    padding: 20,
-    borderWidth: 1,
     marginBottom: 12,
   },
   cardName: { fontSize: 16, fontWeight: '700', marginBottom: 8 },
   cardContent: { fontSize: 14, lineHeight: 22 },
   interpretation: {
-    borderRadius: 16,
-    padding: 20,
-    borderWidth: 1,
     marginTop: 12,
     marginBottom: 24,
+    gap: 8,
   },
   interpHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
-  interpTitle: { fontSize: 16, fontWeight: '700' },
+  interpretationHeader: { flex: 1 },
   interpText: { fontSize: 14, lineHeight: 22 },
+  errorCard: { marginTop: 24, marginBottom: 24 },
   errorText: { fontSize: 15, textAlign: 'center', marginTop: 40 },
-  newBtn: { borderRadius: 12, padding: 16, alignItems: 'center', marginTop: 8 },
-  newBtnText: { color: '#FFFFFF', fontSize: 15, fontWeight: '600' },
 });

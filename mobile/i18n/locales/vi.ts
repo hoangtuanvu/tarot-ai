@@ -15,6 +15,9 @@ export default {
     journeyProgress: 'Hành Trình Của Bạn',
     articles: 'Bài Viết Chữa Lành',
     seeAll: 'Xem Tất Cả',
+    introEyebrow: 'Nghi Thức Mỗi Ngày',
+    introTitle: 'Dành cho mình một khoảng lặng để nhìn lại hôm nay.',
+    introBody: 'Một lần rút bài ngắn có thể giúp bạn chậm lại, nhận ra điều quan trọng và bước vào phần còn lại của ngày với ý định rõ ràng hơn.',
   },
 
   tarot: {
@@ -38,6 +41,11 @@ export default {
     interpretation: 'Giải Nghĩa',
     share: 'Chia Sẻ',
     newReading: 'Đọc Bài Mới',
+    spreadEyebrow: 'Chọn Nhịp Đọc',
+    readingIntro: 'Hãy đặt một ý định trước khi rút bài. Câu hỏi rõ ràng sẽ dẫn tới thông điệp rõ ràng hơn.',
+    readingSummaryTitle: 'Ý định của bạn',
+    resultSummaryTitle: 'Điều vừa hiện ra',
+    resultFallback: 'Không thể tải lần đọc bài này.',
   },
 
   journal: {
@@ -85,6 +93,9 @@ export default {
     numerology: 'Thần Số Học',
     savedPosts: 'Bài Đã Lưu',
     version: 'Phiên Bản',
+    accountEyebrow: 'Tài Khoản',
+    preferencesTitle: 'Tuỳ Chỉnh',
+    preferencesSubtitle: 'Điều chỉnh ứng dụng theo nhịp sinh hoạt của bạn.',
   },
 
   login: {
@@ -98,6 +109,12 @@ export default {
     genericError: 'Đã có lỗi xảy ra. Vui lòng thử lại.',
     googleNativeUnavailable: 'Google Sign-In không khả dụng trên thiết bị này.',
     skipAuthDev: 'Bỏ qua xác thực (Chế độ Dev)',
+    welcomeEyebrow: 'Chào Mừng Trở Lại',
+    inviteTitle: 'Một không gian dịu nhẹ cho lần check-in mỗi ngày của bạn.',
+    inviteBody: 'Đăng nhập để đồng bộ các lần đọc bài, tuỳ chỉnh và nghi thức chữa lành của bạn giữa các phiên sử dụng.',
+    googleDevelopmentBuildRequired: 'Google Sign-In cần bản dựng development. Hãy build ứng dụng bằng EAS hoặc dùng simulator.',
+    appleDevelopmentBuildRequired: 'Apple Sign-In cần bản dựng development. Hãy build ứng dụng bằng EAS hoặc dùng simulator.',
+    devLoginFailed: 'Đăng nhập Dev thất bại',
   },
 
   common: {
@@ -116,6 +133,7 @@ export default {
     morning: 'sáng',
     afternoon: 'chiều',
     evening: 'tối',
+    unknownError: 'Lỗi không xác định',
   },
 
   notifications: {

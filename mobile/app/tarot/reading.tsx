@@ -3,26 +3,36 @@ import {
   View,
   Text,
   TextInput,
-  TouchableOpacity,
+  ScrollView,
   StyleSheet,
-  ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { agentApi } from '../../services/api';
+import { GradientScreen } from '../../components/GradientScreen';
+import { HealingButton } from '../../components/HealingButton';
+import { HealingCard } from '../../components/HealingCard';
+import { SectionHeader } from '../../components/SectionHeader';
 import { useTheme } from '../../constants/ThemeContext';
+import { Gradients } from '../../constants/theme';
 import { ScreenHeader } from '../../components/ScreenHeader';
+
+const SPREAD_LABELS: Record<string, string> = {
+  single: 'single',
+  three_card: 'threeCard',
+  daily: 'daily',
+};
 
 export default function ReadingScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { spread } = useLocalSearchParams<{ spread: string }>();
   const [question, setQuestion] = useState('');
+  const spreadKey = SPREAD_LABELS[spread || 'single'] || 'single';
 
   const mutation = useMutation({
     mutationFn: () => agentApi.query({ question, spread: spread || 'single' }),
@@ -36,43 +46,51 @@ export default function ReadingScreen() {
   });
 
   return (
-    <SafeAreaView style={[s.container, { backgroundColor: colors.bg }]}>
+    <GradientScreen colors={Gradients.tarot}>
       <ScreenHeader title={t('tarot.reading')} />
       <KeyboardAvoidingView
         style={s.content}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <Text style={[s.label, { color: colors.textPrimary }]}>{t('tarot.askQuestion')}</Text>
-        <TextInput
-          style={[s.input, { backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.border }]}
-          placeholder={t('tarot.questionPlaceholder')}
-          placeholderTextColor={colors.textPlaceholder}
-          value={question}
-          onChangeText={setQuestion}
-          multiline
-          numberOfLines={4}
-          textAlignVertical="top"
-        />
-        <TouchableOpacity
-          style={[s.drawBtn, { backgroundColor: colors.accent }, (!question.trim() || mutation.isPending) && s.disabled]}
-          onPress={() => mutation.mutate()}
-          disabled={!question.trim() || mutation.isPending}
-          activeOpacity={0.8}
-        >
-          {mutation.isPending ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <Text style={s.drawBtnText}>{t('tarot.drawCards')}</Text>
-          )}
-        </TouchableOpacity>
+        <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
+          <HealingCard variant="elevated" style={s.infoCard}>
+            <Text style={[s.eyebrow, { color: colors.accent }]}>{t(`tarot.${spreadKey}`)}</Text>
+            <SectionHeader title={t('tarot.askQuestion')} />
+            <Text style={[s.body, { color: colors.textSecondary }]}>{t('tarot.readingIntro')}</Text>
+          </HealingCard>
+
+          <HealingCard style={s.formCard}>
+            <Text style={[s.label, { color: colors.textPrimary }]}>{t('tarot.readingSummaryTitle')}</Text>
+            <TextInput
+              style={[s.input, { backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.border }]}
+              placeholder={t('tarot.questionPlaceholder')}
+              placeholderTextColor={colors.textPlaceholder}
+              value={question}
+              onChangeText={setQuestion}
+              multiline
+              numberOfLines={5}
+              textAlignVertical="top"
+            />
+            <HealingButton
+              title={t('tarot.drawCards')}
+              onPress={() => mutation.mutate()}
+              disabled={!question.trim()}
+              loading={mutation.isPending}
+            />
+          </HealingCard>
+        </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </GradientScreen>
   );
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1 },
-  content: { flex: 1, paddingHorizontal: 20, paddingTop: 16 },
+  content: { flex: 1 },
+  scroll: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 36, gap: 16 },
+  infoCard: { gap: 10 },
+  formCard: { gap: 14 },
+  eyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' },
+  body: { fontSize: 14, lineHeight: 21 },
   label: { fontSize: 16, fontWeight: '600', marginBottom: 12 },
   input: {
     borderRadius: 16,
@@ -80,9 +98,6 @@ const s = StyleSheet.create({
     padding: 16,
     fontSize: 15,
     minHeight: 120,
-    marginBottom: 24,
+    marginBottom: 6,
   },
-  drawBtn: { borderRadius: 12, padding: 16, alignItems: 'center' },
-  drawBtnText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
-  disabled: { opacity: 0.5 },
 });

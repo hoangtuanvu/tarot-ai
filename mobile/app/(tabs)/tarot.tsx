@@ -1,9 +1,12 @@
 import React from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import { Sparkles, Star, Sun } from 'lucide-react-native';
+import { GradientScreen } from '../../components/GradientScreen';
+import { HealingCard } from '../../components/HealingCard';
+import { SectionHeader } from '../../components/SectionHeader';
+import { Gradients } from '../../constants/theme';
 import { useTheme } from '../../constants/ThemeContext';
 
 const SPREADS = [
@@ -17,19 +20,23 @@ export default function TarotScreen() {
   const { colors } = useTheme();
 
   return (
-    <SafeAreaView style={[s.container, { backgroundColor: colors.bg }]}>
+    <GradientScreen colors={Gradients.tarot}>
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-        <Text style={[s.title, { color: colors.textPrimary }]}>{t('tarot.title')}</Text>
+        <Text style={[s.eyebrow, { color: colors.accent }]}>{t('tarot.spreadEyebrow')}</Text>
+        <SectionHeader title={t('tarot.title')} style={s.header} />
         <Text style={[s.subtitle, { color: colors.textMuted }]}>{t('tarot.chooseSpread')}</Text>
 
         {SPREADS.map(({ key, icon: Icon, route }) => (
-          <TouchableOpacity
+          <HealingCard
             key={key}
-            style={[s.spreadCard, { backgroundColor: colors.cardBg, borderColor: colors.border }]}
+            variant="elevated"
+            style={s.spreadCard}
             onPress={() => router.push(route as any)}
-            activeOpacity={0.8}
+            accessibilityLabel={t(`tarot.${key}`)}
           >
-            <Icon size={28} color={colors.accent} strokeWidth={1.5} />
+            <View style={[s.iconWrap, { backgroundColor: colors.accentLight }]}>
+              <Icon size={28} color={colors.accent} strokeWidth={1.5} />
+            </View>
             <View style={s.spreadInfo}>
               <Text style={[s.spreadTitle, { color: colors.textPrimary }]}>
                 {t(`tarot.${key}`)}
@@ -38,28 +45,32 @@ export default function TarotScreen() {
                 {t(`tarot.${key}Desc`)}
               </Text>
             </View>
-          </TouchableOpacity>
+          </HealingCard>
         ))}
       </ScrollView>
-    </SafeAreaView>
+    </GradientScreen>
   );
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1 },
   scroll: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 100 },
-  title: { fontSize: 24, fontWeight: '700', marginBottom: 4 },
+  eyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 10 },
+  header: { marginBottom: 4 },
   subtitle: { fontSize: 14, marginBottom: 24 },
   spreadCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 16,
-    padding: 20,
-    borderWidth: 1,
     marginBottom: 12,
     gap: 16,
   },
+  iconWrap: {
+    width: 56,
+    height: 56,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   spreadInfo: { flex: 1 },
   spreadTitle: { fontSize: 16, fontWeight: '600', marginBottom: 2 },
-  spreadDesc: { fontSize: 13 },
+  spreadDesc: { fontSize: 13, lineHeight: 19 },
 });

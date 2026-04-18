@@ -17,6 +17,9 @@ export default {
     journeyProgress: 'Your Journey',
     articles: 'Healing Guides',
     seeAll: 'See All',
+    introEyebrow: 'Daily Ritual',
+    introTitle: 'Make a little space for reflection today.',
+    introBody: 'A single reading can help you slow down, notice what matters, and carry a clearer intention into the rest of your day.',
   },
 
   // Tarot
@@ -41,6 +44,11 @@ export default {
     interpretation: 'Interpretation',
     share: 'Share Reading',
     newReading: 'New Reading',
+    spreadEyebrow: 'Choose Your Flow',
+    readingIntro: 'Set an intention before you draw. Clear questions lead to clearer guidance.',
+    readingSummaryTitle: 'Your intention',
+    resultSummaryTitle: 'What surfaced',
+    resultFallback: 'We could not load this reading.',
   },
 
   journal: {
@@ -89,6 +97,9 @@ export default {
     numerology: 'Numerology',
     savedPosts: 'Saved Posts',
     version: 'Version',
+    accountEyebrow: 'Account',
+    preferencesTitle: 'Preferences',
+    preferencesSubtitle: 'Tune the app to match your rhythm.',
   },
 
   // Auth
@@ -103,6 +114,12 @@ export default {
     genericError: 'Something went wrong. Please try again.',
     googleNativeUnavailable: 'Google Sign-In is not available on this device.',
     skipAuthDev: 'Skip Auth (Dev Mode)',
+    welcomeEyebrow: 'Welcome Back',
+    inviteTitle: 'A softer space for your daily check-in.',
+    inviteBody: 'Sign in to keep your readings, preferences, and healing rituals in sync across sessions.',
+    googleDevelopmentBuildRequired: 'Google Sign-In requires a development build. Please build the app with EAS or use a simulator.',
+    appleDevelopmentBuildRequired: 'Apple Sign-In requires a development build. Please build the app with EAS or use a simulator.',
+    devLoginFailed: 'Dev Login Failed',
   },
 
   // Common
@@ -122,6 +139,7 @@ export default {
     morning: 'morning',
     afternoon: 'afternoon',
     evening: 'evening',
+    unknownError: 'Unknown error',
   },
 
   // Notifications

@@ -2,20 +2,24 @@ import React from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
+  ScrollView,
   StyleSheet,
   Platform,
   Alert,
-  ActivityIndicator,
 } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { useAuthStore } from '../store/authStore';
+import { MoonStar, Sparkles } from 'lucide-react-native';
+
+import { GradientScreen } from '../components/GradientScreen';
+import { HealingButton } from '../components/HealingButton';
+import { HealingCard } from '../components/HealingCard';
+import { SectionHeader } from '../components/SectionHeader';
+import { Gradients } from '../constants/theme';
 import { useTheme } from '../constants/ThemeContext';
 import { GOOGLE_SIGNIN_ERROR_CODES } from '../services/googleSignIn';
-import { Sparkles } from 'lucide-react-native';
+import { useAuthStore } from '../store/authStore';
 
-// Conditionally import Apple Authentication (not available in Expo Go)
 let AppleAuthentication: any = null;
 try {
   AppleAuthentication = require('expo-apple-authentication');
@@ -39,12 +43,10 @@ export default function LoginScreen() {
         return;
       }
       if (err?.code === GOOGLE_SIGNIN_ERROR_CODES.MODULE_NOT_AVAILABLE) {
-        Alert.alert(
-          t('login.errorTitle'),
-          'Google Sign-In requires a development build. Please build the app with EAS or use a simulator.'
-        );
+        Alert.alert(t('login.errorTitle'), t('login.googleDevelopmentBuildRequired'));
         return;
       }
+
       const message = err?.response?.data?.detail || err?.message || t('login.genericError');
       Alert.alert(t('login.loginFailed'), message);
     }
@@ -52,13 +54,10 @@ export default function LoginScreen() {
 
   const handleAppleLogin = async () => {
     if (!AppleAuthentication) {
-      Alert.alert(
-        t('login.errorTitle'),
-        'Apple Sign-In requires a development build. Please build the app with EAS or use a simulator.'
-      );
+      Alert.alert(t('login.errorTitle'), t('login.appleDevelopmentBuildRequired'));
       return;
     }
-    
+
     try {
       const credential = await AppleAuthentication.signInAsync({
         requestedScopes: [
@@ -73,13 +72,15 @@ export default function LoginScreen() {
       }
 
       const fullName = credential.fullName
-        ? [credential.fullName.givenName, credential.fullName.familyName].filter(Boolean).join(' ')
+        ? [credential.fullName.givenName, credential.fullName.familyName]
+            .filter(Boolean)
+            .join(' ')
         : undefined;
 
       await loginWithApple(credential.identityToken, credential.email, fullName || undefined);
       router.replace('/(tabs)/home');
     } catch (err: any) {
-      if (err.code === 'ERR_REQUEST_CANCELED') return;
+      if (err?.code === 'ERR_REQUEST_CANCELED') return;
       const message = err?.response?.data?.detail || err?.message || t('login.genericError');
       Alert.alert(t('login.loginFailed'), message);
     }
@@ -90,125 +91,155 @@ export default function LoginScreen() {
       await loginAsDev();
       router.replace('/(tabs)/home');
     } catch (err: any) {
-      Alert.alert('Dev Login Failed', err?.message || 'Unknown error');
+      Alert.alert(t('login.devLoginFailed'), err?.message || t('common.unknownError'));
     }
   };
 
   return (
-    <View style={[s.container, { backgroundColor: colors.bg }]}>
-      <View style={s.header}>
-        <Sparkles size={64} color={colors.accent} strokeWidth={1.5} />
-        <Text style={[s.title, { color: colors.textPrimary }]}>{t('login.title')}</Text>
-        <Text style={[s.subtitle, { color: colors.textMuted }]}>{t('login.subtitle')}</Text>
-      </View>
+    <GradientScreen colors={Gradients.tarot}>
+      <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
+        <View style={s.hero}>
+          <View
+            style={[
+              s.badge,
+              { backgroundColor: colors.accentLight, borderColor: colors.border },
+            ]}
+          >
+            <MoonStar size={16} color={colors.accent} strokeWidth={1.8} />
+            <Text style={[s.badgeText, { color: colors.accent }]}>{t('login.welcomeEyebrow')}</Text>
+          </View>
 
-      <View style={[s.card, { backgroundColor: colors.cardBg }]}>
-        {/* Google Sign-In */}
-        <TouchableOpacity
-          style={[s.googleBtn, { borderColor: colors.borderMed }, isLoading && s.disabled]}
-          onPress={handleGoogleLogin}
-          disabled={isLoading}
-          activeOpacity={0.8}
-        >
-          {isLoading ? (
-            <ActivityIndicator color={colors.textPrimary} />
-          ) : (
-            <>
-              <Text style={s.googleIcon}>G</Text>
-              <Text style={[s.btnText, { color: colors.textPrimary }]}>
-                {t('login.continueWithGoogle')}
-              </Text>
-            </>
-          )}
-        </TouchableOpacity>
-
-        {/* Divider */}
-        <View style={s.divider}>
-          <View style={[s.dividerLine, { backgroundColor: colors.border }]} />
-          <Text style={[s.dividerText, { color: colors.textMuted }]}>{t('login.orDivider')}</Text>
-          <View style={[s.dividerLine, { backgroundColor: colors.border }]} />
+          <Sparkles size={58} color={colors.accent} strokeWidth={1.6} />
+          <Text style={[s.title, { color: colors.textPrimary }]}>{t('login.title')}</Text>
+          <Text style={[s.subtitle, { color: colors.textMuted }]}>{t('login.subtitle')}</Text>
         </View>
 
-        {/* Apple Sign-In */}
-        {Platform.OS === 'ios' && AppleAuthentication && (
-          <AppleAuthentication.AppleAuthenticationButton
-            buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
-            buttonStyle={
-              isDark
-                ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
-                : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
-            }
-            cornerRadius={12}
-            style={s.appleBtn}
-            onPress={handleAppleLogin}
-          />
-        )}
-        
-        {/* Fallback for Expo Go */}
-        {Platform.OS === 'ios' && !AppleAuthentication && (
-          <TouchableOpacity
-            style={[s.appleBtn, s.googleBtn, { borderColor: colors.borderMed, backgroundColor: isDark ? '#fff' : '#000' }]}
-            onPress={handleAppleLogin}
-            activeOpacity={0.8}
-          >
-            <Text style={[s.btnText, { color: isDark ? '#000' : '#fff' }]}>
-              {t('login.continueWithApple')}
-            </Text>
-          </TouchableOpacity>
-        )}
+        <HealingCard variant="elevated" style={s.card}>
+          <SectionHeader title={t('login.inviteTitle')} />
+          <Text style={[s.body, { color: colors.textSecondary }]}>{t('login.inviteBody')}</Text>
 
-        {/* Dev Mode Skip Auth Button */}
-        {process.env.EXPO_PUBLIC_BYPASS_AUTH === 'true' && (
-          <TouchableOpacity
-            style={[s.devBtn, { backgroundColor: colors.accent }]}
-            onPress={handleDevLogin}
-            disabled={isLoading}
-            activeOpacity={0.8}
-          >
-            {isLoading ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <Text style={[s.devBtnText, { color: '#fff' }]}>
-                🔧 {t('login.skipAuthDev')}
-              </Text>
-            )}
-          </TouchableOpacity>
-        )}
-      </View>
-    </View>
+          <HealingButton
+            title={t('login.continueWithGoogle')}
+            variant="outline"
+            onPress={handleGoogleLogin}
+            loading={isLoading}
+            leftSlot={<Text style={s.googleIcon}>G</Text>}
+          />
+
+          <View style={s.divider}>
+            <View style={[s.dividerLine, { backgroundColor: colors.border }]} />
+            <Text style={[s.dividerText, { color: colors.textMuted }]}>{t('login.orDivider')}</Text>
+            <View style={[s.dividerLine, { backgroundColor: colors.border }]} />
+          </View>
+
+          {Platform.OS === 'ios' && AppleAuthentication ? (
+            <AppleAuthentication.AppleAuthenticationButton
+              buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+              buttonStyle={
+                isDark
+                  ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
+                  : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
+              }
+              cornerRadius={14}
+              style={s.appleBtn}
+              onPress={handleAppleLogin}
+            />
+          ) : null}
+
+          {Platform.OS === 'ios' && !AppleAuthentication ? (
+            <HealingButton
+              title={t('login.continueWithApple')}
+              onPress={handleAppleLogin}
+              style={{
+                backgroundColor: isDark ? '#FFFFFF' : '#111111',
+                borderColor: isDark ? '#FFFFFF' : '#111111',
+              }}
+              textStyle={{ color: isDark ? '#111111' : '#FFFFFF' }}
+            />
+          ) : null}
+
+          {process.env.EXPO_PUBLIC_BYPASS_AUTH === 'true' ? (
+            <HealingButton
+              title={t('login.skipAuthDev')}
+              variant="primary"
+              onPress={handleDevLogin}
+              loading={isLoading}
+            />
+          ) : null}
+        </HealingCard>
+      </ScrollView>
+    </GradientScreen>
   );
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', paddingHorizontal: 24 },
-  header: { alignItems: 'center', marginBottom: 40 },
-  title: { fontSize: 28, fontWeight: '700', marginTop: 16, marginBottom: 8 },
-  subtitle: { fontSize: 15, lineHeight: 22, textAlign: 'center', paddingHorizontal: 20 },
-  card: { borderRadius: 24, padding: 24 },
-  googleBtn: {
+  scroll: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 28,
+  },
+  hero: {
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  badge: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 12,
+    gap: 8,
     borderWidth: 1,
-    padding: 16,
-    gap: 10,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    marginBottom: 18,
   },
-  googleIcon: { fontSize: 20, fontWeight: '700', color: '#4285F4' },
-  btnText: { fontSize: 15, fontWeight: '600' },
-  divider: { flexDirection: 'row', alignItems: 'center', marginVertical: 20 },
-  dividerLine: { flex: 1, height: 1 },
-  dividerText: { paddingHorizontal: 12, fontSize: 13 },
-  appleBtn: { width: '100%', height: 52 },
-  disabled: { opacity: 0.5 },
-  devBtn: {
-    borderRadius: 12,
-    padding: 16,
+  badgeText: {
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+  },
+  title: {
+    fontSize: 34,
+    fontWeight: '700',
     marginTop: 16,
-    alignItems: 'center',
+    marginBottom: 10,
   },
-  devBtnText: {
+  subtitle: {
     fontSize: 15,
-    fontWeight: '600',
+    lineHeight: 22,
+    textAlign: 'center',
+    maxWidth: 280,
+  },
+  card: {
+    borderRadius: 28,
+    padding: 22,
+    gap: 16,
+  },
+  body: {
+    fontSize: 15,
+    lineHeight: 22,
+  },
+  googleIcon: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#4285F4',
+  },
+  divider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 4,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+  },
+  dividerText: {
+    paddingHorizontal: 12,
+    fontSize: 13,
+  },
+  appleBtn: {
+    width: '100%',
+    height: 52,
   },
 });
