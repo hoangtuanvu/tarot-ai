@@ -9,9 +9,9 @@ export const Colors = {
 
   // Text
   textPrimary: '#4A4A4A',
-  textSecondary: '#7A7A7A',
+  textSecondary: '#6A5F56',
   textTertiary: '#6B5A7E',
-  textMuted: '#A0A0A0',
+  textMuted: '#746A61',
   textPlaceholder: '#B0A3C2',
 
   // Accent — mystic purple/gold

@@ -130,7 +130,7 @@ function ThemedStack() {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     PlusJakartaSans_400Regular,
     PlusJakartaSans_500Medium,
     PlusJakartaSans_600SemiBold,
@@ -141,7 +141,14 @@ export default function RootLayout() {
     Lora_700Bold,
   });
 
-  if (!fontsLoaded) return null;
+  useEffect(() => {
+    if (fontError) {
+      console.warn('Custom fonts failed to load. Falling back to system fonts.', fontError);
+    }
+  }, [fontError]);
+
+  // Keep splash behavior while fonts load, but fail open on load errors.
+  if (!fontsLoaded && !fontError) return null;
 
   return (
     <SafeAreaProvider>
