@@ -71,7 +71,7 @@ export function HealingCard({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled: Boolean(disabled) }}
-      accessibilityLabel={accessibilityLabel ?? 'Card'}
+      accessibilityLabel={accessibilityLabel}
       style={({ pressed }) => [pressed && !disabled ? s.pressed : undefined]}
       {...pressableProps}
     >
