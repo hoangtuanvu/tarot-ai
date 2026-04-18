@@ -24,13 +24,13 @@ export default function ArticleDetailScreen() {
 
   const title = translationPrefix
     ? t(`${translationPrefix}.title`)
-    : t('articles.unknownTitle');
+    : t('articles.fallbackTitle');
   const summary = translationPrefix
     ? t(`${translationPrefix}.summary`)
-    : t('articles.unknownSummary');
+    : t('articles.fallbackSummary');
   const body = translationPrefix
     ? t(`${translationPrefix}.body`)
-    : t('articles.unknownBody');
+    : t('articles.fallbackBody');
 
   const onBack = () => {
     if (router.canGoBack()) {

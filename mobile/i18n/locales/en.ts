@@ -48,12 +48,12 @@ export default {
     readingIntro: 'Set an intention before you draw. Clear questions lead to clearer guidance.',
     readingSummaryTitle: 'Your intention',
     resultSummaryTitle: 'What surfaced',
-    resultFallback: 'We could not load this reading.',
+    emptyState: 'We could not load this reading.',
   },
 
   journal: {
     title: 'Journal',
-    empty: 'Your entries will show up here.',
+    emptyState: 'Your entries will show up here.',
     newEntry: 'New check-in',
     prompt: 'Pick the emotion that feels closest to your current state, then add a short note if you want.',
     notePlaceholder: 'What are you noticing in this moment?',
@@ -75,7 +75,7 @@ export default {
 
   gratitude: {
     title: 'Gratitude',
-    empty: 'Your gratitude list will show up here.',
+    emptyState: 'Your gratitude list will show up here.',
     newEntry: 'New gratitude moment',
     prompt: 'Capture one thing you appreciate today and add optional context.',
     gratitudePlaceholder: 'I am grateful for...',
@@ -98,7 +98,7 @@ export default {
     loadingReading: 'Loading your daily reading...',
     profileError: 'Could not load your numerology profile.',
     readingError: 'Could not load your daily reading.',
-    readingEmpty: 'No reading available for today yet.',
+    emptyState: 'No reading available for today yet.',
     profileFormEyebrow: 'Profile setup',
     profileFormTitle: 'Create your numerology profile',
     profileFormSummary: 'Enter your full name and birth date to unlock daily numerology guidance.',
@@ -136,9 +136,9 @@ export default {
     openArticle: 'Open {{title}}',
     openArticleCta: 'Open article',
     readMoreSoon: 'More content coming soon',
-    unknownTitle: 'Guide preview',
-    unknownSummary: 'This article is still being prepared.',
-    unknownBody: 'We are expanding this section with richer guidance and exercises. Please check back soon.',
+    fallbackTitle: 'Guide preview',
+    fallbackSummary: 'This article is still being prepared.',
+    fallbackBody: 'We are expanding this section with richer guidance and exercises. Please check back soon.',
     placeholders: {
       dailyGrounding: {
         eyebrow: '2 min ritual',

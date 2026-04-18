@@ -256,7 +256,7 @@ export default function NumerologyScreen() {
 
         {hasProfile && !dailyReadingQuery.isLoading && !dailyReadingQuery.isError && !daily ? (
           <HealingCard style={s.stateCard}>
-            <Text style={[s.body, { color: colors.textMuted }]}>{t('numerology.readingEmpty')}</Text>
+            <Text style={[s.body, { color: colors.textMuted }]}>{t('numerology.emptyState')}</Text>
           </HealingCard>
         ) : null}
 

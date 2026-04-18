@@ -202,7 +202,7 @@ export default function JournalScreen() {
 
             {!listQuery.isLoading && !listQuery.isError && entries.length === 0 ? (
               <View style={s.stateWrap}>
-                <Text style={[s.stateText, { color: colors.textMuted }]}>{t('journal.empty')}</Text>
+                <Text style={[s.stateText, { color: colors.textMuted }]}>{t('journal.emptyState')}</Text>
               </View>
             ) : null}
 

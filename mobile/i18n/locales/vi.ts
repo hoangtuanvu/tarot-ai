@@ -45,12 +45,12 @@ export default {
     readingIntro: 'Hãy đặt một ý định trước khi rút bài. Câu hỏi rõ ràng sẽ dẫn tới thông điệp rõ ràng hơn.',
     readingSummaryTitle: 'Ý định của bạn',
     resultSummaryTitle: 'Điều vừa hiện ra',
-    resultFallback: 'Không thể tải lần đọc bài này.',
+    emptyState: 'Không thể tải lần đọc bài này.',
   },
 
   journal: {
     title: 'Nhật ký',
-    empty: 'Các mục của bạn sẽ hiển thị ở đây.',
+    emptyState: 'Các mục của bạn sẽ hiển thị ở đây.',
     newEntry: 'Check-in mới',
     prompt: 'Chọn cảm xúc gần với trạng thái hiện tại của bạn, rồi thêm ghi chú ngắn nếu muốn.',
     notePlaceholder: 'Lúc này bạn đang nhận ra điều gì?',
@@ -72,7 +72,7 @@ export default {
 
   gratitude: {
     title: 'Biết ơn',
-    empty: 'Danh sách biết ơn của bạn sẽ hiển thị ở đây.',
+    emptyState: 'Danh sách biết ơn của bạn sẽ hiển thị ở đây.',
     newEntry: 'Khoảnh khắc biết ơn mới',
     prompt: 'Ghi lại một điều bạn biết ơn hôm nay và thêm ngữ cảnh nếu cần.',
     gratitudePlaceholder: 'Hôm nay tôi biết ơn vì...',
@@ -95,7 +95,7 @@ export default {
     loadingReading: 'Đang tải thông điệp hôm nay...',
     profileError: 'Không thể tải hồ sơ thần số học.',
     readingError: 'Không thể tải thông điệp hôm nay.',
-    readingEmpty: 'Hiện chưa có thông điệp cho hôm nay.',
+    emptyState: 'Hiện chưa có thông điệp cho hôm nay.',
     profileFormEyebrow: 'Thiết lập hồ sơ',
     profileFormTitle: 'Tạo hồ sơ thần số học',
     profileFormSummary: 'Nhập họ tên và ngày sinh để mở khoá gợi ý thần số học mỗi ngày.',
@@ -133,9 +133,9 @@ export default {
     openArticle: 'Mở {{title}}',
     openArticleCta: 'Mở bài viết',
     readMoreSoon: 'Nội dung đầy đủ sẽ sớm cập nhật',
-    unknownTitle: 'Xem trước bài viết',
-    unknownSummary: 'Bài viết này đang được hoàn thiện.',
-    unknownBody: 'Chúng tôi đang mở rộng phần này với hướng dẫn và thực hành chi tiết hơn. Vui lòng quay lại sau.',
+    fallbackTitle: 'Xem trước bài viết',
+    fallbackSummary: 'Bài viết này đang được hoàn thiện.',
+    fallbackBody: 'Chúng tôi đang mở rộng phần này với hướng dẫn và thực hành chi tiết hơn. Vui lòng quay lại sau.',
     placeholders: {
       dailyGrounding: {
         eyebrow: 'Nghi thức 2 phút',

@@ -192,7 +192,7 @@ export default function GratitudeScreen() {
 
             {!listQuery.isLoading && !listQuery.isError && entries.length === 0 ? (
               <View style={s.stateWrap}>
-                <Text style={[s.stateText, { color: colors.textMuted }]}>{t('gratitude.empty')}</Text>
+                <Text style={[s.stateText, { color: colors.textMuted }]}>{t('gratitude.emptyState')}</Text>
               </View>
             ) : null}
 

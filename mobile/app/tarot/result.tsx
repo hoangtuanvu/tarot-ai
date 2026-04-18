@@ -59,7 +59,7 @@ export default function ResultScreen() {
           </>
         ) : (
           <HealingCard style={s.errorCard}>
-            <Text style={[s.errorText, { color: colors.textMuted }]}>{t('tarot.resultFallback')}</Text>
+            <Text style={[s.errorText, { color: colors.textMuted }]}>{t('tarot.emptyState')}</Text>
           </HealingCard>
         )}
 
