@@ -4,7 +4,7 @@ import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../constants/ThemeContext';
-import { Home, Heart, Sparkles, User, type LucideIcon } from 'lucide-react-native';
+import { BookOpen, Heart, Home, Sparkles, User, type LucideIcon } from 'lucide-react-native';
 
 function TabIcon({ Icon, focused }: { Icon: LucideIcon; focused: boolean }) {
   const { colors } = useTheme();
@@ -77,10 +77,10 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="reflect"
+        name="journal"
         options={{
-          title: t('tabs.reflect'),
-          tabBarIcon: ({ focused }) => <TabIcon Icon={Heart} focused={focused} />,
+          title: t('tabs.journal'),
+          tabBarIcon: ({ focused }) => <TabIcon Icon={BookOpen} focused={focused} />,
           tabBarButton: (props) => <EnhancedTabButton {...props} />,
         }}
       />
@@ -93,6 +93,14 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="gratitude"
+        options={{
+          title: t('tabs.gratitude'),
+          tabBarIcon: ({ focused }) => <TabIcon Icon={Heart} focused={focused} />,
+          tabBarButton: (props) => <EnhancedTabButton {...props} />,
+        }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{
           title: t('tabs.profile'),
@@ -100,6 +108,7 @@ export default function TabsLayout() {
           tabBarButton: (props) => <EnhancedTabButton {...props} />,
         }}
       />
+      <Tabs.Screen name="reflect" options={{ href: null }} />
     </Tabs>
   );
 }

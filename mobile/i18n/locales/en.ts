@@ -2,8 +2,9 @@ export default {
   // Tabs
   tabs: {
     home: 'Today',
-    reflect: 'Reflect',
+    journal: 'Journal',
     tarot: 'Tarot',
+    gratitude: 'Gratitude',
     profile: 'Me',
   },
 
@@ -42,10 +43,14 @@ export default {
     newReading: 'New Reading',
   },
 
-  // Reflect (Phase 2 placeholder)
-  reflect: {
-    title: 'Reflect',
-    comingSoon: 'Journal & Gratitude coming soon',
+  journal: {
+    title: 'Journal',
+    empty: 'Your entries will show up here.',
+  },
+
+  gratitude: {
+    title: 'Gratitude',
+    empty: 'Your gratitude list will show up here.',
   },
 
   // Profile

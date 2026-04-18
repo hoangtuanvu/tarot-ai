@@ -117,6 +117,9 @@ function ThemedStack() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="login" options={{ headerShown: false, animation: 'none' }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="numerology/index" options={{ headerShown: false }} />
+      <Stack.Screen name="articles/index" options={{ headerShown: false }} />
+      <Stack.Screen name="articles/[id]" options={{ headerShown: false }} />
       <Stack.Screen
         name="tarot/reading"
         options={{ headerShown: false, presentation: 'card', contentStyle: { backgroundColor: colors.bg } }}

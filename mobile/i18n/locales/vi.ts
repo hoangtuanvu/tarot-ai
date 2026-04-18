@@ -1,8 +1,9 @@
 export default {
   tabs: {
     home: 'Hôm nay',
-    reflect: 'Suy Ngẫm',
+    journal: 'Nhật ký',
     tarot: 'Tarot',
+    gratitude: 'Biết ơn',
     profile: 'Tôi',
   },
 
@@ -39,9 +40,14 @@ export default {
     newReading: 'Đọc Bài Mới',
   },
 
-  reflect: {
-    title: 'Suy Ngẫm',
-    comingSoon: 'Nhật ký & Biết ơn sẽ sớm có mặt',
+  journal: {
+    title: 'Nhật ký',
+    empty: 'Các mục của bạn sẽ hiển thị ở đây.',
+  },
+
+  gratitude: {
+    title: 'Biết ơn',
+    empty: 'Danh sách biết ơn của bạn sẽ hiển thị ở đây.',
   },
 
   profile: {
