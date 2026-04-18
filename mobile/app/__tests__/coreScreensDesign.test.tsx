@@ -1,6 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import TestRenderer from 'react-test-renderer';
+import { Colors } from '../../constants/theme';
 
 const mockGradientScreen = jest.fn(
   ({ children }: { children: React.ReactNode }) => <View testID="gradient-screen">{children}</View>
@@ -170,6 +171,13 @@ jest.mock('../../store/settingsStore', () => ({
   }),
 }));
 
+describe('theme tokens', () => {
+  it('uses Twilight Indigo as accent, not strong purple', () => {
+    expect(Colors.accent).toBe('#7B68A6');
+    expect(Colors.accent).not.toBe('#7C3AED');
+  });
+});
+
 describe('core mobile screens design primitives', () => {
   beforeEach(() => {
     mockGradientScreen.mockClear();
@@ -198,15 +206,10 @@ describe('core mobile screens design primitives', () => {
     expect(mockHealingButton).toHaveBeenCalled();
     expect(mockSectionHeader).toHaveBeenCalled();
 
-    const homeDailyCardCall = mockHealingCard.mock.calls.find(
-      (call) => call?.[0]?.accessibilityLabel === 'home.startReading'
+    const homeJourneyReflectCardCall = mockHealingCard.mock.calls.find(
+      (call) => call?.[0]?.accessibilityLabel === 'home.journeyActions.reflect.title'
     );
-    expect(homeDailyCardCall).toBeUndefined();
-
-    const homeStartButtonCall = mockHealingButton.mock.calls.find(
-      (call) => call?.[0]?.accessibilityLabel === 'home.startReading'
-    );
-    expect(homeStartButtonCall).toBeDefined();
-    expect(homeStartButtonCall?.[0]?.onPress).toBeDefined();
+    expect(homeJourneyReflectCardCall).toBeDefined();
+    expect(homeJourneyReflectCardCall?.[0]?.onPress).toBeDefined();
   });
 });

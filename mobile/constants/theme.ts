@@ -15,10 +15,10 @@ export const Colors = {
   textPlaceholder: '#B0A3C2',
 
   // Accent — mystic purple/gold
-  accent: '#7C3AED',
-  accentLight: 'rgba(124, 58, 237, 0.14)',
-  accentMid: 'rgba(124, 58, 237, 0.22)',
-  accentSubtle: 'rgba(124, 58, 237, 0.06)',
+  accent: '#7B68A6',
+  accentLight: 'rgba(123, 104, 166, 0.14)',
+  accentMid: 'rgba(123, 104, 166, 0.22)',
+  accentSubtle: 'rgba(123, 104, 166, 0.06)',
   gold: '#D4A853',
   goldLight: 'rgba(212, 168, 83, 0.14)',
 
@@ -59,10 +59,10 @@ export const DarkColors: typeof Colors = {
   textMuted: '#8E7FA3',
   textPlaceholder: '#6B5A7E',
 
-  accent: '#A78BFA',
-  accentLight: 'rgba(167, 139, 250, 0.14)',
-  accentMid: 'rgba(167, 139, 250, 0.22)',
-  accentSubtle: 'rgba(167, 139, 250, 0.06)',
+  accent: '#9B8CC4',
+  accentLight: 'rgba(155, 140, 196, 0.14)',
+  accentMid: 'rgba(155, 140, 196, 0.22)',
+  accentSubtle: 'rgba(155, 140, 196, 0.06)',
   gold: '#E8C468',
   goldLight: 'rgba(232, 196, 104, 0.14)',
 
