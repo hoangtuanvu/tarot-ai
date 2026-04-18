@@ -21,6 +21,7 @@ interface HealingButtonProps {
   loading?: boolean;
   disabled?: boolean;
   onPress?: PressableProps['onPress'];
+  accessibilityLabel?: string;
   leftSlot?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
@@ -33,6 +34,7 @@ export function HealingButton({
   loading = false,
   disabled = false,
   onPress,
+  accessibilityLabel,
   leftSlot,
   style,
   textStyle,
@@ -45,7 +47,7 @@ export function HealingButton({
     primary: {
       backgroundColor: colors.accent,
       borderColor: colors.accent,
-      textColor: '#FFFFFF',
+      textColor: colors.cardBg,
     },
     secondary: {
       backgroundColor: colors.accentLight,
@@ -68,6 +70,9 @@ export function HealingButton({
     <Pressable
       onPress={onPress}
       disabled={isDisabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: isDisabled }}
+      accessibilityLabel={accessibilityLabel ?? title}
       style={({ pressed }) => [
         s.button,
         {

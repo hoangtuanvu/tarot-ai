@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleProp, StyleSheet, Text, ViewStyle } from 'react-native';
+import { Pressable, PressableProps, StyleProp, StyleSheet, Text, ViewStyle } from 'react-native';
 
 import { useTheme } from '../constants/ThemeContext';
 
@@ -7,8 +7,9 @@ interface EmotionChipProps {
   emoji: string;
   label: string;
   selected?: boolean;
-  onPress?: () => void;
+  onPress?: PressableProps['onPress'];
   disabled?: boolean;
+  accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -18,6 +19,7 @@ export function EmotionChip({
   selected = false,
   onPress,
   disabled = false,
+  accessibilityLabel,
   style,
 }: EmotionChipProps) {
   const { colors } = useTheme();
@@ -26,6 +28,9 @@ export function EmotionChip({
     <Pressable
       onPress={onPress}
       disabled={disabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled, selected }}
+      accessibilityLabel={accessibilityLabel ?? label}
       style={({ pressed }) => [
         s.chip,
         {

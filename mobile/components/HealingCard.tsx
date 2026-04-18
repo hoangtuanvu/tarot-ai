@@ -18,10 +18,11 @@ interface HealingCardProps {
   variant?: HealingCardVariant;
   onPress?: PressableProps['onPress'];
   disabled?: boolean;
+  accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
   contentStyle?: StyleProp<ViewStyle>;
-  pressableProps?: Omit<PressableProps, 'onPress' | 'style' | 'disabled'>;
-  viewProps?: Omit<ViewProps, 'style'>;
+  containerProps?: Omit<ViewProps, 'children' | 'style'>;
+  pressableProps?: Omit<PressableProps, 'children' | 'disabled' | 'onPress' | 'style'>;
 }
 
 export function HealingCard({
@@ -29,12 +30,21 @@ export function HealingCard({
   variant = 'default',
   onPress,
   disabled,
+  accessibilityLabel,
   style,
   contentStyle,
+  containerProps,
   pressableProps,
-  viewProps,
 }: HealingCardProps) {
   const { colors } = useTheme();
+  const isPressable = Boolean(onPress);
+  const elevatedStyle =
+    variant === 'elevated'
+      ? {
+          shadowColor: colors.textPrimary,
+        }
+      : undefined;
+
   const cardStyle = [
     s.card,
     {
@@ -42,15 +52,15 @@ export function HealingCard({
       borderColor: colors.border,
     },
     variant === 'elevated' ? s.elevated : undefined,
+    elevatedStyle,
     style,
+    contentStyle,
   ];
 
-  const body = <View style={[cardStyle, contentStyle]}>{children}</View>;
-
-  if (!onPress) {
+  if (!isPressable) {
     return (
-      <View {...viewProps}>
-        {body}
+      <View style={cardStyle} {...containerProps}>
+        {children}
       </View>
     );
   }
@@ -59,10 +69,15 @@ export function HealingCard({
     <Pressable
       onPress={onPress}
       disabled={disabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: Boolean(disabled) }}
+      accessibilityLabel={accessibilityLabel ?? 'Card'}
       style={({ pressed }) => [pressed && !disabled ? s.pressed : undefined]}
       {...pressableProps}
     >
-      {body}
+      <View style={cardStyle} {...containerProps}>
+        {children}
+      </View>
     </Pressable>
   );
 }
@@ -74,7 +89,6 @@ const s = StyleSheet.create({
     padding: 16,
   },
   elevated: {
-    shadowColor: '#000000',
     shadowOpacity: 0.1,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 6 },

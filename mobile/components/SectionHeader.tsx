@@ -1,23 +1,37 @@
 import React from 'react';
-import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Pressable, PressableProps, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 
 import { useTheme } from '../constants/ThemeContext';
 
 interface SectionHeaderProps {
   title: string;
   actionLabel?: string;
-  onActionPress?: () => void;
+  onActionPress?: PressableProps['onPress'];
+  actionAccessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 }
 
-export function SectionHeader({ title, actionLabel, onActionPress, style }: SectionHeaderProps) {
+export function SectionHeader({
+  title,
+  actionLabel,
+  onActionPress,
+  actionAccessibilityLabel,
+  style,
+}: SectionHeaderProps) {
   const { colors } = useTheme();
 
   return (
     <View style={[s.row, style]}>
       <Text style={[s.title, { color: colors.textPrimary }]}>{title}</Text>
       {actionLabel ? (
-        <Pressable onPress={onActionPress} disabled={!onActionPress} hitSlop={8}>
+        <Pressable
+          onPress={onActionPress}
+          disabled={!onActionPress}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !onActionPress }}
+          accessibilityLabel={actionAccessibilityLabel ?? actionLabel}
+          hitSlop={8}
+        >
           <Text
             style={[
               s.action,
