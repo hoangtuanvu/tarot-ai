@@ -53,6 +53,25 @@ export default {
     empty: 'Your gratitude list will show up here.',
   },
 
+  numerology: {
+    title: 'Numerology',
+    eyebrow: 'Coming Soon',
+    summary: 'Your energy profile, daily guidance, and compatibility tools will live here soon.',
+  },
+
+  articles: {
+    title: 'Healing Guides',
+    eyebrow: 'Editorial Library',
+    summary: 'Saved articles, healing practices, and expert reflections will appear here soon.',
+    featuredTitle: 'Featured placeholder',
+    featuredSummary: 'Open a sample article detail route to verify navigation while content is still being built.',
+    openFeatured: 'Open sample article',
+    detailTitle: 'Article Preview',
+    detailSummary: 'This is a lightweight placeholder for article detail routing.',
+    slugLabel: 'Article id: {{id}}',
+    backToList: 'Back to guides',
+  },
+
   // Profile
   profile: {
     title: 'Profile',

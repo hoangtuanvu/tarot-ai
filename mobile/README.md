@@ -22,11 +22,17 @@ mobile/
 │   ├── index.tsx          # Entry redirect
 │   ├── login.tsx          # Login screen
 │   ├── (tabs)/            # Bottom tab navigation
-│   │   ├── _layout.tsx    # Tab navigator (Home/Reflect/Tarot/Profile)
+│   │   ├── _layout.tsx    # Tab navigator (Home/Journal/Tarot/Gratitude/Profile)
 │   │   ├── home.tsx       # Today dashboard
+│   │   ├── journal.tsx    # Journal placeholder
 │   │   ├── tarot.tsx      # Spread selection
-│   │   ├── reflect.tsx    # Phase 2 placeholder
+│   │   ├── gratitude.tsx  # Gratitude placeholder
 │   │   └── profile.tsx    # Settings + sign out
+│   ├── numerology/        # Numerology stack route
+│   │   └── index.tsx      # Numerology placeholder
+│   ├── articles/          # Healing guides stack route
+│   │   ├── index.tsx      # Articles placeholder
+│   │   └── [id].tsx       # Article detail placeholder
 │   └── tarot/             # Tarot flow (stack navigation)
 │       ├── reading.tsx    # Question input
 │       └── result.tsx     # AI interpretation
@@ -38,8 +44,8 @@ mobile/
 ├── i18n/                  # Internationalization
 │   ├── index.ts           # i18next setup
 │   └── locales/
-│       ├── en.ts          # English translations (76 keys)
-│       └── vi.ts          # Vietnamese translations (76 keys)
+│       ├── en.ts          # English translations
+│       └── vi.ts          # Vietnamese translations
 ├── services/              # External integrations
 │   ├── api.ts             # Axios instance + all endpoints
 │   └── googleSignIn.ts    # Google OAuth native config
@@ -148,10 +154,19 @@ To test the app without OAuth authentication:
 
 Expo Router uses the file system for navigation:
 
-- `app/index.tsx` → `/` (redirects to `/login` or `/(tabs)/home`)
+- `app/index.tsx` → `/` (redirects to `/login` when signed out, otherwise `/(tabs)/home`)
 - `app/login.tsx` → `/login`
 - `app/(tabs)/home.tsx` → `/(tabs)/home` (Home tab)
+- `app/(tabs)/journal.tsx` → `/(tabs)/journal` (Journal tab)
+- `app/(tabs)/tarot.tsx` → `/(tabs)/tarot` (Tarot tab)
+- `app/(tabs)/gratitude.tsx` → `/(tabs)/gratitude` (Gratitude tab)
+- `app/(tabs)/profile.tsx` → `/(tabs)/profile` (Profile tab)
+- `app/numerology/index.tsx` → `/numerology`
+- `app/articles/index.tsx` → `/articles`
+- `app/articles/[id].tsx` → `/articles/:id`
 - `app/tarot/reading.tsx` → `/tarot/reading`
+
+The visible bottom tab bar contains five tabs: Home, Journal, Tarot, Gratitude, and Profile. Unauthenticated users are redirected to `/login` by the root auth gate, and the root index route redirects authenticated users to `/(tabs)/home`.
 
 **Navigation:**
 ```typescript

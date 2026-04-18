@@ -50,6 +50,25 @@ export default {
     empty: 'Danh sách biết ơn của bạn sẽ hiển thị ở đây.',
   },
 
+  numerology: {
+    title: 'Thần Số Học',
+    eyebrow: 'Sắp Ra Mắt',
+    summary: 'Hồ sơ năng lượng, gợi ý mỗi ngày và công cụ tương hợp sẽ sớm xuất hiện tại đây.',
+  },
+
+  articles: {
+    title: 'Bài Viết Chữa Lành',
+    eyebrow: 'Thư Viện Nội Dung',
+    summary: 'Bài viết đã lưu, thực hành chữa lành và góc nhìn chuyên gia sẽ sớm có mặt tại đây.',
+    featuredTitle: 'Mục xem trước',
+    featuredSummary: 'Mở một bài viết mẫu để kiểm tra điều hướng trong khi nội dung thật đang được xây dựng.',
+    openFeatured: 'Mở bài viết mẫu',
+    detailTitle: 'Xem Trước Bài Viết',
+    detailSummary: 'Đây là màn hình tạm thời gọn nhẹ cho điều hướng chi tiết bài viết.',
+    slugLabel: 'Mã bài viết: {{id}}',
+    backToList: 'Quay lại danh sách',
+  },
+
   profile: {
     title: 'Hồ Sơ',
     settings: 'Cài Đặt',
