@@ -105,11 +105,17 @@ See [DEPLOYMENT.md](./DEPLOYMENT.md) for complete build instructions.
 
 ### 3. Backend Connection
 
-The mobile app connects to the backend API. By default, it uses the production URL configured in `app.config.ts`.
+The mobile app connects to the backend API.
+
+In development mode, the app now auto-detects the Expo host and resolves the API base URL to `http://<your-machine-ip>:6868`.
+- iOS simulator fallback: `http://localhost:6868`
+- Android emulator fallback: `http://10.0.2.2:6868`
+
+In production mode, the app uses `https://healinglinh.life` unless explicitly overridden.
 
 For local development:
 
-1. Create `mobile/.env` (if not already created) with your local backend URL:
+1. (Optional) Create `mobile/.env` with an explicit backend URL if auto-detection is not suitable (for example, physical devices on custom networks):
    ```bash
    EXPO_PUBLIC_API_BASE_URL=http://192.168.1.x:6868
    ```

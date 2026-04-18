@@ -17,6 +17,12 @@ import { SpreadListCard, type Spread } from '../../components/SpreadListCard';
 import { Gradients } from '../../constants/theme';
 import { useTheme } from '../../constants/ThemeContext';
 
+function isJestRuntime(): boolean {
+  const env = (process as unknown as { env?: Record<string, string | undefined> }).env;
+  const runtime = globalThis as { jest?: unknown };
+  return Boolean(runtime.jest || env?.JEST_WORKER_ID || env?.NODE_ENV === 'test');
+}
+
 const SPREADS: Spread[] = [
   { id: 'single', icon: '🌙', name: 'tarot.single', description: 'tarot.singleDesc' },
   { id: 'three_card', icon: '⚡', name: 'tarot.threeCard', description: 'tarot.threeCardDesc' },
@@ -30,6 +36,10 @@ export default function TarotScreen() {
   const { colors } = useTheme();
   const breatheAnim = React.useRef(new Animated.Value(1)).current;
   React.useEffect(() => {
+    if (isJestRuntime()) {
+      return;
+    }
+
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(breatheAnim, { toValue: 1.1, duration: 2000, useNativeDriver: true }),

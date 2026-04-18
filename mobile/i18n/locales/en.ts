@@ -44,8 +44,13 @@ export default {
     journeyProgress: 'Your Journey',
     articles: 'Healing Guides',
     introEyebrow: 'Daily Ritual',
+    brandTagline: 'Heal a little every day',
     introTitle: 'Make a little space for reflection today.',
     introBody: 'A single reading can help you slow down, notice what matters, and carry a clearer intention into the rest of your day.',
+    previewTitle: 'Today on your healing journey',
+    heroCta: 'Start with Tarot now',
+    heroMetaFree: '100% free',
+    heroMetaPrivate: 'Private and secure',
   },
 
   // Tarot
@@ -73,6 +78,8 @@ export default {
     spreadEyebrow: 'Choose Your Flow',
     readingIntro: 'Set an intention before you draw. Clear questions lead to clearer guidance.',
     readingSummaryTitle: 'Your intention',
+    refineQuestionLabel: 'You can lightly refine your question before drawing',
+    refineQuestionHint: '{{remaining}} characters left',
     resultSummaryTitle: 'What surfaced',
     emptyState: 'We could not load this reading.',
     tapToReveal: 'Tap to reveal',

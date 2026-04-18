@@ -129,7 +129,7 @@ Create `.env`:
 DATABASE_URL=postgresql+asyncpg://tarot:tarot@localhost:5432/tarot_db
 
 # API Configuration
-API_V1_STR=/api/v1
+API_V1_STR=/api/v1/tarot-ai
 PROJECT_NAME=Healing Tarot API
 ALLOWED_ORIGINS=http://localhost:3000,http://localhost:8081
 
@@ -348,40 +348,41 @@ app.include_router(notes.router, prefix=f"{settings.API_V1_STR}/notes", tags=["n
 
 ### Authentication
 
-- `POST /api/v1/auth/signin-google` — Google OAuth login
-- `POST /api/v1/auth/signin-apple` — Apple Sign-In login
-- `GET /api/v1/auth/me` — Get current user
+- `POST /api/v1/tarot-ai/auth/signin-google` — Google OAuth login
+- `POST /api/v1/tarot-ai/auth/signin-apple` — Apple Sign-In login
+- `GET /api/v1/tarot-ai/auth/me` — Get current user
 
 ### Tarot Readings
 
-- `POST /api/v1/agent/query` — Create AI tarot reading
-- `GET /api/v1/readings` — List user's readings
-- `GET /api/v1/readings/{id}` — Get specific reading
+- `POST /api/v1/tarot-ai/agent/query` — Create AI tarot reading
+- `GET /api/v1/tarot-ai/readings/entries` — List user's readings
+- `GET /api/v1/tarot-ai/readings/entries/{id}` — Get specific reading
 
 ### Cards
 
-- `GET /api/v1/cards` — List all tarot cards
-- `GET /api/v1/cards/{id}` — Get card details
+- `GET /api/v1/tarot-ai/cards/{deck_id}/cards` — List cards in deck
 
 ### Numerology
 
-- `POST /api/v1/numerology/life-path` — Calculate life path number
-- `POST /api/v1/numerology/compatibility` — Calculate compatibility
+- `GET /api/v1/tarot-ai/numerology/profile` — Get numerology profile
+- `POST /api/v1/tarot-ai/numerology/profile` — Create numerology profile
+- `GET /api/v1/tarot-ai/numerology/reading/today` — Get daily numerology reading
+- `POST /api/v1/tarot-ai/numerology/compatibility` — Calculate compatibility
 
 ### Notifications
 
-- `POST /api/v1/notifications/register` — Register push token
-- `DELETE /api/v1/notifications/unregister` — Remove push token
+- `POST /api/v1/tarot-ai/notifications/register` — Register push token
+- `DELETE /api/v1/tarot-ai/notifications/unregister` — Remove push token
 
 ### Journal (Phase 2)
 
-- `POST /api/v1/journal` — Create journal entry
-- `GET /api/v1/journal` — List journal entries
+- `POST /api/v1/tarot-ai/journal/entries` — Create journal entry
+- `GET /api/v1/tarot-ai/journal/entries` — List journal entries
 
 ### Gratitude (Phase 2)
 
-- `POST /api/v1/gratitude` — Create gratitude entry
-- `GET /api/v1/gratitude` — List gratitude entries
+- `POST /api/v1/tarot-ai/gratitude/entries` — Create gratitude entry
+- `GET /api/v1/tarot-ai/gratitude/entries` — List gratitude entries
 
 See http://localhost:6868/docs for full API documentation.
 
@@ -574,8 +575,8 @@ async def create_reading(background_tasks: BackgroundTasks):
 ### Health Check
 
 ```bash
-curl http://localhost:6868/health
-# {"status": "healthy"}
+curl http://localhost:6868/docs
+curl http://localhost:6868/api/v1/tarot-ai/decks/
 ```
 
 ### Logs

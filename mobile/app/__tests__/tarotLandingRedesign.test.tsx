@@ -62,12 +62,15 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 }));
 
 describe('TarotLanding redesign', () => {
-  let renderer: TestRenderer.ReactTestRenderer;
+  let renderer: ReturnType<typeof TestRenderer.create> | undefined;
 
   afterEach(() => {
-    TestRenderer.act(() => {
-      renderer.unmount();
-    });
+    if (renderer) {
+      TestRenderer.act(() => {
+        renderer?.unmount();
+      });
+      renderer = undefined;
+    }
   });
 
   it('renders 5 spread options', () => {

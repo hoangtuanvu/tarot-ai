@@ -49,6 +49,13 @@ export const API_BASE_URL = resolveApiBaseUrl();
 const API_PREFIX = '/api/v1/tarot-ai';
 const DEFAULT_DECK_ID = 1;
 
+export interface SpreadObjectPayload {
+  id: string;
+  name: string;
+  description: string;
+  positions: string[];
+}
+
 const LEGACY_SPREAD_TO_ID: Record<string, string> = {
   single: 'single-card',
   three_card: 'three-card',
@@ -63,6 +70,7 @@ export function buildAgentQueryPayload(data: {
   spread?: string;
   spread_id?: string;
   deck_id?: number;
+  spread_object?: SpreadObjectPayload;
 }) {
   const spreadId = data.spread_id ?? (data.spread ? LEGACY_SPREAD_TO_ID[data.spread] ?? data.spread : 'single-card');
 
@@ -70,6 +78,7 @@ export function buildAgentQueryPayload(data: {
     question: data.question,
     deck_id: data.deck_id ?? DEFAULT_DECK_ID,
     spread_id: spreadId,
+    ...(data.spread_object ? { spread_object: data.spread_object } : {}),
   };
 }
 
@@ -78,6 +87,7 @@ export function buildClarificationPayload(data: {
   spread?: string;
   spread_id?: string;
   deck_id?: number;
+  spread_object?: SpreadObjectPayload;
 }) {
   return buildAgentQueryPayload(data);
 }
@@ -292,7 +302,13 @@ export const agentApi = {
     return response.data;
   },
 
-  query: async (data: { question: string; spread?: string; spread_id?: string; deck_id?: number }) => {
+  query: async (data: {
+    question: string;
+    spread?: string;
+    spread_id?: string;
+    deck_id?: number;
+    spread_object?: SpreadObjectPayload;
+  }) => {
     const response = await api.post(`${API_PREFIX}/agent/query`, buildAgentQueryPayload(data));
     return response.data;
   },
@@ -330,7 +346,13 @@ export const agentApi = {
 
   createClarification: async (
     parentReadingId: number,
-    data: { question: string; spread?: string; spread_id?: string; deck_id?: number },
+    data: {
+      question: string;
+      spread?: string;
+      spread_id?: string;
+      deck_id?: number;
+      spread_object?: SpreadObjectPayload;
+    },
   ) => {
     const response = await api.post(
       `${API_PREFIX}/agent/readings/${parentReadingId}/clarify`,

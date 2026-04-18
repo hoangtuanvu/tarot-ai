@@ -1,0 +1,79 @@
+<h2>Tính năng nào cần đưa sang Mobile trước?</h2>
+<p class="subtitle">Chọn các tính năng bạn muốn tập trung. Web đã có đầy đủ — Mobile đang thiếu những phần này.</p>
+
+<style>
+.feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
+.feature-card { background: var(--card-bg, #f8f4ff); border: 1.5px solid var(--border, #e0d8f0); border-radius: 14px; padding: 16px; cursor: pointer; transition: all 0.2s; }
+.feature-card:hover { border-color: #9b8dc4; transform: translateY(-2px); }
+.feature-card.selected { border-color: #7B68A6; background: rgba(123, 104, 166, 0.08); }
+.feat-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.feat-desc { font-size: 13px; opacity: 0.7; line-height: 1.5; }
+.feat-badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 20px; margin-bottom: 8px; font-weight: 600; }
+.badge-missing { background: #FFE4E4; color: #C0392B; }
+.badge-partial { background: #FFF3CD; color: #856404; }
+.feat-emoji { font-size: 22px; margin-bottom: 6px; }
+</style>
+
+<div class="feature-grid">
+  <div class="feature-card" data-choice="gratitude-flow" onclick="toggleSelect(this)">
+    <div class="feat-emoji">🙏</div>
+    <span class="feat-badge badge-missing">Thiếu hoàn toàn</span>
+    <div class="feat-title">Gratitude Flow (Biết ơn)</div>
+    <div class="feat-desc">Flow 4 bước: landing → breathing pause (animation thở) → writing space → affirmation + CTA Tarot. Web rất contemplative, mobile chỉ có form đơn giản.</div>
+  </div>
+
+  <div class="feature-card" data-choice="profile-timeline" onclick="toggleSelect(this)">
+    <div class="feat-emoji">📖</div>
+    <span class="feat-badge badge-missing">Thiếu hoàn toàn</span>
+    <div class="feat-title">Profile — Timeline & Insights</div>
+    <div class="feat-desc">Web có 4 tab: Timeline (tất cả entries), Mood Insights (biểu đồ), Achievements (huy hiệu), Numerology summary. Mobile chỉ có Settings.</div>
+  </div>
+
+  <div class="feature-card" data-choice="journal-emotions" onclick="toggleSelect(this)">
+    <div class="feat-emoji">💭</div>
+    <span class="feat-badge badge-partial">Thiếu một phần</span>
+    <div class="feat-title">Journal — 12 Emotions</div>
+    <div class="feat-desc">Web có 12 lựa chọn cảm xúc chi tiết (😇😍😔😰😠🥺🤯😖💭🤔💪🌸). Mobile chỉ có 5 cảm xúc cơ bản. History cũng thiếu style.</div>
+  </div>
+
+  <div class="feature-card" data-choice="numerology-full" onclick="toggleSelect(this)">
+    <div class="feat-emoji">✨</div>
+    <span class="feat-badge badge-partial">Thiếu một phần</span>
+    <div class="feat-title">Numerology — Đầy đủ</div>
+    <div class="feat-desc">Mobile có form cơ bản nhưng ẩn (không vào từ tab bar). Thiếu tab Compatibility (so sánh 2 người). Chưa tích hợp vào Profile.</div>
+  </div>
+
+  <div class="feature-card" data-choice="tarot-clarification" onclick="toggleSelect(this)">
+    <div class="feat-emoji">🔮</div>
+    <span class="feat-badge badge-partial">Cần kiểm tra</span>
+    <div class="feat-title">Tarot — Clarification Threads</div>
+    <div class="feat-desc">Web cho phép hỏi thêm sau khi đọc bài (nhiều vòng clarification). Share result ra ngoài. Cần kiểm tra mobile đã có chưa.</div>
+  </div>
+
+  <div class="feature-card" data-choice="community" onclick="toggleSelect(this)">
+    <div class="feat-emoji">🌐</div>
+    <span class="feat-badge badge-missing">Thiếu hoàn toàn</span>
+    <div class="feat-title">Community Feed</div>
+    <div class="feat-desc">Feed bài viết từ cộng đồng (gratitude, journal, healing journey), reactions, comments, tạo post mới. Chưa có trên mobile.</div>
+  </div>
+</div>
+
+<div class="options" data-multiselect style="display:none">
+  <div class="option" data-choice="gratitude-flow" onclick="toggleSelect(this)"><div class="letter">A</div><div class="content"><h3>Gratitude Flow</h3></div></div>
+</div>
+
+<p class="subtitle" style="text-align:center;margin-top:8px">Click để chọn các tính năng (có thể chọn nhiều) — sau đó gõ thứ tự ưu tiên trong terminal</p>
+
+<script>
+// Override toggleSelect to work with feature-card
+document.querySelectorAll('.feature-card').forEach(card => {
+  card.addEventListener('click', function() {
+    this.classList.toggle('selected');
+    const choices = [...document.querySelectorAll('.feature-card.selected')].map(c => c.dataset.choice);
+    // Fire selection event
+    if (window.reportSelection) {
+      window.reportSelection(choices.join(','), choices.map(c => c).join(', '));
+    }
+  });
+});
+</script>

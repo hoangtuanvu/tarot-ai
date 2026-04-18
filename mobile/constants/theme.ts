@@ -45,6 +45,12 @@ export const Colors = {
   // Modal
   modalBg: '#FFFFFF',
   overlay: 'rgba(45, 27, 78, 0.5)',
+
+  // Surface layering
+  surfaceSoft: 'rgba(255, 255, 255, 0.68)',
+  surfaceStrong: 'rgba(255, 255, 255, 0.88)',
+  surfaceBorderSoft: 'rgba(232, 230, 241, 0.95)',
+  surfaceInteractive: 'rgba(255, 255, 255, 0.76)',
 };
 
 export const DarkColors: typeof Colors = {
@@ -84,12 +90,71 @@ export const DarkColors: typeof Colors = {
 
   modalBg: '#241735',
   overlay: 'rgba(0, 0, 0, 0.6)',
+
+  surfaceSoft: 'rgba(45, 31, 66, 0.72)',
+  surfaceStrong: 'rgba(36, 23, 53, 0.9)',
+  surfaceBorderSoft: 'rgba(90, 66, 120, 0.92)',
+  surfaceInteractive: 'rgba(52, 38, 72, 0.82)',
 };
 
 export const Gradients = {
-  home: ['#E9DFD2', '#F9F5F1'],
+  home: ['#F9F5F1', '#FBE7D5'],
   journal: ['#F9F5F1', '#EDE8E3', '#E8E3E0'],
   tarot: ['#D4C5E8', '#B8E5E8'],
   gratitude: ['#F9F5F1', '#FFEAE2'],
   profile: ['#E6DFEF', '#F0EBF5'],
+} as const;
+
+export const Spacing = {
+  xxs: 2,
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  xxl: 24,
+  xxxl: 32,
+} as const;
+
+export const Radius = {
+  sm: 10,
+  md: 14,
+  lg: 18,
+  xl: 22,
+  pill: 999,
+} as const;
+
+export const FontSizes = {
+  caption: 11,
+  overline: 12,
+  bodySm: 13,
+  body: 14,
+  bodyLg: 16,
+  titleSm: 18,
+  title: 20,
+  titleLg: 24,
+  display: 28,
+} as const;
+
+export const LineHeights = {
+  tight: 16,
+  bodySm: 20,
+  body: 22,
+  title: 28,
+  display: 36,
+} as const;
+
+export const Shadows = {
+  subtle: {
+    shadowOpacity: Platform.OS === 'ios' ? 0.08 : 0,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
+  },
+  medium: {
+    shadowOpacity: Platform.OS === 'ios' ? 0.12 : 0,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 5,
+  },
 } as const;

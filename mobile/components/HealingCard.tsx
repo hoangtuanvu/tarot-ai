@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 
 import { useTheme } from '../constants/ThemeContext';
+import { Radius, Shadows, Spacing } from '../constants/theme';
 
 type HealingCardVariant = 'default' | 'elevated';
 
@@ -42,6 +43,7 @@ export function HealingCard({
     variant === 'elevated'
       ? {
           shadowColor: colors.textPrimary,
+          ...Shadows.medium,
         }
       : undefined;
 
@@ -84,17 +86,44 @@ export function HealingCard({
 
 const s = StyleSheet.create({
   card: {
-    borderRadius: 18,
+    borderRadius: Radius.lg,
     borderWidth: 1,
-    padding: 16,
+    padding: Spacing.lg,
   },
   elevated: {
-    shadowOpacity: 0.1,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 4,
+    ...Shadows.medium,
   },
   pressed: {
-    opacity: 0.94,
+    opacity: 0.9,
+    transform: [{ scale: 0.995 }],
+  },
+});
+
+interface HealingCardSectionProps {
+  children: React.ReactNode;
+  style?: StyleProp<ViewStyle>;
+}
+
+export function HealingCardHeader({ children, style }: HealingCardSectionProps) {
+  return <View style={[sectionStyles.header, style]}>{children}</View>;
+}
+
+export function HealingCardContent({ children, style }: HealingCardSectionProps) {
+  return <View style={[sectionStyles.content, style]}>{children}</View>;
+}
+
+export function HealingCardFooter({ children, style }: HealingCardSectionProps) {
+  return <View style={[sectionStyles.footer, style]}>{children}</View>;
+}
+
+const sectionStyles = StyleSheet.create({
+  header: {
+    marginBottom: Spacing.sm,
+  },
+  content: {
+    gap: Spacing.sm,
+  },
+  footer: {
+    marginTop: Spacing.md,
   },
 });

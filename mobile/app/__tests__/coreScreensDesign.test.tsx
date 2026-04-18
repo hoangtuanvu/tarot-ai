@@ -113,6 +113,15 @@ jest.mock('../../components/ScreenHeader', () => ({
   },
 }));
 
+jest.mock('../../components/FlipCard', () => ({
+  FlipCard: ({ front }: { front: React.ReactNode }) => {
+    const React = require('react');
+    const { View } = require('react-native');
+
+    return React.createElement(View, { testID: 'flip-card' }, front);
+  },
+}));
+
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children: React.ReactNode }) => {
     const React = require('react');
@@ -163,7 +172,9 @@ jest.mock('../../services/api', () => ({
 
 jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(),
+  notificationAsync: jest.fn(),
   ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy' },
+  NotificationFeedbackType: { Success: 'success' },
 }));
 
 jest.mock('../../store/authStore', () => ({
@@ -239,6 +250,39 @@ describe('core mobile screens design primitives', () => {
     );
     expect(homeJourneyReflectCardCall).toBeDefined();
     expect(homeJourneyReflectCardCall?.[0]?.onPress).toBeDefined();
+  });
+
+  it('submits backend-valid payload when feedback card is tapped', async () => {
+    const HomeScreen = require('../(tabs)/home').default;
+    const { feedbackApi } = require('../../services/api');
+
+    TestRenderer.create(<HomeScreen />);
+
+    const feedbackCardCall = mockHealingCard.mock.calls.find(
+      (call) => call?.[0]?.accessibilityLabel === 'home.feedbackTitle'
+    );
+
+    expect(feedbackCardCall).toBeDefined();
+    expect(feedbackCardCall?.[0]?.onPress).toBeDefined();
+
+    await feedbackCardCall?.[0]?.onPress?.();
+
+    expect(feedbackApi.submit).toHaveBeenCalledTimes(1);
+    expect(feedbackApi.submit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'general',
+        message: expect.any(String),
+        context: expect.objectContaining({
+          screen: 'home',
+          action: 'quick_feedback_tap',
+          timestamp: expect.any(String),
+          userAgent: expect.any(String),
+        }),
+      })
+    );
+
+    const payload = (feedbackApi.submit as jest.Mock).mock.calls[0]?.[0];
+    expect(payload.message.length).toBeGreaterThanOrEqual(10);
   });
 });
 

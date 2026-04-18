@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../constants/ThemeContext';
+import { FontSizes, Radius, Spacing } from '../constants/theme';
 
 export interface Spread {
   id: string;
@@ -26,9 +27,15 @@ export function SpreadListCard({ spread, onPress }: SpreadListCardProps) {
 
   return (
     <TouchableOpacity
-      style={[s.row, { backgroundColor: 'rgba(255,255,255,0.55)', borderColor: 'rgba(180,140,255,0.2)' }]}
+      style={[
+        s.row,
+        {
+          backgroundColor: colors.surfaceInteractive,
+          borderColor: colors.surfaceBorderSoft,
+        },
+      ]}
       onPress={handlePress}
-      activeOpacity={0.82}
+      activeOpacity={0.85}
     >
       <View style={[s.iconWrap, { backgroundColor: colors.accentLight }]}>
         <Text style={s.icon}>{spread.icon}</Text>
@@ -48,23 +55,23 @@ const s = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: Spacing.md,
     borderWidth: 1,
-    borderRadius: 16,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
+    borderRadius: Radius.md,
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.lg,
   },
   iconWrap: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: Radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
   },
-  icon: { fontSize: 18 },
-  textWrap: { flex: 1, gap: 2 },
-  name: { fontSize: 14, fontWeight: '700', lineHeight: 20 },
-  desc: { fontSize: 12, lineHeight: 17 },
-  badge: { fontSize: 10, fontWeight: '600', marginTop: 2, opacity: 0.8 },
+  icon: { fontSize: FontSizes.titleSm },
+  textWrap: { flex: 1, gap: Spacing.xxs },
+  name: { fontSize: FontSizes.body, fontWeight: '700', lineHeight: 20 },
+  desc: { fontSize: FontSizes.overline, lineHeight: 18 },
+  badge: { fontSize: FontSizes.caption, fontWeight: '600', marginTop: Spacing.xxs, opacity: 0.84 },
 });

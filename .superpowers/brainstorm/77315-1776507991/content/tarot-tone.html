@@ -1,0 +1,122 @@
+<h2>Tarot nên có visual tone như thế nào?</h2>
+<p class="subtitle">Hiện tại mobile dùng gradient nhạt (#D4C5E8 → #B8E5E8). Chọn hướng bạn muốn.</p>
+
+<style>
+.tone-mock {
+  border-radius: 20px;
+  overflow: hidden;
+  height: 320px;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 16px;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  border: 2px solid transparent;
+}
+.tone-mock:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,0.15); }
+
+.mock-a {
+  background: linear-gradient(160deg, #1A1025 0%, #2D1F42 50%, #1E2A3A 100%);
+  border-color: rgba(155,140,196,0.4);
+}
+.mock-b {
+  background: linear-gradient(160deg, #D4C5E8 0%, #C8E0E8 60%, #F0EBF8 100%);
+  border-color: rgba(123,104,166,0.3);
+}
+.mock-c {
+  background: linear-gradient(160deg, #2A1F3D 0%, #4A2A1A 60%, #1A2030 100%);
+  border-color: rgba(212,168,83,0.4);
+}
+
+/* Dark mystical elements */
+.da-tag { font-size: 10px; color: rgba(180,140,255,0.7); letter-spacing: 2px; text-transform: uppercase; text-align: center; }
+.da-glow { width: 60px; height: 60px; border-radius: 30px; background: radial-gradient(circle, rgba(155,100,255,0.4), transparent 70%); margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+.da-title { color: #e8deff; font-size: 18px; font-weight: 700; font-style: italic; text-align: center; }
+.da-sub { color: #9b8bb8; font-size: 12px; text-align: center; line-height: 1.5; }
+.da-card { background: rgba(255,255,255,0.06); border: 1px solid rgba(180,140,255,0.2); border-radius: 14px; padding: 10px 12px; }
+.da-card-name { color: #c9baee; font-size: 13px; font-weight: 700; }
+.da-card-text { color: #7b6d96; font-size: 11px; line-height: 1.5; margin-top: 3px; }
+
+/* Warm light elements */
+.lb-tag { font-size: 10px; color: #9b8cc4; letter-spacing: 2px; text-transform: uppercase; text-align: center; }
+.lb-glow { width: 60px; height: 60px; border-radius: 30px; background: rgba(123,104,166,0.15); margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 28px; border: 1px solid rgba(123,104,166,0.2); }
+.lb-title { color: #4A4A4A; font-size: 18px; font-weight: 700; font-style: italic; text-align: center; }
+.lb-sub { color: #7A7A7A; font-size: 12px; text-align: center; line-height: 1.5; }
+.lb-card { background: rgba(255,255,255,0.7); border: 1px solid rgba(123,104,166,0.2); border-radius: 14px; padding: 10px 12px; backdrop-filter: blur(8px); }
+.lb-card-name { color: #7B68A6; font-size: 13px; font-weight: 700; }
+.lb-card-text { color: #6A5F56; font-size: 11px; line-height: 1.5; margin-top: 3px; }
+
+/* Dark gold elements */
+.dg-tag { font-size: 10px; color: rgba(212,168,83,0.7); letter-spacing: 2px; text-transform: uppercase; text-align: center; }
+.dg-glow { width: 60px; height: 60px; border-radius: 30px; background: radial-gradient(circle, rgba(212,168,83,0.3), transparent 70%); margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+.dg-title { color: #f0e8cc; font-size: 18px; font-weight: 700; font-style: italic; text-align: center; }
+.dg-sub { color: #a89468; font-size: 12px; text-align: center; line-height: 1.5; }
+.dg-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(212,168,83,0.25); border-radius: 14px; padding: 10px 12px; }
+.dg-card-name { color: #e8c468; font-size: 13px; font-weight: 700; }
+.dg-card-text { color: #a89468; font-size: 11px; line-height: 1.5; margin-top: 3px; }
+
+.mock-label { font-size: 13px; font-weight: 700; text-align: center; margin-top: 8px; color: #4a3d6a; }
+.mock-sublabel { font-size: 11px; text-align: center; color: #888; margin-top: 2px; }
+</style>
+
+<div class="cards">
+
+  <div class="card" data-choice="dark-mystical" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="tone-mock mock-a">
+        <div class="da-tag">✦ Tarot ✦</div>
+        <div class="da-glow">🔮</div>
+        <div class="da-title">Bài Tarot hôm nay</div>
+        <div class="da-sub">Vũ trụ đang lắng nghe câu hỏi của bạn</div>
+        <div class="da-card">
+          <div class="da-card-name">The Moon — Lá ngửa</div>
+          <div class="da-card-text">Hãy tin vào trực giác, những gì ẩn sẽ dần được soi sáng...</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Dark Mystical</h3>
+      <p>Nền tối, tím/indigo. Phù hợp với cảm giác bí ẩn, huyền bí của Tarot. Web hiện đang dùng style này.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="warm-light" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="tone-mock mock-b">
+        <div class="lb-tag">✦ Tarot ✦</div>
+        <div class="lb-glow">🔮</div>
+        <div class="lb-title">Bài Tarot hôm nay</div>
+        <div class="lb-sub">Vũ trụ đang lắng nghe câu hỏi của bạn</div>
+        <div class="lb-card">
+          <div class="lb-card-name">The Moon — Lá ngửa</div>
+          <div class="lb-card-text">Hãy tin vào trực giác, những gì ẩn sẽ dần được soi sáng...</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Warm & Light</h3>
+      <p>Giữ palette nhạt như hiện tại (#D4C5E8 → #B8E5E8), nhưng cải thiện layout, card size, và typography.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="dark-gold" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="tone-mock mock-c">
+        <div class="dg-tag">✦ Tarot ✦</div>
+        <div class="dg-glow">🔮</div>
+        <div class="dg-title">Bài Tarot hôm nay</div>
+        <div class="dg-sub">Vũ trụ đang lắng nghe câu hỏi của bạn</div>
+        <div class="dg-card">
+          <div class="dg-card-name">The Moon — Lá ngửa</div>
+          <div class="dg-card-text">Hãy tin vào trực giác, những gì ẩn sẽ dần được soi sáng...</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Dark Gold</h3>
+      <p>Nền tối kết hợp gold accent (#D4A853). Sang trọng và huyền bí — khác biệt với tone healing ấm của các màn hình khác.</p>
+    </div>
+  </div>
+
+</div>

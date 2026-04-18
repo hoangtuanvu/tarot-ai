@@ -673,7 +673,13 @@ class AgentService:
 
             revealed_ids = list(self._revealed.get(session_id, []))
             if not revealed_ids:
-                return (["Hãy mở các lá bài để nhận gợi ý phù hợp hơn."], [], "")
+                session_lang = self._session_languages.get(session_id, "vi")
+                fallback_message = (
+                    "Please reveal your cards to receive a complete guidance summary."
+                    if session_lang == "en"
+                    else "Hãy mở các lá bài để nhận gợi ý phù hợp hơn."
+                )
+                return ([fallback_message], [], "", self._reading_ids.get(session_id))
 
             snippets = [session[cid].content for cid in revealed_ids]
             all_content = "\n\n".join(snippets)

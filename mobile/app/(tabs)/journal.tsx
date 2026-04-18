@@ -16,6 +16,7 @@ import { EmotionChip } from '../../components/EmotionChip';
 import { GradientScreen } from '../../components/GradientScreen';
 import { HealingButton } from '../../components/HealingButton';
 import { HealingCard } from '../../components/HealingCard';
+import { LoraText } from '../../components/LoraText';
 import { useTheme } from '../../constants/ThemeContext';
 import { Gradients } from '../../constants/theme';
 import { journalApi } from '../../services/api';
@@ -108,11 +109,17 @@ export default function JournalScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-          <Text style={[s.title, { color: colors.textPrimary }]}>{t('journal.title')}</Text>
+          <View style={s.heroWrap}>
+            <Text style={[s.eyebrow, { color: colors.accent }]}>{t('journal.title')}</Text>
+            <LoraText weight="600" style={[s.title, { color: colors.textPrimary }]}>
+              {t('journal.newEntry')}
+            </LoraText>
+            <Text style={[s.heroSubtitle, { color: colors.textMuted }]}>{t('journal.prompt')}</Text>
+          </View>
 
           <HealingCard variant="elevated" style={s.card}>
-            <Text style={[s.sectionTitle, { color: colors.textPrimary }]}>{t('journal.newEntry')}</Text>
-            <Text style={[s.helperText, { color: colors.textMuted }]}>{t('journal.prompt')}</Text>
+            <Text style={[s.sectionTitle, { color: colors.textPrimary }]}>{t('journal.title')}</Text>
+            <Text style={[s.helperText, { color: colors.textMuted }]}>{t('journal.notePlaceholder')}</Text>
 
             <View style={s.chipsWrap}>
               {JOURNAL_EMOTIONS.map((option) => {
@@ -244,12 +251,27 @@ const s = StyleSheet.create({
     paddingBottom: 100,
     gap: 16,
   },
-  title: {
-    fontSize: 30,
+  heroWrap: {
+    gap: 6,
+    marginBottom: 2,
+  },
+  eyebrow: {
+    fontSize: 12,
     fontWeight: '700',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+  },
+  title: {
+    fontSize: 28,
+    lineHeight: 36,
+  },
+  heroSubtitle: {
+    fontSize: 14,
+    lineHeight: 21,
   },
   card: {
     gap: 12,
+    borderColor: 'rgba(255,255,255,0.5)',
   },
   sectionTitle: {
     fontSize: 18,

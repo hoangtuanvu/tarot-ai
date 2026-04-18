@@ -42,8 +42,13 @@ export default {
     journeyProgress: 'Hành Trình Của Bạn',
     articles: 'Bài Viết Chữa Lành',
     introEyebrow: 'Nghi Thức Mỗi Ngày',
+    brandTagline: 'Chữa lành mỗi ngày',
     introTitle: 'Dành cho mình một khoảng lặng để nhìn lại hôm nay.',
     introBody: 'Một lần rút bài ngắn có thể giúp bạn chậm lại, nhận ra điều quan trọng và bước vào phần còn lại của ngày với ý định rõ ràng hơn.',
+    previewTitle: 'Hành trình chữa lành hôm nay',
+    heroCta: 'Bắt đầu với Tarot',
+    heroMetaFree: '100% miễn phí',
+    heroMetaPrivate: 'Riêng tư và bảo mật',
   },
 
   tarot: {
@@ -70,6 +75,8 @@ export default {
     spreadEyebrow: 'Chọn Nhịp Đọc',
     readingIntro: 'Hãy đặt một ý định trước khi rút bài. Câu hỏi rõ ràng sẽ dẫn tới thông điệp rõ ràng hơn.',
     readingSummaryTitle: 'Ý định của bạn',
+    refineQuestionLabel: 'Bạn có thể tinh chỉnh nhẹ câu hỏi trước khi rút bài',
+    refineQuestionHint: 'Còn {{remaining}} ký tự',
     resultSummaryTitle: 'Điều vừa hiện ra',
     emptyState: 'Không thể tải lần đọc bài này.',
     tapToReveal: 'Nhấn để lật bài',

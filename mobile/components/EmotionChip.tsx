@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, PressableProps, StyleProp, StyleSheet, Text, ViewStyle } from 'react-native';
 
 import { useTheme } from '../constants/ThemeContext';
+import { FontSizes, Radius, Spacing } from '../constants/theme';
 
 interface EmotionChipProps {
   emoji: string;
@@ -38,7 +39,7 @@ export function EmotionChip({
         {
           backgroundColor: selected ? colors.accentLight : colors.cardBg,
           borderColor: selected ? colors.accent : colors.border,
-          opacity: isDisabled ? 0.5 : pressed ? 0.88 : 1,
+          opacity: isDisabled ? 0.5 : pressed ? 0.85 : 1,
         },
         style,
       ]}
@@ -53,17 +54,17 @@ const s = StyleSheet.create({
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    borderRadius: 999,
+    gap: Spacing.sm,
+    borderRadius: Radius.pill,
     borderWidth: 1,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
   },
   emoji: {
-    fontSize: 14,
+    fontSize: FontSizes.body,
   },
   label: {
-    fontSize: 14,
+    fontSize: FontSizes.body,
     fontWeight: '600',
   },
 });

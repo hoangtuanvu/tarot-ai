@@ -67,6 +67,9 @@ sudo apt-get install docker-compose-plugin
 ```bash
 git clone https://github.com/your-org/tarot-ai.git
 cd tarot-ai
+
+# Verify tarot card assets are present (backend serves /images from this folder)
+ls frontend/images/cards/rws | head
 ```
 
 ### 3. Configure Environment
@@ -81,7 +84,7 @@ POSTGRES_PASSWORD=YOUR_DB_PASSWORD
 POSTGRES_DB=tarot_db
 
 # API Configuration
-API_V1_STR=/api/v1
+API_V1_STR=/api/v1/tarot-ai
 PROJECT_NAME=Healing Tarot API
 ALLOWED_ORIGINS=https://healingtarot.app,https://www.healingtarot.app
 
@@ -147,8 +150,20 @@ docker compose -f docker-compose-prod.yml logs -f backend
 docker compose -f docker-compose-prod.yml logs -f frontend
 
 # Verify health
-curl http://localhost:6868/health
+curl http://localhost:6868/docs
+curl http://localhost:6868/api/v1/tarot-ai/decks/
 curl http://localhost:3000
+```
+
+### 5.1 Seed Tarot Data (Required for Tarot Reads)
+
+```bash
+# Seed deck + card rows after migrations
+docker compose -f docker-compose-prod.yml exec -T db psql -U tarot -d tarot_db < backend/ddl/decks_insertion.sql
+docker compose -f docker-compose-prod.yml exec -T db psql -U tarot -d tarot_db < backend/ddl/cards_inserts.sql
+
+# Verify data exists
+curl http://localhost:6868/api/v1/tarot-ai/decks/
 ```
 
 ### 6. SSL Setup (Let's Encrypt)
@@ -181,14 +196,14 @@ server {
 ### 7. Verify Deployment
 
 ```bash
-# Backend health check
-curl https://api.healingtarot.app/health
+# Backend availability check
+curl https://api.healingtarot.app/docs
 
 # Frontend
 curl https://healingtarot.app
 
 # Test API endpoint
-curl https://api.healingtarot.app/api/v1/cards | jq
+curl https://api.healingtarot.app/api/v1/tarot-ai/decks/ | jq
 ```
 
 ## Mobile App Deployment
@@ -264,7 +279,8 @@ cat backup_20260417_120000.sql | docker exec -i tarot_db psql -U tarot tarot_db
 
 ```bash
 # Backend
-curl https://api.healingtarot.app/health
+curl https://api.healingtarot.app/docs
+curl https://api.healingtarot.app/api/v1/tarot-ai/decks/
 
 # Database
 docker exec tarot_db psql -U tarot -c "SELECT version();"

@@ -1,6 +1,8 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 from loguru import logger
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
 from slowapi import Limiter
@@ -52,6 +54,31 @@ app = FastAPI(
     openapi_url=f"{settings.API_V1_STR}/openapi.json",
     lifespan=lifespan,
 )
+
+
+def _resolve_images_directory() -> Path | None:
+    """Locate tarot card image assets across local and container layouts."""
+    repo_root = Path(__file__).resolve().parents[2]
+    candidates = [
+        Path("/app/frontend_images"),
+        repo_root / "frontend" / "images",
+        repo_root.parent / "frontend" / "images",
+    ]
+
+    for candidate in candidates:
+        cards_dir = candidate / "cards" / "rws"
+        if candidate.exists() and candidate.is_dir() and cards_dir.exists() and any(cards_dir.glob("*.jpg")):
+            return candidate
+
+    return None
+
+
+_images_dir = _resolve_images_directory()
+if _images_dir:
+    app.mount("/images", StaticFiles(directory=str(_images_dir)), name="images")
+    logger.info(f"Serving tarot images from: {_images_dir}")
+else:
+    logger.warning("Tarot image directory not found; /images routes will return 404")
 
 
 # Create a Limiter instance

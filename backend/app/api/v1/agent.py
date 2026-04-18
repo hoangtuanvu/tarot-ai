@@ -3,8 +3,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from loguru import logger
 from typing import Optional
+from pathlib import Path
+from functools import lru_cache
+import re
 
 from app.db.models import get_db
+from app.core.config import settings
 from app.core.security import get_current_user_id
 from app.schemas.agent import (
     QuestionRequest,
@@ -28,6 +32,87 @@ from app.services.agent_service import agent_service
 
 
 router = APIRouter()
+
+
+def _images_root_candidates() -> list[Path]:
+    return [
+        Path("/app/frontend_images/cards/rws"),
+        Path(__file__).resolve().parents[4] / "frontend" / "images" / "cards" / "rws",
+    ]
+
+
+@lru_cache(maxsize=1)
+def _legacy_image_map() -> dict[str, str]:
+    mapping: dict[str, str] = {}
+    suit_map = {
+        "cups": "C",
+        "swords": "S",
+        "wands": "W",
+        "pents": "P",
+        "pentacles": "P",
+    }
+    rank_alias = {
+        "01": "Ace",
+        "11": "Page",
+        "12": "Knight",
+        "13": "Queen",
+        "14": "King",
+    }
+
+    for image_dir in _images_root_candidates():
+        if not (image_dir.exists() and image_dir.is_dir()):
+            continue
+
+        found_any = False
+        for asset in image_dir.glob("*.jpg"):
+            found_any = True
+            filename = asset.name
+
+            if filename.startswith("330px-RWS_Tarot_"):
+                major_match = re.match(r"^330px-RWS_Tarot_(\d{2})_.*\.jpg$", filename)
+                if major_match:
+                    mapping[f"M_{major_match.group(1)}_"] = filename
+                continue
+
+            minor_match = re.match(r"^330px-([A-Za-z]+)(\d{2})\.jpg$", filename)
+            if not minor_match:
+                continue
+
+            suit_text = minor_match.group(1).lower()
+            number = minor_match.group(2)
+            suit_code = suit_map.get(suit_text)
+            if suit_code:
+                mapping[f"{suit_code}_{number}_"] = filename
+                alias = rank_alias.get(number)
+                if alias:
+                    mapping[f"{suit_code}_{alias}_"] = filename
+
+        if found_any:
+            break
+
+    return mapping
+
+
+def _normalize_card_image_url(image_url: Optional[str]) -> Optional[str]:
+    if not image_url:
+        return image_url
+
+    if image_url.startswith("http://") or image_url.startswith("https://"):
+        return image_url
+
+    path = image_url.lstrip("/")
+    filename = Path(path).name
+
+    if filename.startswith("330px-"):
+        return f"images/cards/rws/{filename}"
+
+    mapping = _legacy_image_map()
+    for key_prefix, mapped_filename in mapping.items():
+        if filename.startswith(key_prefix):
+            return f"images/cards/rws/{mapped_filename}"
+
+    # Last resort: serve from frontend host if available.
+    return f"{settings.FRONTEND_URL.rstrip('/')}/{path}"
 
 
 @router.post("/suggest-spreads", response_model=SuggestSpreadsResponse)
@@ -91,7 +176,7 @@ async def create_cards(
                 title=c.title,
                 position=c.position,
                 deck_card_id=c.deck_card_id,
-                image_url=c.image_url,
+                image_url=_normalize_card_image_url(c.image_url),
                 face_down=c.reversed,
             )
             for c in cards
@@ -122,7 +207,7 @@ async def reveal_card(
             id=c.id,
             title=c.title,
             deck_card_id=c.deck_card_id,
-            image_url=c.image_url,
+            image_url=_normalize_card_image_url(c.image_url),
             content=c.content,
             position=c.position,
         )
@@ -281,7 +366,7 @@ async def create_clarification_reading(
                 title=c.title,
                 position=c.position,
                 deck_card_id=c.deck_card_id,
-                image_url=c.image_url,
+                image_url=_normalize_card_image_url(c.image_url),
                 face_down=c.reversed,
             )
             for c in cards

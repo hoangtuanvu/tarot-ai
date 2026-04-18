@@ -1,12 +1,21 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, ScrollView, StyleSheet, Animated, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, Animated, Pressable, Alert, Dimensions, Platform, Image } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
-import { ArrowRight, CheckCircle, MessageCircle, ChevronRight } from 'lucide-react-native';
+import {
+  ArrowRight,
+  CheckCircle,
+  MessageCircle,
+  Shield,
+  Sparkles,
+  ChevronRight,
+  type LucideIcon,
+} from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { GradientScreen } from '../../components/GradientScreen';
 import { HealingCard } from '../../components/HealingCard';
 import { LoraText } from '../../components/LoraText';
+import { HealingArticlesStrip } from '../../components/HealingArticlesStrip';
 import { Gradients } from '../../constants/theme';
 import { useTheme } from '../../constants/ThemeContext';
 import { useAuthStore } from '../../store/authStore';
@@ -20,51 +29,90 @@ function getTimeOfDay(): string {
   return 'evening';
 }
 
+function isJestRuntime(): boolean {
+  const env = (process as unknown as { env?: Record<string, string | undefined> }).env;
+  const runtime = globalThis as { jest?: unknown };
+  return Boolean(runtime.jest || env?.JEST_WORKER_ID || env?.NODE_ENV === 'test');
+}
+
+const BRAND_LOGO = require('../../assets/icon.png');
+
+type JourneyActionId = 'feel' | 'heal' | 'reflect';
+
+interface JourneyAction {
+  id: JourneyActionId;
+  title: string;
+  label: string;
+  route: '/(tabs)/journal' | '/(tabs)/tarot' | '/(tabs)/gratitude';
+  gradient: readonly [string, string, ...string[]];
+  emoji?: string;
+  icon?: LucideIcon;
+  iconTint?: string;
+}
+
 export default function HomeScreen() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
+  const textPrimary = isDark ? colors.textPrimary : '#2F2548';
+  const textMuted = isDark ? colors.textMuted : '#70778E';
+  const accent = isDark ? colors.accent : '#8D44E6';
+  const accentSubtle = isDark ? colors.accentSubtle : 'rgba(141, 68, 230, 0.08)';
+  const borderSoft = isDark ? colors.border : '#E9E7F2';
   const user = useAuthStore((s) => s.user);
   const { completedSteps, markComplete, loadJourney } = useJourneyStore();
 
   useEffect(() => {
+    if (isJestRuntime()) {
+      return;
+    }
+
     loadJourney();
   }, []);
 
-  // Breathing animation on the affirmation ✨ emoji
+  // Subtle pulse for brand halo
   const breatheAnim = useRef(new Animated.Value(1)).current;
   useEffect(() => {
-    Animated.loop(
+    if (isJestRuntime()) {
+      return;
+    }
+
+    const pulse = Animated.loop(
       Animated.sequence([
         Animated.timing(breatheAnim, { toValue: 1.15, duration: 1800, useNativeDriver: true }),
         Animated.timing(breatheAnim, { toValue: 1, duration: 1800, useNativeDriver: true }),
       ]),
-    ).start();
+    );
+    pulse.start();
+
+    return () => {
+      pulse.stop();
+    };
   }, []);
 
-  const journeyActions = [
+  const journeyActions: JourneyAction[] = [
     {
-      id: 'feel' as const,
-      emoji: '💭',
+      id: 'feel',
       title: t('home.journeyActions.feel.title'),
       label: t('home.journeyActions.feel.label'),
-      route: '/(tabs)/journal' as const,
+      route: '/(tabs)/journal',
       gradient: ['#F9F5F1', '#EDE8E3', '#E8E3E0'] as const,
+      emoji: '💭',
     },
     {
-      id: 'heal' as const,
-      emoji: '🔮',
+      id: 'heal',
       title: t('home.journeyActions.reflect.title'),
       label: t('home.journeyActions.reflect.label'),
-      route: '/(tabs)/tarot' as const,
+      route: '/(tabs)/tarot',
       gradient: ['#D4C5E8', '#B8E5E8'] as const,
+      emoji: '🔮',
     },
     {
-      id: 'reflect' as const,
-      emoji: '💝',
+      id: 'reflect',
       title: t('home.journeyActions.gratitude.title'),
       label: t('home.journeyActions.gratitude.label'),
-      route: '/(tabs)/gratitude' as const,
+      route: '/(tabs)/gratitude',
       gradient: ['#F9F5F1', '#FFEAE2'] as const,
+      emoji: '💝',
     },
   ];
 
@@ -74,38 +122,109 @@ export default function HomeScreen() {
     router.push(action.route);
   };
 
+  const handleFeedbackPress = async () => {
+    const { width, height } = Dimensions.get('window');
+
+    try {
+      await feedbackApi.submit({
+        type: 'general',
+        message: t('home.feedbackDefaultMessage'),
+        context: {
+          screen: 'home',
+          action: 'quick_feedback_tap',
+          timestamp: new Date().toISOString(),
+          userAgent: `mobile/${Platform.OS}`,
+          viewport: `${Math.round(width)}x${Math.round(height)}`,
+        },
+      });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } catch {
+      Alert.alert(t('common.error'), t('home.feedbackSubmitError'));
+    }
+  };
+
   return (
     <GradientScreen colors={Gradients.home}>
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-        {/* Greeting */}
-        <Text style={[s.greeting, { color: colors.textMuted }]}>
+        <Text style={[s.greeting, { color: textMuted }]}> 
           {t('home.greeting', { timeOfDay: t(`common.${getTimeOfDay()}`) })}
           {user?.name ? `, ${user.name}` : ''}
         </Text>
 
-        {/* Affirmation card with breathing ✨ */}
-        <HealingCard variant="elevated" style={s.affirmationCard}>
-          <Animated.Text
-            style={[s.affirmationEmoji, { transform: [{ scale: breatheAnim }] }]}
+        <HealingCard variant="elevated" style={s.heroCard}>
+          <View style={s.badgePill}>
+            <Sparkles size={14} color={accent} />
+            <Text style={[s.badgeText, { color: textPrimary }]}>{t('home.introEyebrow')}</Text>
+          </View>
+
+          <View style={s.heroTop}>
+            <Animated.View style={[s.brandHalo, { transform: [{ scale: breatheAnim }] }]}>
+              <Image source={BRAND_LOGO} style={s.brandLogo} resizeMode="contain" />
+            </Animated.View>
+
+            <View style={s.heroCopy}>
+              <LoraText weight="700" style={[s.brandTitle, { color: textPrimary }]}>Healinglinh.life</LoraText>
+              <Text style={[s.brandTagline, { color: textMuted }]}>{t('home.brandTagline')}</Text>
+              <LoraText style={[s.heroTitle, { color: textPrimary }]}>{t('home.introTitle')}</LoraText>
+              <Text style={[s.heroBody, { color: textMuted }]}>{t('home.introBody')}</Text>
+            </View>
+          </View>
+
+          <View style={s.previewCard}>
+            <View style={s.previewHeader}>
+              <Text style={[s.previewLabel, { color: textPrimary }]}>{t('home.previewTitle')}</Text>
+              <Sparkles size={14} color={accent} />
+            </View>
+            <View style={s.previewIconsRow}>
+              {journeyActions.map((action) => {
+                return (
+                  <View key={`preview-${action.id}`} style={s.previewIconBubble}>
+                    <Text style={s.previewEmoji}>{action.emoji}</Text>
+                  </View>
+                );
+              })}
+            </View>
+            <View style={[s.previewLine, { backgroundColor: accentSubtle }]} />
+            <View style={[s.previewLineShort, { backgroundColor: accentSubtle }]} />
+          </View>
+
+          <Pressable
+            onPress={() => router.push('/(tabs)/tarot')}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel={t('home.heroCta')}
+            style={({ pressed }) => [
+              s.heroCta,
+              { backgroundColor: accent },
+              pressed ? s.heroCtaPressed : undefined,
+            ]}
           >
-            ✨
-          </Animated.Text>
-          <LoraText style={[s.affirmationText, { color: colors.textPrimary }]}>
-            {t('home.affirmation')}
-          </LoraText>
+            <Sparkles size={18} color="#FFFFFF" />
+            <Text style={s.heroCtaText}>{t('home.heroCta')}</Text>
+            <ArrowRight size={17} color="#FFFFFF" />
+          </Pressable>
+
+          <View style={s.heroMetaRow}>
+            <View style={[s.metaPill, { borderColor: borderSoft }]}> 
+              <CheckCircle size={14} color={colors.success} />
+              <Text style={[s.metaText, { color: textMuted }]}>{t('home.heroMetaFree')}</Text>
+            </View>
+            <View style={[s.metaPill, { borderColor: borderSoft }]}> 
+              <Shield size={14} color={accent} />
+              <Text style={[s.metaText, { color: textMuted }]}>{t('home.heroMetaPrivate')}</Text>
+            </View>
+          </View>
         </HealingCard>
 
-        {/* Section header */}
         <View style={s.headerBlock}>
-          <LoraText weight="600" style={[s.sectionTitle, { color: colors.textPrimary }]}>
+          <LoraText weight="600" style={[s.sectionTitle, { color: textPrimary }]}> 
             {t('home.todayJourneyTitle')}
           </LoraText>
-          <Text style={[s.sectionSubtitle, { color: colors.textMuted }]}>
+          <Text style={[s.sectionSubtitle, { color: textMuted }]}> 
             {t('home.todayJourneySubtitle')}
           </Text>
         </View>
 
-        {/* Journey action cards with completion badges */}
         <View style={s.actionsWrap}>
           {journeyActions.map((action) => {
             const done = completedSteps[action.id];
@@ -119,18 +238,18 @@ export default function HomeScreen() {
               >
                 <View style={s.actionRow}>
                   <View style={s.actionLead}>
-                    <View style={[s.emojiWrap, { backgroundColor: 'rgba(255,255,255,0.55)' }]}>
-                      <Text style={s.emojiText}>{action.emoji}</Text>
+                    <View style={[s.actionIconWrap, { backgroundColor: 'rgba(255,255,255,0.62)' }]}> 
+                      <Text style={s.actionEmoji}>{action.emoji}</Text>
                     </View>
                     <View style={s.textWrap}>
-                      <Text style={[s.actionTitle, { color: colors.textPrimary }]}>{action.title}</Text>
-                      <Text style={[s.actionLabel, { color: colors.textMuted }]}>{action.label}</Text>
+                      <Text style={[s.actionTitle, { color: textPrimary }]}>{action.title}</Text>
+                      <Text style={[s.actionLabel, { color: textMuted }]}>{action.label}</Text>
                     </View>
                   </View>
                   {done ? (
                     <CheckCircle size={20} color="#10B981" />
                   ) : (
-                    <ArrowRight size={20} color={colors.textMuted} />
+                    <ArrowRight size={20} color={textMuted} />
                   )}
                 </View>
                 {done && (
@@ -141,23 +260,40 @@ export default function HomeScreen() {
           })}
         </View>
 
+        <View style={s.sectionRow}>
+          <LoraText weight="600" style={[s.sectionTitle, { color: textPrimary }]}> 
+            {t('home.healingReads')}
+          </LoraText>
+          <Pressable
+            onPress={() => router.push('/articles')}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel={t('home.seeAll')}
+          >
+            <Text style={[s.seeAll, { color: accent }]}>{t('home.seeAll')}</Text>
+          </Pressable>
+        </View>
+
+        <HealingArticlesStrip onPress={(id) => router.push(`/articles/${id}`)} />
+
         {/* Feedback card */}
         <HealingCard
           variant="elevated"
-          onPress={() => feedbackApi.submit({ type: 'general', message: '', context: { screen: 'home' } })}
+          accessibilityLabel={t('home.feedbackTitle')}
+          onPress={handleFeedbackPress}
           style={s.feedbackCard}
         >
           <View style={s.feedbackRow}>
-            <MessageCircle size={20} color={colors.accent} />
+            <MessageCircle size={20} color={accent} />
             <View style={s.feedbackText}>
-              <LoraText weight="600" style={[s.feedbackTitle, { color: colors.textPrimary }]}>
+              <LoraText weight="600" style={[s.feedbackTitle, { color: textPrimary }]}> 
                 {t('home.feedbackTitle')}
               </LoraText>
-              <Text style={[s.feedbackSubtitle, { color: colors.textMuted }]}>
+              <Text style={[s.feedbackSubtitle, { color: textMuted }]}> 
                 {t('home.feedbackSubtitle')}
               </Text>
             </View>
-            <ChevronRight size={16} color={colors.textMuted} />
+            <ChevronRight size={16} color={textMuted} />
           </View>
         </HealingCard>
 
@@ -169,18 +305,90 @@ export default function HomeScreen() {
 const s = StyleSheet.create({
   scroll: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 120, gap: 16 },
   greeting: { fontSize: 14, marginBottom: 4 },
-  affirmationCard: { alignItems: 'center', gap: 8, padding: 24 },
-  affirmationEmoji: { fontSize: 28 },
-  affirmationText: { fontSize: 16, lineHeight: 26, textAlign: 'center', color: '#4A4A4A' },
+  heroCard: { gap: 14, padding: 18 },
+  badgePill: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.84)',
+    borderWidth: 1,
+    borderColor: 'rgba(141, 68, 230, 0.2)',
+  },
+  badgeText: { fontSize: 12, fontWeight: '600' },
+  heroTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  brandHalo: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(201, 214, 234, 0.52)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.82)',
+  },
+  brandLogo: { width: 68, height: 68, borderRadius: 34 },
+  heroCopy: { flex: 1, gap: 2 },
+  brandTitle: { fontSize: 24, lineHeight: 30 },
+  brandTagline: { fontSize: 13, marginBottom: 6 },
+  heroTitle: { fontSize: 20, lineHeight: 27 },
+  heroBody: { fontSize: 14, lineHeight: 21 },
+  previewCard: {
+    backgroundColor: 'rgba(255, 255, 255, 0.74)',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(232, 230, 241, 0.95)',
+    padding: 12,
+    gap: 10,
+  },
+  previewHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  previewLabel: { fontSize: 13, fontWeight: '600' },
+  previewIconsRow: { flexDirection: 'row', gap: 8 },
+  previewIconBubble: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.92)',
+  },
+  previewEmoji: { fontSize: 18 },
+  previewLine: { height: 10, borderRadius: 999 },
+  previewLineShort: { width: '62%', height: 10, borderRadius: 999 },
+  heroCta: {
+    minHeight: 48,
+    borderRadius: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    paddingHorizontal: 14,
+  },
+  heroCtaPressed: { opacity: 0.9, transform: [{ scale: 0.99 }] },
+  heroCtaText: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
+  heroMetaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  metaPill: {
+    minHeight: 36,
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 11,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  metaText: { fontSize: 12, fontWeight: '500' },
   headerBlock: { gap: 4 },
   sectionTitle: { fontSize: 20 },
   sectionSubtitle: { fontSize: 14, lineHeight: 20 },
   actionsWrap: { gap: 12 },
-  actionCard: { borderColor: 'rgba(255,255,255,0.45)' },
+  actionCard: { borderColor: 'rgba(234, 231, 242, 0.95)' },
   actionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   actionLead: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
-  emojiWrap: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  emojiText: { fontSize: 22 },
+  actionIconWrap: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  actionEmoji: { fontSize: 24 },
   textWrap: { flex: 1 },
   actionTitle: { fontSize: 16, fontWeight: '600' },
   actionLabel: { fontSize: 13, marginTop: 2 },

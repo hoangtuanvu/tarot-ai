@@ -1,0 +1,131 @@
+<h2>3 hướng tiếp cận — Cải thiện Tarot (Warm & Light)</h2>
+<p class="subtitle">Tất cả giữ palette #D4C5E8 → #B8E5E8. Khác nhau ở mức độ thay đổi flow.</p>
+
+<style>
+.approach { border-radius: 16px; border: 2px solid var(--border, #e0d8f0); padding: 18px; margin-bottom: 14px; background: var(--card-bg, #f8f4ff); }
+.approach-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.approach-badge { width: 28px; height: 28px; border-radius: 50%; background: #7B68A6; color: white; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.approach-title { font-size: 15px; font-weight: 700; color: #3a2d5a; }
+.approach-tag { font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 600; }
+.tag-fast { background: #d1fae5; color: #065f46; }
+.tag-rec { background: #ede9fe; color: #5b21b6; }
+.tag-full { background: #fef3c7; color: #92400e; }
+.approach-desc { font-size: 13px; color: #555; line-height: 1.6; margin-bottom: 10px; }
+
+.screens-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.screen-pill { flex: 1; border-radius: 10px; padding: 8px; text-align: center; font-size: 11px; font-weight: 600; }
+.pill-keep { background: #f0f0f0; color: #888; border: 1px dashed #ccc; }
+.pill-polish { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+.pill-redesign { background: #ede9fe; color: #6d28d9; border: 1px solid #c4b5fd; }
+.screen-pill span { display: block; font-size: 10px; font-weight: 400; margin-top: 2px; opacity: 0.7; }
+
+.pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pros li { color: #065f46; }
+.cons li { color: #991b1b; }
+ul { margin: 4px 0; padding-left: 16px; font-size: 12px; line-height: 1.7; }
+
+.rec-badge { display: inline-flex; align-items: center; gap: 4px; background: #7B68A6; color: white; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px; margin-left: 8px; }
+
+.effort-bar { display: flex; gap: 4px; margin-top: 6px; }
+.effort-dot { width: 12px; height: 12px; border-radius: 6px; }
+.dot-filled { background: #7B68A6; }
+.dot-empty { background: #e0d8f0; }
+
+.flow-diagram { display: flex; align-items: center; gap: 4px; font-size: 11px; flex-wrap: wrap; margin: 8px 0; }
+.flow-step { background: rgba(123,104,166,0.1); border: 1px solid rgba(123,104,166,0.2); border-radius: 8px; padding: 3px 8px; color: #5a4a7a; font-weight: 600; white-space: nowrap; }
+.flow-arrow { color: #bbb; }
+.flow-new { background: rgba(109,40,217,0.1); border-color: rgba(109,40,217,0.3); color: #6d28d9; }
+</style>
+
+<!-- Approach 1 -->
+<div class="approach">
+  <div class="approach-header">
+    <div class="approach-badge">1</div>
+    <div class="approach-title">Polish Only</div>
+    <span class="approach-tag tag-fast">⚡ Nhanh nhất — 1 ngày</span>
+  </div>
+  <p class="approach-desc">Giữ nguyên flow, chỉ cải thiện visual. Card lớn hơn (200px), typography Lora cho tiêu đề, gradient background richer, spacing đẹp hơn. Không thêm màn hình mới.</p>
+
+  <div class="screens-row">
+    <div class="screen-pill pill-polish">Landing<span>polish layout + 5 spreads</span></div>
+    <div class="screen-pill pill-polish">Reading<span>better textarea UX</span></div>
+    <div class="screen-pill pill-polish">Result<span>bigger cards + layout</span></div>
+  </div>
+
+  <div class="pros-cons">
+    <div class="pros"><strong>✅ Pros</strong><ul><li>Ít risk nhất</li><li>Không thay đổi flow</li><li>Nhanh ship</li></ul></div>
+    <div class="cons"><strong>❌ Cons</strong><ul><li>Flow vẫn hơi clunky (separate reading screen)</li><li>Không tạo được "moment" cảm xúc</li></ul></div>
+  </div>
+  <div class="effort-bar"><div class="effort-dot dot-filled"></div><div class="effort-dot dot-empty"></div><div class="effort-dot dot-empty"></div><div class="effort-dot dot-empty"></div><div class="effort-dot dot-empty"></div></div>
+</div>
+
+<!-- Approach 2 -->
+<div class="approach" style="border-color: #9b8cc4;">
+  <div class="approach-header">
+    <div class="approach-badge">2</div>
+    <div class="approach-title">Flow Redesign + Polish</div>
+    <span class="approach-tag tag-rec">⭐ Khuyến nghị — 2-3 ngày</span>
+  </div>
+  <p class="approach-desc">Gộp câu hỏi vào Landing screen (như web). Thêm một "intent moment" nhẹ trước khi lật bài. Result screen được restructure với card lớn + per-card insight ngay dưới mỗi lá.</p>
+
+  <div class="flow-diagram">
+    <div class="flow-step flow-new">Landing: chọn spread + gõ câu hỏi</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step flow-new">Result: flip cards → reading inline</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">Clarify / Share</div>
+  </div>
+
+  <div class="screens-row">
+    <div class="screen-pill pill-redesign">Landing<span>question input ở đây</span></div>
+    <div class="screen-pill pill-keep">Reading<span>kept for AI spread suggest</span></div>
+    <div class="screen-pill pill-redesign">Result<span>full redesign</span></div>
+  </div>
+
+  <div class="pros-cons">
+    <div class="pros"><strong>✅ Pros</strong><ul><li>Flow giảm từ 3→2 bước</li><li>Kết quả rich hơn nhiều</li><li>Phù hợp mobile UX</li></ul></div>
+    <div class="cons"><strong>❌ Cons</strong><ul><li>Cần refactor landing.tsx một chút</li><li>Trung bình về effort</li></ul></div>
+  </div>
+  <div class="effort-bar"><div class="effort-dot dot-filled"></div><div class="effort-dot dot-filled"></div><div class="effort-dot dot-filled"></div><div class="effort-dot dot-empty"></div><div class="effort-dot dot-empty"></div></div>
+</div>
+
+<!-- Approach 3 -->
+<div class="approach">
+  <div class="approach-header">
+    <div class="approach-badge">3</div>
+    <div class="approach-title">Web Parity Full</div>
+    <span class="approach-tag tag-full">🕐 Toàn diện — 4-5 ngày</span>
+  </div>
+  <p class="approach-desc">Match hoàn toàn flow của web: 5 spreads + AI suggest, healing message per card, synthesis card ở cuối, clarification thread hiển thị như conversation, share image đẹp. Plus reading history trong Profile.</p>
+
+  <div class="screens-row">
+    <div class="screen-pill pill-redesign">Landing<span>full redesign</span></div>
+    <div class="screen-pill pill-redesign">Reading<span>full redesign</span></div>
+    <div class="screen-pill pill-redesign">Result<span>full redesign + synthesis</span></div>
+  </div>
+
+  <div class="pros-cons">
+    <div class="pros"><strong>✅ Pros</strong><ul><li>Parity hoàn toàn với web</li><li>Rich nhất về tính năng</li></ul></div>
+    <div class="cons"><strong>❌ Cons</strong><ul><li>Nhiều code mới nhất</li><li>Risk regression cao hơn</li><li>Cần cả Profile screen</li></ul></div>
+  </div>
+  <div class="effort-bar"><div class="effort-dot dot-filled"></div><div class="effort-dot dot-filled"></div><div class="effort-dot dot-filled"></div><div class="effort-dot dot-filled"></div><div class="effort-dot dot-filled"></div></div>
+</div>
+
+<p style="font-size:13px;color:#7B68A6;text-align:center;font-style:italic;margin-top:4px">
+  💡 Tôi recommend Approach 2 — đủ để tạo impact lớn mà không quá phức tạp
+</p>
+
+<div class="options">
+  <div class="option" data-choice="approach-1" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content"><h3>Polish Only</h3><p>Nhanh nhất, ít rủi ro</p></div>
+  </div>
+  <div class="option" data-choice="approach-2" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content"><h3>Flow Redesign + Polish (Recommended)</h3><p>Tốt nhất về UX vs effort</p></div>
+  </div>
+  <div class="option" data-choice="approach-3" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content"><h3>Web Parity Full</h3><p>Toàn diện nhất</p></div>
+  </div>
+</div>

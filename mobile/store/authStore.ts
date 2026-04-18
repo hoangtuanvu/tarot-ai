@@ -77,22 +77,23 @@ export const useAuthStore = create<AuthState>((set) => ({
   loginAsDev: async () => {
     try {
       set({ isLoading: true });
-      const MOCK_USER = {
-        id: 999,
-        email: 'dev@test.local',
-        name: 'Dev User',
+      const response = await authApi.signInDev();
+      const devUser = {
+        id: response.id,
+        email: response.email,
+        name: response.name,
       };
-      const MOCK_TOKEN = 'dev-mode-mock-jwt-token';
+      const accessToken = response.access_token;
 
       await AsyncStorage.multiSet([
-        ['accessToken', MOCK_TOKEN],
-        ['user', JSON.stringify(MOCK_USER)],
+        ['accessToken', accessToken],
+        ['user', JSON.stringify(devUser)],
       ]);
-      setApiAccessToken(MOCK_TOKEN);
+      setApiAccessToken(accessToken);
 
       set({
-        user: MOCK_USER,
-        accessToken: MOCK_TOKEN,
+        user: devUser,
+        accessToken,
         isAuthenticated: true,
         isLoading: false,
       });

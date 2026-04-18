@@ -9,6 +9,7 @@ services:
       - "6868:8080"
     volumes:
       - ./backend:/app
+      - ./frontend/images:/app/frontend_images:ro
     env_file:
       - ./backend/.env.prod
     depends_on:

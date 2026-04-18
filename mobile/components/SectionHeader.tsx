@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, PressableProps, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 
 import { useTheme } from '../constants/ThemeContext';
+import { FontSizes, Spacing } from '../constants/theme';
 
 interface SectionHeaderProps {
   title: string;
@@ -54,15 +55,15 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
+    gap: Spacing.md,
   },
   title: {
-    fontSize: 22,
+    fontSize: FontSizes.titleLg,
     fontWeight: '700',
     flexShrink: 1,
   },
   action: {
-    fontSize: 14,
+    fontSize: FontSizes.body,
     fontWeight: '600',
   },
 });

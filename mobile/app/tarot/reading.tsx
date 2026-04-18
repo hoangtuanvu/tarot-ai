@@ -22,6 +22,8 @@ import { useTheme } from '../../constants/ThemeContext';
 import { Gradients } from '../../constants/theme';
 import { ScreenHeader } from '../../components/ScreenHeader';
 
+const MAX_QUESTION_REFINEMENT_CHARS = 220;
+
 const SPREAD_LABELS: Record<string, string> = {
   single: 'single',
   three_card: 'threeCard',
@@ -39,9 +41,15 @@ export default function ReadingScreen() {
   const [suggestedSpreads, setSuggestedSpreads] = useState<SuggestedSpread[]>([]);
   const [selectedSpreadId, setSelectedSpreadId] = useState<string | null>(null);
   const spreadKey = SPREAD_LABELS[spread || 'single'] || 'single';
+  const trimmedQuestion = question.trim();
+  const remainingChars = Math.max(0, MAX_QUESTION_REFINEMENT_CHARS - question.length);
+
+  const handleQuestionChange = (nextQuestion: string) => {
+    setQuestion(nextQuestion.slice(0, MAX_QUESTION_REFINEMENT_CHARS));
+  };
 
   const suggestionMutation = useMutation({
-    mutationFn: () => agentApi.suggestSpreads(question.trim()),
+    mutationFn: () => agentApi.suggestSpreads(trimmedQuestion),
     onSuccess: (data) => {
       const spreads = data?.spreads ?? [];
       setSuggestedSpreads(spreads);
@@ -56,18 +64,28 @@ export default function ReadingScreen() {
   });
 
   useEffect(() => {
-    if (questionParam && !spread && question.trim() && suggestedSpreads.length === 0) {
+    if (questionParam && !spread && trimmedQuestion && suggestedSpreads.length === 0) {
       suggestionMutation.mutate();
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const mutation = useMutation({
-    mutationFn: () =>
-      agentApi.query({
-        question,
+    mutationFn: () => {
+      const selectedSpread = suggestedSpreads.find((item) => item.id === selectedSpreadId);
+      return agentApi.query({
+        question: trimmedQuestion,
         spread: spread || 'single',
         spread_id: selectedSpreadId ?? undefined,
-      }),
+        spread_object: selectedSpread
+          ? {
+              id: selectedSpread.id,
+              name: selectedSpread.name,
+              description: selectedSpread.description,
+              positions: selectedSpread.positions,
+            }
+          : undefined,
+      });
+    },
     onSuccess: (data) => {
       router.push({
         pathname: '/tarot/result',
@@ -104,21 +122,26 @@ export default function ReadingScreen() {
 
           <HealingCard style={s.formCard}>
             <Text style={[s.label, { color: colors.textPrimary }]}>{t('tarot.readingSummaryTitle')}</Text>
+            <Text style={[s.refineLabel, { color: colors.textMuted }]}>{t('tarot.refineQuestionLabel')}</Text>
             <TextInput
               style={[s.input, { backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.border }]}
               placeholder={t('tarot.questionPlaceholder')}
               placeholderTextColor={colors.textPlaceholder}
               value={question}
-              onChangeText={setQuestion}
+              onChangeText={handleQuestionChange}
               multiline
               numberOfLines={5}
+              maxLength={MAX_QUESTION_REFINEMENT_CHARS}
               textAlignVertical="top"
             />
+            <Text style={[s.refineHint, { color: colors.textMuted }]}>
+              {t('tarot.refineQuestionHint', { remaining: remainingChars })}
+            </Text>
             <HealingButton
               title={t('tarot.suggestSpreads')}
               variant="secondary"
               onPress={() => suggestionMutation.mutate()}
-              disabled={!question.trim()}
+              disabled={!trimmedQuestion}
               loading={suggestionMutation.isPending}
             />
 
@@ -155,9 +178,9 @@ export default function ReadingScreen() {
               </View>
             )}
             <HealingButton
-              title={t('tarot.drawCards')}
+              title={t('tarot.drawCardsBtn')}
               onPress={() => mutation.mutate()}
-              disabled={!question.trim()}
+              disabled={!trimmedQuestion}
               loading={mutation.isPending}
             />
           </HealingCard>
@@ -175,6 +198,7 @@ const s = StyleSheet.create({
   eyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' },
   body: { fontSize: 14, lineHeight: 21 },
   label: { fontSize: 16, fontWeight: '600', marginBottom: 12 },
+  refineLabel: { fontSize: 12, fontWeight: '600', marginTop: -6, marginBottom: 2 },
   input: {
     borderRadius: 16,
     borderWidth: 1,
@@ -182,6 +206,11 @@ const s = StyleSheet.create({
     fontSize: 15,
     minHeight: 120,
     marginBottom: 6,
+  },
+  refineHint: {
+    fontSize: 11,
+    lineHeight: 16,
+    marginTop: -2,
   },
   suggestionsWrap: {
     gap: 8,

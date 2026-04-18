@@ -12,12 +12,15 @@ import {
 } from 'react-native';
 
 import { useTheme } from '../constants/ThemeContext';
+import { FontSizes, Radius, Spacing } from '../constants/theme';
 
 type HealingButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
+type HealingButtonSize = 'sm' | 'md' | 'lg';
 
 interface HealingButtonProps {
   title: string;
   variant?: HealingButtonVariant;
+  size?: HealingButtonSize;
   loading?: boolean;
   disabled?: boolean;
   onPress?: PressableProps['onPress'];
@@ -31,6 +34,7 @@ interface HealingButtonProps {
 export function HealingButton({
   title,
   variant = 'primary',
+  size = 'md',
   loading = false,
   disabled = false,
   onPress,
@@ -67,6 +71,24 @@ export function HealingButton({
     },
   }[variant];
 
+  const sizeStyles = {
+    sm: {
+      minHeight: 44,
+      paddingHorizontal: Spacing.lg,
+      labelSize: FontSizes.body,
+    },
+    md: {
+      minHeight: 48,
+      paddingHorizontal: Spacing.xl,
+      labelSize: FontSizes.bodyLg,
+    },
+    lg: {
+      minHeight: 54,
+      paddingHorizontal: Spacing.xxl,
+      labelSize: FontSizes.titleSm,
+    },
+  }[size];
+
   return (
     <Pressable
       onPress={onPress}
@@ -79,8 +101,11 @@ export function HealingButton({
         {
           backgroundColor: palette.backgroundColor,
           borderColor: palette.borderColor,
-          opacity: isDisabled ? 0.55 : pressed ? 0.9 : 1,
+          opacity: isDisabled ? 0.5 : pressed ? 0.85 : 1,
+          minHeight: sizeStyles.minHeight,
+          paddingHorizontal: sizeStyles.paddingHorizontal,
         },
+        pressed && !isDisabled ? s.pressed : undefined,
         style,
       ]}
       {...pressableProps}
@@ -90,7 +115,11 @@ export function HealingButton({
       ) : (
         <View style={s.contentRow}>
           {leftSlot}
-          <Text style={[s.label, { color: palette.textColor }, textStyle]}>{title}</Text>
+          <Text
+            style={[s.label, { color: palette.textColor, fontSize: sizeStyles.labelSize }, textStyle]}
+          >
+            {title}
+          </Text>
         </View>
       )}
     </Pressable>
@@ -99,20 +128,20 @@ export function HealingButton({
 
 const s = StyleSheet.create({
   button: {
-    borderRadius: 14,
+    borderRadius: Radius.md,
     borderWidth: 1,
-    minHeight: 48,
-    paddingHorizontal: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
   contentRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: Spacing.sm,
   },
   label: {
-    fontSize: 16,
     fontWeight: '700',
+  },
+  pressed: {
+    transform: [{ scale: 0.99 }],
   },
 });
