@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Animated,
   ScrollView,
   StyleSheet,
   Text,
@@ -27,6 +28,17 @@ const SPREADS: Spread[] = [
 export default function TarotScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const breatheAnim = React.useRef(new Animated.Value(1)).current;
+  React.useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(breatheAnim, { toValue: 1.1, duration: 2000, useNativeDriver: true }),
+        Animated.timing(breatheAnim, { toValue: 1, duration: 2000, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, []);
   const [question, setQuestion] = React.useState('');
 
   const handleSpreadPress = (spreadId: string) => {
@@ -47,7 +59,9 @@ export default function TarotScreen() {
         {/* Hero */}
         <View style={s.hero}>
           <Text style={[s.eyebrow, { color: colors.accent }]}>✦ T A R O T ✦</Text>
-          <Text style={s.glyph}>🔮</Text>
+          <Animated.Text style={[s.glyph, { transform: [{ scale: breatheAnim }] }]}>
+            🔮
+          </Animated.Text>
           <LoraText weight="600" style={[s.title, { color: colors.textPrimary }]}>
             {t('tarot.title')}
           </LoraText>

@@ -62,9 +62,19 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 }));
 
 describe('TarotLanding redesign', () => {
+  let renderer: TestRenderer.ReactTestRenderer;
+
+  afterEach(() => {
+    TestRenderer.act(() => {
+      renderer.unmount();
+    });
+  });
+
   it('renders 5 spread options', () => {
     const TarotScreen = require('../(tabs)/tarot').default;
-    const renderer = TestRenderer.create(<TarotScreen />);
+    TestRenderer.act(() => {
+      renderer = TestRenderer.create(<TarotScreen />);
+    });
     const output = JSON.stringify(renderer.toJSON());
     // Check for each spread name key
     expect(output).toContain('tarot.single');
@@ -76,7 +86,9 @@ describe('TarotLanding redesign', () => {
 
   it('renders question input', () => {
     const TarotScreen = require('../(tabs)/tarot').default;
-    const renderer = TestRenderer.create(<TarotScreen />);
+    TestRenderer.act(() => {
+      renderer = TestRenderer.create(<TarotScreen />);
+    });
     const inputs = renderer.root.findAllByType(TextInput);
     expect(inputs.length).toBeGreaterThan(0);
   });
@@ -84,7 +96,9 @@ describe('TarotLanding redesign', () => {
   it('navigates to reading with spread when spread is tapped', () => {
     const { router } = require('expo-router');
     const TarotScreen = require('../(tabs)/tarot').default;
-    const renderer = TestRenderer.create(<TarotScreen />);
+    TestRenderer.act(() => {
+      renderer = TestRenderer.create(<TarotScreen />);
+    });
     const touchables = renderer.root.findAllByType(TouchableOpacity);
     // The first touchable on a spread card triggers navigation
     touchables[0]?.props?.onPress?.();
