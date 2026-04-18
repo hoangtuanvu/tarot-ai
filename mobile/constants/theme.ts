@@ -2,16 +2,16 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   // Backgrounds — warm healing tones
-  bg: '#FBF7F2',
+  bg: '#F9F5F1',
   cardBg: '#FFFFFF',
   inputBg: '#F5F0EB',
   subtleBg: '#F8F4EF',
 
   // Text
-  textPrimary: '#2D1B4E',
-  textSecondary: '#4A3766',
+  textPrimary: '#4A4A4A',
+  textSecondary: '#7A7A7A',
   textTertiary: '#6B5A7E',
-  textMuted: '#8E7FA3',
+  textMuted: '#A0A0A0',
   textPlaceholder: '#B0A3C2',
 
   // Accent — mystic purple/gold
@@ -85,3 +85,11 @@ export const DarkColors: typeof Colors = {
   modalBg: '#241735',
   overlay: 'rgba(0, 0, 0, 0.6)',
 };
+
+export const Gradients = {
+  home: ['#E9DFD2', '#F9F5F1'],
+  journal: ['#F9F5F1', '#EDE8E3', '#E8E3E0'],
+  tarot: ['#D4C5E8', '#B8E5E8'],
+  gratitude: ['#F9F5F1', '#FFEAE2'],
+  profile: ['#E6DFEF', '#F0EBF5'],
+} as const;
