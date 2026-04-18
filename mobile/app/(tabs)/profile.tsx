@@ -106,9 +106,9 @@ export default function ProfileScreen() {
           title={t('profile.signOut')}
           variant="outline"
           onPress={handleSignOut}
-          leftSlot={<LogOut size={18} color={colors.accent} />}
-          textStyle={{ color: colors.accent }}
-          style={{ borderColor: colors.accent }}
+          leftSlot={<LogOut size={18} color={colors.error} />}
+          textStyle={{ color: colors.error }}
+          style={{ borderColor: colors.error }}
         />
       </ScrollView>
     </GradientScreen>

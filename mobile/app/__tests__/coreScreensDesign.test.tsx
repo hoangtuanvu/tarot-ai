@@ -6,11 +6,33 @@ const mockGradientScreen = jest.fn(
   ({ children }: { children: React.ReactNode }) => <View testID="gradient-screen">{children}</View>
 );
 const mockHealingCard = jest.fn(
-  ({ children }: { children: React.ReactNode }) => <View testID="healing-card">{children}</View>
+  ({
+    children,
+    onPress,
+    accessibilityLabel,
+  }: {
+    children: React.ReactNode;
+    onPress?: () => void;
+    accessibilityLabel?: string;
+  }) => (
+    <View testID="healing-card" accessibilityState={{ disabled: !onPress }}>
+      {children}
+    </View>
+  )
 );
 const mockHealingButton = jest.fn(
-  ({ title, children }: { title?: string; children?: React.ReactNode }) => (
-    <View testID="healing-button">
+  ({
+    title,
+    children,
+    onPress,
+    accessibilityLabel,
+  }: {
+    title?: string;
+    children?: React.ReactNode;
+    onPress?: () => void;
+    accessibilityLabel?: string;
+  }) => (
+    <View testID="healing-button" accessibilityState={{ disabled: !onPress }}>
       {title ? <Text>{title}</Text> : null}
       {children}
     </View>
@@ -175,5 +197,16 @@ describe('core mobile screens design primitives', () => {
     expect(mockHealingCard).toHaveBeenCalled();
     expect(mockHealingButton).toHaveBeenCalled();
     expect(mockSectionHeader).toHaveBeenCalled();
+
+    const homeDailyCardCall = mockHealingCard.mock.calls.find(
+      (call) => call?.[0]?.accessibilityLabel === 'home.startReading'
+    );
+    expect(homeDailyCardCall).toBeUndefined();
+
+    const homeStartButtonCall = mockHealingButton.mock.calls.find(
+      (call) => call?.[0]?.accessibilityLabel === 'home.startReading'
+    );
+    expect(homeStartButtonCall).toBeDefined();
+    expect(homeStartButtonCall?.[0]?.onPress).toBeDefined();
   });
 });

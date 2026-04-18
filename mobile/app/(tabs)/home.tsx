@@ -40,8 +40,6 @@ export default function HomeScreen() {
         <HealingCard
           variant="elevated"
           style={s.dailyCard}
-          onPress={() => router.push('/(tabs)/tarot')}
-          accessibilityLabel={t('home.startReading')}
         >
           <View style={s.dailyCardHeader}>
             <View style={[s.iconWrap, { backgroundColor: colors.accentLight }]}>
@@ -54,6 +52,7 @@ export default function HomeScreen() {
             title={t('home.startReading')}
             onPress={() => router.push('/(tabs)/tarot')}
             leftSlot={<ArrowRight size={16} color="#FFFFFF" />}
+            accessibilityLabel={t('home.startReading')}
           />
         </HealingCard>
       </ScrollView>
