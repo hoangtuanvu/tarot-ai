@@ -1,0 +1,53 @@
+import React from 'react';
+import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+
+import { useTheme } from '../constants/ThemeContext';
+
+interface SectionHeaderProps {
+  title: string;
+  actionLabel?: string;
+  onActionPress?: () => void;
+  style?: StyleProp<ViewStyle>;
+}
+
+export function SectionHeader({ title, actionLabel, onActionPress, style }: SectionHeaderProps) {
+  const { colors } = useTheme();
+
+  return (
+    <View style={[s.row, style]}>
+      <Text style={[s.title, { color: colors.textPrimary }]}>{title}</Text>
+      {actionLabel ? (
+        <Pressable onPress={onActionPress} disabled={!onActionPress} hitSlop={8}>
+          <Text
+            style={[
+              s.action,
+              {
+                color: onActionPress ? colors.accent : colors.textMuted,
+              },
+            ]}
+          >
+            {actionLabel}
+          </Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  title: {
+    fontSize: 22,
+    fontWeight: '700',
+    flexShrink: 1,
+  },
+  action: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+});
