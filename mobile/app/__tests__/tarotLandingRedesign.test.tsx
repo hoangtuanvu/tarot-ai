@@ -1,0 +1,93 @@
+import React from 'react';
+import { TextInput, TouchableOpacity } from 'react-native';
+import TestRenderer from 'react-test-renderer';
+
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+
+jest.mock('../../constants/ThemeContext', () => ({
+  useTheme: () => ({
+    colors: {
+      cardBg: '#ffffff',
+      border: '#e8e0d8',
+      textPrimary: '#4a4a4a',
+      textMuted: '#746a61',
+      textSecondary: '#6a5f56',
+      textPlaceholder: '#b0a3c2',
+      accent: '#7B68A6',
+      accentLight: 'rgba(123, 104, 166, 0.14)',
+      inputBg: '#f5f0eb',
+    },
+  }),
+}));
+
+jest.mock('../../components/GradientScreen', () => ({
+  GradientScreen: ({ children }: { children: React.ReactNode }) => children,
+}));
+
+jest.mock('../../components/SpreadListCard', () => ({
+  SpreadListCard: ({ spread, onPress }: { spread: { name: string }; onPress: () => void }) => {
+    const { TouchableOpacity, Text } = require('react-native');
+    return (
+      <TouchableOpacity onPress={onPress}>
+        <Text>{spread.name}</Text>
+      </TouchableOpacity>
+    );
+  },
+}));
+
+jest.mock('expo-haptics', () => ({
+  selectionAsync: jest.fn(),
+  impactAsync: jest.fn(),
+  ImpactFeedbackStyle: { Light: 'light' },
+}));
+
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn() },
+}));
+
+jest.mock('@tanstack/react-query', () => ({
+  useMutation: () => ({ mutate: jest.fn(), isPending: false }),
+}));
+
+jest.mock('expo-constants', () => ({
+  expoConfig: { extra: { apiBaseUrl: 'http://localhost:6868' } },
+  manifest: undefined,
+}));
+
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  getItem: jest.fn(),
+  setItem: jest.fn(),
+}));
+
+describe('TarotLanding redesign', () => {
+  it('renders 5 spread options', () => {
+    const TarotScreen = require('../(tabs)/tarot').default;
+    const renderer = TestRenderer.create(<TarotScreen />);
+    const output = JSON.stringify(renderer.toJSON());
+    // Check for each spread name key
+    expect(output).toContain('tarot.single');
+    expect(output).toContain('tarot.threeCard');
+    expect(output).toContain('tarot.fiveCard');
+    expect(output).toContain('tarot.clarityThree');
+    expect(output).toContain('tarot.actionThree');
+  });
+
+  it('renders question input', () => {
+    const TarotScreen = require('../(tabs)/tarot').default;
+    const renderer = TestRenderer.create(<TarotScreen />);
+    const inputs = renderer.root.findAllByType(TextInput);
+    expect(inputs.length).toBeGreaterThan(0);
+  });
+
+  it('navigates to reading with spread when spread is tapped', () => {
+    const { router } = require('expo-router');
+    const TarotScreen = require('../(tabs)/tarot').default;
+    const renderer = TestRenderer.create(<TarotScreen />);
+    const touchables = renderer.root.findAllByType(TouchableOpacity);
+    // The first touchable on a spread card triggers navigation
+    touchables[0]?.props?.onPress?.();
+    expect(router.push).toHaveBeenCalled();
+  });
+});
