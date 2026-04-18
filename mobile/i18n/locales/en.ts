@@ -11,6 +11,31 @@ export default {
   // Home
   home: {
     greeting: 'Good {{timeOfDay}}',
+    affirmation: 'Small moments are worthy of care too.',
+    todayJourneyTitle: 'Today\'s Journey',
+    todayJourneySubtitle: 'Three small steps to understand and soothe yourself',
+    journeyActions: {
+      feel: {
+        title: 'Feel',
+        label: 'Today\'s emotion',
+        subtitle: 'Notice what you are feeling right now',
+      },
+      reflect: {
+        title: 'Reflect',
+        label: 'Draw tarot',
+        subtitle: 'Draw one card for gentle guidance',
+      },
+      gratitude: {
+        title: 'Gratitude',
+        label: 'Add gratitude',
+        subtitle: 'Name the small moments you appreciate',
+      },
+    },
+    done: 'Done ✓',
+    feedbackTitle: 'Share Your Thoughts',
+    feedbackSubtitle: 'Your feedback helps us grow. Tap to send a note.',
+    healingReads: 'Healing Reads',
+    seeAll: 'See All',
     dailyReading: 'Your Daily Reading',
     noReadingYet: 'Start your day with a tarot reading',
     startReading: 'Draw a Card',

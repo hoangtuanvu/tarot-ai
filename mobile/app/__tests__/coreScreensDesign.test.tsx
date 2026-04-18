@@ -156,6 +156,14 @@ jest.mock('../../services/api', () => ({
   agentApi: {
     query: jest.fn(),
   },
+  feedbackApi: {
+    submit: jest.fn().mockResolvedValue(undefined),
+  },
+}));
+
+jest.mock('expo-haptics', () => ({
+  impactAsync: jest.fn(),
+  ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy' },
 }));
 
 jest.mock('../../store/authStore', () => ({

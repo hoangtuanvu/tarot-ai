@@ -9,6 +9,31 @@ export default {
 
   home: {
     greeting: 'Chào buổi {{timeOfDay}}',
+    affirmation: 'Những khoảnh khắc nhỏ cũng xứng đáng được trân trọng.',
+    todayJourneyTitle: 'Hành trình hôm nay',
+    todayJourneySubtitle: 'Ba bước nhỏ để hiểu, thấu và dịu lại bản thân',
+    journeyActions: {
+      feel: {
+        title: 'Hiểu mình',
+        label: 'Cảm xúc hôm nay',
+        subtitle: 'Nhận diện điều bạn đang cảm thấy',
+      },
+      reflect: {
+        title: 'Soi chiếu',
+        label: 'Rút bài',
+        subtitle: 'Rút một lá Tarot để hướng dẫn',
+      },
+      gratitude: {
+        title: 'Biết ơn',
+        label: 'Thêm điều biết ơn',
+        subtitle: 'Nhận ra những khoảnh khắc nhỏ bé',
+      },
+    },
+    done: 'Hoàn thành ✓',
+    feedbackTitle: 'Chia sẻ cảm nhận',
+    feedbackSubtitle: 'Phản hồi của bạn giúp chúng tôi cải thiện.',
+    healingReads: 'Đọc để chữa lành',
+    seeAll: 'Xem tất cả',
     dailyReading: 'Lá Bài Hôm Nay',
     noReadingYet: 'Bắt đầu ngày mới với một lá bài tarot',
     startReading: 'Rút Bài',
