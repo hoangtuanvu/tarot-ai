@@ -1,7 +1,8 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Text, View, StyleSheet } from 'react-native';
 import TestRenderer from 'react-test-renderer';
 import { Colors } from '../../constants/theme';
+import { LoraText } from '../../components/LoraText';
 
 const mockGradientScreen = jest.fn(
   ({ children }: { children: React.ReactNode }) => <View testID="gradient-screen">{children}</View>
@@ -175,6 +176,17 @@ describe('theme tokens', () => {
   it('uses Twilight Indigo as accent, not strong purple', () => {
     expect(Colors.accent).toBe('#7B68A6');
     expect(Colors.accent).not.toBe('#7C3AED');
+  });
+});
+
+describe('LoraText', () => {
+  it('renders children with Lora font family applied', () => {
+    const renderer = TestRenderer.create(<LoraText>Healing</LoraText>);
+    const text = renderer.root.findByType(Text);
+    expect(text.props.children).toBe('Healing');
+    // fontFamily is applied via style prop
+    const flatStyle = StyleSheet.flatten(text.props.style);
+    expect(flatStyle?.fontFamily).toBe('Lora_400Regular');
   });
 });
 
