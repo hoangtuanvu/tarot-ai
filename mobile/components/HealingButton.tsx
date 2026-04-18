@@ -41,7 +41,8 @@ export function HealingButton({
   pressableProps,
 }: HealingButtonProps) {
   const { colors } = useTheme();
-  const isDisabled = disabled || loading;
+  const isInteractive = typeof onPress === 'function';
+  const isDisabled = disabled || loading || !isInteractive;
 
   const palette = {
     primary: {
@@ -70,7 +71,7 @@ export function HealingButton({
     <Pressable
       onPress={onPress}
       disabled={isDisabled}
-      accessibilityRole="button"
+      accessibilityRole={isInteractive ? 'button' : undefined}
       accessibilityState={{ disabled: isDisabled }}
       accessibilityLabel={accessibilityLabel ?? title}
       style={({ pressed }) => [

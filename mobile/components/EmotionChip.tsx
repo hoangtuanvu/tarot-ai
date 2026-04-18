@@ -23,20 +23,22 @@ export function EmotionChip({
   style,
 }: EmotionChipProps) {
   const { colors } = useTheme();
+  const isInteractive = typeof onPress === 'function';
+  const isDisabled = disabled || !isInteractive;
 
   return (
     <Pressable
       onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      accessibilityState={{ disabled, selected }}
+      disabled={isDisabled}
+      accessibilityRole={isInteractive ? 'button' : undefined}
+      accessibilityState={{ disabled: isDisabled, selected }}
       accessibilityLabel={accessibilityLabel ?? label}
       style={({ pressed }) => [
         s.chip,
         {
           backgroundColor: selected ? colors.accentLight : colors.cardBg,
           borderColor: selected ? colors.accent : colors.border,
-          opacity: disabled ? 0.5 : pressed ? 0.88 : 1,
+          opacity: isDisabled ? 0.5 : pressed ? 0.88 : 1,
         },
         style,
       ]}
