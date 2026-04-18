@@ -36,13 +36,27 @@ type JournalListResponse = {
 
 const JOURNAL_QUERY_KEY = ['journalEntries'];
 
+type JournalEmotionKey = 'calm' | 'grounded' | 'strong' | 'heavy' | 'hopeful';
+
 const JOURNAL_EMOTIONS = [
-  { emoji: '😊', labelKey: 'journal.emotions.calm' },
-  { emoji: '😌', labelKey: 'journal.emotions.grounded' },
-  { emoji: '💪', labelKey: 'journal.emotions.strong' },
-  { emoji: '🌧️', labelKey: 'journal.emotions.heavy' },
-  { emoji: '🌱', labelKey: 'journal.emotions.hopeful' },
+  { key: 'calm', emoji: '😊', labelKey: 'journal.emotions.calm' },
+  { key: 'grounded', emoji: '😌', labelKey: 'journal.emotions.grounded' },
+  { key: 'strong', emoji: '💪', labelKey: 'journal.emotions.strong' },
+  { key: 'heavy', emoji: '🌧️', labelKey: 'journal.emotions.heavy' },
+  { key: 'hopeful', emoji: '🌱', labelKey: 'journal.emotions.hopeful' },
 ] as const;
+
+function isJournalEmotionKey(value: string): value is JournalEmotionKey {
+  return JOURNAL_EMOTIONS.some((option) => option.key === value);
+}
+
+function localizeEmotionLabel(value: string, t: (key: string) => string): string {
+  if (isJournalEmotionKey(value)) {
+    return t(`journal.emotions.${value}`);
+  }
+
+  return value;
+}
 
 function getErrorMessage(error: unknown, fallback: string): string {
   const detail = (error as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
@@ -65,9 +79,7 @@ export default function JournalScreen() {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const queryClient = useQueryClient();
-  const [selectedEmotionLabel, setSelectedEmotionLabel] = useState<string>(
-    t(JOURNAL_EMOTIONS[0].labelKey),
-  );
+  const [selectedEmotionKey, setSelectedEmotionKey] = useState<JournalEmotionKey>(JOURNAL_EMOTIONS[0].key);
   const [selectedEmoji, setSelectedEmoji] = useState<string>(JOURNAL_EMOTIONS[0].emoji);
   const [note, setNote] = useState('');
 
@@ -87,7 +99,7 @@ export default function JournalScreen() {
 
   const entries = listQuery.data?.entries ?? [];
   const locale = useMemo(() => (i18n.language === 'vi' ? 'vi-VN' : 'en-US'), [i18n.language]);
-  const canSubmit = Boolean(selectedEmotionLabel.trim());
+  const canSubmit = Boolean(selectedEmotionKey.trim());
 
   return (
     <GradientScreen colors={Gradients.journal}>
@@ -105,7 +117,7 @@ export default function JournalScreen() {
             <View style={s.chipsWrap}>
               {JOURNAL_EMOTIONS.map((option) => {
                 const label = t(option.labelKey);
-                const selected = selectedEmotionLabel === label;
+                const selected = selectedEmotionKey === option.key;
                 return (
                   <EmotionChip
                     key={option.labelKey}
@@ -113,7 +125,7 @@ export default function JournalScreen() {
                     label={label}
                     selected={selected}
                     onPress={() => {
-                      setSelectedEmotionLabel(label);
+                      setSelectedEmotionKey(option.key);
                       setSelectedEmoji(option.emoji);
                     }}
                     accessibilityLabel={label}
@@ -145,7 +157,7 @@ export default function JournalScreen() {
               onPress={() =>
                 createMutation.mutate({
                   emoji: selectedEmoji,
-                  emotion_label: selectedEmotionLabel,
+                  emotion_label: selectedEmotionKey,
                   note: note.trim() || undefined,
                 })
               }
@@ -200,7 +212,7 @@ export default function JournalScreen() {
                   <HealingCard key={entry.id} style={s.entryCard}>
                     <View style={s.entryHeader}>
                       <Text style={[s.entryEmotion, { color: colors.textPrimary }]}>
-                        {entry.emoji} {entry.emotion_label}
+                        {entry.emoji} {localizeEmotionLabel(entry.emotion_label, t)}
                       </Text>
                       <Text style={[s.entryDate, { color: colors.textMuted }]}>
                         {formatDate(entry.timestamp, locale)}

@@ -43,6 +43,24 @@ type DailyReading = {
 const PROFILE_QUERY_KEY = ['numerologyProfile'];
 const DAILY_QUERY_KEY = ['numerologyDailyReading'];
 
+function isValidBirthDate(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) {
+    return false;
+  }
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+
+  return (
+    parsed.getUTCFullYear() === year
+    && parsed.getUTCMonth() === month - 1
+    && parsed.getUTCDate() === day
+  );
+}
+
 function getErrorMessage(error: unknown, fallback: string): string {
   const detail = (error as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
   const message = (error as { message?: string })?.message;
@@ -60,6 +78,7 @@ export default function NumerologyScreen() {
   const queryClient = useQueryClient();
   const [fullName, setFullName] = useState('');
   const [birthDate, setBirthDate] = useState('');
+  const [birthDateError, setBirthDateError] = useState<string | null>(null);
 
   const profileQuery = useQuery<NumerologyProfile | null>({
     queryKey: PROFILE_QUERY_KEY,
@@ -90,8 +109,23 @@ export default function NumerologyScreen() {
 
   const profile = profileQuery.data;
   const daily = dailyReadingQuery.data;
-  const canCreateProfile = Boolean(fullName.trim() && birthDate.trim());
+  const normalizedBirthDate = birthDate.trim();
+  const birthDateIsValid = isValidBirthDate(normalizedBirthDate);
+  const canCreateProfile = Boolean(fullName.trim()) && birthDateIsValid;
   const locale = useMemo(() => (i18n.language === 'vi' ? 'vi-VN' : 'en-US'), [i18n.language]);
+
+  const handleCreateProfile = () => {
+    if (!birthDateIsValid) {
+      setBirthDateError(t('numerology.birthDateInvalid'));
+      return;
+    }
+
+    setBirthDateError(null);
+    createProfileMutation.mutate({
+      full_name: fullName.trim(),
+      birth_date: normalizedBirthDate,
+    });
+  };
 
   return (
     <SafeAreaView style={[s.container, { backgroundColor: colors.bg }]}> 
@@ -149,23 +183,27 @@ export default function NumerologyScreen() {
                 },
               ]}
               value={birthDate}
-              onChangeText={setBirthDate}
+              onChangeText={(value) => {
+                setBirthDate(value);
+                if (birthDateError) {
+                  setBirthDateError(null);
+                }
+              }}
               placeholder={t('numerology.birthDatePlaceholder')}
               placeholderTextColor={colors.textPlaceholder}
               autoCapitalize="none"
               autoCorrect={false}
             />
 
+            {birthDateError ? (
+              <Text style={[s.errorText, { color: colors.error }]}>{birthDateError}</Text>
+            ) : null}
+
             <HealingButton
               title={t('numerology.createProfile')}
               loading={createProfileMutation.isPending}
               disabled={!canCreateProfile}
-              onPress={() =>
-                createProfileMutation.mutate({
-                  full_name: fullName.trim(),
-                  birth_date: birthDate.trim(),
-                })
-              }
+              onPress={handleCreateProfile}
             />
 
             {createProfileMutation.isError ? (

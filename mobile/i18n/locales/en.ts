@@ -104,6 +104,7 @@ export default {
     profileFormSummary: 'Enter your full name and birth date to unlock daily numerology guidance.',
     fullNamePlaceholder: 'Full name',
     birthDatePlaceholder: 'Birth date (YYYY-MM-DD)',
+    birthDateInvalid: 'Please enter your birth date in YYYY-MM-DD format.',
     createProfile: 'Create profile',
     createProfileError: 'Could not create your profile. Please verify your inputs.',
     profileEyebrow: 'Your profile',

@@ -101,6 +101,7 @@ export default {
     profileFormSummary: 'Nhập họ tên và ngày sinh để mở khoá gợi ý thần số học mỗi ngày.',
     fullNamePlaceholder: 'Họ và tên',
     birthDatePlaceholder: 'Ngày sinh (YYYY-MM-DD)',
+    birthDateInvalid: 'Vui lòng nhập ngày sinh theo định dạng YYYY-MM-DD.',
     createProfile: 'Tạo hồ sơ',
     createProfileError: 'Không thể tạo hồ sơ. Vui lòng kiểm tra lại thông tin.',
     profileEyebrow: 'Hồ sơ của bạn',
