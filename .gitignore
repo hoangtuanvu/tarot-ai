@@ -120,4 +120,4 @@ backend/uploads/commnunity/*.jpg
 backend/uploads/commnunity/*.jpeg
 backend/uploads/commnunity/*.gif
 
-.github
+.github.worktrees/
