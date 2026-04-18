@@ -54,3 +54,31 @@ describe('SpreadListCard', () => {
     expect(JSON.stringify(renderer.toJSON())).toContain('For clarification');
   });
 });
+
+import { TarotLoadingSpinner } from '../../components/TarotLoadingSpinner';
+
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string) => key,
+  }),
+}));
+
+jest.mock('react-native-reanimated', () => ({
+  ...require('react-native-reanimated/mock'),
+  useSharedValue: () => ({ value: 0 }),
+  useAnimatedStyle: () => ({}),
+  withRepeat: jest.fn(),
+  withTiming: jest.fn(),
+}));
+
+describe('TarotLoadingSpinner', () => {
+  it('renders without crashing', () => {
+    const renderer = TestRenderer.create(<TarotLoadingSpinner />);
+    expect(renderer.toJSON()).not.toBeNull();
+  });
+
+  it('contains the crystal ball glyph', () => {
+    const renderer = TestRenderer.create(<TarotLoadingSpinner />);
+    expect(JSON.stringify(renderer.toJSON())).toContain('🔮');
+  });
+});
