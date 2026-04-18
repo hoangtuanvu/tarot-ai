@@ -1,39 +1,310 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { EmotionChip } from '../../components/EmotionChip';
 import { GradientScreen } from '../../components/GradientScreen';
+import { HealingButton } from '../../components/HealingButton';
+import { HealingCard } from '../../components/HealingCard';
 import { useTheme } from '../../constants/ThemeContext';
 import { Gradients } from '../../constants/theme';
+import { journalApi } from '../../services/api';
+
+type JournalEntry = {
+  id: number;
+  emoji: string;
+  emotion_label: string;
+  note?: string | null;
+  timestamp: string;
+};
+
+type JournalListResponse = {
+  entries: JournalEntry[];
+  total: number;
+  today_count: number;
+};
+
+const JOURNAL_QUERY_KEY = ['journalEntries'];
+
+const JOURNAL_EMOTIONS = [
+  { emoji: '😊', labelKey: 'journal.emotions.calm' },
+  { emoji: '😌', labelKey: 'journal.emotions.grounded' },
+  { emoji: '💪', labelKey: 'journal.emotions.strong' },
+  { emoji: '🌧️', labelKey: 'journal.emotions.heavy' },
+  { emoji: '🌱', labelKey: 'journal.emotions.hopeful' },
+] as const;
+
+function getErrorMessage(error: unknown, fallback: string): string {
+  const detail = (error as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
+  const message = (error as { message?: string })?.message;
+  return detail || message || fallback;
+}
+
+function formatDate(timestamp: string, locale: string) {
+  const value = new Date(timestamp);
+  if (Number.isNaN(value.getTime())) {
+    return timestamp;
+  }
+  return value.toLocaleDateString(locale, {
+    month: 'short',
+    day: 'numeric',
+  });
+}
 
 export default function JournalScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { colors } = useTheme();
+  const queryClient = useQueryClient();
+  const [selectedEmotionLabel, setSelectedEmotionLabel] = useState<string>(
+    t(JOURNAL_EMOTIONS[0].labelKey),
+  );
+  const [selectedEmoji, setSelectedEmoji] = useState<string>(JOURNAL_EMOTIONS[0].emoji);
+  const [note, setNote] = useState('');
+
+  const listQuery = useQuery<JournalListResponse>({
+    queryKey: JOURNAL_QUERY_KEY,
+    queryFn: () => journalApi.list(),
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (payload: { emoji: string; emotion_label: string; note?: string }) =>
+      journalApi.create(payload),
+    onSuccess: async () => {
+      setNote('');
+      await queryClient.invalidateQueries({ queryKey: JOURNAL_QUERY_KEY });
+    },
+  });
+
+  const entries = listQuery.data?.entries ?? [];
+  const locale = useMemo(() => (i18n.language === 'vi' ? 'vi-VN' : 'en-US'), [i18n.language]);
+  const canSubmit = Boolean(selectedEmotionLabel.trim());
 
   return (
     <GradientScreen colors={Gradients.journal}>
-      <View style={s.container}>
-        <Text style={[s.title, { color: colors.textPrimary }]}>{t('journal.title')}</Text>
-        <Text style={[s.subtitle, { color: colors.textMuted }]}>{t('journal.empty')}</Text>
-      </View>
+      <KeyboardAvoidingView
+        style={s.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
+          <Text style={[s.title, { color: colors.textPrimary }]}>{t('journal.title')}</Text>
+
+          <HealingCard variant="elevated" style={s.card}>
+            <Text style={[s.sectionTitle, { color: colors.textPrimary }]}>{t('journal.newEntry')}</Text>
+            <Text style={[s.helperText, { color: colors.textMuted }]}>{t('journal.prompt')}</Text>
+
+            <View style={s.chipsWrap}>
+              {JOURNAL_EMOTIONS.map((option) => {
+                const label = t(option.labelKey);
+                const selected = selectedEmotionLabel === label;
+                return (
+                  <EmotionChip
+                    key={option.labelKey}
+                    emoji={option.emoji}
+                    label={label}
+                    selected={selected}
+                    onPress={() => {
+                      setSelectedEmotionLabel(label);
+                      setSelectedEmoji(option.emoji);
+                    }}
+                    accessibilityLabel={label}
+                  />
+                );
+              })}
+            </View>
+
+            <TextInput
+              style={[
+                s.input,
+                {
+                  backgroundColor: colors.inputBg,
+                  color: colors.textPrimary,
+                  borderColor: colors.border,
+                },
+              ]}
+              value={note}
+              onChangeText={setNote}
+              multiline
+              numberOfLines={4}
+              textAlignVertical="top"
+              placeholder={t('journal.notePlaceholder')}
+              placeholderTextColor={colors.textPlaceholder}
+            />
+
+            <HealingButton
+              title={t('journal.saveEntry')}
+              onPress={() =>
+                createMutation.mutate({
+                  emoji: selectedEmoji,
+                  emotion_label: selectedEmotionLabel,
+                  note: note.trim() || undefined,
+                })
+              }
+              loading={createMutation.isPending}
+              disabled={!canSubmit}
+            />
+
+            {createMutation.isError ? (
+              <Text style={[s.errorText, { color: colors.error }]}>
+                {getErrorMessage(createMutation.error, t('journal.createError'))}
+              </Text>
+            ) : null}
+          </HealingCard>
+
+          <HealingCard style={s.card}>
+            <View style={s.listHeader}>
+              <Text style={[s.sectionTitle, { color: colors.textPrimary }]}>{t('journal.recentEntries')}</Text>
+              <Text style={[s.countLabel, { color: colors.textMuted }]}>
+                {t('journal.todayCount', { count: listQuery.data?.today_count ?? 0 })}
+              </Text>
+            </View>
+
+            {listQuery.isLoading ? (
+              <View style={s.stateWrap}>
+                <ActivityIndicator size="small" color={colors.accent} />
+                <Text style={[s.stateText, { color: colors.textMuted }]}>{t('journal.loading')}</Text>
+              </View>
+            ) : null}
+
+            {listQuery.isError ? (
+              <View style={s.stateWrap}>
+                <Text style={[s.errorText, { color: colors.error }]}>
+                  {getErrorMessage(listQuery.error, t('journal.error'))}
+                </Text>
+                <HealingButton
+                  title={t('common.retry')}
+                  variant="outline"
+                  onPress={() => listQuery.refetch()}
+                />
+              </View>
+            ) : null}
+
+            {!listQuery.isLoading && !listQuery.isError && entries.length === 0 ? (
+              <View style={s.stateWrap}>
+                <Text style={[s.stateText, { color: colors.textMuted }]}>{t('journal.empty')}</Text>
+              </View>
+            ) : null}
+
+            {!listQuery.isLoading && !listQuery.isError && entries.length > 0 ? (
+              <View style={s.entriesWrap}>
+                {entries.map((entry) => (
+                  <HealingCard key={entry.id} style={s.entryCard}>
+                    <View style={s.entryHeader}>
+                      <Text style={[s.entryEmotion, { color: colors.textPrimary }]}>
+                        {entry.emoji} {entry.emotion_label}
+                      </Text>
+                      <Text style={[s.entryDate, { color: colors.textMuted }]}>
+                        {formatDate(entry.timestamp, locale)}
+                      </Text>
+                    </View>
+                    {entry.note ? (
+                      <Text style={[s.entryNote, { color: colors.textSecondary }]}>{entry.note}</Text>
+                    ) : (
+                      <Text style={[s.entryNote, { color: colors.textMuted }]}>{t('journal.noNote')}</Text>
+                    )}
+                  </HealingCard>
+                ))}
+              </View>
+            ) : null}
+          </HealingCard>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </GradientScreen>
   );
 }
 
 const s = StyleSheet.create({
-  container: {
+  flex: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 24,
+  },
+  scroll: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 100,
+    gap: 16,
   },
   title: {
-    fontSize: 28,
+    fontSize: 30,
     fontWeight: '700',
-    marginBottom: 8,
   },
-  subtitle: {
+  card: {
+    gap: 12,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  helperText: {
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  chipsWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  input: {
+    borderWidth: 1,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    minHeight: 96,
     fontSize: 15,
-    textAlign: 'center',
+  },
+  listHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  countLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  stateWrap: {
+    borderRadius: 12,
+    padding: 12,
+    gap: 10,
+  },
+  stateText: {
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  errorText: {
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  entriesWrap: {
+    gap: 10,
+  },
+  entryCard: {
+    gap: 8,
+  },
+  entryHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 10,
+  },
+  entryEmotion: {
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  entryDate: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  entryNote: {
+    fontSize: 14,
+    lineHeight: 20,
   },
 });

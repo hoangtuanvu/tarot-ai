@@ -10,6 +10,9 @@ jest.mock('react-i18next', () => ({
 
       return key;
     },
+    i18n: {
+      language: 'en',
+    },
   }),
 }));
 
@@ -50,8 +53,36 @@ jest.mock('expo-router', () => ({
     push: jest.fn(),
     back: jest.fn(),
     replace: jest.fn(),
+    canGoBack: jest.fn(() => true),
   },
   useLocalSearchParams: () => ({ id: 'sample-healing-guide' }),
+}));
+
+jest.mock('@tanstack/react-query', () => ({
+  useQuery: jest.fn(() => ({
+    data: null,
+    isLoading: false,
+    isError: false,
+    error: null,
+    refetch: jest.fn(),
+  })),
+  useMutation: jest.fn(() => ({
+    mutate: jest.fn(),
+    isPending: false,
+    isError: false,
+    error: null,
+  })),
+  useQueryClient: jest.fn(() => ({
+    invalidateQueries: jest.fn().mockResolvedValue(undefined),
+  })),
+}));
+
+jest.mock('../../services/api', () => ({
+  numerologyApi: {
+    getProfile: jest.fn(),
+    createProfile: jest.fn(),
+    getDailyReading: jest.fn(),
+  },
 }));
 
 describe('registered route placeholders', () => {
