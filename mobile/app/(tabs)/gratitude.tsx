@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,6 +12,7 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import { EmotionChip } from '../../components/EmotionChip';
 import { GradientScreen } from '../../components/GradientScreen';
@@ -18,7 +20,7 @@ import { HealingButton } from '../../components/HealingButton';
 import { HealingCard } from '../../components/HealingCard';
 import { LoraText } from '../../components/LoraText';
 import { useTheme } from '../../constants/ThemeContext';
-import { Gradients } from '../../constants/theme';
+import { Colors, Gradients, RoseGradient } from '../../constants/theme';
 import { gratitudeApi } from '../../services/api';
 
 type GratitudeEntry = {
@@ -85,20 +87,25 @@ export default function GratitudeScreen() {
 
   return (
     <GradientScreen colors={Gradients.gratitude}>
+      <View style={{
+        position: 'absolute', top: -15, right: -10,
+        width: 100, height: 100, borderRadius: 50,
+        backgroundColor: 'rgba(229,79,128,0.08)',
+      }} pointerEvents="none" />
       <KeyboardAvoidingView
         style={s.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
           <View style={s.heroWrap}>
-            <Text style={[s.eyebrow, { color: colors.accent }]}>{t('gratitude.title')}</Text>
+            <Text style={[s.eyebrow, { color: Colors.roseAccent }]}>{t('gratitude.title')}</Text>
             <LoraText weight="600" style={[s.title, { color: colors.textPrimary }]}>
               {t('gratitude.newEntry')}
             </LoraText>
             <Text style={[s.heroSubtitle, { color: colors.textMuted }]}>{t('gratitude.prompt')}</Text>
           </View>
 
-          <HealingCard variant="elevated" style={s.card}>
+          <HealingCard variant="elevated" style={[s.card, s.inputCard]}>
             <Text style={[s.sectionTitle, { color: colors.textPrimary }]}>{t('gratitude.title')}</Text>
             <Text style={[s.helperText, { color: colors.textMuted }]}>{t('gratitude.gratitudePlaceholder')}</Text>
 
@@ -119,9 +126,9 @@ export default function GratitudeScreen() {
               style={[
                 s.input,
                 {
-                  backgroundColor: colors.inputBg,
+                  backgroundColor: 'rgba(229,79,128,0.04)',
                   color: colors.textPrimary,
-                  borderColor: colors.border,
+                  borderColor: 'rgba(229,79,128,0.12)',
                 },
               ]}
               value={gratitudeText}
@@ -135,9 +142,9 @@ export default function GratitudeScreen() {
                 s.input,
                 s.noteInput,
                 {
-                  backgroundColor: colors.inputBg,
+                  backgroundColor: 'rgba(229,79,128,0.04)',
                   color: colors.textPrimary,
-                  borderColor: colors.border,
+                  borderColor: 'rgba(229,79,128,0.12)',
                 },
               ]}
               value={note}
@@ -149,8 +156,7 @@ export default function GratitudeScreen() {
               placeholderTextColor={colors.textPlaceholder}
             />
 
-            <HealingButton
-              title={t('gratitude.saveEntry')}
+            <Pressable
               onPress={() =>
                 createMutation.mutate({
                   emoji: selectedEmoji,
@@ -158,9 +164,24 @@ export default function GratitudeScreen() {
                   note: note.trim() || undefined,
                 })
               }
-              loading={createMutation.isPending}
-              disabled={!canSubmit}
-            />
+              disabled={!canSubmit || createMutation.isPending}
+            >
+              <LinearGradient
+                colors={RoseGradient}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={[
+                  s.saveButton,
+                  (!canSubmit || createMutation.isPending) && s.saveButtonDisabled,
+                ]}
+              >
+                {createMutation.isPending ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Text style={s.saveButtonText}>{t('gratitude.saveEntry')}</Text>
+                )}
+              </LinearGradient>
+            </Pressable>
 
             {createMutation.isError ? (
               <Text style={[s.errorText, { color: colors.error }]}>
@@ -169,10 +190,10 @@ export default function GratitudeScreen() {
             ) : null}
           </HealingCard>
 
-          <HealingCard style={s.card}>
+          <HealingCard style={[s.card, s.streakCard]}>
             <View style={s.listHeader}>
-              <Text style={[s.sectionTitle, { color: colors.textPrimary }]}>{t('gratitude.recentEntries')}</Text>
-              <Text style={[s.countLabel, { color: colors.textMuted }]}>
+              <Text style={[s.sectionTitle, { color: Colors.textPrimary }]}>{t('gratitude.recentEntries')}</Text>
+              <Text style={[s.countLabel, { color: Colors.textPrimary }]}>
                 {t('gratitude.todayCount', { count: listQuery.data?.today_count ?? 0 })}
               </Text>
             </View>
@@ -206,9 +227,9 @@ export default function GratitudeScreen() {
             {!listQuery.isLoading && !listQuery.isError && entries.length > 0 ? (
               <View style={s.entriesWrap}>
                 {entries.map((entry) => (
-                  <HealingCard key={entry.id} style={s.entryCard}>
+                  <HealingCard key={entry.id} style={[s.entryCard, s.pastEntryCard]}>
                     <View style={s.entryHeader}>
-                      <Text style={[s.entryTitle, { color: colors.textPrimary }]}>
+                      <Text style={[s.entryTitle, { color: Colors.textPrimary }]}>
                         {entry.emoji} {entry.gratitude_text}
                       </Text>
                       <Text style={[s.entryDate, { color: colors.textMuted }]}>
@@ -216,7 +237,7 @@ export default function GratitudeScreen() {
                       </Text>
                     </View>
                     {entry.note ? (
-                      <Text style={[s.entryNote, { color: colors.textSecondary }]}>{entry.note}</Text>
+                      <Text style={[s.entryNote, s.entryNoteItalic, { color: Colors.textPrimary }]}>{entry.note}</Text>
                     ) : (
                       <Text style={[s.entryNote, { color: colors.textMuted }]}>{t('gratitude.noNote')}</Text>
                     )}
@@ -248,7 +269,7 @@ const s = StyleSheet.create({
   eyebrow: {
     fontSize: 12,
     fontWeight: '700',
-    letterSpacing: 0.8,
+    letterSpacing: 3,
     textTransform: 'uppercase',
   },
   title: {
@@ -262,6 +283,36 @@ const s = StyleSheet.create({
   card: {
     gap: 12,
     borderColor: 'rgba(255,255,255,0.5)',
+  },
+  inputCard: {
+    backgroundColor: 'rgba(255,255,255,0.78)',
+    borderColor: 'rgba(229,79,128,0.18)',
+  },
+  streakCard: {
+    backgroundColor: 'rgba(255,255,255,0.7)',
+    borderColor: 'rgba(229,79,128,0.15)',
+  },
+  pastEntryCard: {
+    backgroundColor: 'rgba(255,255,255,0.65)',
+    borderColor: 'rgba(229,79,128,0.1)',
+  },
+  saveButton: {
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: 'center',
+    shadowColor: Colors.roseAccent,
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 6,
+  },
+  saveButtonDisabled: {
+    opacity: 0.5,
+  },
+  saveButtonText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 15,
   },
   sectionTitle: {
     fontSize: 18,
@@ -334,5 +385,8 @@ const s = StyleSheet.create({
   entryNote: {
     fontSize: 14,
     lineHeight: 20,
+  },
+  entryNoteItalic: {
+    fontStyle: 'italic',
   },
 });
