@@ -19,6 +19,10 @@ jest.mock('react-native-reanimated', () => {
   };
 });
 
+jest.mock('expo-linear-gradient', () => ({
+  LinearGradient: ({ children }: { children: React.ReactNode }) => children,
+}));
+
 describe('FlipCard', () => {
   it('calls onFlipComplete when pressed', () => {
     const onFlipComplete = jest.fn();
@@ -37,10 +41,6 @@ describe('FlipCard', () => {
     expect(onFlipComplete).toHaveBeenCalledTimes(1);
   });
 });
-
-jest.mock('expo-linear-gradient', () => ({
-  LinearGradient: ({ children }: { children: React.ReactNode }) => children,
-}));
 
 describe('FlipCard with position prop', () => {
   it('renders position label when position prop provided', () => {
