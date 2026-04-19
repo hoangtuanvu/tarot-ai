@@ -475,15 +475,28 @@ export default function ResultScreen() {
 
             {/* Cautions */}
             {hasFinalGuidance && (guidance?.cautions?.length ?? 0) > 0 && (
-              <HealingCard style={[s.detailCard, { backgroundColor: 'rgba(255,255,255,0.90)', borderColor: 'rgba(74,74,74,0.08)' }]}> 
+              <HealingCard style={[s.detailCard, { backgroundColor: 'rgba(255,255,255,0.90)', borderColor: 'rgba(74,74,74,0.08)' }]}>
                 <Text style={s.sectionTitle}>{t('tarot.cautions')}</Text>
                 {guidance?.cautions.map((item, index) => (
-                  <Text key={`${item}-${index}`} style={[s.listItem, { color: '#5D4E75' }]}> 
+                  <Text key={`${item}-${index}`} style={[s.listItem, { color: '#5D4E75' }]}>
                     • {item}
                   </Text>
                 ))}
               </HealingCard>
             )}
+
+            {/* Energy alignment */}
+            {hasFinalGuidance && guidance?.energy_alignment ? (
+              <LinearGradient
+                colors={['#9FD8D6', '#D4F1EF']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={s.energyCard}
+              >
+                <Text style={s.energyLabel}>NĂNG LƯỢNG VŨ TRỤ</Text>
+                <Text style={s.energyText}>{guidance.energy_alignment}</Text>
+              </LinearGradient>
+            ) : null}
 
             {/* Clarification section */}
             {hasFinalGuidance && (clarifyQuestions.length > 0 || clarifySpreads.length > 0) && (
@@ -694,6 +707,28 @@ const s = StyleSheet.create({
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 6 },
     elevation: 4,
+  },
+  energyCard: {
+    borderRadius: 16,
+    borderWidth: 2,
+    borderColor: 'rgba(118,209,204,0.35)',
+    padding: 14,
+    gap: 6,
+    marginBottom: 12,
+  },
+  energyLabel: {
+    fontSize: 9,
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+    color: '#2D2438',
+    fontFamily: 'PlusJakartaSans_600SemiBold',
+  },
+  energyText: {
+    fontSize: 14,
+    lineHeight: 22,
+    fontStyle: 'italic',
+    color: '#2D2438',
+    fontFamily: 'PlusJakartaSans_400Regular',
   },
   tarotSecondaryBtnText: {
     color: '#FFFFFF',
