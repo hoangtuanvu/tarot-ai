@@ -6,7 +6,16 @@ module.exports = {
   ],
   presets: [require('nativewind/preset')],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        accent:        '#9D4EDD',
+        'accent-dark': '#7B2CBF',
+        'bg-base':     '#F5F3FF',
+        'text-deep':   '#2D1B4E',
+        rose:          '#E54F80',
+        'rose-dark':   '#C4386A',
+      },
+    },
   },
   plugins: [],
 };

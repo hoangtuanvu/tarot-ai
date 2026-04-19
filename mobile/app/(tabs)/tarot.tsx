@@ -65,30 +65,50 @@ export default function TarotScreen() {
 
   return (
     <GradientScreen colors={Gradients.tarot}>
+      {/* Star dots */}
+      {[
+        { top: 40, left: 60, size: 2 },
+        { top: 80, right: 40, size: 3 },
+        { top: 120, left: 120, size: 2 },
+        { top: 60, right: 100, size: 2 },
+        { top: 150, left: 30, size: 2 },
+        { top: 100, right: 160, size: 3 },
+      ].map((star, i) => (
+        <View key={i} style={{
+          position: 'absolute',
+          top: star.top,
+          left: (star as { top: number; left?: number; right?: number; size: number }).left,
+          right: (star as { top: number; left?: number; right?: number; size: number }).right,
+          width: star.size,
+          height: star.size,
+          borderRadius: star.size / 2,
+          backgroundColor: 'rgba(255,255,255,0.6)',
+        }} pointerEvents="none" />
+      ))}
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
         {/* Hero */}
         <View style={s.hero}>
-          <Text style={[s.eyebrow, { color: colors.accent }]}>✦ T A R O T ✦</Text>
-          <Animated.Text style={[s.glyph, { transform: [{ scale: breatheAnim }] }]}>
+          <Text style={[s.eyebrow, { color: '#C77DFF' }]}>✦ T A R O T ✦</Text>
+          <Animated.Text style={[s.glyph, { transform: [{ scale: breatheAnim }], textShadowColor: 'rgba(157,78,221,0.6)', textShadowRadius: 12, textShadowOffset: { width: 0, height: 0 } }]}>
             🔮
           </Animated.Text>
-          <LoraText weight="600" style={[s.title, { color: colors.textPrimary }]}>
+          <LoraText weight="600" style={[s.title, { color: '#F0E6FF' }]}>
             {t('tarot.title')}
           </LoraText>
-          <Text style={[s.subtitle, { color: colors.textMuted }]}>
+          <Text style={[s.subtitle, { color: '#9B8CC4' }]}>
             {t('tarot.readingIntro')}
           </Text>
         </View>
 
         {/* Question input */}
-        <HealingCard style={s.questionCard}>
-          <Text style={[s.questionLabel, { color: colors.accent }]}>
+        <HealingCard style={[s.questionCard, { backgroundColor: 'rgba(255,255,255,0.08)', borderColor: 'rgba(199,125,255,0.25)' }]}>
+          <Text style={[s.questionLabel, { color: '#C77DFF' }]}>
             {t('tarot.askQuestion')}
           </Text>
           <TextInput
-            style={[s.input, { backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.border }]}
+            style={[s.input, { backgroundColor: 'rgba(255,255,255,0.06)', color: '#F0E6FF', borderColor: 'rgba(199,125,255,0.2)' }]}
             placeholder={t('tarot.questionPlaceholderLanding')}
-            placeholderTextColor={colors.textPlaceholder}
+            placeholderTextColor="rgba(240,230,255,0.4)"
             value={question}
             onChangeText={setQuestion}
             multiline
@@ -104,7 +124,7 @@ export default function TarotScreen() {
         </HealingCard>
 
         {/* Spreads list */}
-        <Text style={[s.orLabel, { color: colors.textMuted }]}>{t('tarot.orChooseSpread')}</Text>
+        <Text style={[s.orLabel, { color: 'rgba(155,140,196,0.7)' }]}>{t('tarot.orChooseSpread')}</Text>
         <View style={s.spreadList}>
           {SPREADS.map((spread) => (
             <SpreadListCard
@@ -116,6 +136,7 @@ export default function TarotScreen() {
                 badge: spread.badge ? t(spread.badge) : undefined,
               }}
               onPress={() => handleSpreadPress(spread.id)}
+              darkVariant={true}
             />
           ))}
         </View>
@@ -127,7 +148,7 @@ export default function TarotScreen() {
 const s = StyleSheet.create({
   scroll: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 100, gap: 14 },
   hero: { alignItems: 'center', gap: 8, paddingBottom: 4 },
-  eyebrow: { fontSize: 10, fontWeight: '700', letterSpacing: 3, textTransform: 'uppercase' },
+  eyebrow: { fontSize: 10, fontWeight: '700', letterSpacing: 4, textTransform: 'uppercase' },
   glyph: { fontSize: 40 },
   title: { fontSize: 22, textAlign: 'center' },
   subtitle: { fontSize: 13, lineHeight: 20, textAlign: 'center', paddingHorizontal: 16 },
@@ -141,6 +162,6 @@ const s = StyleSheet.create({
     minHeight: 80,
     lineHeight: 20,
   },
-  orLabel: { fontSize: 12, fontWeight: '600', textAlign: 'center', letterSpacing: 0.3 },
+  orLabel: { fontSize: 12, fontWeight: '600', textAlign: 'center', letterSpacing: 1 },
   spreadList: { gap: 10 },
 });

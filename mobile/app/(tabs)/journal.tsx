@@ -104,6 +104,14 @@ export default function JournalScreen() {
 
   return (
     <GradientScreen colors={Gradients.journal}>
+      <View
+        style={{
+          position: 'absolute', top: -20, right: -10,
+          width: 120, height: 120, borderRadius: 60,
+          backgroundColor: 'rgba(157,78,221,0.07)',
+        }}
+        pointerEvents="none"
+      />
       <KeyboardAvoidingView
         style={s.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -117,8 +125,8 @@ export default function JournalScreen() {
             <Text style={[s.heroSubtitle, { color: colors.textMuted }]}>{t('journal.prompt')}</Text>
           </View>
 
-          <HealingCard variant="elevated" style={s.card}>
-            <Text style={[s.sectionTitle, { color: colors.textPrimary }]}>{t('journal.title')}</Text>
+          <HealingCard variant="elevated" style={[s.card, { backgroundColor: colors.cardBg, borderColor: colors.border }]}>
+            <Text style={[s.sectionTitle, { color: colors.accent }]}>{t('journal.title')}</Text>
             <Text style={[s.helperText, { color: colors.textMuted }]}>{t('journal.notePlaceholder')}</Text>
 
             <View style={s.chipsWrap}>
@@ -145,9 +153,9 @@ export default function JournalScreen() {
               style={[
                 s.input,
                 {
-                  backgroundColor: colors.inputBg,
+                  backgroundColor: 'rgba(157,78,221,0.04)',
                   color: colors.textPrimary,
-                  borderColor: colors.border,
+                  borderColor: 'rgba(157,78,221,0.12)',
                 },
               ]}
               value={note}
@@ -160,6 +168,7 @@ export default function JournalScreen() {
             />
 
             <HealingButton
+              variant="primary"
               title={t('journal.saveEntry')}
               onPress={() =>
                 createMutation.mutate({
@@ -216,17 +225,19 @@ export default function JournalScreen() {
             {!listQuery.isLoading && !listQuery.isError && entries.length > 0 ? (
               <View style={s.entriesWrap}>
                 {entries.map((entry) => (
-                  <HealingCard key={entry.id} style={s.entryCard}>
+                  <HealingCard key={entry.id} style={[s.entryCard, { backgroundColor: 'rgba(255,255,255,0.65)', borderColor: 'rgba(157,78,221,0.1)' }]}>
                     <View style={s.entryHeader}>
-                      <Text style={[s.entryEmotion, { color: colors.textPrimary }]}>
-                        {entry.emoji} {localizeEmotionLabel(entry.emotion_label, t)}
-                      </Text>
+                      <View style={s.entryEmojiBubble}>
+                        <Text style={[s.entryEmotion, { color: colors.textPrimary }]}>
+                          {entry.emoji} {localizeEmotionLabel(entry.emotion_label, t)}
+                        </Text>
+                      </View>
                       <Text style={[s.entryDate, { color: colors.textMuted }]}>
                         {formatDate(entry.timestamp, locale)}
                       </Text>
                     </View>
                     {entry.note ? (
-                      <Text style={[s.entryNote, { color: colors.textSecondary }]}>{entry.note}</Text>
+                      <Text style={[s.entryNote, { color: colors.textPrimary }]}>{entry.note}</Text>
                     ) : (
                       <Text style={[s.entryNote, { color: colors.textMuted }]}>{t('journal.noNote')}</Text>
                     )}
@@ -258,7 +269,7 @@ const s = StyleSheet.create({
   eyebrow: {
     fontSize: 12,
     fontWeight: '700',
-    letterSpacing: 0.8,
+    letterSpacing: 3,
     textTransform: 'uppercase',
   },
   title: {
@@ -322,6 +333,12 @@ const s = StyleSheet.create({
   },
   entryCard: {
     gap: 8,
+  },
+  entryEmojiBubble: {
+    backgroundColor: 'rgba(157,78,221,0.12)',
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
   },
   entryHeader: {
     flexDirection: 'row',

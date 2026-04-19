@@ -1,8 +1,8 @@
 import React from 'react';
-import { Pressable, PressableProps, StyleProp, StyleSheet, Text, ViewStyle } from 'react-native';
+import { Pressable, PressableProps, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 
-import { useTheme } from '../constants/ThemeContext';
-import { FontSizes, Radius, Spacing } from '../constants/theme';
+import { AccentGradient, Colors, FontSizes, Radius, Spacing } from '../constants/theme';
 
 interface EmotionChipProps {
   emoji: string;
@@ -23,7 +23,6 @@ export function EmotionChip({
   accessibilityLabel,
   style,
 }: EmotionChipProps) {
-  const { colors } = useTheme();
   const isInteractive = typeof onPress === 'function';
   const isDisabled = disabled || !isInteractive;
 
@@ -34,18 +33,40 @@ export function EmotionChip({
       accessibilityRole={isInteractive ? 'button' : undefined}
       accessibilityState={{ disabled: isDisabled, selected }}
       accessibilityLabel={accessibilityLabel ?? label}
-      style={({ pressed }) => [
-        s.chip,
-        {
-          backgroundColor: selected ? colors.accentLight : colors.cardBg,
-          borderColor: selected ? colors.accent : colors.border,
-          opacity: isDisabled ? 0.5 : pressed ? 0.85 : 1,
-        },
-        style,
-      ]}
     >
-      <Text style={s.emoji}>{emoji}</Text>
-      <Text style={[s.label, { color: selected ? colors.accent : colors.textSecondary }]}>{label}</Text>
+      {({ pressed }) => {
+        const opacity = isDisabled ? 0.5 : pressed ? 0.85 : 1;
+
+        if (selected) {
+          return (
+            <LinearGradient
+              colors={AccentGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[s.chip, s.selectedChip, { opacity }, style]}
+            >
+              <Text style={s.emoji}>{emoji}</Text>
+              <Text style={[s.label, s.selectedText]}>{label}</Text>
+            </LinearGradient>
+          );
+        }
+
+        return (
+          <View
+            style={[
+              s.chip,
+              s.unselectedChip,
+              {
+                opacity,
+              },
+              style,
+            ]}
+          >
+            <Text style={s.emoji}>{emoji}</Text>
+            <Text style={[s.label, s.unselectedText]}>{label}</Text>
+          </View>
+        );
+      }}
     </Pressable>
   );
 }
@@ -60,11 +81,24 @@ const s = StyleSheet.create({
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.md,
   },
+  selectedChip: {
+    borderColor: 'transparent',
+  },
+  unselectedChip: {
+    backgroundColor: Colors.accentLight,
+    borderColor: Colors.accentMid,
+  },
   emoji: {
     fontSize: FontSizes.body,
   },
   label: {
     fontSize: FontSizes.body,
     fontWeight: '600',
+  },
+  selectedText: {
+    color: '#FFFFFF',
+  },
+  unselectedText: {
+    color: Colors.accentDark,
   },
 });
