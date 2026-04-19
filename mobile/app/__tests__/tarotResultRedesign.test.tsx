@@ -44,6 +44,9 @@ jest.mock('../../components/FlipCard', () => ({
     return <View testID="flip-card">{position ? <Text>{positionLabel}</Text> : front}{back}</View>;
   },
 }));
+jest.mock('expo-linear-gradient', () => ({
+  LinearGradient: ({ children }: { children: React.ReactNode }) => children,
+}));
 jest.mock('expo-haptics', () => ({
   notificationAsync: jest.fn(),
   NotificationFeedbackType: { Success: 'success' },
