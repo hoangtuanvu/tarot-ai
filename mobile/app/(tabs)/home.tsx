@@ -1,14 +1,13 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, ScrollView, StyleSheet, Animated, Pressable, Alert, Dimensions, Platform, Image } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, Animated, Pressable, Image } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import {
   ArrowRight,
   CheckCircle,
-  MessageCircle,
   Shield,
   Sparkles,
-  ChevronRight,
   type LucideIcon,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
@@ -21,7 +20,6 @@ import { Colors, Gradients } from '../../constants/theme';
 import { useTheme } from '../../constants/ThemeContext';
 import { useAuthStore } from '../../store/authStore';
 import { useJourneyStore } from '../../store/journeyStore';
-import { feedbackApi } from '../../services/api';
 
 function getTimeOfDay(): string {
   const hour = new Date().getHours();
@@ -54,11 +52,11 @@ interface JourneyAction {
 export default function HomeScreen() {
   const { t } = useTranslation();
   const { colors, isDark } = useTheme();
-  const textPrimary = isDark ? colors.textPrimary : '#2F2548';
-  const textMuted = isDark ? colors.textMuted : '#70778E';
-  const accent = isDark ? colors.accent : '#8D44E6';
-  const accentSubtle = isDark ? colors.accentSubtle : 'rgba(141, 68, 230, 0.08)';
-  const borderSoft = isDark ? colors.border : '#E9E7F2';
+  const textPrimary = colors.textPrimary;
+  const textMuted = colors.textMuted;
+  const accent = colors.accent;
+  const accentSubtle = colors.accentSubtle;
+  const borderSoft = colors.border;
   const user = useAuthStore((s) => s.user);
   const { completedSteps, markComplete, loadJourney } = useJourneyStore();
 
@@ -123,34 +121,13 @@ export default function HomeScreen() {
     router.push(action.route);
   };
 
-  const handleFeedbackPress = async () => {
-    const { width, height } = Dimensions.get('window');
-
-    try {
-      await feedbackApi.submit({
-        type: 'general',
-        message: t('home.feedbackDefaultMessage'),
-        context: {
-          screen: 'home',
-          action: 'quick_feedback_tap',
-          timestamp: new Date().toISOString(),
-          userAgent: `mobile/${Platform.OS}`,
-          viewport: `${Math.round(width)}x${Math.round(height)}`,
-        },
-      });
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    } catch {
-      Alert.alert(t('common.error'), t('home.feedbackSubmitError'));
-    }
-  };
-
   return (
     <GradientScreen colors={Gradients.home}>
       {/* Top-right purple blob */}
       <View style={{
         position: 'absolute', top: -30, right: -30,
         width: 180, height: 180, borderRadius: 90,
-        backgroundColor: 'rgba(157,78,221,0.08)',
+        backgroundColor: 'rgba(15,15,15,0.06)',
       }} pointerEvents="none" />
       {/* Bottom-left teal blob */}
       <View style={{
@@ -159,7 +136,7 @@ export default function HomeScreen() {
         backgroundColor: 'rgba(6,214,160,0.06)',
       }} pointerEvents="none" />
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-        <Text style={[s.greeting, { color: textMuted }]}> 
+        <Text style={[s.greeting, { color: textMuted }]}>
           {t('home.greeting', { timeOfDay: t(`common.${getTimeOfDay()}`) })}
           {user?.name ? `, ${user.name}` : ''}
         </Text>
@@ -217,11 +194,11 @@ export default function HomeScreen() {
           />
 
           <View style={s.heroMetaRow}>
-            <View style={[s.metaPill, { borderColor: borderSoft }]}> 
+            <View style={[s.metaPill, { borderColor: borderSoft }]}>
               <CheckCircle size={14} color={colors.success} />
               <Text style={[s.metaText, { color: textMuted }]}>{t('home.heroMetaFree')}</Text>
             </View>
-            <View style={[s.metaPill, { borderColor: borderSoft }]}> 
+            <View style={[s.metaPill, { borderColor: borderSoft }]}>
               <Shield size={14} color={accent} />
               <Text style={[s.metaText, { color: textMuted }]}>{t('home.heroMetaPrivate')}</Text>
             </View>
@@ -229,10 +206,10 @@ export default function HomeScreen() {
         </HealingCard>
 
         <View style={s.headerBlock}>
-          <LoraText weight="600" style={[s.sectionTitle, { color: textPrimary }]}> 
+          <LoraText weight="600" style={[s.sectionTitle, { color: textPrimary }]}>
             {t('home.todayJourneyTitle')}
           </LoraText>
-          <Text style={[s.sectionSubtitle, { color: textMuted }]}> 
+          <Text style={[s.sectionSubtitle, { color: textMuted }]}>
             {t('home.todayJourneySubtitle')}
           </Text>
         </View>
@@ -241,39 +218,48 @@ export default function HomeScreen() {
           {journeyActions.map((action) => {
             const done = completedSteps[action.id];
             return (
-              <HealingCard
+              <Pressable
                 key={action.id}
-                variant="elevated"
                 onPress={() => handleActionPress(action)}
+                accessibilityRole="button"
                 accessibilityLabel={action.title}
-                style={s.actionCard}
+                style={({ pressed }) => pressed ? { opacity: 0.92, transform: [{ scale: 0.995 }] } : undefined}
               >
-                <View style={s.actionRow}>
-                  <View style={s.actionLead}>
-                    <View style={[s.actionIconWrap, { backgroundColor: 'rgba(255,255,255,0.62)' }]}>
-                      <Text style={s.actionEmoji}>{action.emoji}</Text>
+                <LinearGradient
+                  colors={action.gradient}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={s.actionCard}
+                >
+                  <View style={s.actionRow}>
+                    <View style={s.actionLead}>
+                      <View style={[s.actionIconWrap, { backgroundColor: 'rgba(255,255,255,0.62)' }]}>
+                        <Text style={s.actionEmoji}>{action.emoji}</Text>
+                      </View>
+                      <View style={s.textWrap}>
+                        <Text style={[s.actionTitle, { color: Colors.textPrimary }]}>{action.title}</Text>
+                        <Text style={[s.actionLabel, { color: textMuted }]}>{action.label}</Text>
+                      </View>
                     </View>
-                    <View style={s.textWrap}>
-                      <Text style={[s.actionTitle, { color: Colors.textPrimary }]}>{action.title}</Text>
-                      <Text style={[s.actionLabel, { color: textMuted }]}>{action.label}</Text>
-                    </View>
+                    {done ? (
+                      <View style={s.doneBadge}>
+                        <Text style={s.doneTick}>✓</Text>
+                      </View>
+                    ) : (
+                      <ArrowRight size={18} color={Colors.textSecondary} style={{ opacity: 0.5 }} />
+                    )}
                   </View>
-                  {done ? (
-                    <CheckCircle size={20} color="#10B981" />
-                  ) : (
-                    <ArrowRight size={20} color={Colors.accent} />
+                  {done && (
+                    <Text style={s.doneLabel}>{t('home.done')}</Text>
                   )}
-                </View>
-                {done && (
-                  <Text style={[s.doneLabel, { color: '#10B981' }]}>{t('home.done')}</Text>
-                )}
-              </HealingCard>
+                </LinearGradient>
+              </Pressable>
             );
           })}
         </View>
 
         <View style={s.sectionRow}>
-          <LoraText weight="600" style={[s.sectionTitle, { color: textPrimary }]}> 
+          <LoraText weight="600" style={[s.sectionTitle, { color: textPrimary }]}>
             {t('home.healingReads')}
           </LoraText>
           <Pressable
@@ -287,27 +273,6 @@ export default function HomeScreen() {
         </View>
 
         <HealingArticlesStrip onPress={(id) => router.push(`/articles/${id}`)} />
-
-        {/* Feedback card */}
-        <HealingCard
-          variant="elevated"
-          accessibilityLabel={t('home.feedbackTitle')}
-          onPress={handleFeedbackPress}
-          style={s.feedbackCard}
-        >
-          <View style={s.feedbackRow}>
-            <MessageCircle size={20} color={accent} />
-            <View style={s.feedbackText}>
-              <LoraText weight="600" style={[s.feedbackTitle, { color: textPrimary }]}> 
-                {t('home.feedbackTitle')}
-              </LoraText>
-              <Text style={[s.feedbackSubtitle, { color: textMuted }]}> 
-                {t('home.feedbackSubtitle')}
-              </Text>
-            </View>
-            <ChevronRight size={16} color={textMuted} />
-          </View>
-        </HealingCard>
 
       </ScrollView>
     </GradientScreen>
@@ -326,8 +291,8 @@ const s = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 99,
     borderWidth: 1,
-    borderColor: 'rgba(157,78,221,0.25)',
-    backgroundColor: 'rgba(157,78,221,0.06)',
+    borderColor: 'rgba(15,15,15,0.12)',
+    backgroundColor: 'rgba(15,15,15,0.05)',
     marginBottom: 8,
   },
   trustBadgeText: { fontSize: 11, color: Colors.accent, fontWeight: '600', letterSpacing: 1 },
@@ -341,7 +306,7 @@ const s = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: 'rgba(255,255,255,0.84)',
     borderWidth: 1,
-    borderColor: 'rgba(141, 68, 230, 0.2)',
+    borderColor: 'rgba(230,223,239,0.35)',
   },
   badgeText: { fontSize: 12, fontWeight: '600' },
   heroTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -351,7 +316,7 @@ const s = StyleSheet.create({
     borderRadius: 42,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(157,78,221,0.08)',
+    backgroundColor: 'rgba(15,15,15,0.06)',
     shadowColor: Colors.accent,
     shadowOpacity: 0.2,
     shadowRadius: 10,
@@ -360,7 +325,7 @@ const s = StyleSheet.create({
   brandHaloInner: {
     borderRadius: 50,
     padding: 8,
-    backgroundColor: 'rgba(157,78,221,0.08)',
+    backgroundColor: 'rgba(15,15,15,0.06)',
   },
   brandLogo: { width: 60, height: 60, borderRadius: 30 },
   heroCopy: { flex: 1, gap: 2 },
@@ -409,8 +374,11 @@ const s = StyleSheet.create({
   sectionSubtitle: { fontSize: 14, lineHeight: 20 },
   actionsWrap: { gap: 12 },
   actionCard: {
-    backgroundColor: 'rgba(255,255,255,0.65)',
-    borderColor: 'rgba(157,78,221,0.12)',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.4)',
+    padding: 16,
+    gap: 8,
   },
   actionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   actionLead: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
@@ -419,12 +387,16 @@ const s = StyleSheet.create({
   textWrap: { flex: 1 },
   actionTitle: { fontSize: 16, fontWeight: '600' },
   actionLabel: { fontSize: 13, marginTop: 2 },
-  doneLabel: { fontSize: 12, fontWeight: '600', marginTop: 4 },
-  feedbackCard: { marginTop: 4 },
-  feedbackRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  feedbackText: { flex: 1, gap: 2 },
-  feedbackTitle: { fontSize: 15 },
-  feedbackSubtitle: { fontSize: 12, lineHeight: 18 },
+  doneBadge: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: 'rgba(74,74,74,0.08)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  doneTick: { fontSize: 13, color: '#4A4A4A', fontWeight: '500' },
+  doneLabel: { fontSize: 12, color: '#999', fontStyle: 'italic', marginTop: 2, paddingLeft: 56 },
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   seeAll: { fontSize: 13, fontWeight: '600' },
 });

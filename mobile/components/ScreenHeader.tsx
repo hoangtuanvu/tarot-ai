@@ -8,10 +8,21 @@ import { FontSizes, Spacing } from '../constants/theme';
 interface ScreenHeaderProps {
   title: string;
   showBack?: boolean;
+  titleColor?: string;
+  iconColor?: string;
+  titleFontFamily?: string;
 }
 
-export function ScreenHeader({ title, showBack = true }: ScreenHeaderProps) {
+export function ScreenHeader({
+  title,
+  showBack = true,
+  titleColor,
+  iconColor,
+  titleFontFamily,
+}: ScreenHeaderProps) {
   const { colors } = useTheme();
+  const resolvedTitleColor = titleColor ?? colors.textPrimary;
+  const resolvedIconColor = iconColor ?? colors.textPrimary;
   return (
     <View style={s.header}>
       {showBack && (
@@ -20,10 +31,10 @@ export function ScreenHeader({ title, showBack = true }: ScreenHeaderProps) {
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           activeOpacity={0.85}
         >
-          <ArrowLeft size={22} color={colors.textPrimary} />
+          <ArrowLeft size={22} color={resolvedIconColor} />
         </TouchableOpacity>
       )}
-      <Text style={[s.title, { color: colors.textPrimary }]}>{title}</Text>
+      <Text style={[s.title, { color: resolvedTitleColor }, titleFontFamily ? { fontFamily: titleFontFamily } : undefined]}>{title}</Text>
       <View style={{ width: showBack ? 22 : 0 }} />
     </View>
   );

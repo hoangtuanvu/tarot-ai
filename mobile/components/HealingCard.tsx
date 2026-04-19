@@ -42,11 +42,11 @@ export function HealingCard({
   const elevatedStyle =
     variant === 'elevated'
       ? {
-          shadowColor: Colors.accent,
-          shadowOpacity: 0.12,
-          shadowRadius: 12,
-          shadowOffset: { width: 0, height: 4 },
-          elevation: 6,
+          shadowColor: '#4A4A4A',
+          shadowOpacity: 0.08,
+          shadowRadius: 16,
+          shadowOffset: { width: 0, height: 8 },
+          elevation: 4,
         }
       : undefined;
 
@@ -91,7 +91,7 @@ const s = StyleSheet.create({
   card: {
     borderRadius: Radius.lg,
     borderWidth: 1,
-    padding: Spacing.lg,
+    padding: Spacing.xl,
   },
   elevated: {
     ...Shadows.medium,

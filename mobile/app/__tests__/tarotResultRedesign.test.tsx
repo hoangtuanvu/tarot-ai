@@ -39,9 +39,9 @@ jest.mock('../../components/TarotLoadingSpinner', () => ({
   TarotLoadingSpinner: () => 'TarotLoadingSpinner',
 }));
 jest.mock('../../components/FlipCard', () => ({
-  FlipCard: ({ front, back }: { front: React.ReactNode; back: React.ReactNode }) => {
-    const { View } = require('react-native');
-    return <View testID="flip-card">{front}{back}</View>;
+  FlipCard: ({ front, back, position, positionLabel }: { front?: React.ReactNode; back: React.ReactNode; position?: string; positionLabel?: string }) => {
+    const { View, Text } = require('react-native');
+    return <View testID="flip-card">{position ? <Text>{positionLabel}</Text> : front}{back}</View>;
   },
 }));
 jest.mock('expo-haptics', () => ({
@@ -70,10 +70,14 @@ jest.mock('../../services/api', () => ({
 jest.mock('../../constants/theme', () => ({
   Gradients: { tarot: [] },
 }));
+jest.mock('expo-linear-gradient', () => ({
+  LinearGradient: ({ children }: { children: React.ReactNode }) => children,
+}));
 jest.mock('expo-router', () => ({
   router: { dismissAll: jest.fn(), push: jest.fn() },
   useLocalSearchParams: () => ({
     data: JSON.stringify({
+      question: 'Will this work?',
       reading_text: 'Gentle message from the cards.',
       recommendations: ['Rest and reflect'],
       cautions: ['Avoid rushing'],
@@ -116,5 +120,19 @@ describe('Result screen redesign', () => {
     const output = JSON.stringify(renderer.toJSON());
     expect(output).toContain('tarot.share');
     expect(output).toContain('tarot.newReading');
+  });
+
+  it('renders a styled question card with label at top of result', () => {
+    const ResultScreen = require('../tarot/result').default;
+    const renderer = TestRenderer.create(<ResultScreen />);
+    const json = JSON.stringify(renderer.toJSON());
+    expect(json).toContain('Will this work?');
+  });
+
+  it('renders FlipCard with position prop for each card', () => {
+    const ResultScreen = require('../tarot/result').default;
+    const renderer = TestRenderer.create(<ResultScreen />);
+    const flipCards = renderer.root.findAllByProps({ testID: 'flip-card' });
+    expect(flipCards.length).toBeGreaterThan(0);
   });
 });

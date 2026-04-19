@@ -5,11 +5,11 @@ import { useTranslation } from 'react-i18next';
 import { Sparkles } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useMutation } from '@tanstack/react-query';
+import { LinearGradient } from 'expo-linear-gradient';
 import { GradientScreen } from '../../components/GradientScreen';
 import { HealingButton } from '../../components/HealingButton';
 import { HealingCard } from '../../components/HealingCard';
 import { FlipCard } from '../../components/FlipCard';
-import { SectionHeader } from '../../components/SectionHeader';
 import { useTheme } from '../../constants/ThemeContext';
 import { Gradients } from '../../constants/theme';
 import { ScreenHeader } from '../../components/ScreenHeader';
@@ -44,6 +44,18 @@ interface ResultPayload {
   cautions?: string[];
   energy_alignment?: string;
   reading_id?: number;
+}
+
+function getCardPosition(pos?: string, idx?: number): 'past' | 'present' | 'future' | undefined {
+  const n = (pos || '').toLowerCase();
+  if (n.includes('quá khứ') || n.includes('past') || idx === 0) return 'past';
+  if (n.includes('hiện tại') || n.includes('present') || idx === 1) return 'present';
+  if (n.includes('tương lai') || n.includes('future') || idx === 2) return 'future';
+  return undefined;
+}
+
+function getCardKey(card: ResultCard, index: number): string {
+  return card.id ?? `card-${index}`;
 }
 
 function resolveCardImageUrl(imageUrl?: string): string | undefined {
@@ -88,6 +100,8 @@ export default function ResultScreen() {
   );
   const [isGuidanceLoading, setIsGuidanceLoading] = useState(false);
   const [visibleCards, setVisibleCards] = useState<ResultCard[]>(readingData?.cards ?? []);
+  const [revealedCardKeys, setRevealedCardKeys] = useState<Set<string>>(new Set());
+  const [revealingCardKeys, setRevealingCardKeys] = useState<Set<string>>(new Set());
   const [clarifyQuestions, setClarifyQuestions] = useState<string[]>([]);
   const [clarifySpreads, setClarifySpreads] = useState<SuggestedSpread[]>([]);
   const [selectedClarifyQuestion, setSelectedClarifyQuestion] = useState<string | null>(null);
@@ -103,84 +117,144 @@ export default function ResultScreen() {
     return t('tarot.interpretation');
   }, [guidance?.energy_alignment, readingData?.reading_text, t]);
 
-  const handleCardFlip = () => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-  };
+  const hasFinalGuidance = useMemo(() => {
+    if (!guidance) {
+      return false;
+    }
 
-  useEffect(() => {
-    const sessionId = readingData?.session_id;
-    const cards = readingData?.cards ?? [];
+    return Boolean(
+      guidance.reading_id
+      || (guidance.recommendations?.length ?? 0) > 0
+      || (guidance.cautions?.length ?? 0) > 0
+      || guidance.energy_alignment,
+    );
+  }, [guidance]);
 
-    if (!sessionId || cards.length === 0) {
+  const allCardsRevealed = useMemo(() => {
+    if (visibleCards.length === 0) {
+      return false;
+    }
+
+    return visibleCards.every((card, index) => revealedCardKeys.has(getCardKey(card, index)));
+  }, [revealedCardKeys, visibleCards]);
+
+  const handleCardFlip = async (card: ResultCard, index: number) => {
+    const cardKey = getCardKey(card, index);
+    if (revealedCardKeys.has(cardKey) || revealingCardKeys.has(cardKey)) {
       return;
     }
 
-    let mounted = true;
-    setIsGuidanceLoading(true);
+    setRevealingCardKeys((prev) => {
+      const next = new Set(prev);
+      next.add(cardKey);
+      return next;
+    });
 
-    const revealAndFinalize = async () => {
-      try {
-        const revealedCards = await Promise.all(
-          cards.map(async (card) => {
-            if (!card?.id) {
-              return card;
-            }
+    const sessionId = readingData?.session_id;
+    if (!sessionId || !card.id) {
+      setRevealedCardKeys((prev) => {
+        const next = new Set(prev);
+        next.add(cardKey);
+        return next;
+      });
+      setRevealingCardKeys((prev) => {
+        const next = new Set(prev);
+        next.delete(cardKey);
+        return next;
+      });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      return;
+    }
 
-            try {
-              const revealed = await agentApi.revealCard(sessionId, card.id);
-              return {
-                ...card,
-                title: revealed.title,
-                name: revealed.title,
-                image_url: revealed.image_url ?? card.image_url,
-                content: revealed.content,
-                position: revealed.position ?? card.position,
-              } satisfies ResultCard;
-            } catch {
-              return card;
-            }
-          }),
-        );
+    try {
+      const revealed = await agentApi.revealCard(sessionId, card.id);
+      setVisibleCards((prev) =>
+        prev.map((item, itemIndex) => {
+          if (itemIndex !== index) {
+            return item;
+          }
 
-        if (mounted) {
-          setVisibleCards(revealedCards);
-        }
+          return {
+            ...item,
+            title: revealed.title,
+            name: revealed.title,
+            image_url: revealed.image_url ?? item.image_url,
+            content: revealed.content,
+            position: revealed.position ?? item.position,
+          } satisfies ResultCard;
+        }),
+      );
 
-        const response = await agentApi.finalize(sessionId);
-        if (mounted) {
-          setGuidance(response);
-        }
-      } catch {
-        if (mounted) {
-          setGuidance((prev) => {
-            if (prev && (prev.recommendations?.length ?? 0) > 0) {
-              return prev;
-            }
+      setRevealedCardKeys((prev) => {
+        const next = new Set(prev);
+        next.add(cardKey);
+        return next;
+      });
 
-            return {
-              session_id: sessionId,
-              recommendations: [t('tarot.guidanceFallback')],
-              cautions: [],
-              energy_alignment: '',
-            };
-          });
-        }
-      } finally {
-        if (mounted) {
-          setIsGuidanceLoading(false);
-        }
-      }
-    };
-
-    revealAndFinalize();
-
-    return () => {
-      mounted = false;
-    };
-  }, [readingData?.cards, readingData?.session_id, t]);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } catch {
+      Alert.alert(t('common.error'), t('tarot.cardRevealFailed'));
+    } finally {
+      setRevealingCardKeys((prev) => {
+        const next = new Set(prev);
+        next.delete(cardKey);
+        return next;
+      });
+    }
+  };
 
   useEffect(() => {
-    if (!readingData?.question || !summaryText || summaryText === t('tarot.interpretation')) {
+    setVisibleCards(readingData?.cards ?? []);
+    setRevealedCardKeys(new Set());
+    setRevealingCardKeys(new Set());
+    setIsGuidanceLoading(false);
+  }, [readingData?.cards]);
+
+  useEffect(() => {
+    setGuidance(
+      readingData
+        ? {
+            session_id: readingData.session_id ?? '',
+            recommendations: readingData.recommendations ?? [],
+            cautions: readingData.cautions ?? [],
+            energy_alignment: readingData.energy_alignment ?? '',
+            reading_id: readingData.reading_id,
+          }
+        : null,
+    );
+  }, [readingData]);
+
+  const handleFinalizeReading = async () => {
+    const sessionId = readingData?.session_id;
+    if (!sessionId || hasFinalGuidance || isGuidanceLoading) {
+      return;
+    }
+
+    setIsGuidanceLoading(true);
+
+    try {
+      const response = await agentApi.finalize(sessionId);
+      setGuidance(response);
+    } catch {
+      setGuidance((prev) => {
+        if (prev && (prev.recommendations?.length ?? 0) > 0) {
+          return prev;
+        }
+
+        return {
+          session_id: sessionId,
+          recommendations: [t('tarot.guidanceFallback')],
+          cautions: [],
+          energy_alignment: '',
+        };
+      });
+    } finally {
+      setIsGuidanceLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!hasFinalGuidance || !readingData?.question || !summaryText || summaryText === t('tarot.interpretation')) {
       return;
     }
 
@@ -209,10 +283,10 @@ export default function ResultScreen() {
     return () => {
       mounted = false;
     };
-  }, [readingData?.question, selectedClarifyQuestion, summaryText, t]);
+  }, [hasFinalGuidance, readingData?.question, selectedClarifyQuestion, summaryText, t]);
 
   useEffect(() => {
-    if (!readingData?.question || !selectedClarifyQuestion) {
+    if (!hasFinalGuidance || !readingData?.question || !selectedClarifyQuestion) {
       return;
     }
 
@@ -242,7 +316,7 @@ export default function ResultScreen() {
     return () => {
       mounted = false;
     };
-  }, [readingData?.question, selectedClarifyQuestion]);
+  }, [hasFinalGuidance, readingData?.question, selectedClarifyQuestion]);
 
   const shareMutation = useMutation({
     mutationFn: async () => {
@@ -304,21 +378,34 @@ export default function ResultScreen() {
 
   return (
     <GradientScreen colors={Gradients.tarot}>
-      <ScreenHeader title={t('tarot.reading')} />
+      <ScreenHeader title={t('tarot.reading')} titleColor="#2D2438" iconColor="#5D4E75" titleFontFamily="Lora_600SemiBold" />
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
         {readingData ? (
           <>
-            {/* Question label */}
-            <Text style={[s.questionMeta, { color: colors.textMuted }]}>{readingData.question}</Text>
+            {/* Question card */}
+            <LinearGradient
+              colors={['#FFE5EC', '#FFF5E6']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={s.questionCard}
+            >
+              <Text style={s.questionCardLabel}>CÂU HỎI CỦA BẠN</Text>
+              <Text style={s.questionCardText}>{readingData.question}</Text>
+            </LinearGradient>
 
             {/* Synthesis card at top */}
-            <HealingCard variant="elevated" style={s.synthesisCard}>
-              <Text style={[s.synthesisLabel, { color: colors.accent }]}>{t('tarot.synthesisTitle')}</Text>
-              {isGuidanceLoading ? (
+            <HealingCard
+              variant="elevated"
+              style={[s.synthesisCard, { backgroundColor: 'rgba(255,255,255,0.90)', borderColor: 'rgba(74,74,74,0.08)' }]}
+            >
+              <Text style={[s.synthesisLabel, { color: '#8B7AA8' }]}>{t('tarot.synthesisTitle')}</Text>
+              {!allCardsRevealed ? (
+                <Text style={[s.synthesisText, { color: '#8B7AA8' }]}>{t('tarot.flipAllCardsFirst')}</Text>
+              ) : isGuidanceLoading ? (
                 <TarotLoadingSpinner />
               ) : (
-                <Text style={[s.synthesisText, { color: colors.textSecondary }]}>
-                  {guidance?.energy_alignment || summaryText}
+                <Text style={[s.synthesisText, { color: '#5D4E75' }]}>
+                  {hasFinalGuidance ? (guidance?.energy_alignment || summaryText) : t('tarot.fetchingGuidance')}
                 </Text>
               )}
             </HealingCard>
@@ -331,32 +418,28 @@ export default function ResultScreen() {
 
               return (
                 <View key={card.id ?? idx} style={s.cardSection}>
-                  <Text style={[s.positionLabel, { color: colors.accent }]}>
+                  <Text style={[s.positionLabel, { color: '#8B7AA8' }]}>
                     {t('tarot.positionLabel', { n: idx + 1, name: card.position || String(idx + 1) })}
                   </Text>
                   <FlipCard
                     style={s.flipCard}
-                    onFlipComplete={handleCardFlip}
-                    front={
-                      <View style={[s.cardFront, { backgroundColor: colors.accent }]}>
-                        <Text style={s.cardGlyph}>✦</Text>
-                        <Text style={s.tapHint}>{t('tarot.tapToReveal')}</Text>
-                      </View>
-                    }
+                    position={getCardPosition(card.position, idx)}
+                    positionLabel={card.position || t('tarot.positionLabel', { n: idx + 1, name: String(idx + 1) })}
+                    onFlipComplete={() => handleCardFlip(card, idx)}
                     back={
-                      <HealingCard style={s.cardBack}>
+                      <HealingCard style={[s.cardBack, { backgroundColor: 'rgba(255,255,255,0.92)', borderColor: 'rgba(74,74,74,0.08)' }]}>
                         {cardImage ? (
                           <Image source={{ uri: cardImage }} style={s.cardImage} resizeMode="cover" />
                         ) : null}
-                        <Text style={[s.cardName, { color: colors.accent }]}>
+                        <Text style={[s.cardName, { color: '#2D2438' }]}>
                           {cardTitle} {isReversed ? `(${t('tarot.reversed')})` : `(${t('tarot.upright')})`}
                         </Text>
                         {card.content && (
-                          <Text style={[s.cardContent, { color: colors.textSecondary }]}>{card.content}</Text>
+                          <Text style={[s.cardContent, { color: '#5D4E75' }]}>{card.content}</Text>
                         )}
                         {card.healingMessage && (
-                          <View style={[s.healingMsgWrap, { backgroundColor: colors.accentSubtle }]}>
-                            <Text style={[s.healingMsg, { color: colors.textMuted }]}>{card.healingMessage}</Text>
+                          <View style={[s.healingMsgWrap, { backgroundColor: 'rgba(201,229,233,0.20)' }]}>
+                            <Text style={[s.healingMsg, { color: '#5D4E75' }]}>{card.healingMessage}</Text>
                           </View>
                         )}
                       </HealingCard>
@@ -366,12 +449,24 @@ export default function ResultScreen() {
               );
             })}
 
+            {!hasFinalGuidance ? (
+              <HealingButton
+                title={t('tarot.finalizeReading')}
+                variant="secondary"
+                onPress={() => handleFinalizeReading()}
+                loading={isGuidanceLoading}
+                disabled={!allCardsRevealed || isGuidanceLoading}
+                style={s.tarotSecondaryBtn}
+                textStyle={s.tarotSecondaryBtnText}
+              />
+            ) : null}
+
             {/* Recommendations */}
-            {(guidance?.recommendations?.length ?? 0) > 0 && (
-              <HealingCard style={s.detailCard}>
-                <SectionHeader title={t('tarot.recommendations')} />
+            {hasFinalGuidance && (guidance?.recommendations?.length ?? 0) > 0 && (
+              <HealingCard style={[s.detailCard, { backgroundColor: 'rgba(255,255,255,0.90)', borderColor: 'rgba(74,74,74,0.08)' }]}> 
+                <Text style={s.sectionTitle}>{t('tarot.recommendations')}</Text>
                 {guidance?.recommendations.map((item, index) => (
-                  <Text key={`${item}-${index}`} style={[s.listItem, { color: colors.textSecondary }]}>
+                  <Text key={`${item}-${index}`} style={[s.listItem, { color: '#5D4E75' }]}> 
                     • {item}
                   </Text>
                 ))}
@@ -379,11 +474,11 @@ export default function ResultScreen() {
             )}
 
             {/* Cautions */}
-            {(guidance?.cautions?.length ?? 0) > 0 && (
-              <HealingCard style={s.detailCard}>
-                <SectionHeader title={t('tarot.cautions')} />
+            {hasFinalGuidance && (guidance?.cautions?.length ?? 0) > 0 && (
+              <HealingCard style={[s.detailCard, { backgroundColor: 'rgba(255,255,255,0.90)', borderColor: 'rgba(74,74,74,0.08)' }]}> 
+                <Text style={s.sectionTitle}>{t('tarot.cautions')}</Text>
                 {guidance?.cautions.map((item, index) => (
-                  <Text key={`${item}-${index}`} style={[s.listItem, { color: colors.textSecondary }]}>
+                  <Text key={`${item}-${index}`} style={[s.listItem, { color: '#5D4E75' }]}> 
                     • {item}
                   </Text>
                 ))}
@@ -391,12 +486,12 @@ export default function ResultScreen() {
             )}
 
             {/* Clarification section */}
-            {(clarifyQuestions.length > 0 || clarifySpreads.length > 0) && (
-              <HealingCard style={s.detailCard}>
-                <SectionHeader title={t('tarot.askMoreTitle')} />
+            {hasFinalGuidance && (clarifyQuestions.length > 0 || clarifySpreads.length > 0) && (
+              <HealingCard style={[s.detailCard, { backgroundColor: 'rgba(255,255,255,0.90)', borderColor: 'rgba(74,74,74,0.08)' }]}> 
+                <Text style={s.sectionTitle}>{t('tarot.askMoreTitle')}</Text>
                 {clarifyQuestions.length > 0 ? (
                   <>
-                    <Text style={[s.detailTitle, { color: colors.textPrimary }]}>{t('tarot.suggestedQuestions')}</Text>
+                    <Text style={[s.detailTitle, { color: '#2D2438' }]}>{t('tarot.suggestedQuestions')}</Text>
                     <View style={s.chipWrap}>
                       {clarifyQuestions.map((question) => {
                         const selected = selectedClarifyQuestion === question;
@@ -406,14 +501,14 @@ export default function ResultScreen() {
                             style={[
                               s.chip,
                               {
-                                backgroundColor: selected ? colors.accentLight : colors.cardBg,
-                                borderColor: selected ? colors.accent : colors.border,
+                                backgroundColor: selected ? 'rgba(230,223,239,0.42)' : 'rgba(255,255,255,0.92)',
+                                borderColor: selected ? '#8B7AA8' : 'rgba(74,74,74,0.08)',
                               },
                             ]}
                             onPress={() => setSelectedClarifyQuestion(question)}
                             activeOpacity={0.85}
                           >
-                            <Text style={[s.chipText, { color: colors.textPrimary }]}>{question}</Text>
+                            <Text style={[s.chipText, { color: '#2D2438' }]}>{question}</Text>
                           </TouchableOpacity>
                         );
                       })}
@@ -423,7 +518,7 @@ export default function ResultScreen() {
 
                 {clarifySpreads.length > 0 ? (
                   <>
-                    <Text style={[s.detailTitle, { color: colors.textPrimary }]}>{t('tarot.suggestedClarifySpreads')}</Text>
+                    <Text style={[s.detailTitle, { color: '#2D2438' }]}>{t('tarot.suggestedClarifySpreads')}</Text>
                     {clarifySpreads.map((spread) => {
                       const selected = spread.id === selectedClarifySpreadId;
                       return (
@@ -432,17 +527,17 @@ export default function ResultScreen() {
                           style={[
                             s.suggestionCard,
                             {
-                              borderColor: selected ? colors.accent : colors.border,
-                              backgroundColor: selected ? colors.accentLight : colors.cardBg,
+                              borderColor: selected ? '#8B7AA8' : 'rgba(74,74,74,0.08)',
+                              backgroundColor: selected ? 'rgba(230,223,239,0.42)' : 'rgba(255,255,255,0.92)',
                             },
                           ]}
                           onPress={() => setSelectedClarifySpreadId(spread.id)}
                           activeOpacity={0.86}
                         >
-                          <Text style={[s.suggestionName, { color: colors.textPrimary }]}>{spread.name}</Text>
-                          <Text style={[s.suggestionBody, { color: colors.textSecondary }]}>{spread.description}</Text>
+                          <Text style={[s.suggestionName, { color: '#2D2438' }]}>{spread.name}</Text>
+                          <Text style={[s.suggestionBody, { color: '#5D4E75' }]}>{spread.description}</Text>
                           {spread.reason ? (
-                            <Text style={[s.suggestionReason, { color: colors.textMuted }]}>
+                            <Text style={[s.suggestionReason, { color: '#8B7AA8' }]}> 
                               {t('tarot.spreadReason', { reason: spread.reason })}
                             </Text>
                           ) : null}
@@ -455,6 +550,8 @@ export default function ResultScreen() {
                       variant="secondary"
                       onPress={() => clarifyMutation.mutate()}
                       loading={clarifyMutation.isPending}
+                      style={s.tarotSecondaryBtn}
+                      textStyle={s.tarotSecondaryBtnText}
                     />
                   </>
                 ) : null}
@@ -462,13 +559,16 @@ export default function ResultScreen() {
             )}
 
             {/* Interpretation card */}
-            {readingData.reading_text && (
-              <HealingCard variant="elevated" style={s.interpretation}>
+            {hasFinalGuidance && readingData.reading_text && (
+              <HealingCard
+                variant="elevated"
+                style={[s.interpretation, { backgroundColor: 'rgba(255,255,255,0.95)', borderColor: 'rgba(184,229,232,0.55)' }]}
+              >
                 <View style={s.interpHeader}>
-                  <Sparkles size={18} color={colors.accent} />
-                  <SectionHeader title={t('tarot.interpretation')} style={s.interpretationHeader} />
+                  <Sparkles size={18} color={'#8B7AA8'} />
+                  <Text style={[s.sectionTitle, s.interpretationHeader]}>{t('tarot.interpretation')}</Text>
                 </View>
-                <Text style={[s.interpText, { color: colors.textSecondary }]}>{readingData.reading_text}</Text>
+                <Text style={[s.interpText, { color: '#5D4E75' }]}>{readingData.reading_text}</Text>
               </HealingCard>
             )}
 
@@ -479,13 +579,15 @@ export default function ResultScreen() {
                 variant="outline"
                 onPress={() => shareMutation.mutate()}
                 loading={shareMutation.isPending}
-                disabled={!(guidance?.reading_id ?? readingData?.reading_id)}
+                disabled={!hasFinalGuidance || !(guidance?.reading_id ?? readingData?.reading_id)}
                 style={s.actionBtn}
               />
               <HealingButton
                 title={t('tarot.newReading')}
+                variant="secondary"
                 onPress={() => router.dismissAll()}
-                style={s.actionBtn}
+                style={[s.actionBtn, s.tarotSecondaryBtn]}
+                textStyle={s.tarotSecondaryBtnText}
               />
             </View>
           </>
@@ -505,8 +607,10 @@ export default function ResultScreen() {
               />
               <HealingButton
                 title={t('tarot.newReading')}
+                variant="secondary"
                 onPress={() => router.dismissAll()}
-                style={s.actionBtn}
+                style={[s.actionBtn, s.tarotSecondaryBtn]}
+                textStyle={s.tarotSecondaryBtnText}
               />
             </View>
           </>
@@ -518,44 +622,83 @@ export default function ResultScreen() {
 
 const s = StyleSheet.create({
   scroll: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 100 },
-  questionMeta: { fontSize: 12, fontStyle: 'italic', textAlign: 'center', marginBottom: 4 },
-  synthesisCard: { gap: 8, marginBottom: 16 },
-  synthesisLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 1 },
-  synthesisText: { fontSize: 14, lineHeight: 22, fontStyle: 'italic' },
-  cardSection: { marginBottom: 16 },
-  positionLabel: { fontSize: 10, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 6 },
-  flipCard: { borderRadius: 16, overflow: 'hidden' },
-  cardFront: {
-    height: 180,
+  questionCard: {
     borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(74,74,74,0.1)',
+    marginBottom: 12,
   },
-  cardGlyph: { fontSize: 40 },
-  tapHint: { fontSize: 13, fontWeight: '600' },
-  cardBack: { gap: 8 },
+  questionCardLabel: {
+    fontSize: 9,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+    color: '#7A7A7A',
+    marginBottom: 4,
+    fontFamily: 'PlusJakartaSans_600SemiBold',
+  },
+  questionCardText: {
+    fontSize: 13,
+    color: '#2D2438',
+    lineHeight: 20,
+    fontFamily: 'PlusJakartaSans_400Regular',
+  },
+  synthesisCard: { gap: 8, marginBottom: 16 },
+  synthesisLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 1, fontFamily: 'PlusJakartaSans_600SemiBold' },
+  synthesisText: { fontSize: 14, lineHeight: 22, fontStyle: 'italic', fontFamily: 'PlusJakartaSans_400Regular' },
+  cardSection: { marginBottom: 16 },
+  positionLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+    marginBottom: 6,
+    fontFamily: 'PlusJakartaSans_600SemiBold',
+  },
+  flipCard: { borderRadius: 24, overflow: 'hidden' },
+  cardBack: { gap: 10 },
   cardImage: { width: '100%', height: 200, borderRadius: 12, marginBottom: 6 },
-  cardName: { fontSize: 16, fontWeight: '700' },
-  cardContent: { fontSize: 14, lineHeight: 22 },
+  cardName: { fontSize: 16, fontWeight: '700', fontFamily: 'Lora_600SemiBold' },
+  cardContent: { fontSize: 14, lineHeight: 22, fontFamily: 'PlusJakartaSans_400Regular' },
   healingMsgWrap: { borderRadius: 10, padding: 10, marginTop: 6 },
-  healingMsg: { fontSize: 12, lineHeight: 18, fontStyle: 'italic' },
+  healingMsg: { fontSize: 12, lineHeight: 18, fontStyle: 'italic', fontFamily: 'PlusJakartaSans_400Regular' },
   detailCard: { marginBottom: 12, gap: 8 },
-  detailTitle: { fontSize: 14, fontWeight: '700' },
-  listItem: { fontSize: 14, lineHeight: 21 },
+  sectionTitle: {
+    fontSize: 20,
+    lineHeight: 28,
+    fontFamily: 'Lora_600SemiBold',
+    color: '#2D2438',
+  },
+  detailTitle: { fontSize: 14, fontWeight: '700', fontFamily: 'PlusJakartaSans_600SemiBold' },
+  listItem: { fontSize: 14, lineHeight: 21, fontFamily: 'PlusJakartaSans_400Regular' },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
-  chipText: { fontSize: 13, lineHeight: 18 },
+  chipText: { fontSize: 13, lineHeight: 18, fontFamily: 'PlusJakartaSans_500Medium' },
   suggestionCard: { borderWidth: 1, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12, gap: 3, marginTop: 6 },
-  suggestionName: { fontSize: 14, fontWeight: '700' },
-  suggestionBody: { fontSize: 13, lineHeight: 18 },
-  suggestionReason: { fontSize: 12, lineHeight: 16 },
+  suggestionName: { fontSize: 14, fontWeight: '700', fontFamily: 'PlusJakartaSans_600SemiBold' },
+  suggestionBody: { fontSize: 13, lineHeight: 18, fontFamily: 'PlusJakartaSans_400Regular' },
+  suggestionReason: { fontSize: 12, lineHeight: 16, fontFamily: 'PlusJakartaSans_400Regular' },
   interpretation: { marginTop: 4, gap: 8 },
   interpHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 4 },
   interpretationHeader: { flex: 1 },
-  interpText: { fontSize: 14, lineHeight: 22 },
+  interpText: { fontSize: 14, lineHeight: 22, fontFamily: 'PlusJakartaSans_400Regular' },
   actionsRow: { flexDirection: 'row', gap: 10, marginTop: 12, marginBottom: 8 },
   actionBtn: { flex: 1 },
   errorCard: { marginTop: 24 },
-  errorText: { fontSize: 15, textAlign: 'center', marginTop: 40 },
+  errorText: { fontSize: 15, textAlign: 'center', marginTop: 40, fontFamily: 'PlusJakartaSans_400Regular' },
+  tarotSecondaryBtn: {
+    borderColor: 'transparent',
+    backgroundColor: '#8B4BD9',
+    shadowColor: '#8B4BD9',
+    shadowOpacity: 0.24,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 4,
+  },
+  tarotSecondaryBtnText: {
+    color: '#FFFFFF',
+    fontFamily: 'PlusJakartaSans_700Bold',
+  },
 });

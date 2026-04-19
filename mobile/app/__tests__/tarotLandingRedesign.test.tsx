@@ -1,5 +1,5 @@
 import React from 'react';
-import { TextInput, TouchableOpacity } from 'react-native';
+import { Text, TextInput, TouchableOpacity } from 'react-native';
 import TestRenderer from 'react-test-renderer';
 
 jest.mock('react-i18next', () => ({
@@ -24,6 +24,17 @@ jest.mock('../../constants/ThemeContext', () => ({
 
 jest.mock('../../components/GradientScreen', () => ({
   GradientScreen: ({ children }: { children: React.ReactNode }) => children,
+}));
+
+jest.mock('../../components/HealingButton', () => ({
+  HealingButton: ({ title, onPress }: { title: string; onPress?: () => void }) => {
+    const { TouchableOpacity, Text } = require('react-native');
+    return (
+      <TouchableOpacity onPress={onPress}>
+        <Text>{title}</Text>
+      </TouchableOpacity>
+    );
+  },
 }));
 
 jest.mock('../../components/SpreadListCard', () => ({
@@ -103,8 +114,11 @@ describe('TarotLanding redesign', () => {
       renderer = TestRenderer.create(<TarotScreen />);
     });
     const touchables = renderer.root.findAllByType(TouchableOpacity);
-    // The first touchable on a spread card triggers navigation
-    touchables[0]?.props?.onPress?.();
+    const spreadTouchable = touchables.find((node: any) => {
+      const labels = node.findAllByType(Text).map((textNode: any) => String(textNode.props.children));
+      return labels.includes('tarot.single');
+    });
+    spreadTouchable?.props?.onPress?.();
     expect(router.push).toHaveBeenCalled();
   });
 });

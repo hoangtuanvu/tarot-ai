@@ -43,9 +43,10 @@ export function TarotLoadingSpinner() {
           style={[
             s.ring,
             ringStyle,
-            { borderColor: colors.accent },
+            { borderColor: '#8B7AA8' },
           ]}
         />
+        <View style={s.innerRing} />
         <Animated.Text style={[s.glyph, glyphStyle]}>🔮</Animated.Text>
       </View>
       <Text style={[s.label, { color: colors.textPrimary }]}>
@@ -56,7 +57,7 @@ export function TarotLoadingSpinner() {
       </Text>
       <View style={s.dots}>
         {[0, 1, 2].map((i) => (
-          <View key={i} style={[s.dot, { backgroundColor: colors.accent }]} />
+          <View key={i} style={[s.dot, { backgroundColor: '#76D1CC' }]} />
         ))}
       </View>
     </View>
@@ -83,6 +84,13 @@ const s = StyleSheet.create({
     borderWidth: 3,
     borderTopColor: 'transparent',
     borderRightColor: 'transparent',
+  },
+  innerRing: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#E6DFEF',
+    opacity: 0.5,
   },
   glyph: { fontSize: 28 },
   label: { fontSize: 15, fontWeight: '500', letterSpacing: 0.2 },

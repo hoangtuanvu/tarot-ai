@@ -121,3 +121,7 @@ backend/uploads/commnunity/*.jpeg
 backend/uploads/commnunity/*.gif
 
 .github.worktrees/
+
+.superpowers/
+.worktrees/
+superpowers/

@@ -142,11 +142,13 @@ describe('journal and numerology behavior', () => {
 
     TestRenderer.create(<JournalScreen />);
 
-    const heavyChipCall = mockEmotionChip.mock.calls.find((call) => call?.[0]?.label === 'LOC_HEAVY');
-    expect(heavyChipCall).toBeDefined();
+    const overwhelmedChipCall = mockEmotionChip.mock.calls.find(
+      (call) => call?.[0]?.label === 'LOC_OVERWHELMED',
+    );
+    expect(overwhelmedChipCall).toBeDefined();
 
     act(() => {
-      heavyChipCall?.[0]?.onPress?.();
+      overwhelmedChipCall?.[0]?.onPress?.();
     });
 
     const saveButtonCalls = mockHealingButton.mock.calls.filter(
@@ -161,9 +163,34 @@ describe('journal and numerology behavior', () => {
 
     expect(mockMutate).toHaveBeenCalledWith(
       expect.objectContaining({
-        emotion_label: 'heavy',
+        emotion_label: 'overwhelmed',
       }),
     );
+  });
+
+  it('exposes full web emotion set for journal selection', () => {
+    mockUseQuery.mockReturnValue({
+      data: { entries: [], total: 0, today_count: 0 },
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: jest.fn(),
+    });
+    mockUseMutation.mockReturnValue({
+      mutate: mockMutate,
+      isPending: false,
+      isError: false,
+      error: null,
+    });
+
+    const JournalScreen = require('../(tabs)/journal').default;
+    TestRenderer.create(<JournalScreen />);
+
+    expect(mockEmotionChip).toHaveBeenCalledTimes(12);
+    const labels = mockEmotionChip.mock.calls.map((call) => call?.[0]?.label);
+    expect(labels).toContain('LOC_PEACEFUL');
+    expect(labels).toContain('LOC_OVERWHELMED');
+    expect(labels).toContain('LOC_SERENE');
   });
 
   it('blocks numerology submit when birth date format is invalid', () => {

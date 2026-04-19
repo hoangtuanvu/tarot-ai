@@ -8,6 +8,7 @@ interface EmotionChipProps {
   emoji: string;
   label: string;
   selected?: boolean;
+  variant?: 'pill' | 'tile';
   onPress?: PressableProps['onPress'];
   disabled?: boolean;
   accessibilityLabel?: string;
@@ -18,6 +19,7 @@ export function EmotionChip({
   emoji,
   label,
   selected = false,
+  variant = 'pill',
   onPress,
   disabled = false,
   accessibilityLabel,
@@ -40,13 +42,29 @@ export function EmotionChip({
         if (selected) {
           return (
             <LinearGradient
-              colors={AccentGradient}
+              colors={variant === 'tile' ? ['#F9F5F1', '#F9F5F1'] : AccentGradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
-              style={[s.chip, s.selectedChip, { opacity }, style]}
+              style={[
+                s.chip,
+                variant === 'tile' ? s.tileChip : undefined,
+                s.selectedChip,
+                variant === 'tile' ? s.selectedTileChip : undefined,
+                { opacity },
+                style,
+              ]}
             >
-              <Text style={s.emoji}>{emoji}</Text>
-              <Text style={[s.label, s.selectedText]}>{label}</Text>
+              <Text style={variant === 'tile' ? s.tileEmoji : s.emoji}>{emoji}</Text>
+              <Text
+                style={[
+                  s.label,
+                  variant === 'tile' ? s.tileLabel : undefined,
+                  s.selectedText,
+                  variant === 'tile' ? s.selectedTileText : undefined,
+                ]}
+              >
+                {label}
+              </Text>
             </LinearGradient>
           );
         }
@@ -55,15 +73,26 @@ export function EmotionChip({
           <View
             style={[
               s.chip,
+              variant === 'tile' ? s.tileChip : undefined,
               s.unselectedChip,
+              variant === 'tile' ? s.unselectedTileChip : undefined,
               {
                 opacity,
               },
               style,
             ]}
           >
-            <Text style={s.emoji}>{emoji}</Text>
-            <Text style={[s.label, s.unselectedText]}>{label}</Text>
+            <Text style={variant === 'tile' ? s.tileEmoji : s.emoji}>{emoji}</Text>
+            <Text
+              style={[
+                s.label,
+                variant === 'tile' ? s.tileLabel : undefined,
+                s.unselectedText,
+                variant === 'tile' ? s.unselectedTileText : undefined,
+              ]}
+            >
+              {label}
+            </Text>
           </View>
         );
       }}
@@ -75,6 +104,7 @@ const s = StyleSheet.create({
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: Spacing.sm,
     borderRadius: Radius.pill,
     borderWidth: 1,
@@ -88,17 +118,57 @@ const s = StyleSheet.create({
     backgroundColor: Colors.accentLight,
     borderColor: Colors.accentMid,
   },
+  tileChip: {
+    flexDirection: 'column',
+    minHeight: 104,
+    borderRadius: Radius.lg,
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.sm,
+    gap: Spacing.xs,
+    borderColor: 'rgba(224, 217, 208, 0.5)',
+    backgroundColor: '#F9F5F1',
+  },
+  selectedTileChip: {
+    borderColor: 'rgba(116, 116, 116, 0.5)',
+    shadowColor: '#E6DFEF',
+    shadowOpacity: 0.45,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 4,
+  },
+  unselectedTileChip: {
+    borderColor: 'rgba(224, 217, 208, 0.5)',
+    backgroundColor: '#F9F5F1',
+  },
   emoji: {
     fontSize: FontSizes.body,
+  },
+  tileEmoji: {
+    fontSize: 34,
+    marginBottom: 2,
   },
   label: {
     fontSize: FontSizes.body,
     fontWeight: '600',
   },
+  tileLabel: {
+    fontSize: 12,
+    textAlign: 'center',
+    lineHeight: 15,
+    fontWeight: '500',
+  },
   selectedText: {
     color: '#FFFFFF',
   },
+  selectedTileText: {
+    color: '#7A7A7A',
+    fontFamily: 'PlusJakartaSans_500Medium',
+  },
   unselectedText: {
     color: Colors.accentDark,
+  },
+  unselectedTileText: {
+    color: '#7A7A7A',
+    fontFamily: 'PlusJakartaSans_500Medium',
   },
 });

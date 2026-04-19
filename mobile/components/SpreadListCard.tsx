@@ -28,12 +28,12 @@ export function SpreadListCard({ spread, onPress, darkVariant }: SpreadListCardP
 
   // Dark variant colors for use on dark backgrounds
   const darkColors = {
-    cardBg: 'rgba(255,255,255,0.07)',
-    cardBorder: 'rgba(199,125,255,0.2)',
+    cardBg: 'rgba(255,255,255,0.08)',
+    cardBorder: 'rgba(255,255,255,0.16)',
     nameTxt: '#F0E6FF',
-    descTxt: '#9B8CC4',
-    arrowColor: '#C77DFF',
-    iconBg: 'rgba(157,78,221,0.25)',
+    descTxt: '#D8CEE8',
+    arrowColor: '#E6DFEF',
+    iconBg: 'rgba(255,255,255,0.12)',
   };
 
   const cardBg = darkVariant ? darkColors.cardBg : colors.surfaceInteractive;
@@ -65,6 +65,7 @@ export function SpreadListCard({ spread, onPress, darkVariant }: SpreadListCardP
           <Text style={[s.badge, { color: badgeColor }]}>{spread.badge}</Text>
         ) : null}
       </View>
+      <Text style={[s.arrow, { color: badgeColor }]}>→</Text>
     </TouchableOpacity>
   );
 }
@@ -72,24 +73,46 @@ export function SpreadListCard({ spread, onPress, darkVariant }: SpreadListCardP
 const s = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: Spacing.md,
     borderWidth: 1,
-    borderRadius: Radius.md,
-    paddingVertical: Spacing.md,
+    borderRadius: Radius.lg,
+    paddingVertical: Spacing.lg,
     paddingHorizontal: Spacing.lg,
   },
   iconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: Radius.sm,
+    width: 34,
+    height: 34,
+    borderRadius: Radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
+    marginTop: 1,
   },
-  icon: { fontSize: FontSizes.titleSm },
-  textWrap: { flex: 1, gap: Spacing.xxs },
-  name: { fontSize: FontSizes.body, fontWeight: '700', lineHeight: 20 },
-  desc: { fontSize: FontSizes.overline, lineHeight: 18 },
-  badge: { fontSize: FontSizes.caption, fontWeight: '600', marginTop: Spacing.xxs, opacity: 0.84 },
+  icon: { fontSize: 15 },
+  textWrap: { flex: 1, gap: 4 },
+  name: {
+    fontSize: 15,
+    fontWeight: '700',
+    lineHeight: 22,
+    fontFamily: 'Lora_600SemiBold',
+  },
+  desc: {
+    fontSize: 13,
+    lineHeight: 19,
+    fontFamily: 'PlusJakartaSans_400Regular',
+  },
+  badge: {
+    fontSize: FontSizes.caption,
+    fontWeight: '600',
+    marginTop: Spacing.xxs,
+    opacity: 0.9,
+    fontFamily: 'PlusJakartaSans_500Medium',
+  },
+  arrow: {
+    fontSize: 16,
+    fontWeight: '700',
+    marginTop: 3,
+    fontFamily: 'PlusJakartaSans_600SemiBold',
+  },
 });

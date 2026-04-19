@@ -57,7 +57,7 @@ export function HealingButton({
     },
     secondary: {
       backgroundColor: Colors.accentLight,
-      borderColor: 'rgba(157,78,221,0.2)',
+      borderColor: 'rgba(15,15,15,0.10)',
       textColor: Colors.accentDark,
     },
     outline: {
