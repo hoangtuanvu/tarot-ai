@@ -428,6 +428,18 @@ export default function ResultScreen() {
                     onFlipComplete={() => handleCardFlip(card, idx)}
                     back={
                       <HealingCard style={[s.cardBack, { backgroundColor: 'rgba(255,255,255,0.92)', borderColor: 'rgba(74,74,74,0.08)' }]}>
+                        {card.position ? (
+                          <View style={s.posBadgeWrap}>
+                            <LinearGradient
+                              colors={['#D4C5E8', '#B8E5E8']}
+                              start={{ x: 0, y: 0 }}
+                              end={{ x: 1, y: 0 }}
+                              style={s.posBadge}
+                            >
+                              <Text style={s.posBadgeText}>✨ {card.position}</Text>
+                            </LinearGradient>
+                          </View>
+                        ) : null}
                         {cardImage ? (
                           <Image source={{ uri: cardImage }} style={s.cardImage} resizeMode="cover" />
                         ) : null}
@@ -438,9 +450,14 @@ export default function ResultScreen() {
                           <Text style={[s.cardContent, { color: '#5D4E75' }]}>{card.content}</Text>
                         )}
                         {card.healingMessage && (
-                          <View style={[s.healingMsgWrap, { backgroundColor: 'rgba(201,229,233,0.20)' }]}>
+                          <LinearGradient
+                            colors={['#FADADD', '#FEFDFB']}
+                            start={{ x: 0, y: 0 }}
+                            end={{ x: 1, y: 1 }}
+                            style={s.healingMsgWrap}
+                          >
                             <Text style={[s.healingMsg, { color: '#5D4E75' }]}>{card.healingMessage}</Text>
-                          </View>
+                          </LinearGradient>
                         )}
                       </HealingCard>
                     }
@@ -463,26 +480,36 @@ export default function ResultScreen() {
 
             {/* Recommendations */}
             {hasFinalGuidance && (guidance?.recommendations?.length ?? 0) > 0 && (
-              <HealingCard style={[s.detailCard, { backgroundColor: 'rgba(255,255,255,0.90)', borderColor: 'rgba(74,74,74,0.08)' }]}> 
-                <Text style={s.sectionTitle}>{t('tarot.recommendations')}</Text>
+              <LinearGradient
+                colors={['#C5B8E0', '#E8DFF5']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={s.guidanceCard}
+              >
+                <Text style={[s.sectionTitle, { color: '#5D4E75' }]}>{t('tarot.recommendations')}</Text>
                 {guidance?.recommendations.map((item, index) => (
-                  <Text key={`${item}-${index}`} style={[s.listItem, { color: '#5D4E75' }]}> 
-                    • {item}
-                  </Text>
-                ))}
-              </HealingCard>
-            )}
-
-            {/* Cautions */}
-            {hasFinalGuidance && (guidance?.cautions?.length ?? 0) > 0 && (
-              <HealingCard style={[s.detailCard, { backgroundColor: 'rgba(255,255,255,0.90)', borderColor: 'rgba(74,74,74,0.08)' }]}>
-                <Text style={s.sectionTitle}>{t('tarot.cautions')}</Text>
-                {guidance?.cautions.map((item, index) => (
                   <Text key={`${item}-${index}`} style={[s.listItem, { color: '#5D4E75' }]}>
                     • {item}
                   </Text>
                 ))}
-              </HealingCard>
+              </LinearGradient>
+            )}
+
+            {/* Cautions */}
+            {hasFinalGuidance && (guidance?.cautions?.length ?? 0) > 0 && (
+              <LinearGradient
+                colors={['#FFCFC9', '#FFE5E0']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={s.guidanceCard}
+              >
+                <Text style={[s.sectionTitle, { color: '#5D5B7E' }]}>{t('tarot.cautions')}</Text>
+                {guidance?.cautions.map((item, index) => (
+                  <Text key={`${item}-${index}`} style={[s.listItem, { color: '#5D5B7E' }]}>
+                    • {item}
+                  </Text>
+                ))}
+              </LinearGradient>
             )}
 
             {/* Energy alignment */}
@@ -673,9 +700,22 @@ const s = StyleSheet.create({
   cardImage: { width: '100%', height: 200, borderRadius: 12, marginBottom: 6 },
   cardName: { fontSize: 15, fontFamily: 'Lora_600SemiBold' },
   cardContent: { fontSize: 14, lineHeight: 22, fontFamily: 'PlusJakartaSans_400Regular' },
-  healingMsgWrap: { borderRadius: 10, padding: 10, marginTop: 6 },
-  healingMsg: { fontSize: 12, lineHeight: 18, fontStyle: 'italic', fontFamily: 'PlusJakartaSans_400Regular' },
+  posBadgeWrap: { alignItems: 'center', marginBottom: 10 },
+  posBadge: {
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 5,
+    shadowColor: 'rgba(160,135,198,0.4)',
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 12,
+    shadowOpacity: 1,
+    elevation: 3,
+  },
+  posBadgeText: { fontSize: 12, color: '#3A2F52', fontFamily: 'PlusJakartaSans_600SemiBold' },
+  healingMsgWrap: { borderRadius: 12, padding: 10, marginTop: 6, borderLeftWidth: 4, borderLeftColor: '#F4A896' },
+  healingMsg: { fontSize: 12, lineHeight: 18, fontStyle: 'italic', textAlign: 'center', fontFamily: 'PlusJakartaSans_400Regular' },
   detailCard: { marginBottom: 12, gap: 8 },
+  guidanceCard: { borderRadius: 16, borderWidth: 2, padding: 14, gap: 8, marginBottom: 12 },
   sectionTitle: {
     fontSize: 18,
     lineHeight: 26,

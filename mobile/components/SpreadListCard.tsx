@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../constants/ThemeContext';
 import { FontSizes, Radius, Spacing } from '../constants/theme';
@@ -62,7 +63,16 @@ export function SpreadListCard({ spread, onPress, darkVariant }: SpreadListCardP
         <Text style={[s.name, { color: nameColor }]}>{spread.name}</Text>
         <Text style={[s.desc, { color: descColor }]}>{spread.description}</Text>
         {spread.badge ? (
-          <Text style={[s.badge, { color: badgeColor }]}>{spread.badge}</Text>
+          <View style={s.badgeWrap}>
+            <LinearGradient
+              colors={['#D4C5E8', '#B8E5E8']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={s.badgePill}
+            >
+              <Text style={s.badgeText}>{spread.badge}</Text>
+            </LinearGradient>
+          </View>
         ) : null}
       </View>
       <Text style={[s.arrow, { color: badgeColor }]}>→</Text>
@@ -102,11 +112,17 @@ const s = StyleSheet.create({
     lineHeight: 19,
     fontFamily: 'PlusJakartaSans_400Regular',
   },
-  badge: {
+  badgeWrap: { marginTop: Spacing.xxs },
+  badgePill: {
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    alignSelf: 'flex-start',
+  },
+  badgeText: {
     fontSize: FontSizes.caption,
     fontWeight: '600',
-    marginTop: Spacing.xxs,
-    opacity: 0.9,
+    color: '#3A2F52',
     fontFamily: 'PlusJakartaSans_500Medium',
   },
   arrow: {
