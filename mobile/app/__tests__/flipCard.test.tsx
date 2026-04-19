@@ -37,3 +37,46 @@ describe('FlipCard', () => {
     expect(onFlipComplete).toHaveBeenCalledTimes(1);
   });
 });
+
+jest.mock('expo-linear-gradient', () => ({
+  LinearGradient: ({ children }: { children: React.ReactNode }) => children,
+}));
+
+describe('FlipCard with position prop', () => {
+  it('renders position label when position prop provided', () => {
+    const renderer = TestRenderer.create(
+      <FlipCard
+        position="past"
+        positionLabel="Quá khứ"
+        back={<Text>Back</Text>}
+        onFlipComplete={jest.fn()}
+      />,
+    );
+    expect(JSON.stringify(renderer.toJSON())).toContain('Quá khứ');
+  });
+
+  it('renders 🌿 logo on card back when position provided', () => {
+    const renderer = TestRenderer.create(
+      <FlipCard
+        position="present"
+        positionLabel="Hiện tại"
+        back={<Text>Back</Text>}
+      />,
+    );
+    expect(JSON.stringify(renderer.toJSON())).toContain('🌿');
+  });
+
+  it('still works with front prop and no position', () => {
+    const onFlipComplete = jest.fn();
+    const renderer = TestRenderer.create(
+      <FlipCard
+        front={<Text>Front</Text>}
+        back={<Text>Back</Text>}
+        onFlipComplete={onFlipComplete}
+      />,
+    );
+    const target = renderer.root.findByProps({ testID: 'flip-card' });
+    target.props.onPress();
+    expect(onFlipComplete).toHaveBeenCalledTimes(1);
+  });
+});
