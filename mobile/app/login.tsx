@@ -177,7 +177,7 @@ const s = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     paddingHorizontal: 20,
-    paddingVertical: 28,
+    paddingVertical: 24,
   },
   hero: {
     alignItems: 'center',
@@ -200,25 +200,27 @@ const s = StyleSheet.create({
     textTransform: 'uppercase',
   },
   title: {
-    fontSize: 34,
-    fontWeight: '700',
-    marginTop: 16,
-    marginBottom: 10,
+    fontSize: 30,
+    marginTop: 14,
+    marginBottom: 8,
+    fontFamily: 'Lora_700Bold',
   },
   subtitle: {
-    fontSize: 15,
-    lineHeight: 22,
+    fontSize: 14,
+    lineHeight: 21,
     textAlign: 'center',
     maxWidth: 280,
+    fontFamily: 'PlusJakartaSans_400Regular',
   },
   card: {
     borderRadius: 28,
-    padding: 22,
-    gap: 16,
+    padding: 20,
+    gap: 14,
   },
   body: {
-    fontSize: 15,
-    lineHeight: 22,
+    fontSize: 14,
+    lineHeight: 21,
+    fontFamily: 'PlusJakartaSans_400Regular',
   },
   googleIcon: {
     fontSize: 20,
@@ -236,7 +238,8 @@ const s = StyleSheet.create({
   },
   dividerText: {
     paddingHorizontal: 12,
-    fontSize: 13,
+    fontSize: 12,
+    fontFamily: 'PlusJakartaSans_500Medium',
   },
   appleBtn: {
     width: '100%',

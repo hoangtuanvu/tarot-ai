@@ -194,7 +194,7 @@ export default function ReadingScreen() {
 
 const s = StyleSheet.create({
   content: { flex: 1 },
-  scroll: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 44, gap: 16 },
+  scroll: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 112, gap: 14 },
   infoCard: { gap: 10 },
   formCard: { gap: 14 },
   eyebrow: {
@@ -205,22 +205,22 @@ const s = StyleSheet.create({
     fontFamily: 'PlusJakartaSans_600SemiBold',
   },
   infoTitle: {
-    fontSize: 24,
-    lineHeight: 32,
+    fontSize: 22,
+    lineHeight: 30,
     color: '#2D2438',
     fontFamily: 'Lora_600SemiBold',
   },
-  body: { fontSize: 15, lineHeight: 24, fontFamily: 'PlusJakartaSans_400Regular' },
-  label: { fontSize: 16, fontWeight: '600', marginBottom: 12, color: '#2D2438', fontFamily: 'Lora_600SemiBold' },
-  refineLabel: { fontSize: 12, fontWeight: '600', marginTop: -6, marginBottom: 2, fontFamily: 'PlusJakartaSans_500Medium' },
+  body: { fontSize: 14, lineHeight: 22, fontFamily: 'PlusJakartaSans_400Regular' },
+  label: { fontSize: 15, marginBottom: 10, color: '#2D2438', fontFamily: 'Lora_600SemiBold' },
+  refineLabel: { fontSize: 11, marginTop: -4, marginBottom: 2, fontFamily: 'PlusJakartaSans_500Medium' },
   input: {
     borderRadius: 14,
     borderWidth: 1,
-    padding: 14,
+    padding: 13,
     fontSize: 14,
-    minHeight: 112,
+    minHeight: 108,
     marginBottom: 6,
-    lineHeight: 21,
+    lineHeight: 20,
     fontFamily: 'PlusJakartaSans_400Regular',
   },
   refineHint: {
@@ -233,8 +233,7 @@ const s = StyleSheet.create({
     gap: 8,
   },
   suggestionTitle: {
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: 14,
     color: '#2D2438',
     fontFamily: 'Lora_600SemiBold',
   },
@@ -246,12 +245,11 @@ const s = StyleSheet.create({
     gap: 4,
   },
   suggestionName: {
-    fontSize: 14,
-    fontWeight: '700',
+    fontSize: 13,
     fontFamily: 'PlusJakartaSans_600SemiBold',
   },
   suggestionBody: {
-    fontSize: 13,
+    fontSize: 12,
     lineHeight: 18,
     fontFamily: 'PlusJakartaSans_400Regular',
   },

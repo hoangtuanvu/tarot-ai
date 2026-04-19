@@ -35,7 +35,7 @@ interface HealingButtonProps {
 export function HealingButton({
   title,
   variant = 'primary',
-  size = 'md',
+  size = 'sm',
   loading = false,
   disabled = false,
   onPress,

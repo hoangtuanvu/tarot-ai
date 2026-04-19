@@ -314,7 +314,6 @@ export default function GratitudeScreen() {
 
               <View style={s.historyHeader}>
                 <View style={s.historyTitleWrap}>
-                  <Text style={s.historyIcon}>📖</Text>
                   <Text style={s.historyTitle}>{t('gratitude.history.title')}</Text>
                 </View>
                 <View style={s.todayBadge}>
@@ -356,7 +355,6 @@ export default function GratitudeScreen() {
                         <View key={dateKey} style={s.dateSection}>
                           <View style={s.dateHeader}>
                             <View style={[s.dateMarker, isToday && s.dateMarkerToday]}>
-                              <Text style={[s.dateMarkerIcon, isToday && s.dateMarkerIconToday]}>📅</Text>
                             </View>
                             <Text style={s.dateLabel}>{formatDateLabel(dateKey, locale, t)}</Text>
                           </View>
@@ -529,8 +527,8 @@ const s = StyleSheet.create({
   },
   scroll: {
     paddingHorizontal: 20,
-    paddingTop: 18,
-    paddingBottom: 96,
+    paddingTop: 16,
+    paddingBottom: 104,
   },
   roseShape: {
     position: 'absolute',
@@ -549,8 +547,8 @@ const s = StyleSheet.create({
     gap: 6,
   },
   headerTitle: {
-    fontSize: 30,
-    lineHeight: 38,
+    fontSize: 28,
+    lineHeight: 34,
   },
   headerSubtitle: {
     fontSize: 14,
@@ -574,14 +572,14 @@ const s = StyleSheet.create({
     gap: 6,
   },
   ctaTitle: {
-    fontSize: 20,
-    lineHeight: 30,
+    fontSize: 19,
+    lineHeight: 28,
     color: '#4A4A4A',
     textAlign: 'center',
   },
   ctaDescription: {
     fontSize: 14,
-    lineHeight: 22,
+    lineHeight: 21,
     color: '#999999',
     textAlign: 'center',
     maxWidth: 280,
@@ -662,7 +660,7 @@ const s = StyleSheet.create({
   },
   stateText: {
     color: '#7A7A7A',
-    fontSize: 14,
+    fontSize: 13,
     lineHeight: 20,
     textAlign: 'center',
   },
@@ -754,7 +752,7 @@ const s = StyleSheet.create({
   },
   entryText: {
     color: '#7A7A7A',
-    fontSize: 14,
+    fontSize: 13,
     lineHeight: 20,
   },
   entryNote: {
@@ -813,8 +811,8 @@ const s = StyleSheet.create({
   },
   pauseTitle: {
     color: '#747474',
-    fontSize: 22,
-    lineHeight: 30,
+    fontSize: 20,
+    lineHeight: 28,
     textAlign: 'center',
     fontFamily: 'Lora_500Medium',
   },
@@ -866,8 +864,8 @@ const s = StyleSheet.create({
   modalTitle: {
     color: '#747474',
     textAlign: 'center',
-    fontSize: 24,
-    lineHeight: 34,
+    fontSize: 22,
+    lineHeight: 30,
   },
   modalHint: {
     color: '#999999',
@@ -893,8 +891,8 @@ const s = StyleSheet.create({
     minHeight: 140,
     maxHeight: 220,
     color: '#747474',
-    fontSize: 16,
-    lineHeight: 28,
+    fontSize: 15,
+    lineHeight: 24,
     padding: 0,
   },
   modalFootRow: {
@@ -962,8 +960,8 @@ const s = StyleSheet.create({
   },
   affirmationText: {
     color: '#747474',
-    fontSize: 18,
-    lineHeight: 26,
+    fontSize: 17,
+    lineHeight: 24,
     textAlign: 'center',
     fontFamily: 'Lora_500Medium',
   },
@@ -989,8 +987,8 @@ const s = StyleSheet.create({
   tarotQuestion: {
     color: '#747474',
     textAlign: 'center',
-    fontSize: 16,
-    lineHeight: 24,
+    fontSize: 15,
+    lineHeight: 22,
   },
   tarotPrimaryButton: {
     minHeight: 52,

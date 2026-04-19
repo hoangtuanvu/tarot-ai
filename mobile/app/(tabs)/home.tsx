@@ -141,70 +141,6 @@ export default function HomeScreen() {
           {user?.name ? `, ${user.name}` : ''}
         </Text>
 
-        <HealingCard variant="elevated" style={s.heroCard}>
-          <View style={s.trustBadgePill}>
-            <Text style={s.trustBadgeText}>✦ Companion tinh thần</Text>
-          </View>
-
-          <View style={s.badgePill}>
-            <Sparkles size={14} color={accent} />
-            <Text style={[s.badgeText, { color: textPrimary }]}>{t('home.introEyebrow')}</Text>
-          </View>
-
-          <View style={s.heroTop}>
-            <Animated.View style={[s.brandHalo, { transform: [{ scale: breatheAnim }] }]}>
-              <View style={s.brandHaloInner}>
-                <Image source={BRAND_LOGO} style={s.brandLogo} resizeMode="contain" />
-              </View>
-            </Animated.View>
-
-            <View style={s.heroCopy}>
-              <LoraText weight="700" style={[s.brandTitle, { color: textPrimary }]}>Healinglinh.life</LoraText>
-              <Text style={[s.brandTagline, { color: textMuted }]}>{t('home.brandTagline')}</Text>
-              <LoraText style={[s.heroTitle, { color: textPrimary }]}>{t('home.introTitle')}</LoraText>
-              <Text style={[s.heroBody, { color: textMuted }]}>{t('home.introBody')}</Text>
-            </View>
-          </View>
-
-          <View style={s.previewCard}>
-            <View style={s.previewHeader}>
-              <Text style={[s.previewLabel, { color: textPrimary }]}>{t('home.previewTitle')}</Text>
-              <Sparkles size={14} color={accent} />
-            </View>
-            <View style={s.previewIconsRow}>
-              {journeyActions.map((action) => {
-                return (
-                  <View key={`preview-${action.id}`} style={s.previewIconBubble}>
-                    <Text style={s.previewEmoji}>{action.emoji}</Text>
-                  </View>
-                );
-              })}
-            </View>
-            <View style={[s.previewLine, { backgroundColor: accentSubtle }]} />
-            <View style={[s.previewLineShort, { backgroundColor: accentSubtle }]} />
-          </View>
-
-          <HealingButton
-            variant="primary"
-            title={t('home.heroCta')}
-            onPress={() => router.push('/(tabs)/tarot')}
-            accessibilityLabel={t('home.heroCta')}
-            leftSlot={<Sparkles size={18} color="#FFFFFF" />}
-            style={s.heroCta}
-          />
-
-          <View style={s.heroMetaRow}>
-            <View style={[s.metaPill, { borderColor: borderSoft }]}>
-              <CheckCircle size={14} color={colors.success} />
-              <Text style={[s.metaText, { color: textMuted }]}>{t('home.heroMetaFree')}</Text>
-            </View>
-            <View style={[s.metaPill, { borderColor: borderSoft }]}>
-              <Shield size={14} color={accent} />
-              <Text style={[s.metaText, { color: textMuted }]}>{t('home.heroMetaPrivate')}</Text>
-            </View>
-          </View>
-        </HealingCard>
-
         <View style={s.headerBlock}>
           <LoraText weight="600" style={[s.sectionTitle, { color: textPrimary }]}>
             {t('home.todayJourneyTitle')}
@@ -280,7 +216,7 @@ export default function HomeScreen() {
 }
 
 const s = StyleSheet.create({
-  scroll: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 120, gap: 16 },
+  scroll: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 112, gap: 16 },
   greeting: { fontSize: 14, marginBottom: 4 },
   heroCard: { gap: 14, padding: 18 },
   trustBadgePill: {
@@ -329,10 +265,10 @@ const s = StyleSheet.create({
   },
   brandLogo: { width: 60, height: 60, borderRadius: 30 },
   heroCopy: { flex: 1, gap: 2 },
-  brandTitle: { fontSize: 24, lineHeight: 30 },
+  brandTitle: { fontSize: 22, lineHeight: 28 },
   brandTagline: { fontSize: 13, marginBottom: 6 },
-  heroTitle: { fontSize: 20, lineHeight: 27 },
-  heroBody: { fontSize: 14, lineHeight: 21 },
+  heroTitle: { fontSize: 19, lineHeight: 26 },
+  heroBody: { fontSize: 14, lineHeight: 22 },
   previewCard: {
     backgroundColor: 'rgba(255, 255, 255, 0.74)',
     borderRadius: 16,
@@ -370,8 +306,8 @@ const s = StyleSheet.create({
   },
   metaText: { fontSize: 12, fontWeight: '500' },
   headerBlock: { gap: 4 },
-  sectionTitle: { fontSize: 20 },
-  sectionSubtitle: { fontSize: 14, lineHeight: 20 },
+  sectionTitle: { fontSize: 19 },
+  sectionSubtitle: { fontSize: 14, lineHeight: 22 },
   actionsWrap: { gap: 12 },
   actionCard: {
     borderRadius: 20,

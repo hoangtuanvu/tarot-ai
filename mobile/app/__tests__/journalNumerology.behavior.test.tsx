@@ -123,7 +123,7 @@ describe('journal and numerology behavior', () => {
     mockMutate.mockReset();
   });
 
-  it('submits journal with a stable emotion key instead of translated label', () => {
+  it('submits guided reflection with a stable emotion key and composed note', () => {
     mockUseQuery.mockReturnValue({
       data: { entries: [], total: 0, today_count: 0 },
       isLoading: false,
@@ -140,7 +140,7 @@ describe('journal and numerology behavior', () => {
 
     const JournalScreen = require('../(tabs)/journal').default;
 
-    TestRenderer.create(<JournalScreen />);
+    const renderer = TestRenderer.create(<JournalScreen />);
 
     const overwhelmedChipCall = mockEmotionChip.mock.calls.find(
       (call) => call?.[0]?.label === 'LOC_OVERWHELMED',
@@ -149,6 +149,37 @@ describe('journal and numerology behavior', () => {
 
     act(() => {
       overwhelmedChipCall?.[0]?.onPress?.();
+    });
+
+    const startReflectionCalls = mockHealingButton.mock.calls.filter(
+      (call) => call?.[0]?.title === 'journal.startReflection',
+    );
+    const startReflectionCall = startReflectionCalls[startReflectionCalls.length - 1];
+    expect(startReflectionCall).toBeDefined();
+
+    act(() => {
+      startReflectionCall?.[0]?.onPress?.();
+    });
+
+    const stepOneInput = renderer.root.findAllByType(TextInput)[0];
+    act(() => {
+      stepOneInput?.props?.onChangeText?.('I feel pressure from work today.');
+    });
+
+    const continueCalls = mockHealingButton.mock.calls.filter(
+      (call) => call?.[0]?.title === 'journal.continue',
+    );
+    const continueCall = continueCalls[continueCalls.length - 1];
+    expect(continueCall).toBeDefined();
+
+    act(() => {
+      continueCall?.[0]?.onPress?.();
+    });
+
+    const stepInputs = renderer.root.findAllByType(TextInput);
+    act(() => {
+      stepInputs[0]?.props?.onChangeText?.('I can control my next small action.');
+      stepInputs[1]?.props?.onChangeText?.('Take a short walk at noon.');
     });
 
     const saveButtonCalls = mockHealingButton.mock.calls.filter(
@@ -164,6 +195,17 @@ describe('journal and numerology behavior', () => {
     expect(mockMutate).toHaveBeenCalledWith(
       expect.objectContaining({
         emotion_label: 'overwhelmed',
+        note: expect.stringContaining('I feel pressure from work today.'),
+      }),
+    );
+    expect(mockMutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        note: expect.stringContaining('I can control my next small action.'),
+      }),
+    );
+    expect(mockMutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        note: expect.stringContaining('Take a short walk at noon.'),
       }),
     );
   });

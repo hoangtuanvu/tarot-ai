@@ -1,13 +1,15 @@
-import React from 'react';
-import { View, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, StyleSheet, TouchableOpacity, Platform, Animated, Easing } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import * as Haptics from 'expo-haptics';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../../constants/ThemeContext';
-import { AccentGradient, Colors } from '../../constants/theme';
+import { Colors } from '../../constants/theme';
 import { BookOpen, Heart, Home, Sparkles, User, type LucideIcon } from 'lucide-react-native';
+
+const HEALING_GRADIENT = ['#F5B38E', '#E47A9B'] as const;
 
 function TabIcon({ Icon, focused }: { Icon: LucideIcon; focused: boolean }) {
   const { colors } = useTheme();
@@ -21,6 +23,90 @@ function TabIcon({ Icon, focused }: { Icon: LucideIcon; focused: boolean }) {
       />
       {focused && (
         <View style={[styles.activeDot, { backgroundColor: colors.accent }]} />
+      )}
+    </View>
+  );
+}
+
+function TarotPillIcon({ focused }: { focused: boolean }) {
+  const { colors } = useTheme();
+  const pulse = useRef(new Animated.Value(0)).current;
+  const pulseLoop = useRef<Animated.CompositeAnimation | null>(null);
+
+  useEffect(() => {
+    if (focused) {
+      pulseLoop.current = Animated.loop(
+        Animated.sequence([
+          Animated.timing(pulse, {
+            toValue: 1,
+            duration: 1500,
+            easing: Easing.inOut(Easing.quad),
+            useNativeDriver: true,
+          }),
+          Animated.timing(pulse, {
+            toValue: 0,
+            duration: 1500,
+            easing: Easing.inOut(Easing.quad),
+            useNativeDriver: true,
+          }),
+        ]),
+      );
+      pulseLoop.current.start();
+      return () => {
+        pulseLoop.current?.stop();
+      };
+    }
+
+    pulseLoop.current?.stop();
+    pulse.setValue(0);
+    return undefined;
+  }, [focused, pulse]);
+
+  const auraScale = pulse.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1, 1.08],
+  });
+
+  const auraOpacity = pulse.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.16, 0.34],
+  });
+
+  return (
+    <View style={styles.tarotWrap}>
+      {focused && (
+        <Animated.View
+          style={[
+            styles.tarotAura,
+            {
+              backgroundColor: colors.roseGlow,
+              opacity: auraOpacity,
+              transform: [{ scale: auraScale }],
+            },
+          ]}
+        />
+      )}
+      {focused ? (
+        <LinearGradient
+          colors={HEALING_GRADIENT}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.tarotPill}
+        >
+          <Sparkles color="#FFFFFF" size={20} strokeWidth={2.2} />
+        </LinearGradient>
+      ) : (
+        <View
+          style={[
+            styles.tarotPill,
+            {
+              backgroundColor: colors.accentSubtle,
+              borderColor: colors.border,
+            },
+          ]}
+        >
+          <Sparkles color={colors.textMuted} size={20} strokeWidth={1.8} />
+        </View>
       )}
     </View>
   );
@@ -43,39 +129,38 @@ function EnhancedTabButton({ children, onPress, ...rest }: any) {
 }
 
 export default function TabsLayout() {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { t } = useTranslation();
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarShowLabel: true,
+        tabBarShowLabel: false,
         tabBarHideOnKeyboard: true,
-        tabBarActiveTintColor: Colors.accent,
-        tabBarInactiveTintColor: '#94a3b8',
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600', marginTop: -2 },
+        tabBarActiveTintColor: colors.accent,
+        tabBarInactiveTintColor: colors.textMuted,
         tabBarBackground: () =>
           Platform.OS === 'ios' ? (
-            <BlurView intensity={80} tint="light" style={StyleSheet.absoluteFill} />
+            <BlurView intensity={85} tint={isDark ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
           ) : (
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255,255,255,0.95)' }]} />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.tabBarBg }]} />
           ),
         tabBarStyle: {
           backgroundColor: 'transparent',
-          borderTopColor: Colors.tabBarBorder,
+          borderTopColor: colors.tabBarBorder,
           borderTopWidth: 1,
-          height: Platform.OS === 'ios' ? 82 : 72,
+          height: Platform.OS === 'ios' ? 86 : 74,
           paddingTop: 6,
-          paddingBottom: Platform.OS === 'ios' ? 24 : 10,
+          paddingBottom: Platform.OS === 'ios' ? 24 : 12,
           position: 'absolute',
-          shadowColor: Colors.accent,
-          shadowOpacity: 0.12,
-          shadowRadius: 12,
+          shadowColor: colors.accent,
+          shadowOpacity: isDark ? 0.2 : 0.12,
+          shadowRadius: 14,
           shadowOffset: { width: 0, height: -2 },
-          elevation: 8,
+          elevation: 10,
         },
-        tabBarItemStyle: { paddingTop: 4 },
+        tabBarItemStyle: { paddingTop: 4, paddingBottom: 1 },
       }}
     >
       <Tabs.Screen
@@ -98,38 +183,7 @@ export default function TabsLayout() {
         name="tarot"
         options={{
           title: t('tabs.tarot'),
-          tabBarIcon: ({ focused, color }) => {
-            const icon = (
-              <Sparkles
-                color={focused ? '#FFFFFF' : color}
-                size={20}
-                strokeWidth={focused ? 2.2 : 1.6}
-              />
-            );
-            if (focused) {
-              return (
-                <LinearGradient
-                  colors={AccentGradient}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={{
-                    width: 52,
-                    height: 36,
-                    borderRadius: 18,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    shadowColor: Colors.accent,
-                    shadowOpacity: 0.45,
-                    shadowRadius: 10,
-                    elevation: 6,
-                  }}
-                >
-                  {icon}
-                </LinearGradient>
-              );
-            }
-            return icon;
-          },
+          tabBarIcon: ({ focused }) => <TarotPillIcon focused={focused} />,
           tabBarButton: (props) => <EnhancedTabButton {...props} />,
         }}
       />
@@ -164,9 +218,35 @@ const styles = StyleSheet.create({
   },
   activeDot: {
     position: 'absolute',
-    bottom: -6,
+    bottom: -5,
     width: 4,
     height: 4,
     borderRadius: 2,
+  },
+  tarotWrap: {
+    width: 62,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tarotAura: {
+    position: 'absolute',
+    width: 62,
+    height: 44,
+    borderRadius: 22,
+  },
+  tarotPill: {
+    width: 60,
+    height: 42,
+    borderRadius: 21,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.25)',
+    shadowColor: '#E47A9B',
+    shadowOpacity: 0.28,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 6,
   },
 });

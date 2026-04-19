@@ -1089,7 +1089,7 @@ export default function ProfileScreen() {
 }
 
 const s = StyleSheet.create({
-  scroll: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 100 },
+  scroll: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 104 },
   eyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 8 },
   titleRow: { marginBottom: 20 },
   userCard: {
@@ -1113,7 +1113,7 @@ const s = StyleSheet.create({
     borderWidth: 2,
   },
   userMeta: { flex: 1 },
-  userName: { fontSize: 16, color: Colors.textPrimary },
+  userName: { fontSize: 15, color: Colors.textPrimary },
   userEmail: { fontSize: 13, marginTop: 2 },
   pulseRow: {
     flexDirection: 'row',
@@ -1130,7 +1130,7 @@ const s = StyleSheet.create({
   },
   pulseText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: 12,
     color: '#6B6674',
     fontFamily: 'PlusJakartaSans_500Medium',
   },
@@ -1210,7 +1210,7 @@ const s = StyleSheet.create({
   },
   quickStatValue: {
     fontFamily: 'Lora_600SemiBold',
-    fontSize: 18,
+    fontSize: 17,
     color: '#4A4A4A',
   },
   quickStatLabel: {
@@ -1237,8 +1237,8 @@ const s = StyleSheet.create({
   },
   focusStatValue: {
     marginTop: 2,
-    fontSize: 30,
-    lineHeight: 35,
+    fontSize: 28,
+    lineHeight: 33,
     color: '#4A4A4A',
   },
   focusStatHint: {
@@ -1272,8 +1272,8 @@ const s = StyleSheet.create({
   },
   streakValue: {
     marginTop: 3,
-    fontSize: 32,
-    lineHeight: 36,
+    fontSize: 30,
+    lineHeight: 34,
     color: '#4A4A4A',
   },
   timelineWrap: {
@@ -1336,10 +1336,10 @@ const s = StyleSheet.create({
     gap: 2,
   },
   timelineSummary: {
-    fontSize: 13,
+    fontSize: 14,
     color: '#4A4A4A',
     fontFamily: 'PlusJakartaSans_500Medium',
-    lineHeight: 18,
+    lineHeight: 20,
   },
   timelineMeta: {
     fontSize: 11,
@@ -1570,7 +1570,7 @@ const s = StyleSheet.create({
   },
   rowLabel: { flex: 1, fontSize: 15, fontWeight: '500' },
   rowRight: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  rowValue: { fontSize: 13, fontWeight: '600' },
+  rowValue: { fontSize: 12, fontWeight: '600' },
   signOutCard: {
     flexDirection: 'row',
     alignItems: 'center',
