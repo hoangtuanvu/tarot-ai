@@ -3,12 +3,13 @@ import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert } from 'rea
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import { User, Globe, Palette, Bell, MessageSquare, LogOut, ChevronRight } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { GradientScreen } from '../../components/GradientScreen';
-import { HealingButton } from '../../components/HealingButton';
 import { HealingCard } from '../../components/HealingCard';
 import { SectionHeader } from '../../components/SectionHeader';
+import { LoraText } from '../../components/LoraText';
 import { useTheme } from '../../constants/ThemeContext';
-import { Gradients } from '../../constants/theme';
+import { Colors, Gradients } from '../../constants/theme';
 import { useAuthStore } from '../../store/authStore';
 import { useSettingsStore } from '../../store/settingsStore';
 import type { SupportedLanguage } from '../../i18n';
@@ -18,20 +19,27 @@ function SettingsRow({
   label,
   value,
   onPress,
+  isLast,
 }: {
   icon: any;
   label: string;
   value?: string;
   onPress?: () => void;
+  isLast?: boolean;
 }) {
-  const { colors } = useTheme();
   return (
-    <TouchableOpacity style={[s.row, { borderColor: colors.border }]} onPress={onPress} activeOpacity={0.7}>
-      <Icon size={20} color={colors.accent} />
-      <Text style={[s.rowLabel, { color: colors.textPrimary }]}>{label}</Text>
+    <TouchableOpacity
+      style={[s.row, !isLast && { borderBottomWidth: 1, borderBottomColor: Colors.borderSubtle }]}
+      onPress={onPress}
+      activeOpacity={0.7}
+    >
+      <View style={s.iconBadge}>
+        <Icon size={16} color={Colors.accent} />
+      </View>
+      <Text style={s.rowLabel}>{label}</Text>
       <View style={s.rowRight}>
-        {value && <Text style={[s.rowValue, { color: colors.textMuted }]}>{value}</Text>}
-        <ChevronRight size={18} color={colors.textMuted} />
+        {value && <Text style={s.rowValue}>{value}</Text>}
+        <ChevronRight size={18} color="#94a3b8" />
       </View>
     </TouchableOpacity>
   );
@@ -72,18 +80,32 @@ export default function ProfileScreen() {
 
   return (
     <GradientScreen colors={Gradients.profile}>
+      {/* Purple blob */}
+      <View
+        style={{
+          position: 'absolute', top: -20, left: -10,
+          width: 120, height: 120, borderRadius: 60,
+          backgroundColor: 'rgba(157,78,221,0.07)',
+        }}
+        pointerEvents="none"
+      />
+
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
         <Text style={[s.eyebrow, { color: colors.accent }]}>{t('profile.accountEyebrow')}</Text>
         <SectionHeader title={t('profile.title')} style={s.titleRow} />
 
+        {/* Avatar card */}
         <HealingCard variant="elevated" style={s.userCard}>
-          <View style={[s.avatar, { backgroundColor: colors.accentLight }]}>
-            <User size={24} color={colors.accent} />
-          </View>
+          <LinearGradient
+            colors={['rgba(157,78,221,0.2)', 'rgba(6,214,160,0.1)']}
+            style={s.avatar}
+          >
+            <User size={24} color={Colors.accent} />
+          </LinearGradient>
           <View style={s.userMeta}>
-            <Text style={[s.userName, { color: colors.textPrimary }]}>
+            <LoraText weight="600" style={s.userName}>
               {user?.name || user?.email?.split('@')[0]}
-            </Text>
+            </LoraText>
             <Text style={[s.userEmail, { color: colors.textMuted }]}>{user?.email}</Text>
           </View>
         </HealingCard>
@@ -95,21 +117,19 @@ export default function ProfileScreen() {
 
         <Text style={[s.section, { color: colors.textMuted }]}>{t('profile.settings')}</Text>
 
-        <HealingCard style={s.settingsCard}>
+        {/* Grouped settings card */}
+        <View style={s.settingsGroupCard}>
           <SettingsRow icon={Globe} label={t('profile.language')} value={language.toUpperCase()} onPress={handleLanguageToggle} />
           <SettingsRow icon={Palette} label={t('profile.theme')} value={themeLabel} onPress={handleThemeCycle} />
           <SettingsRow icon={Bell} label={t('profile.notifications')} />
-          <SettingsRow icon={MessageSquare} label={t('profile.feedback')} />
-        </HealingCard>
+          <SettingsRow icon={MessageSquare} label={t('profile.feedback')} isLast />
+        </View>
 
-        <HealingButton
-          title={t('profile.signOut')}
-          variant="outline"
-          onPress={handleSignOut}
-          leftSlot={<LogOut size={18} color={colors.error} />}
-          textStyle={{ color: colors.error }}
-          style={{ borderColor: colors.error }}
-        />
+        {/* Sign out — separate red-bordered card */}
+        <TouchableOpacity style={s.signOutCard} onPress={handleSignOut} activeOpacity={0.7}>
+          <LogOut size={18} color="#EF4444" />
+          <Text style={s.signOutText}>{t('profile.signOut')}</Text>
+        </TouchableOpacity>
       </ScrollView>
     </GradientScreen>
   );
@@ -124,23 +144,63 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: 14,
     marginBottom: 16,
+    backgroundColor: 'rgba(255,255,255,0.75)',
+    borderColor: 'rgba(157,78,221,0.15)',
   },
-  avatar: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderColor: 'rgba(157,78,221,0.25)',
+    borderWidth: 2,
+  },
   userMeta: { flex: 1 },
-  userName: { fontSize: 16, fontWeight: '600' },
+  userName: { fontSize: 16, color: Colors.textPrimary },
   userEmail: { fontSize: 13, marginTop: 2 },
   preferenceIntro: { gap: 8, marginBottom: 18 },
   preferenceCopy: { fontSize: 14, lineHeight: 21 },
   section: { fontSize: 12, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 12 },
-  settingsCard: { padding: 0, overflow: 'hidden', marginBottom: 28 },
+  settingsGroupCard: {
+    backgroundColor: Colors.cardBg,
+    borderColor: Colors.border,
+    borderWidth: 1,
+    borderRadius: 16,
+    overflow: 'hidden',
+    marginBottom: 28,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 16,
     gap: 12,
-    borderBottomWidth: 1,
   },
-  rowLabel: { flex: 1, fontSize: 15 },
+  iconBadge: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: Colors.accentLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rowLabel: { flex: 1, fontSize: 15, color: Colors.textPrimary, fontWeight: '500' },
   rowRight: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  rowValue: { fontSize: 13 },
+  rowValue: { fontSize: 13, color: Colors.accent, fontWeight: '600' },
+  signOutCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    padding: 16,
+    borderRadius: 16,
+    backgroundColor: 'rgba(239,68,68,0.05)',
+    borderColor: 'rgba(239,68,68,0.12)',
+    borderWidth: 1,
+  },
+  signOutText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#EF4444',
+  },
 });
