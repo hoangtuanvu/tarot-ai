@@ -11,6 +11,7 @@ export interface Spread {
   name: string;
   description: string;
   badge?: string;
+  previewSlots?: number;
 }
 
 interface SpreadListCardProps {
@@ -43,6 +44,7 @@ export function SpreadListCard({ spread, onPress, darkVariant }: SpreadListCardP
   const descColor = darkVariant ? darkColors.descTxt : colors.textMuted;
   const badgeColor = darkVariant ? darkColors.arrowColor : colors.accent;
   const iconBg = darkVariant ? darkColors.iconBg : colors.accentLight;
+  const previewSlots = Math.max(1, Math.min(7, spread.previewSlots ?? 3));
 
   return (
     <TouchableOpacity
@@ -62,6 +64,24 @@ export function SpreadListCard({ spread, onPress, darkVariant }: SpreadListCardP
       <View style={s.textWrap}>
         <Text style={[s.name, { color: nameColor }]}>{spread.name}</Text>
         <Text style={[s.desc, { color: descColor }]}>{spread.description}</Text>
+        <View style={s.previewWrap}>
+          <View style={[s.previewHintBar, { backgroundColor: darkVariant ? 'rgba(255,255,255,0.16)' : 'rgba(201,229,233,0.22)' }]}>
+            <Text style={s.previewHintIcon}>💡</Text>
+          </View>
+          <View style={s.previewSlotsRow}>
+            {Array.from({ length: previewSlots }).map((_, index) => (
+              <View
+                key={`${spread.id}-slot-${index}`}
+                style={[
+                  s.previewSlot,
+                  {
+                    backgroundColor: darkVariant ? 'rgba(255,255,255,0.22)' : 'rgba(201,229,233,0.9)',
+                  },
+                ]}
+              />
+            ))}
+          </View>
+        </View>
         {spread.badge ? (
           <View style={s.badgeWrap}>
             <LinearGradient
@@ -111,6 +131,29 @@ const s = StyleSheet.create({
     fontSize: 13,
     lineHeight: 19,
     fontFamily: 'PlusJakartaSans_400Regular',
+  },
+  previewWrap: {
+    gap: 8,
+    marginTop: 6,
+  },
+  previewHintBar: {
+    borderRadius: 12,
+    minHeight: 34,
+    justifyContent: 'center',
+    paddingHorizontal: 10,
+  },
+  previewHintIcon: {
+    fontSize: 14,
+  },
+  previewSlotsRow: {
+    flexDirection: 'row',
+    gap: 8,
+    flexWrap: 'wrap',
+  },
+  previewSlot: {
+    width: 30,
+    height: 28,
+    borderRadius: 8,
   },
   badgeWrap: { marginTop: Spacing.xxs },
   badgePill: {

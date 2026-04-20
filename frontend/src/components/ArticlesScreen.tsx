@@ -1,14 +1,15 @@
-import { useState, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BottomNav } from './BottomNav';
 import { ImageWithFallback } from './figma/ImageWithFallback';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Settings } from 'lucide-react';
+import { apiClient } from '../services/api';
 
 interface ArticlesScreenProps {
-    onNavigate: (screen: string, articleId?: string) => void;
+    onNavigate: (screen: string, params?: Record<string, string | number>) => void;
 }
 
-// Extended articles data
-const allArticles = [
+// Fallback while backend article service is empty/unavailable.
+const fallbackArticles = [
     {
         id: "chua-lanh-cam-xuc-101",
         title: 'Chữa lành cảm xúc 101 – Bắt đầu từ hiểu mình, không phải quên đi nỗi đau',
@@ -161,25 +162,80 @@ const allArticles = [
     },
 ];
 
+type ArticleCard = {
+    id: string;
+    title: string;
+    description: string;
+    image: string;
+    tag: string;
+    category: string;
+    readTime: string;
+    color: string;
+};
+
 type Category = 'all' | 'mindfulness' | 'self-care' | 'healing' | 'tarot';
 
 export function ArticlesScreen({ onNavigate }: ArticlesScreenProps) {
     const [selectedCategory, setSelectedCategory] = useState<Category>('all');
+    const [articles, setArticles] = useState<ArticleCard[]>(fallbackArticles);
+    const [isLoading, setIsLoading] = useState(false);
+    const [loadError, setLoadError] = useState<string | null>(null);
     const [showLeftScroll, setShowLeftScroll] = useState(false);
     const [showRightScroll, setShowRightScroll] = useState(true);
     const scrollContainerRef = useRef<HTMLDivElement>(null);
 
+    const isAdmin = (() => {
+        try {
+            const user = JSON.parse(localStorage.getItem('user_data') || '{}');
+            return Boolean(user?.is_admin);
+        } catch {
+            return false;
+        }
+    })();
+
+    useEffect(() => {
+        const fetchArticles = async () => {
+            setIsLoading(true);
+            setLoadError(null);
+            try {
+                const lang = localStorage.getItem('i18nextLng') === 'en' ? 'en' : 'vi';
+                const response = await apiClient.getArticles({ lang, limit: 100, offset: 0 });
+                const items = Array.isArray(response?.items) ? response.items : [];
+
+                if (items.length > 0) {
+                    const mapped: ArticleCard[] = items.map((item: any, index: number) => ({
+                        id: item.slug,
+                        title: item.title,
+                        description: item.excerpt,
+                        image: item.cover_image_url || `https://picsum.photos/seed/${item.slug}/640/360`,
+                        tag: item.category,
+                        category: item.category,
+                        readTime: item.read_time_minutes ? `${item.read_time_minutes} phút` : '5 phút',
+                        color: ['rgba(201, 229, 233, 0.3)', 'rgba(251, 231, 213, 0.3)', 'rgba(230, 223, 239, 0.3)'][index % 3],
+                    }));
+                    setArticles(mapped);
+                }
+            } catch (error) {
+                setLoadError('Không thể tải bài viết từ hệ thống. Đang hiển thị dữ liệu dự phòng.');
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchArticles();
+    }, []);
+
     const categories = [
-        { id: 'all', label: 'Tất cả', count: allArticles.length },
-        { id: 'mindfulness', label: 'Chánh niệm', count: allArticles.filter(a => a.category === 'mindfulness').length },
-        { id: 'self-care', label: 'Tự chăm sóc', count: allArticles.filter(a => a.category === 'self-care').length },
-        { id: 'healing', label: 'Chữa lành', count: allArticles.filter(a => a.category === 'healing').length },
-        { id: 'tarot', label: 'Tarot', count: allArticles.filter(a => a.category === 'tarot').length },
+        { id: 'all', label: 'Tất cả', count: articles.length },
+        { id: 'mindfulness', label: 'Chánh niệm', count: articles.filter(a => a.category === 'mindfulness').length },
+        { id: 'self-care', label: 'Tự chăm sóc', count: articles.filter(a => a.category === 'self-care').length },
+        { id: 'healing', label: 'Chữa lành', count: articles.filter(a => a.category === 'healing').length },
+        { id: 'tarot', label: 'Tarot', count: articles.filter(a => a.category === 'tarot').length },
     ];
 
     const filteredArticles = selectedCategory === 'all'
-        ? allArticles
-        : allArticles.filter(article => article.category === selectedCategory);
+        ? articles
+        : articles.filter(article => article.category === selectedCategory);
 
     const handleCategoryScroll = () => {
         if (scrollContainerRef.current) {
@@ -240,6 +296,22 @@ export function ArticlesScreen({ onNavigate }: ArticlesScreenProps) {
                         }}>
                             Góc nhỏ an yên 🌿
                         </h1>
+
+                        {isAdmin && (
+                            <button
+                                onClick={() => onNavigate('admin-articles')}
+                                className="interactive flex items-center justify-center rounded-full"
+                                style={{
+                                    width: '40px',
+                                    height: '40px',
+                                    background: 'rgba(201, 229, 233, 0.4)',
+                                    border: '1px solid rgba(201, 229, 233, 0.7)'
+                                }}
+                                title="Quản trị bài viết"
+                            >
+                                <Settings size={18} style={{ color: '#4A4A4A' }} />
+                            </button>
+                        )}
                     </div>
 
                     {/* Category Tabs with Scroll Indicators */}
@@ -387,6 +459,8 @@ export function ArticlesScreen({ onNavigate }: ArticlesScreenProps) {
                             lineHeight: '1.6'
                         }}
                     >
+                        {isLoading && 'Đang tải bài viết từ hệ thống...'}
+                        {!isLoading && loadError && `${loadError} `}
                         {selectedCategory === 'all' && 'Khám phá những bài viết giúp bạn nuôi dưỡng tâm hồn'}
                         {selectedCategory === 'mindfulness' && 'Thực hành chánh niệm trong từng khoảnh khắc'}
                         {selectedCategory === 'self-care' && 'Chăm sóc bản thân là ưu tiên, không phải ích kỷ'}

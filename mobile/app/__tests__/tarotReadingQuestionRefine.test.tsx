@@ -1,7 +1,9 @@
 import React from 'react';
 import { TextInput } from 'react-native';
 import TestRenderer from 'react-test-renderer';
-import { describe, expect, it, jest } from '@jest/globals';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+
+const mockUseMutation = jest.fn();
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -15,10 +17,7 @@ jest.mock('react-i18next', () => ({
 }));
 
 jest.mock('@tanstack/react-query', () => ({
-  useMutation: () => ({
-    mutate: jest.fn(),
-    isPending: false,
-  }),
+  useMutation: (...args: any[]) => mockUseMutation(...args),
 }));
 
 jest.mock('../../constants/ThemeContext', () => ({
@@ -77,6 +76,13 @@ jest.mock('expo-router', () => ({
 }));
 
 describe('Reading question refinement', () => {
+  beforeEach(() => {
+    mockUseMutation.mockReset();
+    mockUseMutation
+      .mockReturnValueOnce({ mutate: jest.fn(), isPending: false })
+      .mockReturnValueOnce({ mutate: jest.fn(), isPending: false });
+  });
+
   it('shows editable question input with lightweight edit hint', () => {
     const ReadingScreen = require('../tarot/reading').default;
     const renderer = TestRenderer.create(<ReadingScreen />);
@@ -91,5 +97,18 @@ describe('Reading question refinement', () => {
     const output = JSON.stringify(renderer.toJSON());
     expect(output).toContain('tarot.refineQuestionLabel');
     expect(output).toContain('tarot.refineQuestionHint');
+  });
+
+  it('shows loading feedback while spread suggestions are being generated', () => {
+    mockUseMutation.mockReset();
+    mockUseMutation
+      .mockReturnValueOnce({ mutate: jest.fn(), isPending: true })
+      .mockReturnValueOnce({ mutate: jest.fn(), isPending: false });
+
+    const ReadingScreen = require('../tarot/reading').default;
+    const renderer = TestRenderer.create(<ReadingScreen />);
+
+    const output = JSON.stringify(renderer.toJSON());
+    expect(output).toContain('tarot.loadingAnalyzing');
   });
 });

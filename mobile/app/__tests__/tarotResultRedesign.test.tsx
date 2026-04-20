@@ -53,6 +53,9 @@ jest.mock('expo-haptics', () => ({
 }));
 jest.mock('lucide-react-native', () => ({
   Sparkles: () => null,
+  CheckCircle2: () => null,
+  Share2: () => null,
+  RotateCcw: () => null,
 }));
 jest.mock('../../components/SectionHeader', () => ({
   SectionHeader: ({ title }: { title: string }) => title,
@@ -62,8 +65,8 @@ jest.mock('../../services/api', () => ({
   agentApi: {
     revealCard: jest.fn().mockRejectedValue(new Error('network')),
     finalize: jest.fn().mockRejectedValue(new Error('network')),
-    suggestClarifyQuestions: jest.fn().mockRejectedValue(new Error('network')),
-    suggestClarifySpreads: jest.fn().mockRejectedValue(new Error('network')),
+    suggestClarifyQuestions: jest.fn(() => new Promise(() => {})),
+    suggestClarifySpreads: jest.fn(() => new Promise(() => {})),
     createClarification: jest.fn().mockRejectedValue(new Error('network')),
   },
   readingsApi: {

@@ -214,6 +214,36 @@ export interface ReadingCard {
   card?: Card;
 }
 
+export interface ReadingSummaryCard {
+  id: number;
+  reading_id: number;
+  card_id: number;
+  position: string;
+  reversed: boolean;
+  content: string | null;
+  card: {
+    id: number;
+    code: string;
+    name: string;
+    keywords?: string[] | string | null;
+    meaning_short?: string | null;
+    meaning_long?: string | null;
+    image_url?: string | null;
+  } | null;
+}
+
+export interface ReadingSummaryResponse {
+  id: number;
+  question: string | null;
+  spread: string;
+  deck_id: number;
+  seed: number | null;
+  reading_text: string;
+  created_at: string;
+  cards_count: number;
+  cards: ReadingSummaryCard[];
+}
+
 export interface ShareLinkResponse {
   share_token: string;
   share_url: string;
@@ -277,6 +307,28 @@ export interface Deck {
   cover_image_url: string;
 }
 
+export interface ArticleSummary {
+  id: number;
+  slug: string;
+  category: string;
+  cover_image_url?: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  read_time_minutes?: number;
+  is_featured: boolean;
+  published_at?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ArticleListResponse {
+  items: ArticleSummary[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
 export const readingsApi = {
   create: async (data: { spread: string; question: string; deck_id?: number }) => {
     const response = await api.post(`${API_PREFIX}/readings/entries`, data);
@@ -285,6 +337,11 @@ export const readingsApi = {
 
   list: async () => {
     const response = await api.get(`${API_PREFIX}/readings/entries`);
+    return response.data;
+  },
+
+  getSummary: async (readingId: number): Promise<ReadingSummaryResponse> => {
+    const response = await api.get(`${API_PREFIX}/readings/${readingId}/summary`);
     return response.data;
   },
 
@@ -486,6 +543,34 @@ export const shareApi = {
 
   getCompatibility: async (token: string) => {
     const response = await api.get(`${API_PREFIX}/numerology/compatibility/share/${token}`);
+    return response.data;
+  },
+};
+
+// ── Articles API ─────────────────────────────────────────────────────────────
+
+export const articlesApi = {
+  list: async (params?: {
+    lang?: 'vi' | 'en';
+    category?: string;
+    featured?: boolean;
+    limit?: number;
+    offset?: number;
+  }): Promise<ArticleListResponse> => {
+    const search = new URLSearchParams();
+    if (params?.lang) search.set('lang', params.lang);
+    if (params?.category) search.set('category', params.category);
+    if (typeof params?.featured === 'boolean') search.set('featured', String(params.featured));
+    if (typeof params?.limit === 'number') search.set('limit', String(params.limit));
+    if (typeof params?.offset === 'number') search.set('offset', String(params.offset));
+
+    const query = search.toString();
+    const response = await api.get(`${API_PREFIX}/articles${query ? `?${query}` : ''}`);
+    return response.data;
+  },
+
+  detail: async (slug: string, lang: 'vi' | 'en' = 'vi'): Promise<ArticleSummary> => {
+    const response = await api.get(`${API_PREFIX}/articles/${slug}?lang=${lang}`);
     return response.data;
   },
 };

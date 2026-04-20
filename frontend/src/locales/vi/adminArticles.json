@@ -1,0 +1,71 @@
+{
+  "accessDenied": {
+    "title": "Không có quyền truy cập",
+    "description": "Tài khoản của bạn chưa có quyền quản trị bài viết.",
+    "backHome": "Quay về trang chủ"
+  },
+  "header": {
+    "title": "Quản trị bài viết",
+    "subtitle": "Tạo, chỉnh sửa và xuất bản nội dung song ngữ",
+    "backToArticles": "Quay lại trang bài viết"
+  },
+  "list": {
+    "title": "Danh sách bài viết",
+    "new": "Mới",
+    "loading": "Đang tải danh sách bài viết...",
+    "empty": "Chưa có bài viết nào.",
+    "searchPlaceholder": "Tìm theo tiêu đề hoặc slug",
+    "showDraftsOnly": "Chỉ bản nháp",
+    "results": "{{count}} mục",
+    "results_plural": "{{count}} mục",
+    "published": "Đã xuất bản",
+    "draft": "Bản nháp",
+    "featured": "Nổi bật",
+    "select": "Chọn bài viết này"
+  },
+  "form": {
+    "contentGroup": "Nội dung",
+    "metaGroup": "Thông tin bài viết",
+    "slug": "Slug",
+    "slugHint": "Dùng chữ thường, số và dấu gạch nối.",
+    "category": "Danh mục",
+    "readTime": "Thời gian đọc (phút)",
+    "coverImage": "URL ảnh bìa",
+    "uploadImage": "Tải ảnh lên",
+    "titleVi": "Tiêu đề (Tiếng Việt)",
+    "titleEn": "Tiêu đề (Tiếng Anh)",
+    "excerptVi": "Tóm tắt (Tiếng Việt)",
+    "excerptEn": "Tóm tắt (Tiếng Anh)",
+    "contentVi": "Nội dung (Tiếng Việt)",
+    "contentEn": "Nội dung (Tiếng Anh)",
+    "featured": "Nổi bật",
+    "published": "Xuất bản",
+    "required": "Bắt buộc",
+    "optional": "Tùy chọn",
+    "unsavedWarning": "Bạn có thay đổi chưa lưu.",
+    "save": "Lưu bài viết",
+    "saving": "Đang lưu...",
+    "delete": "Xóa",
+    "saved": "Lưu thành công.",
+    "deleteConfirm": "Bạn chắc chắn muốn xóa bài viết này?",
+    "discardConfirm": "Bạn có thay đổi chưa lưu. Bỏ thay đổi?",
+    "validation": {
+      "slug": "Slug là bắt buộc và chỉ chấp nhận chữ thường, số hoặc dấu gạch nối.",
+      "category": "Danh mục là bắt buộc.",
+      "titleVi": "Tiêu đề tiếng Việt là bắt buộc.",
+      "titleEn": "Tiêu đề tiếng Anh là bắt buộc.",
+      "excerptVi": "Tóm tắt tiếng Việt là bắt buộc.",
+      "excerptEn": "Tóm tắt tiếng Anh là bắt buộc.",
+      "contentVi": "Nội dung tiếng Việt là bắt buộc.",
+      "contentEn": "Nội dung tiếng Anh là bắt buộc.",
+      "readTime": "Thời gian đọc phải là số nguyên dương."
+    }
+  },
+  "messages": {
+    "loadError": "Không thể tải danh sách bài viết.",
+    "saveError": "Không thể lưu bài viết.",
+    "deleteError": "Không thể xóa bài viết.",
+    "uploadError": "Tải ảnh thất bại.",
+    "retry": "Vui lòng thử lại."
+  }
+}

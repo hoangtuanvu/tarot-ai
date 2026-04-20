@@ -274,7 +274,7 @@ export default function GratitudeScreen() {
           {showLanding ? (
             <View style={s.landingWrap}>
               <View style={s.headerWrap}>
-                <LoraText weight="600" style={[s.headerTitle, { color: colors.textPrimary }]}>
+                <LoraText weight="500" style={[s.headerTitle, { color: colors.textPrimary }]}>
                   {t('gratitude.header.title')}
                 </LoraText>
                 <Text style={[s.headerSubtitle, { color: colors.textMuted }]}>

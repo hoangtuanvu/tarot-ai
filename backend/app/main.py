@@ -20,6 +20,7 @@ from app.api.v1.readings import router as readings_router
 from app.api.v1.numerology import router as numerology_router
 from app.api.v1.feedback import router as feedback_router
 from app.api.v1.notifications import router as notifications_router
+from app.api.v1.articles import router as articles_router
 # from app.api.v1.community import router as community_router  # Disabled - replaced by Numerology
 from app.core.config import settings
 from app.core.logger import configure_logging
@@ -81,6 +82,11 @@ else:
     logger.warning("Tarot image directory not found; /images routes will return 404")
 
 
+_uploads_dir = Path(__file__).resolve().parents[1] / "uploads"
+_uploads_dir.mkdir(parents=True, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=str(_uploads_dir)), name="uploads")
+
+
 # Create a Limiter instance
 limiter = Limiter(
     key_func=get_remote_address,
@@ -135,6 +141,7 @@ app.include_router(
 app.include_router(
     notifications_router, prefix=f"{settings.API_V1_STR}/notifications", tags=["notifications"]
 )
+app.include_router(articles_router, prefix=f"{settings.API_V1_STR}", tags=["articles"])
 # Community router disabled - replaced by Numerology feature
 # app.include_router(
 #     community_router, prefix=f"{settings.API_V1_STR}/community", tags=["community"]

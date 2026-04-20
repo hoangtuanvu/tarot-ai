@@ -5,13 +5,14 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
+import { Sparkles } from 'lucide-react-native';
 import { GradientScreen } from '../../components/GradientScreen';
 import { HealingCard } from '../../components/HealingCard';
+import { HealingButton } from '../../components/HealingButton';
 import { LoraText } from '../../components/LoraText';
 import { SpreadListCard, type Spread } from '../../components/SpreadListCard';
 import { Gradients } from '../../constants/theme';
@@ -23,11 +24,11 @@ function isJestRuntime(): boolean {
 }
 
 const SPREADS: Spread[] = [
-  { id: 'single', icon: '🌙', name: 'tarot.single', description: 'tarot.singleDesc' },
-  { id: 'three_card', icon: '⚡', name: 'tarot.threeCard', description: 'tarot.threeCardDesc' },
-  { id: 'five_card', icon: '🌟', name: 'tarot.fiveCard', description: 'tarot.fiveCardDesc' },
-  { id: 'clarity_three', icon: '💫', name: 'tarot.clarityThree', description: 'tarot.clarityThreeDesc', badge: 'tarot.clarificationSpreadLabel' },
-  { id: 'action_three', icon: '🎯', name: 'tarot.actionThree', description: 'tarot.actionThreeDesc' },
+  { id: 'single', icon: '🌙', name: 'tarot.single', description: 'tarot.singleDesc', previewSlots: 1 },
+  { id: 'three_card', icon: '⚡', name: 'tarot.threeCard', description: 'tarot.threeCardDesc', previewSlots: 3 },
+  { id: 'five_card', icon: '🌟', name: 'tarot.fiveCard', description: 'tarot.fiveCardDesc', previewSlots: 5 },
+  { id: 'clarity_three', icon: '💫', name: 'tarot.clarityThree', description: 'tarot.clarityThreeDesc', badge: 'tarot.clarificationSpreadLabel', previewSlots: 3 },
+  { id: 'action_three', icon: '🎯', name: 'tarot.actionThree', description: 'tarot.actionThreeDesc', previewSlots: 3 },
 ];
 
 export default function TarotScreen() {
@@ -48,6 +49,7 @@ export default function TarotScreen() {
     return () => loop.stop();
   }, []);
   const [question, setQuestion] = React.useState('');
+  const [isRoutingSuggestion, setIsRoutingSuggestion] = React.useState(false);
 
   const handleSpreadPress = (spreadId: string) => {
     const params = question.trim()
@@ -58,7 +60,8 @@ export default function TarotScreen() {
 
   const handleSuggestPress = () => {
     if (!question.trim()) return;
-    router.push(`/tarot/reading?question=${encodeURIComponent(question.trim())}` as any);
+    setIsRoutingSuggestion(true);
+    router.push(`/tarot/reading?question=${encodeURIComponent(question.trim())}&auto_suggest=1` as any);
   };
 
   return (
@@ -79,7 +82,7 @@ export default function TarotScreen() {
         </View>
 
         {/* Question input */}
-        <HealingCard style={[s.questionCard, { backgroundColor: 'rgba(255,255,255,0.86)', borderColor: 'rgba(74,74,74,0.08)' }]}> 
+        <HealingCard style={[s.questionCard, { backgroundColor: 'rgba(255,255,255,0.86)', borderColor: 'rgba(74,74,74,0.08)' }]}>
           <Text style={[s.questionLabel, { color: '#2D2438' }]}>
             {t('tarot.askQuestion')}
           </Text>
@@ -93,16 +96,15 @@ export default function TarotScreen() {
             numberOfLines={3}
             textAlignVertical="top"
           />
-          <TouchableOpacity
+          <HealingButton
+            title={t('tarot.suggestSpreadsBtn')}
             onPress={handleSuggestPress}
-            activeOpacity={0.88}
+            loading={isRoutingSuggestion}
             disabled={!question.trim()}
-            style={[s.primaryCta, !question.trim() && s.primaryCtaDisabled]}
-          >
-            <Text style={s.primaryCtaText}>{t('tarot.suggestSpreadsBtn')} →</Text>
-          </TouchableOpacity>
-
-          <Text style={s.metaLine}>✓100% miễn phí • ✓Không cần thẻ • ✓Bảo mật tuyệt đối</Text>
+            leftSlot={<Sparkles size={15} color="#FFFFFF" />}
+            style={s.primaryCta}
+            textStyle={s.primaryCtaText}
+          />
         </HealingCard>
 
         {/* Spreads list */}
@@ -163,24 +165,17 @@ const s = StyleSheet.create({
     fontFamily: 'PlusJakartaSans_400Regular',
   },
   primaryCta: {
-    borderRadius: 14,
-    backgroundColor: '#8B4BD9',
-    paddingVertical: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: 'transparent',
+    backgroundColor: '#5C4A78',
     marginTop: 4,
-    shadowColor: '#8B4BD9',
-    shadowOpacity: 0.25,
+    shadowColor: '#5C4A78',
+    shadowOpacity: 0.34,
     shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 4,
-  },
-  primaryCtaDisabled: {
-    opacity: 0.45,
+    shadowOffset: { width: 0, height: 7 },
+    elevation: 5,
   },
   primaryCtaText: {
     color: '#FFFFFF',
-    fontSize: 17,
     fontFamily: 'PlusJakartaSans_700Bold',
   },
   metaLine: {

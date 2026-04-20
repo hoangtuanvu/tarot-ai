@@ -1,9 +1,9 @@
 import React from 'react';
 import TestRenderer from 'react-test-renderer';
-import { describe, expect, it, jest } from '@jest/globals';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-const mockRevealCard = jest.fn() as jest.Mock;
-const mockFinalize = jest.fn() as jest.Mock;
+const mockRevealCard = jest.fn();
+const mockFinalize = jest.fn();
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(),
@@ -71,6 +71,9 @@ jest.mock('../../components/TarotLoadingSpinner', () => ({
 
 jest.mock('lucide-react-native', () => ({
   Sparkles: () => null,
+  CheckCircle2: () => null,
+  Share2: () => null,
+  RotateCcw: () => null,
 }));
 
 jest.mock('../../constants/theme', () => ({
@@ -123,16 +126,16 @@ jest.mock('expo-router', () => ({
   }),
 }));
 
-const mockSuggestClarifyQuestions = jest.fn().mockResolvedValue({ questions: [] });
-const mockSuggestClarifySpreads = jest.fn().mockResolvedValue({ spreads: [] });
+const mockSuggestClarifyQuestions = jest.fn(async (_payload?: any) => ({ questions: [] }));
+const mockSuggestClarifySpreads = jest.fn(async (_payload?: any) => ({ spreads: [] }));
 
 jest.mock('../../services/api', () => ({
   API_BASE_URL: 'http://localhost:6868',
   agentApi: {
     revealCard: (...args: any[]) => mockRevealCard(...args),
     finalize: (...args: any[]) => mockFinalize(...args),
-    suggestClarifyQuestions: (...args: any[]) => mockSuggestClarifyQuestions(...args),
-    suggestClarifySpreads: (...args: any[]) => mockSuggestClarifySpreads(...args),
+    suggestClarifyQuestions: (payload: any) => mockSuggestClarifyQuestions(payload),
+    suggestClarifySpreads: (payload: any) => mockSuggestClarifySpreads(payload),
     createClarification: jest.fn(),
   },
   readingsApi: {
@@ -228,5 +231,24 @@ describe('Tarot result flip integration', () => {
     expect(output).toContain('Take one small step');
     expect(output).toContain('Avoid overthinking');
     expect(output).toContain('Gentle and grounded');
+  });
+
+  it('shows a delayed auto-advance notice after a card is revealed', async () => {
+    const ResultScreen = require('../tarot/result').default;
+    let renderer: any;
+
+    await TestRenderer.act(async () => {
+      renderer = TestRenderer.create(<ResultScreen />);
+    });
+
+    const flipCards = renderer.root.findAllByProps({ testID: 'flip-card' });
+    await TestRenderer.act(async () => {
+      flipCards[0].props.onPress();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    const output = JSON.stringify(renderer.toJSON());
+    expect(output).toContain('tarot.autoAdvanceNotice');
   });
 });

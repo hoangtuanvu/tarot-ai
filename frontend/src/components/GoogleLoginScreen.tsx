@@ -5,7 +5,7 @@ import { useAnalytics } from '../hooks/useAnalytics';
 import { useGoogleLoginI18n } from '../hooks/useGoogleLoginI18n';
 
 interface GoogleLoginScreenProps {
-    onLoginSuccess: (userData: { name: string; email: string; avatar: string; token: string }) => void;
+    onLoginSuccess: (userData: { name: string; email: string; avatar: string; token: string; is_admin?: boolean }) => void;
     onCancel: () => void;
 }
 
@@ -121,7 +121,8 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
                 localStorage.setItem('user_data', JSON.stringify({
                     name: user.name,
                     email: user.email,
-                    avatar: googleUserData.picture || '🌸'
+                    avatar: googleUserData.picture || '🌸',
+                    is_admin: Boolean(user.is_admin)
                 }));
 
                 trackEvent('user_login_success', {
@@ -134,7 +135,8 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
                     name: user.name,
                     email: user.email,
                     avatar: googleUserData.picture || '🌸',
-                    token: user.access_token
+                    token: user.access_token,
+                    is_admin: Boolean(user.is_admin)
                 });
             } else {
                 const errorText = await backendRes.text();

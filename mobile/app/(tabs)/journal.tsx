@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  Animated,
   Alert,
+  Easing,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -37,8 +39,6 @@ type JournalListResponse = {
   total: number;
   today_count: number;
 };
-
-type ReflectionStep = 1 | 2;
 
 const JOURNAL_QUERY_KEY = ['journalEntries'];
 
@@ -118,12 +118,28 @@ export default function JournalScreen() {
 
   const [selectedEmotion, setSelectedEmotion] = useState<JournalEmotion | null>(null);
   const [isReflectionVisible, setIsReflectionVisible] = useState(false);
-  const [reflectionStep, setReflectionStep] = useState<ReflectionStep>(1);
+  const [bouncingEmotionKey, setBouncingEmotionKey] = useState<JournalEmotion['key'] | null>(null);
   const [stepOneText, setStepOneText] = useState('');
   const [stepTwoText, setStepTwoText] = useState('');
   const [tinyIntentionText, setTinyIntentionText] = useState('');
   const [saveSuccessFlash, setSaveSuccessFlash] = useState(false);
   const [expandedEntry, setExpandedEntry] = useState<JournalEntry | null>(null);
+  const animatedApi = (Animated as unknown as {
+    Value?: new (value: number) => Animated.Value;
+    View?: typeof View;
+    Text?: typeof Text;
+    timing?: typeof Animated.timing;
+    sequence?: typeof Animated.sequence;
+  }) ?? {};
+  const isAnimatedAvailable = Boolean(
+    animatedApi.Value && animatedApi.timing && animatedApi.sequence,
+  );
+  const bounceValue = useMemo(
+    () => (animatedApi.Value ? new animatedApi.Value(0) : null),
+    [animatedApi.Value],
+  );
+  const AnimatedView = animatedApi.View ?? View;
+  const AnimatedText = animatedApi.Text ?? Text;
 
   const listQuery = useQuery<JournalListResponse>({
     queryKey: JOURNAL_QUERY_KEY,
@@ -131,10 +147,44 @@ export default function JournalScreen() {
   });
 
   const resetReflectionInputs = () => {
-    setReflectionStep(1);
     setStepOneText('');
     setStepTwoText('');
     setTinyIntentionText('');
+  };
+
+  const openReflectionForEmotion = (emotion: JournalEmotion) => {
+    resetReflectionInputs();
+    setSelectedEmotion(emotion);
+    setIsReflectionVisible(true);
+  };
+
+  const animateEmotionTap = (emotion: JournalEmotion) => {
+    openReflectionForEmotion(emotion);
+
+    if (!isAnimatedAvailable || !bounceValue || !animatedApi.timing || !animatedApi.sequence) {
+      return;
+    }
+
+    bounceValue.stopAnimation();
+    bounceValue.setValue(0);
+    setBouncingEmotionKey(emotion.key);
+
+    animatedApi.sequence([
+      animatedApi.timing(bounceValue, {
+        toValue: 1,
+        duration: 170,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      animatedApi.timing(bounceValue, {
+        toValue: 0,
+        duration: 170,
+        easing: Easing.inOut(Easing.quad),
+        useNativeDriver: true,
+      }),
+    ]).start(() => {
+      setBouncingEmotionKey(null);
+    });
   };
 
   const closeReflection = (forceClose = false) => {
@@ -188,12 +238,61 @@ export default function JournalScreen() {
 
   const createMutation = useMutation({
     mutationFn: (payload: { emoji: string; emotion_label: string; note?: string }) => journalApi.create(payload),
-    onSuccess: async () => {
+    onMutate: async (payload: { emoji: string; emotion_label: string; note?: string }) => {
+      await queryClient.cancelQueries({ queryKey: JOURNAL_QUERY_KEY });
+
+      const previous = queryClient.getQueryData<JournalListResponse>(JOURNAL_QUERY_KEY);
+      const optimisticId = -Date.now();
+      const optimisticEntry: JournalEntry = {
+        id: optimisticId,
+        emoji: payload.emoji,
+        emotion_label: payload.emotion_label,
+        note: payload.note ?? null,
+        timestamp: new Date().toISOString(),
+      };
+
+      queryClient.setQueryData<JournalListResponse>(JOURNAL_QUERY_KEY, (current) => {
+        const base = current ?? { entries: [], total: 0, today_count: 0 };
+        return {
+          ...base,
+          entries: [optimisticEntry, ...base.entries],
+          total: base.total + 1,
+          today_count: base.today_count + 1,
+        };
+      });
+
+      return { previous, optimisticId };
+    },
+    onSuccess: async (createdEntry: JournalEntry, _payload, context) => {
       setSaveSuccessFlash(true);
       setIsReflectionVisible(false);
       resetReflectionInputs();
       setSelectedEmotion(null);
+
+      queryClient.setQueryData<JournalListResponse>(JOURNAL_QUERY_KEY, (current) => {
+        if (!current) {
+          return {
+            entries: [createdEntry],
+            total: 1,
+            today_count: 1,
+          };
+        }
+
+        const withoutOptimistic = current.entries.filter((entry) => entry.id !== context?.optimisticId);
+        const alreadyInserted = withoutOptimistic.some((entry) => entry.id === createdEntry.id);
+
+        return {
+          ...current,
+          entries: alreadyInserted ? withoutOptimistic : [createdEntry, ...withoutOptimistic],
+        };
+      });
+
       await queryClient.invalidateQueries({ queryKey: JOURNAL_QUERY_KEY });
+    },
+    onError: (_error, _payload, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(JOURNAL_QUERY_KEY, context.previous);
+      }
     },
   });
 
@@ -235,8 +334,8 @@ export default function JournalScreen() {
   const reflectionPrompt =
     selectedEmotion != null
       ? t(`journal.reflectionPrompts.${selectedEmotion.key}`, {
-          defaultValue: t('journal.reflectionPromptFallback'),
-        })
+        defaultValue: t('journal.reflectionPromptFallback'),
+      })
       : t('journal.reflectionPromptFallback');
 
   const saveEntry = (shouldSaveNote: boolean) => {
@@ -260,9 +359,6 @@ export default function JournalScreen() {
               {t('journal.title')}
             </LoraText>
             <Text style={[s.headerPrompt, { color: colors.textMuted }]}>{t('journal.prompt')}</Text>
-            {!listQuery.isLoading ? (
-              <Text style={s.todayBadgeInline}>{t('journal.todayCount', { count: listQuery.data?.today_count ?? 0 })}</Text>
-            ) : null}
           </View>
 
           {saveSuccessFlash ? (
@@ -275,23 +371,43 @@ export default function JournalScreen() {
             <View style={s.grid}>
               {JOURNAL_EMOTIONS.map((emotion) => {
                 const label = t(`journal.emotions.${emotion.key}`);
+                const isBouncing = bouncingEmotionKey === emotion.key;
+                const animatedStyle = isBouncing && bounceValue
+                  ? {
+                    transform: [
+                      {
+                        scale: bounceValue.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [1, 1.08],
+                        }),
+                      },
+                      {
+                        translateY: bounceValue.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [0, -8],
+                        }),
+                      },
+                    ],
+                  }
+                  : undefined;
+
                 return (
-                  <View key={emotion.key} style={s.gridItem}>
+                  <AnimatedView key={emotion.key} style={[s.gridItem, animatedStyle]}>
                     <EmotionChip
                       emoji={emotion.emoji}
                       label={label}
                       selected={selectedEmotion?.key === emotion.key}
                       variant="tile"
                       onPress={() => {
-                        if (isReflectionVisible) {
-                          closeReflection(true);
+                        if (createMutation.isPending) {
+                          return;
                         }
-                        setSelectedEmotion(emotion);
+                        animateEmotionTap(emotion);
                       }}
                       accessibilityLabel={label}
                       style={s.emotionTile}
                     />
-                  </View>
+                  </AnimatedView>
                 );
               })}
             </View>
@@ -302,20 +418,6 @@ export default function JournalScreen() {
               </Text>
             ) : null}
 
-            <HealingButton
-              title={t('journal.startReflection')}
-              variant="secondary"
-              style={s.startReflectionButton}
-              textStyle={s.startReflectionButtonText}
-              onPress={() => {
-                if (!selectedEmotion) {
-                  return;
-                }
-                setReflectionStep(1);
-                setIsReflectionVisible(true);
-              }}
-              disabled={!selectedEmotion}
-            />
           </HealingCard>
 
           <View style={s.timelineHeader}>
@@ -408,126 +510,79 @@ export default function JournalScreen() {
         <View style={s.modalBackdrop}>
           <View style={s.modalCard}>
             <View style={s.sheetHandle} />
-            <View style={s.modalTopRow}>
-              <Text style={s.modalStepTitle}>{t('journal.stepLabel', { step: reflectionStep, total: 2 })}</Text>
-              <Pressable onPress={() => closeReflection()} hitSlop={8} style={s.closeButton}>
-                <Text style={s.closeLabel}>{t('common.close')}</Text>
-              </Pressable>
-            </View>
-
-            <View style={s.progressRow}>
-              <View style={[s.progressSegment, reflectionStep >= 1 ? s.progressSegmentActive : undefined]} />
-              <View style={[s.progressSegment, reflectionStep >= 2 ? s.progressSegmentActive : undefined]} />
-            </View>
-
             <ScrollView style={s.modalScroll} contentContainerStyle={s.modalScrollContent} showsVerticalScrollIndicator={false}>
               <View style={s.modalEmotionBlock}>
-                <Text style={s.modalEmoji}>{selectedEmotion?.emoji}</Text>
+                <AnimatedText
+                  style={[
+                    s.modalEmoji,
+                    bouncingEmotionKey === selectedEmotion?.key && bounceValue
+                      ? {
+                        transform: [
+                          {
+                            scale: bounceValue.interpolate({
+                              inputRange: [0, 1],
+                              outputRange: [1, 1.1],
+                            }),
+                          },
+                          {
+                            translateY: bounceValue.interpolate({
+                              inputRange: [0, 1],
+                              outputRange: [0, -8],
+                            }),
+                          },
+                        ],
+                      }
+                      : undefined,
+                  ]}
+                >
+                  {selectedEmotion?.emoji}
+                </AnimatedText>
                 <LoraText weight="500" style={s.modalTitle}>
                   {selectedEmotion ? t(`journal.emotions.${selectedEmotion.key}`) : ''}
                 </LoraText>
               </View>
 
-              {reflectionStep === 1 ? (
-                <View style={s.stepSection}>
-                  <Text style={s.modalPrompt}>{t('journal.stepOnePrompt')}</Text>
-                  <View style={s.fieldGroup}>
-                    <Text style={s.fieldLabel}>{t('journal.sections.situation')}</Text>
-                    <View style={s.modalInputWrap}>
-                      <TextInput
-                        style={s.modalInput}
-                        value={stepOneText}
-                        onChangeText={setStepOneText}
-                        multiline
-                        numberOfLines={4}
-                        textAlignVertical="top"
-                        placeholder={t('journal.stepOnePlaceholder')}
-                        placeholderTextColor={colors.textPlaceholder}
-                        editable={!createMutation.isPending}
-                      />
-                    </View>
-                  </View>
-
-                  <View style={s.modalActions}>
-                    <HealingButton
-                      title={t('journal.skipStep')}
-                      variant="outline"
-                      style={[s.modalButton, s.skipButton]}
-                      textStyle={s.skipButtonText}
-                      onPress={() => setReflectionStep(2)}
-                      disabled={createMutation.isPending}
-                    />
-                    <HealingButton
-                      title={t('journal.continue')}
-                      variant="secondary"
-                      style={[s.modalButton, s.saveButton]}
-                      textStyle={s.saveButtonText}
-                      onPress={() => setReflectionStep(2)}
-                      disabled={createMutation.isPending}
+              <View style={s.stepSection}>
+                <Text style={s.modalPrompt}>{t('journal.stepOnePrompt')}</Text>
+                <View style={s.fieldGroup}>
+                  <View style={s.modalInputWrap}>
+                    <TextInput
+                      style={s.modalInput}
+                      value={stepOneText}
+                      onChangeText={setStepOneText}
+                      multiline
+                      numberOfLines={4}
+                      textAlignVertical="top"
+                      placeholder={t('journal.stepOnePlaceholder')}
+                      placeholderTextColor={colors.textPlaceholder}
+                      editable={!createMutation.isPending}
                     />
                   </View>
                 </View>
-              ) : (
-                <View style={s.stepSection}>
-                  <Text style={s.modalPrompt}>{reflectionPrompt}</Text>
-                  <View style={s.fieldGroup}>
-                    <Text style={s.fieldLabel}>{t('journal.sections.reflection')}</Text>
-                    <View style={s.modalInputWrap}>
-                      <TextInput
-                        style={s.modalInput}
-                        value={stepTwoText}
-                        onChangeText={setStepTwoText}
-                        multiline
-                        numberOfLines={4}
-                        textAlignVertical="top"
-                        placeholder={t('journal.stepTwoPlaceholder')}
-                        placeholderTextColor={colors.textPlaceholder}
-                        editable={!createMutation.isPending}
-                      />
-                    </View>
-                  </View>
 
-                  <View style={s.fieldGroup}>
-                    <Text style={s.fieldLabel}>{t('journal.sections.intention')}</Text>
-                    <View style={s.modalInputWrap}>
-                      <TextInput
-                        style={[s.modalInput, s.modalInputSmall]}
-                        value={tinyIntentionText}
-                        onChangeText={setTinyIntentionText}
-                        multiline
-                        numberOfLines={2}
-                        textAlignVertical="top"
-                        placeholder={t('journal.intentionPlaceholder')}
-                        placeholderTextColor={colors.textPlaceholder}
-                        editable={!createMutation.isPending}
-                      />
-                    </View>
-                  </View>
+                {createMutation.isError ? (
+                  <Text style={[s.errorText, { color: colors.error }]}>{getErrorMessage(createMutation.error, t('journal.createError'))}</Text>
+                ) : null}
 
-                  {createMutation.isError ? (
-                    <Text style={[s.errorText, { color: colors.error }]}>{getErrorMessage(createMutation.error, t('journal.createError'))}</Text>
-                  ) : null}
-
-                  <View style={s.modalActions}>
-                    <HealingButton
-                      title={t('journal.skipEntry')}
-                      variant="outline"
-                      style={[s.modalButton, s.skipButton]}
-                      textStyle={s.skipButtonText}
-                      onPress={() => saveEntry(false)}
-                      disabled={createMutation.isPending}
-                    />
-                    <HealingButton
-                      title={t('journal.saveEntry')}
-                      variant="secondary"
-                      style={[s.modalButton, s.saveButton]}
-                      textStyle={s.saveButtonText}
-                      loading={createMutation.isPending}
-                      onPress={() => saveEntry(true)}
-                    />
-                  </View>
+                <View style={s.modalActions}>
+                  <HealingButton
+                    title={t('journal.skipEntry')}
+                    variant="outline"
+                    style={[s.modalButton, s.skipButton]}
+                    textStyle={s.skipButtonText}
+                    onPress={() => saveEntry(false)}
+                    disabled={createMutation.isPending}
+                  />
+                  <HealingButton
+                    title={t('journal.saveEntry')}
+                    variant="secondary"
+                    style={[s.modalButton, s.saveButton]}
+                    textStyle={s.saveButtonText}
+                    loading={createMutation.isPending}
+                    onPress={() => saveEntry(true)}
+                  />
                 </View>
-              )}
+              </View>
             </ScrollView>
           </View>
         </View>

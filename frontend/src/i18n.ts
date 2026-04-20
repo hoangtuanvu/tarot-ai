@@ -7,7 +7,7 @@ import { ShareDialog } from './components/ShareDialog';
 import commonEn from './locales/en/common.json';
 import feedbackEn from './locales/en/feedback.json';
 import googleLoginEn from './locales/en/googlelogin.json';
-import shareDialogEn from './locales/en/sharedialog.json';
+import shareDialogEn from './locales/en/shareDialog.json';
 import profileEn from './locales/en/profile.json';
 import journalEn from './locales/en/journal.json';
 import componentsEn from './locales/en/components.json';
@@ -18,11 +18,12 @@ import savedPostsEn from './locales/en/savedposts.json';
 import numerologyEn from './locales/en/numerology.json';
 import tarotEn from './locales/en/tarot.json';
 import landingPageEn from './locales/en/landingpage.json';
+import adminArticlesEn from './locales/en/adminArticles.json';
 
 import commonVi from './locales/vi/common.json';
 import feedbackVi from './locales/vi/feedback.json';
 import googleLoginVi from './locales/vi/googlelogin.json';
-import shareDialogVi from './locales/vi/sharedialog.json';
+import shareDialogVi from './locales/vi/shareDialog.json';
 import profileVi from './locales/vi/profile.json';
 import journalVi from './locales/vi/journal.json';
 import componentsVi from './locales/vi/components.json';
@@ -33,6 +34,7 @@ import savedPostsVi from './locales/vi/savedposts.json';
 import numerologyVi from './locales/vi/numerology.json';
 import tarotVi from './locales/vi/tarot.json';
 import landingPageVi from './locales/vi/landingpage.json';
+import adminArticlesVi from './locales/vi/adminArticles.json';
 
 const resources = {
   en: {
@@ -50,6 +52,7 @@ const resources = {
     numerology: numerologyEn,
     landingpage: landingPageEn,
     tarot: tarotEn,
+    adminArticles: adminArticlesEn,
   },
   vi: {
     common: commonVi,
@@ -66,6 +69,7 @@ const resources = {
     numerology: numerologyVi,
     landingpage: landingPageVi,
     tarot: tarotVi,
+    adminArticles: adminArticlesVi,
   },
 };
 

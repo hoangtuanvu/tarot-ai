@@ -133,9 +133,22 @@ export function FlipCard({ front, back: backContent, onFlipComplete, style, posi
     });
   };
 
-  const frontFace = position
+  const frontFace = (position || !front)
     ? <TarotCardBack position={position} positionLabel={positionLabel} />
     : front;
+
+  if (flipped) {
+    return (
+      <TouchableOpacity
+        onPress={() => undefined}
+        activeOpacity={1}
+        style={[s.container, style]}
+        testID="flip-card"
+      >
+        <View style={[s.face, s.revealedFace]}>{backContent}</View>
+      </TouchableOpacity>
+    );
+  }
 
   return (
     <TouchableOpacity
@@ -153,4 +166,5 @@ export function FlipCard({ front, back: backContent, onFlipComplete, style, posi
 const s = StyleSheet.create({
   container: { position: 'relative' },
   face: { width: '100%' },
+  revealedFace: { backfaceVisibility: 'visible' },
 });

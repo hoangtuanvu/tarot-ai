@@ -39,14 +39,23 @@ jest.mock('../../components/ScreenHeader', () => ({
   ScreenHeader: ({ title }: { title: string }) => <>{title}</>,
 }));
 
-jest.mock('react-native-safe-area-context', () => ({
-  SafeAreaView: ({ children }: { children: React.ReactNode }) => {
-    const React = require('react');
-    const { View } = require('react-native');
+jest.mock('react-native-safe-area-context', () => {
+  const React = require('react');
+  const { View } = require('react-native');
 
-    return <View>{children}</View>;
-  },
-}));
+  return {
+    SafeAreaView: ({ children }: { children: React.ReactNode }) => <View>{children}</View>,
+  };
+});
+
+jest.mock('expo-linear-gradient', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+
+  return {
+    LinearGradient: ({ children }: { children: React.ReactNode }) => <View>{children}</View>,
+  };
+});
 
 jest.mock('expo-router', () => ({
   router: {
@@ -83,6 +92,11 @@ jest.mock('../../services/api', () => ({
     createProfile: jest.fn(),
     getDailyReading: jest.fn(),
   },
+}));
+
+jest.mock('../../services/articlesPublicApi', () => ({
+  listArticles: jest.fn(() => new Promise(() => {})),
+  getArticleBySlug: jest.fn(() => new Promise(() => {})),
 }));
 
 describe('registered route placeholders', () => {

@@ -7,6 +7,9 @@ import { HealingArticlesStrip } from '../../components/HealingArticlesStrip';
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
+    i18n: {
+      language: 'vi',
+    },
   }),
 }));
 
@@ -17,6 +20,11 @@ jest.mock('../../constants/ThemeContext', () => ({
       textPrimary: '#4a4a4a',
     },
   }),
+}));
+
+jest.mock('../../services/articlesPublicApi', () => ({
+  listArticles: jest.fn(() => new Promise(() => {})),
+  getArticleBySlug: jest.fn(() => new Promise(() => {})),
 }));
 
 describe('HealingArticlesStrip', () => {
@@ -41,5 +49,12 @@ describe('HealingArticlesStrip', () => {
       .flat();
 
     expect(texts.length).toBeGreaterThan(0);
+  });
+
+  it('renders thumbnails for article cards on home strip', () => {
+    const renderer = TestRenderer.create(<HealingArticlesStrip onPress={jest.fn()} />);
+    const thumbnails = renderer.root.findAllByProps({ testID: 'article-thumbnail' });
+
+    expect(thumbnails.length).toBeGreaterThan(0);
   });
 });

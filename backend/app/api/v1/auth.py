@@ -47,6 +47,7 @@ async def signin_google(data: GoogleSignInRequest, db: AsyncSession = Depends(ge
         "id": user.id,
         "name": user.name,
         "email": user.email,
+        "is_admin": user.is_admin,
         "access_token": access_token,
         "token_type": "bearer",
     }
@@ -151,6 +152,7 @@ async def signin_apple(data: AppleSignInRequest, db: AsyncSession = Depends(get_
         "id": user.id,
         "name": user.name,
         "email": user.email,
+        "is_admin": user.is_admin,
         "access_token": access_token,
         "token_type": "bearer",
     }

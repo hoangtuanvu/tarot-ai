@@ -195,7 +195,7 @@ export default function HomeScreen() {
         </View>
 
         <View style={s.sectionRow}>
-          <LoraText weight="600" style={[s.sectionTitle, { color: textPrimary }]}>
+          <LoraText weight="500" style={[s.sectionTitle, { color: textPrimary }]}>
             {t('home.healingReads')}
           </LoraText>
           <Pressable

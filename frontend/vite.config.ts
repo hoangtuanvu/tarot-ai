@@ -76,9 +76,9 @@ export default defineConfig({
     cors: true,
     hmr: {
       clientPort: 3000,
-      host: 'healinglinh.life'
+      host: 'localhost'
     },
-    allowedHosts: ['healinglinh.life', 'localhost'],
+    allowedHosts: ['localhost', '127.0.0.1', 'healinglinh.life'],
     headers: {
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'SAMEORIGIN',
