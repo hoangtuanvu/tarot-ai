@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 
 import { useTheme } from '../constants/ThemeContext';
-import { Colors, Radius, Shadows, Spacing } from '../constants/theme';
+import { Radius, Shadows, Spacing } from '../constants/theme';
 
 type HealingCardVariant = 'default' | 'elevated';
 
@@ -54,7 +54,7 @@ export function HealingCard({
     s.card,
     {
       backgroundColor: colors.cardBg,
-      borderColor: Colors.border,
+      borderColor: colors.border,
     },
     variant === 'elevated' ? s.elevated : undefined,
     elevatedStyle,
