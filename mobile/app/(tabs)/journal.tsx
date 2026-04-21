@@ -25,6 +25,7 @@ import { LoraText } from '../../components/LoraText';
 import { useTheme } from '../../constants/ThemeContext';
 import { Gradients } from '../../constants/theme';
 import { journalApi } from '../../services/api';
+import { useJourneyStore } from '../../store/journeyStore';
 
 type JournalEntry = {
   id: number;
@@ -268,6 +269,7 @@ export default function JournalScreen() {
       setIsReflectionVisible(false);
       resetReflectionInputs();
       setSelectedEmotion(null);
+      useJourneyStore.getState().markComplete('feel');
 
       queryClient.setQueryData<JournalListResponse>(JOURNAL_QUERY_KEY, (current) => {
         if (!current) {

@@ -58,6 +58,7 @@ class ReadingResponse(BaseModel):
     question: Optional[str]
     reading_text: str
     created_at: datetime
+    cards_count: Optional[int] = None
 
     class Config:
         from_attributes = True

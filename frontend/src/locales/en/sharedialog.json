@@ -1,16 +1,23 @@
 {
-  "header": {
-    "title": "Share Result",
-    "subtitle": "Choose how you want to share"
+  "title": "Share Result",
+  "subtitle": "Choose how you'd like to share",
+  "buttons": {
+    "copy": {
+      "label": "Copy Link",
+      "description": "Copy URL to share",
+      "success": "Copied!",
+      "successDesc": "Link copied to clipboard"
+    },
+    "share": {
+      "label": "Share",
+      "description": "Via another app"
+    }
   },
-  "options": {
-    "copy": "Copy",
-    "copied": "Copied",
-    "share": "Share",
-    "openInNewTab": "Open in New Tab"
+  "link": {
+    "label": "Link",
+    "info": "✨ Link expires in 1 year"
   },
-  "messages": {
-    "copySuccess": "Link copied to clipboard!",
-    "copyError": "Failed to copy link"
+  "errors": {
+    "copy": "Failed to copy link"
   }
 }

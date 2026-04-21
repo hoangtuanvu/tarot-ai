@@ -101,11 +101,12 @@ interface FlipCardProps {
   style?: ViewStyle;
   position?: CardPosition;
   positionLabel?: string;
+  initialFlipped?: boolean;
 }
 
-export function FlipCard({ front, back: backContent, onFlipComplete, style, position, positionLabel }: FlipCardProps) {
-  const [flipped, setFlipped] = useState(false);
-  const progress = useSharedValue(0);
+export function FlipCard({ front, back: backContent, onFlipComplete, style, position, positionLabel, initialFlipped = false }: FlipCardProps) {
+  const [flipped, setFlipped] = useState(initialFlipped);
+  const progress = useSharedValue(initialFlipped ? 1 : 0);
 
   const frontStyle = useAnimatedStyle(() => ({
     opacity: interpolate(progress.value, [0, 0.45, 0.55, 1], [1, 1, 0, 0]),

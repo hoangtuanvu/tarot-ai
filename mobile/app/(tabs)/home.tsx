@@ -116,7 +116,6 @@ export default function HomeScreen() {
   ];
 
   const handleActionPress = (action: (typeof journeyActions)[number]) => {
-    markComplete(action.id);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     router.push(action.route);
   };

@@ -23,6 +23,7 @@ import { LoraText } from '../../components/LoraText';
 import { useTheme } from '../../constants/ThemeContext';
 import { Colors } from '../../constants/theme';
 import { gratitudeApi } from '../../services/api';
+import { useJourneyStore } from '../../store/journeyStore';
 
 type GratitudeEntry = {
   id: number;
@@ -152,6 +153,7 @@ export default function GratitudeScreen() {
     onSuccess: async () => {
       setGratitudeText('');
       await queryClient.invalidateQueries({ queryKey: GRATITUDE_QUERY_KEY });
+      useJourneyStore.getState().markComplete('reflect');
 
       setShowWritingSpace(false);
       setShowAffirmation(true);

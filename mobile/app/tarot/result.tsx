@@ -32,6 +32,7 @@ import {
     SuggestedSpread,
 } from '../../services/api';
 import { isRequestTimeoutError, withTimeout } from '../../utils/requestTimeout';
+import { useJourneyStore } from '../../store/journeyStore';
 
 interface ResultCard {
     id?: string;
@@ -113,6 +114,7 @@ function isJestRuntime(): boolean {
 export default function ResultScreen() {
     const { t } = useTranslation();
     const { colors } = useTheme();
+    const markJourneyComplete = useJourneyStore((s) => s.markComplete);
     const { data: dataStr } = useLocalSearchParams<{ data: string }>();
     const slideWidth = Math.max(280, Dimensions.get('window').width - 40);
     const cardsPagerRef = useRef<ScrollView>(null);
@@ -288,6 +290,12 @@ export default function ResultScreen() {
     useEffect(() => () => {
         clearAutoAdvance();
     }, []);
+
+    useEffect(() => {
+        if (readingData && (readingData.reading_id || (readingData.cards ?? []).length > 0)) {
+            markJourneyComplete('heal');
+        }
+    }, [readingData, markJourneyComplete]);
 
     useEffect(() => {
         setGuidance(
@@ -487,35 +495,44 @@ export default function ResultScreen() {
                         >
                             <Text style={s.questionCardLabel}>{t('tarot.yourQuestionLabel')}</Text>
                             <Text style={s.questionCardText}>{readingData.question}</Text>
+                            {visibleCards.length > 0 ? (
+                                <View style={s.questionCardCountPill}>
+                                    <Text style={s.questionCardCount}>
+                                        {t('tarot.cardCountLabel', { count: visibleCards.length })}
+                                    </Text>
+                                </View>
+                            ) : null}
                         </LinearGradient>
 
-                        <HealingCard
-                            variant="elevated"
-                            style={[s.progressCard, { backgroundColor: 'rgba(255,255,255,0.90)', borderColor: 'rgba(74,74,74,0.08)' }]}
-                        >
-                            <View style={s.progressHeaderRow}>
-                                <Text style={s.progressTitle}>
-                                    {t('tarot.cardsOpenedStatus', { opened: revealedCardKeys.size, total: visibleCards.length })}
-                                </Text>
-                                <Text style={s.progressHint}>
-                                    {allCardsRevealed ? t('tarot.completeHint') : t('tarot.swipeNextHint')}
-                                </Text>
-                            </View>
-                            <View style={s.progressTrack}>
-                                <LinearGradient
-                                    colors={['#76D1CC', '#D4C5E8']}
-                                    start={{ x: 0, y: 0 }}
-                                    end={{ x: 1, y: 0 }}
-                                    style={[
-                                        s.progressFill,
-                                        {
-                                            width: `${visibleCards.length > 0 ? Math.max((revealedCardKeys.size / visibleCards.length) * 100, 4) : 0
-                                                }%`,
-                                        },
-                                    ]}
-                                />
-                            </View>
-                        </HealingCard>
+                        {hasLiveSession ? (
+                            <HealingCard
+                                variant="elevated"
+                                style={[s.progressCard, { backgroundColor: 'rgba(255,255,255,0.90)', borderColor: 'rgba(74,74,74,0.08)' }]}
+                            >
+                                <View style={s.progressHeaderRow}>
+                                    <Text style={s.progressTitle}>
+                                        {t('tarot.cardsOpenedStatus', { opened: revealedCardKeys.size, total: visibleCards.length })}
+                                    </Text>
+                                    <Text style={s.progressHint}>
+                                        {allCardsRevealed ? t('tarot.completeHint') : t('tarot.swipeNextHint')}
+                                    </Text>
+                                </View>
+                                <View style={s.progressTrack}>
+                                    <LinearGradient
+                                        colors={['#76D1CC', '#D4C5E8']}
+                                        start={{ x: 0, y: 0 }}
+                                        end={{ x: 1, y: 0 }}
+                                        style={[
+                                            s.progressFill,
+                                            {
+                                                width: `${visibleCards.length > 0 ? Math.max((revealedCardKeys.size / visibleCards.length) * 100, 4) : 0
+                                                    }%`,
+                                            },
+                                        ]}
+                                    />
+                                </View>
+                            </HealingCard>
+                        ) : null}
 
                         <ScrollView
                             ref={cardsPagerRef}
@@ -558,6 +575,7 @@ export default function ResultScreen() {
                                                     style={s.flipCard}
                                                     position={getCardPosition(card.position, idx)}
                                                     positionLabel={card.position || t('tarot.positionDefault', { n: idx + 1 })}
+                                                    initialFlipped={isRevealed && !hasLiveSession}
                                                     onFlipComplete={() => handleCardFlip(card, idx)}
                                                     back={
                                                         <HealingCard style={[s.cardBack, { backgroundColor: 'rgba(255,255,255,0.92)', borderColor: 'rgba(74,74,74,0.08)' }]}>
@@ -601,46 +619,48 @@ export default function ResultScreen() {
 
                         {autoAdvanceNotice ? <Text style={s.autoAdvanceNotice}>{autoAdvanceNotice}</Text> : null}
 
-                        <HealingCard
-                            variant="elevated"
-                            style={[s.synthesisCard, { backgroundColor: 'rgba(255,255,255,0.92)', borderColor: 'rgba(74,74,74,0.08)' }]}
-                        >
-                            <LinearGradient
-                                colors={['#D4C5E8', '#B8E5E8']}
-                                start={{ x: 0, y: 0 }}
-                                end={{ x: 1, y: 0 }}
-                                style={s.synthesisHeader}
+                        {hasFinalGuidance ? (
+                            <HealingCard
+                                variant="elevated"
+                                style={[s.synthesisCard, { backgroundColor: 'rgba(255,255,255,0.92)', borderColor: 'rgba(74,74,74,0.08)' }]}
                             >
-                                <Sparkles size={16} color={'#3A2F52'} />
-                                <Text style={s.synthesisLabel}>{t('tarot.synthesisTitle')}</Text>
-                            </LinearGradient>
-                            {!allCardsRevealed ? (
-                                <Text style={[s.synthesisText, { color: '#8B7AA8' }]}>{t('tarot.flipAllCardsFirst')}</Text>
-                            ) : isGuidanceLoading ? (
-                                <TarotLoadingSpinner
-                                    compact
-                                    title={t('tarot.fetchingGuidance')}
-                                    subtitle={t('tarot.loadingEnergizing')}
-                                />
-                            ) : (
-                                <LinearGradient colors={['#FDFBFF', '#F4F9FA']} style={s.synthesisBodyWrap}>
-                                    <Text style={[s.synthesisText, { color: '#5D4E75' }]}>
-                                        {hasFinalGuidance ? (guidance?.energy_alignment || summaryText) : t('tarot.fetchingGuidance')}
-                                    </Text>
+                                <LinearGradient
+                                    colors={['#D4C5E8', '#B8E5E8']}
+                                    start={{ x: 0, y: 0 }}
+                                    end={{ x: 1, y: 0 }}
+                                    style={s.synthesisHeader}
+                                >
+                                    <Sparkles size={16} color={'#3A2F52'} />
+                                    <Text style={s.synthesisLabel}>{t('tarot.synthesisTitle')}</Text>
                                 </LinearGradient>
-                            )}
-                        </HealingCard>
+                                {isGuidanceLoading ? (
+                                    <TarotLoadingSpinner
+                                        compact
+                                        title={t('tarot.fetchingGuidance')}
+                                        subtitle={t('tarot.loadingEnergizing')}
+                                    />
+                                ) : (
+                                    <LinearGradient colors={['#FDFBFF', '#F4F9FA']} style={s.synthesisBodyWrap}>
+                                        <Text style={[s.synthesisText, { color: '#5D4E75' }]}>
+                                            {guidance?.energy_alignment || summaryText}
+                                        </Text>
+                                    </LinearGradient>
+                                )}
+                            </HealingCard>
+                        ) : null}
 
-                        <HealingButton
-                            title={hasFinalGuidance ? t('tarot.finalizedReading') : t('tarot.finalizeReading')}
-                            variant="primary"
-                            onPress={() => handleFinalizeReading()}
-                            loading={isGuidanceLoading}
-                            disabled={!hasLiveSession || !allCardsRevealed || isGuidanceLoading || hasFinalGuidance}
-                            leftSlot={<CheckCircle2 size={16} color="#FFFFFF" />}
-                            style={[s.primaryActionBtn, hasFinalGuidance ? s.primaryActionDone : null]}
-                            textStyle={s.primaryActionText}
-                        />
+                        {hasLiveSession ? (
+                            <HealingButton
+                                title={hasFinalGuidance ? t('tarot.finalizedReading') : t('tarot.finalizeReading')}
+                                variant="primary"
+                                onPress={() => handleFinalizeReading()}
+                                loading={isGuidanceLoading}
+                                disabled={!allCardsRevealed || isGuidanceLoading || hasFinalGuidance}
+                                leftSlot={<CheckCircle2 size={16} color="#FFFFFF" />}
+                                style={[s.primaryActionBtn, hasFinalGuidance ? s.primaryActionDone : null]}
+                                textStyle={s.primaryActionText}
+                            />
+                        ) : null}
 
                         {hasFinalGuidance && (guidance?.recommendations?.length ?? 0) > 0 ? (
                             <LinearGradient
@@ -769,7 +789,7 @@ export default function ResultScreen() {
                             </HealingCard>
                         ) : null}
 
-                        {hasFinalGuidance && readingData.reading_text ? (
+                        {/* {hasFinalGuidance && readingData.reading_text ? (
                             <HealingCard
                                 variant="elevated"
                                 style={[s.interpretation, { backgroundColor: 'rgba(255,255,255,0.95)', borderColor: 'rgba(184,229,232,0.55)' }]}
@@ -780,7 +800,7 @@ export default function ResultScreen() {
                                 </View>
                                 <Text style={[s.interpText, { color: '#5D4E75' }]}>{readingData.reading_text}</Text>
                             </HealingCard>
-                        ) : null}
+                        ) : null} */}
 
                         <View style={s.actionsRow}>
                             <HealingButton
@@ -852,6 +872,22 @@ const s = StyleSheet.create({
         color: '#7A7A7A',
         marginBottom: 4,
         fontFamily: 'PlusJakartaSans_600SemiBold',
+    },
+    questionCardCountPill: {
+        alignSelf: 'flex-start',
+        marginTop: 8,
+        paddingHorizontal: 10,
+        paddingVertical: 4,
+        borderRadius: 99,
+        backgroundColor: 'rgba(139,122,168,0.15)',
+        borderWidth: 1,
+        borderColor: 'rgba(139,122,168,0.35)',
+    },
+    questionCardCount: {
+        fontSize: 12,
+        color: '#7B5EA7',
+        fontFamily: 'PlusJakartaSans_600SemiBold',
+        letterSpacing: 0.4,
     },
     questionCardText: {
         fontSize: 14,
@@ -1055,8 +1091,8 @@ const s = StyleSheet.create({
     primaryActionBtn: {
         marginBottom: 12,
         borderColor: 'transparent',
-        backgroundColor: '#2D2438',
-        shadowColor: '#2D2438',
+        backgroundColor: '#5C4A78',
+        shadowColor: '#5C4A78',
         shadowOpacity: 0.3,
         shadowRadius: 12,
         shadowOffset: { width: 0, height: 7 },

@@ -98,7 +98,7 @@ export const Gradients = {
   profile:   ['#F9F5F1', '#EDE8E3'] as const,
 };
 
-export const AccentGradient = ['#0F0F0F', '#000000'] as const;
+export const AccentGradient = ['#7B5EA7', '#5C4A78'] as const;
 export const RoseGradient   = ['#E54F80', '#C4386A'] as const;
 
 export const Spacing = {

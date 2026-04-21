@@ -36,6 +36,7 @@ type TimelineEntry = {
   readingId?: number;
   question?: string;
   spread?: string;
+  card_count?: number;
   detailText?: string;
 };
 
@@ -364,7 +365,7 @@ export default function ProfileScreen() {
         tarot = rawEntries.length;
         const recentReadings = [...rawEntries].sort(byCreatedAtDesc).slice(0, MAX_TIMELINE_ITEMS);
         timeline.push(
-          ...recentReadings.map((entry: { id: number; question?: string; spread?: string; reading_text?: string; created_at: string }) => ({
+          ...recentReadings.map((entry: { id: number; question?: string; spread?: string; cards_count?: number; reading_text?: string; created_at: string }) => ({
             id: `tarot-${entry.id}`,
             type: 'tarot' as const,
             emoji: '🔮',
@@ -374,6 +375,7 @@ export default function ProfileScreen() {
             readingId: entry.id,
             question: entry.question,
             spread: entry.spread,
+            card_count: entry.cards_count,
             detailText: entry.reading_text,
           })),
         );
@@ -928,7 +930,7 @@ export default function ProfileScreen() {
                                     {entry.summary}
                                   </Text>
                                   <Text style={[s.timelineMeta, { color: ui.timelineMeta }]}>
-                                    {formatTime(entry.timestamp, locale)} • {t(`profile.dashboard.timeline.types.${entry.type}`)}
+                                    {formatTime(entry.timestamp, locale)} • {t(`profile.dashboard.timeline.types.${entry.type}`)}{entry.type === 'tarot' && entry.card_count ? ` • ${t('profile.dashboard.timeline.cardCount', { count: entry.card_count })}` : ''}
                                   </Text>
                                 </View>
                                 {isTarot ? (

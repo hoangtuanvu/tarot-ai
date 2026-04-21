@@ -8,8 +8,7 @@ import {
   View,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { router } from 'expo-router';
-import { Sparkles } from 'lucide-react-native';
+import { router, useFocusEffect } from 'expo-router';
 import { GradientScreen } from '../../components/GradientScreen';
 import { HealingCard } from '../../components/HealingCard';
 import { HealingButton } from '../../components/HealingButton';
@@ -51,6 +50,12 @@ export default function TarotScreen() {
   const [question, setQuestion] = React.useState('');
   const [isRoutingSuggestion, setIsRoutingSuggestion] = React.useState(false);
 
+  useFocusEffect(
+    React.useCallback(() => {
+      setIsRoutingSuggestion(false);
+    }, []),
+  );
+
   const handleSpreadPress = (spreadId: string) => {
     const params = question.trim()
       ? `/tarot/reading?spread=${spreadId}&question=${encodeURIComponent(question.trim())}`
@@ -61,7 +66,7 @@ export default function TarotScreen() {
   const handleSuggestPress = () => {
     if (!question.trim()) return;
     setIsRoutingSuggestion(true);
-    router.push(`/tarot/reading?question=${encodeURIComponent(question.trim())}&auto_suggest=1` as any);
+    router.push(`/tarot/random?question=${encodeURIComponent(question.trim())}` as any);
   };
 
   return (
@@ -101,7 +106,6 @@ export default function TarotScreen() {
             onPress={handleSuggestPress}
             loading={isRoutingSuggestion}
             disabled={!question.trim()}
-            leftSlot={<Sparkles size={15} color="#FFFFFF" />}
             style={s.primaryCta}
             textStyle={s.primaryCtaText}
           />
@@ -193,4 +197,5 @@ const s = StyleSheet.create({
     fontFamily: 'PlusJakartaSans_500Medium',
   },
   spreadList: { gap: 12 },
+
 });

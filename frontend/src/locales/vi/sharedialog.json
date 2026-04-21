@@ -1,16 +1,23 @@
 {
-  "header": {
-    "title": "Chia sẻ kết quả",
-    "subtitle": "Chọn cách bạn muốn chia sẻ"
+  "title": "Chia sẻ kết quả",
+  "subtitle": "Chọn cách bạn muốn chia sẻ",
+  "buttons": {
+    "copy": {
+      "label": "Sao chép liên kết",
+      "description": "Copy URL để chia sẻ",
+      "success": "Đã sao chép!",
+      "successDesc": "Liên kết đã được sao chép"
+    },
+    "share": {
+      "label": "Chia sẻ",
+      "description": "Qua ứng dụng khác"
+    }
   },
-  "options": {
-    "copy": "Sao chép",
-    "copied": "Đã sao",
-    "share": "Chia sẻ",
-    "openInNewTab": "Mở trong tab mới"
+  "link": {
+    "label": "Liên kết",
+    "info": "✨ Liên kết có hiệu lực trong 1 năm"
   },
-  "messages": {
-    "copySuccess": "Liên kết đã được sao chép!",
-    "copyError": "Không thể sao chép liên kết"
+  "errors": {
+    "copy": "Không thể sao chép liên kết"
   }
 }
