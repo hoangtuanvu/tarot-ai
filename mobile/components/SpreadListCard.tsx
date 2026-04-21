@@ -65,9 +65,6 @@ export function SpreadListCard({ spread, onPress, darkVariant }: SpreadListCardP
         <Text style={[s.name, { color: nameColor }]}>{spread.name}</Text>
         <Text style={[s.desc, { color: descColor }]}>{spread.description}</Text>
         <View style={s.previewWrap}>
-          <View style={[s.previewHintBar, { backgroundColor: darkVariant ? 'rgba(255,255,255,0.16)' : 'rgba(201,229,233,0.22)' }]}>
-            <Text style={s.previewHintIcon}>💡</Text>
-          </View>
           <View style={s.previewSlotsRow}>
             {Array.from({ length: previewSlots }).map((_, index) => (
               <View
@@ -75,7 +72,7 @@ export function SpreadListCard({ spread, onPress, darkVariant }: SpreadListCardP
                 style={[
                   s.previewSlot,
                   {
-                    backgroundColor: darkVariant ? 'rgba(255,255,255,0.22)' : 'rgba(201,229,233,0.9)',
+                    backgroundColor: darkVariant ? 'rgba(255,255,255,0.22)' : 'rgba(106,196,196,0.22)',
                   },
                 ]}
               />
@@ -135,15 +132,6 @@ const s = StyleSheet.create({
   previewWrap: {
     gap: 8,
     marginTop: 6,
-  },
-  previewHintBar: {
-    borderRadius: 12,
-    minHeight: 34,
-    justifyContent: 'center',
-    paddingHorizontal: 10,
-  },
-  previewHintIcon: {
-    fontSize: 14,
   },
   previewSlotsRow: {
     flexDirection: 'row',
