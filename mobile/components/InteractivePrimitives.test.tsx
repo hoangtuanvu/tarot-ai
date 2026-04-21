@@ -6,14 +6,9 @@ import { EmotionChip } from './EmotionChip';
 import { HealingButton } from './HealingButton';
 import { SectionHeader } from './SectionHeader';
 
-jest.mock('expo-linear-gradient', () => {
-  const React = require('react');
-  const { View } = require('react-native');
-  return {
-    LinearGradient: ({ children, style }: any) =>
-      React.createElement(View, { style }, children),
-  };
-});
+jest.mock('expo-linear-gradient', () => ({
+  LinearGradient: ({ children }: { children: React.ReactNode }) => children,
+}));
 
 jest.mock('../constants/ThemeContext', () => ({
   useTheme: () => ({
