@@ -2,6 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   PressableProps,
   StyleProp,
@@ -162,7 +163,7 @@ const s = StyleSheet.create({
   },
   primaryButton: {
     shadowColor: Colors.accent,
-    shadowOpacity: 0.4,
+    shadowOpacity: Platform.OS === 'ios' ? 0.35 : 0,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 4 },
     elevation: 8,
@@ -173,7 +174,7 @@ const s = StyleSheet.create({
     gap: Spacing.sm,
   },
   label: {
-    fontWeight: '700',
+    fontWeight: '600',
   },
   pressed: {
     transform: [{ scale: 0.99 }],
