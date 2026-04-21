@@ -42,7 +42,7 @@ export const Colors = {
   error:         '#EF4444',
   success:       '#06D6A0',
 
-  // Compatibility tokens — unchanged
+  // Compatibility tokens — inputBg updated to match new accentSubtle; others unchanged
   inputBg:           'rgba(162,152,210,0.10)',
   textPlaceholder:   '#BBBBBB',
   surfaceStrong:     'rgba(255,255,255,0.92)',
