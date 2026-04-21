@@ -6,39 +6,44 @@ export const Colors = {
   cardBg:        'rgba(255,255,255,0.80)',
   surfaceSoft:   'rgba(255,255,255,0.70)',
 
-  // Accent - Tarot web parity (lavender-charcoal)
-  accent:        '#8B7AA8',
-  accentDark:    '#5D4E75',
-  accentLight:   'rgba(230,223,239,0.25)',
-  accentMid:     'rgba(201,229,233,0.25)',
-  accentSubtle:  'rgba(230,223,239,0.12)',
-  accentGlow:    'rgba(139,122,168,0.24)',
+  // Accent - Dreamy Celestial (violet → teal)
+  accent:        '#8479C8',
+  accentDark:    '#6458A0',
+  accentLight:   'rgba(162,152,210,0.18)',
+  accentMid:     'rgba(106,196,196,0.22)',
+  accentSubtle:  'rgba(162,152,210,0.10)',
+  accentGlow:    'rgba(132,121,200,0.28)',
 
-  // Rose accent (Gratitude screen)
-  roseAccent:    '#E54F80',
-  roseDark:      '#C4386A',
-  roseGlow:      'rgba(229,79,128,0.35)',
+  // Teal accent (progress bars, energy card, badges)
+  accentTeal:        '#6AC4C4',
+  accentTealGlow:    'rgba(106,196,196,0.28)',
+  accentTealSubtle:  'rgba(106,196,196,0.12)',
 
-  // Text — matches web exactly
+  // Rose accent (Gratitude screen) — softened
+  roseAccent:    '#EC8CAE',
+  roseDark:      '#D06A90',
+  roseGlow:      'rgba(236,140,174,0.30)',
+
+  // Text — unchanged
   textPrimary:   '#4A4A4A',
   textSecondary: '#7A7A7A',
   textMuted:     '#999999',
 
-  // Borders - web tarot cards use very soft charcoal borders
+  // Borders — unchanged
   border:        'rgba(74,74,74,0.08)',
   borderSubtle:  'rgba(74,74,74,0.05)',
 
-  // Tab bar
+  // Tab bar — unchanged
   tabBarBg:      'rgba(255,255,255,0.85)',
   tabBarBorder:  'rgba(230,223,239,0.20)',
 
-  // Status / utility
+  // Status / utility — unchanged
   white:         '#FFFFFF',
   error:         '#EF4444',
   success:       '#06D6A0',
 
-  // Compatibility tokens
-  inputBg:           'rgba(230,223,239,0.12)',
+  // Compatibility tokens — unchanged
+  inputBg:           'rgba(162,152,210,0.10)',
   textPlaceholder:   '#BBBBBB',
   surfaceStrong:     'rgba(255,255,255,0.92)',
   surfaceBorderSoft: 'rgba(74,74,74,0.08)',
@@ -46,43 +51,48 @@ export const Colors = {
 };
 
 export const DarkColors: typeof Colors = {
-  // Base
+  // Base — unchanged
   bg:            '#0F0F0F',
   cardBg:        'rgba(28,28,28,0.80)',
   surfaceSoft:   'rgba(28,28,28,0.70)',
 
-  // Accent — white on dark (Threads dark mode)
-  accent:        '#FFFFFF',
-  accentDark:    '#E0E0E0',
-  accentLight:   'rgba(255,255,255,0.10)',
-  accentMid:     'rgba(255,255,255,0.16)',
-  accentSubtle:  'rgba(255,255,255,0.06)',
-  accentGlow:    'rgba(255,255,255,0.20)',
+  // Accent — soft periwinkle (not white)
+  accent:        '#A49EE0',
+  accentDark:    '#8A84C8',
+  accentLight:   'rgba(164,158,224,0.16)',
+  accentMid:     'rgba(106,196,196,0.20)',
+  accentSubtle:  'rgba(164,158,224,0.10)',
+  accentGlow:    'rgba(164,158,224,0.28)',
 
-  // Rose accent (Gratitude screen)
-  roseAccent:    '#F06B96',
-  roseDark:      '#E54F80',
-  roseGlow:      'rgba(240,107,150,0.35)',
+  // Teal accent
+  accentTeal:        '#7AD4D4',
+  accentTealGlow:    'rgba(122,212,212,0.28)',
+  accentTealSubtle:  'rgba(122,212,212,0.12)',
 
-  // Text
+  // Rose accent — softened
+  roseAccent:    '#F0A0BE',
+  roseDark:      '#D88AAA',
+  roseGlow:      'rgba(240,160,190,0.30)',
+
+  // Text — unchanged
   textPrimary:   '#F5F5F5',
   textSecondary: '#A0A0A0',
   textMuted:     '#6B6B6B',
 
-  // Borders
+  // Borders — unchanged
   border:        'rgba(255,255,255,0.12)',
   borderSubtle:  'rgba(255,255,255,0.07)',
 
-  // Tab bar
+  // Tab bar — unchanged
   tabBarBg:      'rgba(15,15,15,0.92)',
   tabBarBorder:  'rgba(255,255,255,0.12)',
 
-  // Status / utility
+  // Status / utility — unchanged
   white:         '#FFFFFF',
   error:         '#F87171',
   success:       '#34D399',
 
-  // Compatibility tokens
+  // Compatibility tokens — unchanged
   inputBg:           'rgba(255,255,255,0.08)',
   textPlaceholder:   '#6B6B6B',
   surfaceStrong:     'rgba(22,22,22,0.95)',
@@ -90,16 +100,16 @@ export const DarkColors: typeof Colors = {
   surfaceInteractive:'rgba(32,32,32,0.85)',
 };
 
+export const AccentGradient = ['#8479C8', '#6AC4C4'] as const;
+export const RoseGradient   = ['#EC8CAE', '#D06A90'] as const;
+
 export const Gradients = {
   home:      ['#F9F5F1', '#FBE7D5'] as const,
   journal:   ['#F9F5F1', '#EDE8E3'] as const,
-  tarot:     ['#F9F5F1', '#E6DFEF'] as const,
-  gratitude: ['#FFF5F8', '#FFEEF4', '#FFF0FA'] as const,
+  tarot:     ['#F5F0FF', '#EBF6FF'] as const,
+  gratitude: ['#FFF0F8', '#F5EDFF', '#EBF6FF'] as const,
   profile:   ['#F9F5F1', '#EDE8E3'] as const,
 };
-
-export const AccentGradient = ['#7B5EA7', '#5C4A78'] as const;
-export const RoseGradient   = ['#E54F80', '#C4386A'] as const;
 
 export const Spacing = {
   xxs: 2,
