@@ -3,6 +3,7 @@ import { Pressable, PressableProps, StyleProp, StyleSheet, Text, View, ViewStyle
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { AccentGradient, Colors, FontSizes, Radius, Spacing } from '../constants/theme';
+import { useTheme } from '../constants/ThemeContext';
 
 interface EmotionChipProps {
   emoji: string;
@@ -25,6 +26,7 @@ export function EmotionChip({
   accessibilityLabel,
   style,
 }: EmotionChipProps) {
+  const { colors } = useTheme();
   const isInteractive = typeof onPress === 'function';
   const isDisabled = disabled || !isInteractive;
 
@@ -42,7 +44,7 @@ export function EmotionChip({
         if (selected) {
           return (
             <LinearGradient
-              colors={variant === 'tile' ? ['#F9F5F1', '#F9F5F1'] : AccentGradient}
+              colors={variant === 'tile' ? [colors.bg, colors.bg] : AccentGradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={[
@@ -75,10 +77,8 @@ export function EmotionChip({
               s.chip,
               variant === 'tile' ? s.tileChip : undefined,
               s.unselectedChip,
-              variant === 'tile' ? s.unselectedTileChip : undefined,
-              {
-                opacity,
-              },
+              variant === 'tile' ? [s.unselectedTileChip, { backgroundColor: colors.bg }] : undefined,
+              { opacity },
               style,
             ]}
           >
@@ -126,7 +126,6 @@ const s = StyleSheet.create({
     paddingHorizontal: Spacing.sm,
     gap: Spacing.xs,
     borderColor: 'rgba(224, 217, 208, 0.5)',
-    backgroundColor: '#F9F5F1',
   },
   selectedTileChip: {
     borderColor: 'rgba(116, 116, 116, 0.5)',
@@ -138,7 +137,6 @@ const s = StyleSheet.create({
   },
   unselectedTileChip: {
     borderColor: 'rgba(224, 217, 208, 0.5)',
-    backgroundColor: '#F9F5F1',
   },
   emoji: {
     fontSize: FontSizes.body,
