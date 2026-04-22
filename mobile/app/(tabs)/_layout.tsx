@@ -9,8 +9,6 @@ import { useTheme } from '../../constants/ThemeContext';
 import { AccentGradient } from '../../constants/theme';
 import { BookOpen, Heart, Home, Sparkles, User, type LucideIcon } from 'lucide-react-native';
 
-const HEALING_GRADIENT = ['#F5B38E', '#E47A9B'] as const;
-
 function TabIcon({ Icon, focused }: { Icon: LucideIcon; focused: boolean }) {
   const { colors } = useTheme();
   return (
@@ -51,7 +49,6 @@ function TarotPillIcon({ focused }: { focused: boolean }) {
         pulseLoop.current?.stop();
       };
     }
-
     pulseLoop.current?.stop();
     pulse.setValue(0);
     return undefined;
@@ -70,25 +67,33 @@ function TarotPillIcon({ focused }: { focused: boolean }) {
   return (
     <View style={styles.tarotWrap}>
       {focused && (
-        <Animated.View
-          style={[
-            styles.tarotAura,
-            {
-              backgroundColor: colors.roseGlow,
-              opacity: auraOpacity,
-              transform: [{ scale: auraScale }],
-            },
-          ]}
-        />
+        <>
+          <Animated.View
+            style={[
+              styles.tarotAura,
+              {
+                backgroundColor: colors.roseGlow,
+                opacity: auraOpacity,
+                transform: [{ scale: auraScale }],
+              },
+            ]}
+          />
+          <LinearGradient
+            colors={AccentGradient}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={styles.tarotIndicator}
+          />
+        </>
       )}
       {focused ? (
         <LinearGradient
-          colors={HEALING_GRADIENT}
+          colors={AccentGradient}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.tarotPill}
         >
-          <Sparkles color="#FFFFFF" size={20} strokeWidth={2.2} />
+          <Sparkles color="#FFFFFF" size={20} strokeWidth={2.1} />
         </LinearGradient>
       ) : (
         <View
@@ -96,7 +101,7 @@ function TarotPillIcon({ focused }: { focused: boolean }) {
             styles.tarotPill,
             {
               backgroundColor: colors.accentSubtle,
-              borderColor: colors.border,
+              borderColor: 'rgba(162,152,210,0.22)',
             },
           ]}
         >
@@ -229,6 +234,14 @@ const styles = StyleSheet.create({
     width: 62,
     height: 44,
     borderRadius: 22,
+  },
+  tarotIndicator: {
+    position: 'absolute',
+    top: 7,
+    width: 28,
+    height: 3,
+    borderBottomLeftRadius: 2,
+    borderBottomRightRadius: 2,
   },
   tarotPill: {
     width: 60,
