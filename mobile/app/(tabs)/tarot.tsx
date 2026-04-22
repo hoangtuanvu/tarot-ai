@@ -181,13 +181,6 @@ const s = StyleSheet.create({
     color: '#FFFFFF',
     fontFamily: 'PlusJakartaSans_700Bold',
   },
-  metaLine: {
-    marginTop: 8,
-    textAlign: 'center',
-    fontSize: 12,
-    color: '#7A7A7A',
-    fontFamily: 'PlusJakartaSans_400Regular',
-  },
   orLabel: {
     fontSize: 12,
     fontWeight: '600',
