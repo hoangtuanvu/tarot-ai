@@ -91,7 +91,7 @@ function TarotPillIcon({ focused }: { focused: boolean }) {
           colors={AccentGradient}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={styles.tarotPill}
+          style={[styles.tarotPill, { shadowColor: colors.accent }]}
         >
           <Sparkles color="#FFFFFF" size={20} strokeWidth={2.1} />
         </LinearGradient>
@@ -102,6 +102,7 @@ function TarotPillIcon({ focused }: { focused: boolean }) {
             {
               backgroundColor: colors.accentSubtle,
               borderColor: 'rgba(162,152,210,0.22)',
+              shadowColor: colors.accent,
             },
           ]}
         >
@@ -237,7 +238,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.25)',
-    shadowColor: '#8479C8',
     shadowOpacity: 0.32,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
