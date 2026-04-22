@@ -130,7 +130,6 @@ const s = StyleSheet.create({
     fontFamily: 'PlusJakartaSans_400Regular',
   },
   previewWrap: {
-    gap: 8,
     marginTop: 6,
   },
   previewSlotsRow: {

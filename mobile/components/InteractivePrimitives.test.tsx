@@ -13,6 +13,7 @@ jest.mock('expo-linear-gradient', () => ({
 jest.mock('../constants/ThemeContext', () => ({
   useTheme: () => ({
     colors: {
+      bg: '#F9F5F1',
       accent: '#5c6ac4',
       accentLight: '#dbe3ff',
       textPrimary: '#111111',
