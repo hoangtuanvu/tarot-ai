@@ -149,18 +149,18 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: 'transparent',
           borderTopColor: colors.tabBarBorder,
-          borderTopWidth: 1,
-          height: Platform.OS === 'ios' ? 86 : 74,
-          paddingTop: 6,
-          paddingBottom: Platform.OS === 'ios' ? 24 : 12,
+          borderTopWidth: StyleSheet.hairlineWidth,
+          height: Platform.OS === 'ios' ? 88 : 70,
+          paddingTop: 11,
+          paddingBottom: Platform.OS === 'ios' ? 24 : 14,
           position: 'absolute',
           shadowColor: colors.accent,
-          shadowOpacity: isDark ? 0.2 : 0.12,
-          shadowRadius: 14,
-          shadowOffset: { width: 0, height: -2 },
+          shadowOpacity: isDark ? 0.18 : 0.10,
+          shadowRadius: 18,
+          shadowOffset: { width: 0, height: -3 },
           elevation: 10,
         },
-        tabBarItemStyle: { paddingTop: 4, paddingBottom: 1 },
+        tabBarItemStyle: { paddingTop: 0, paddingBottom: 0 },
       }}
     >
       <Tabs.Screen
@@ -209,20 +209,6 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
-  iconWrap: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 32,
-    height: 32,
-    position: 'relative',
-  },
-  activeDot: {
-    position: 'absolute',
-    bottom: -5,
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-  },
   tarotWrap: {
     width: 62,
     height: 44,
@@ -244,17 +230,17 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 2,
   },
   tarotPill: {
-    width: 60,
-    height: 42,
-    borderRadius: 21,
+    width: 52,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.25)',
-    shadowColor: '#E47A9B',
-    shadowOpacity: 0.28,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 6,
+    shadowColor: '#8479C8',
+    shadowOpacity: 0.32,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 7,
   },
 });
