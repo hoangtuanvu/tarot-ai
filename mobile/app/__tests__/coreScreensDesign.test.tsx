@@ -200,8 +200,8 @@ jest.mock('../../store/settingsStore', () => ({
 }));
 
 describe('theme tokens', () => {
-  it('uses Twilight Indigo as accent, not strong purple', () => {
-    expect(Colors.accent).toBe('#7B68A6');
+  it('uses Dreamy Celestial violet as accent', () => {
+    expect(Colors.accent).toBe('#8479C8');
     expect(Colors.accent).not.toBe('#7C3AED');
   });
 });

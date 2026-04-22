@@ -657,7 +657,7 @@ export default function ResultScreen() {
                                 loading={isGuidanceLoading}
                                 disabled={!allCardsRevealed || isGuidanceLoading || hasFinalGuidance}
                                 leftSlot={<CheckCircle2 size={16} color="#FFFFFF" />}
-                                style={[s.primaryActionBtn, hasFinalGuidance ? s.primaryActionDone : null]}
+                                style={s.primaryActionBtn}
                                 textStyle={s.primaryActionText}
                             />
                         ) : null}
@@ -1046,7 +1046,7 @@ const s = StyleSheet.create({
     detailCardSubtitle: {
         fontSize: 12,
         lineHeight: 18,
-        color: '#6F5D7D',
+        color: '#6458A0',
         fontFamily: 'PlusJakartaSans_500Medium',
     },
     guidanceCard: { borderRadius: 16, padding: 14, gap: 8, marginBottom: 12 },
@@ -1096,7 +1096,6 @@ const s = StyleSheet.create({
         shadowOffset: { width: 0, height: 7 },
         elevation: 5,
     },
-    primaryActionDone: {},
     primaryActionText: {
         color: '#FFFFFF',
         fontFamily: 'PlusJakartaSans_700Bold',
