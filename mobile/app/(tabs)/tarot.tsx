@@ -15,6 +15,7 @@ import { HealingButton } from '../../components/HealingButton';
 import { LoraText } from '../../components/LoraText';
 import { SpreadListCard, type Spread } from '../../components/SpreadListCard';
 import { Gradients } from '../../constants/theme';
+import { useTheme } from '../../constants/ThemeContext';
 
 function isJestRuntime(): boolean {
   const env = (process as unknown as { env?: Record<string, string | undefined> }).env;
@@ -32,6 +33,7 @@ const SPREADS: Spread[] = [
 
 export default function TarotScreen() {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const breatheAnim = React.useRef(new Animated.Value(1)).current;
   React.useEffect(() => {
     if (isJestRuntime()) {
@@ -75,26 +77,26 @@ export default function TarotScreen() {
         {/* Hero */}
         <View style={s.hero}>
           <View style={s.heroBadgeRow}>
-            <Text style={[s.eyebrow, { color: '#5D4E75' }]}>✦ LIVE PREVIEW</Text>
+            <Text style={[s.eyebrow, { color: colors.accentDark, backgroundColor: colors.accentSubtle }]}>✦ LIVE PREVIEW</Text>
           </View>
-          <LoraText weight="600" style={[s.title, { color: '#2D2438' }]}>
+          <LoraText weight="600" style={[s.title, { color: colors.textPrimary }]}>
             {t('tarot.title')}
           </LoraText>
-          <Text style={[s.subtitle, { color: '#5D4E75' }]}>
+          <Text style={[s.subtitle, { color: colors.accentDark }]}>
             {t('tarot.readingIntro')}
           </Text>
-          <Animated.Text style={[s.glyph, { transform: [{ scale: breatheAnim }] }]}>✦</Animated.Text>
+          <Animated.Text style={[s.glyph, { color: colors.accent, transform: [{ scale: breatheAnim }] }]}>✦</Animated.Text>
         </View>
 
         {/* Question input */}
-        <HealingCard style={[s.questionCard, { backgroundColor: 'rgba(255,255,255,0.86)', borderColor: 'rgba(74,74,74,0.08)' }]}>
-          <Text style={[s.questionLabel, { color: '#2D2438' }]}>
+        <HealingCard style={[s.questionCard, { backgroundColor: colors.cardBg, borderColor: colors.border }]}>
+          <Text style={[s.questionLabel, { color: colors.textPrimary }]}>
             {t('tarot.askQuestion')}
           </Text>
           <TextInput
-            style={[s.input, { backgroundColor: 'rgba(249,245,241,0.98)', color: '#2D2438', borderColor: 'rgba(74,74,74,0.08)' }]}
+            style={[s.input, { backgroundColor: colors.bg, color: colors.textPrimary, borderColor: colors.border }]}
             placeholder={t('tarot.questionPlaceholderLanding')}
-            placeholderTextColor="#A89BB9"
+            placeholderTextColor={colors.textPlaceholder}
             value={question}
             onChangeText={setQuestion}
             multiline
@@ -112,7 +114,7 @@ export default function TarotScreen() {
         </HealingCard>
 
         {/* Spreads list */}
-        <Text style={[s.orLabel, { color: 'rgba(93,78,117,0.75)' }]}>{t('tarot.orChooseSpread')}</Text>
+        <Text style={[s.orLabel, { color: colors.accentDark }]}>{t('tarot.orChooseSpread')}</Text>
         <View style={s.spreadList}>
           {SPREADS.map((spread) => (
             <SpreadListCard
@@ -138,18 +140,17 @@ const s = StyleSheet.create({
   hero: { alignItems: 'flex-start', gap: 8, paddingBottom: 2 },
   heroBadgeRow: { alignSelf: 'center' },
   eyebrow: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     letterSpacing: 0.6,
     textTransform: 'uppercase',
     fontFamily: 'PlusJakartaSans_600SemiBold',
-    backgroundColor: 'rgba(230,223,239,0.75)',
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 6,
     overflow: 'hidden',
   },
-  glyph: { fontSize: 24, color: '#8B7AA8', alignSelf: 'center' },
+  glyph: { fontSize: 24, alignSelf: 'center' },
   title: { fontSize: 36, lineHeight: 44, textAlign: 'left' },
   subtitle: { fontSize: 18, lineHeight: 30, textAlign: 'left', paddingRight: 8, fontFamily: 'PlusJakartaSans_500Medium' },
   questionCard: { gap: 10 },
@@ -170,10 +171,8 @@ const s = StyleSheet.create({
   },
   primaryCta: {
     borderColor: 'transparent',
-    backgroundColor: '#5C4A78',
     marginTop: 4,
-    shadowColor: '#5C4A78',
-    shadowOpacity: 0.34,
+    shadowOpacity: 0.30,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 7 },
     elevation: 5,

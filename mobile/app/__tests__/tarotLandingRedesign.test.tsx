@@ -18,6 +18,9 @@ jest.mock('../../constants/ThemeContext', () => ({
       accent: '#7B68A6',
       accentLight: 'rgba(123, 104, 166, 0.14)',
       inputBg: '#f5f0eb',
+      accentDark: '#6458A0',
+      accentSubtle: 'rgba(162,152,210,0.10)',
+      bg: '#F9F5F1',
     },
   }),
 }));
@@ -56,6 +59,7 @@ jest.mock('expo-haptics', () => ({
 
 jest.mock('expo-router', () => ({
   router: { push: jest.fn() },
+  useFocusEffect: jest.fn(),
 }));
 
 jest.mock('@tanstack/react-query', () => ({
