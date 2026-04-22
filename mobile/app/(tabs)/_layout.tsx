@@ -6,7 +6,7 @@ import * as Haptics from 'expo-haptics';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../../constants/ThemeContext';
-import { Colors } from '../../constants/theme';
+import { AccentGradient } from '../../constants/theme';
 import { BookOpen, Heart, Home, Sparkles, User, type LucideIcon } from 'lucide-react-native';
 
 const HEALING_GRADIENT = ['#F5B38E', '#E47A9B'] as const;
@@ -14,17 +14,12 @@ const HEALING_GRADIENT = ['#F5B38E', '#E47A9B'] as const;
 function TabIcon({ Icon, focused }: { Icon: LucideIcon; focused: boolean }) {
   const { colors } = useTheme();
   return (
-    <View style={styles.iconWrap}>
-      <Icon
-        size={24}
-        color={focused ? colors.accent : colors.textMuted}
-        strokeWidth={focused ? 2.2 : 1.6}
-        fill={focused ? colors.accentLight : 'none'}
-      />
-      {focused && (
-        <View style={[styles.activeDot, { backgroundColor: colors.accent }]} />
-      )}
-    </View>
+    <Icon
+      size={24}
+      color={focused ? colors.accent : colors.textMuted}
+      strokeWidth={focused ? 1 : 1.6}
+      fill={focused ? colors.accent : 'none'}
+    />
   );
 }
 
