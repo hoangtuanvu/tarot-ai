@@ -19,6 +19,7 @@ jest.mock('../../constants/ThemeContext', () => ({
     colors: {
       textPrimary: '#4a4a4a', textSecondary: '#6a5f56', textMuted: '#746a61',
       accent: '#7B68A6', accentLight: 'rgba(123,104,166,0.14)', accentSubtle: 'rgba(123,104,166,0.06)',
+      accentDark: '#6458A0', accentTeal: '#6AC4C4',
       border: '#e8e0d8', cardBg: '#fff',
     },
   }),

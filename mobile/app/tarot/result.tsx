@@ -483,12 +483,12 @@ export default function ResultScreen() {
 
     return (
         <GradientScreen colors={Gradients.tarot}>
-            <ScreenHeader title={t('tarot.reading')} titleColor="#2D2438" iconColor="#5D4E75" titleFontFamily="Lora_600SemiBold" />
+            <ScreenHeader title={t('tarot.reading')} titleColor={colors.textPrimary} iconColor={colors.accentDark} titleFontFamily="Lora_600SemiBold" />
             <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
                 {readingData ? (
                     <>
                         <LinearGradient
-                            colors={['#FFE5EC', '#FFF5E6']}
+                            colors={['rgba(236,140,174,0.18)', 'rgba(255,245,240,0.95)']}
                             start={{ x: 0, y: 0 }}
                             end={{ x: 1, y: 1 }}
                             style={s.questionCard}
@@ -519,7 +519,7 @@ export default function ResultScreen() {
                                 </View>
                                 <View style={s.progressTrack}>
                                     <LinearGradient
-                                        colors={['#76D1CC', '#D4C5E8']}
+                                        colors={[colors.accentTeal, colors.accent]}
                                         start={{ x: 0, y: 0 }}
                                         end={{ x: 1, y: 0 }}
                                         style={[
@@ -560,7 +560,7 @@ export default function ResultScreen() {
                                         >
                                             <View style={s.stageHeaderRow}>
                                                 <LinearGradient
-                                                    colors={['#D4C5E8', '#B8E5E8']}
+                                                    colors={['rgba(162,152,210,0.35)', 'rgba(106,196,196,0.35)']}
                                                     start={{ x: 0, y: 0 }}
                                                     end={{ x: 1, y: 0 }}
                                                     style={s.posBadge}
@@ -584,23 +584,23 @@ export default function ResultScreen() {
                                                                     <Image source={{ uri: cardImage }} style={s.cardImage} resizeMode="cover" />
                                                                 ) : null}
                                                                 <View style={s.cardHeadingWrap}>
-                                                                    <Text style={[s.cardName, { color: '#2D2438' }]}>
+                                                                    <Text style={[s.cardName, { color: colors.textPrimary }]}>
                                                                         {cardTitle} {isReversed ? `(${t('tarot.reversed')})` : `(${t('tarot.upright')})`}
                                                                     </Text>
                                                                     {card.position ? <Text style={s.cardPositionText}>{card.position}</Text> : null}
                                                                 </View>
                                                             </View>
                                                             {card.content ? (
-                                                                <Text style={[s.cardContent, { color: '#5D4E75' }]}>{card.content}</Text>
+                                                                <Text style={[s.cardContent, { color: colors.accentDark }]}>{card.content}</Text>
                                                             ) : null}
                                                             {card.healingMessage ? (
                                                                 <LinearGradient
-                                                                    colors={['#FADADD', '#FEFDFB']}
+                                                                    colors={['rgba(236,140,174,0.20)', '#FEFDFB']}
                                                                     start={{ x: 0, y: 0 }}
                                                                     end={{ x: 1, y: 1 }}
                                                                     style={s.healingMsgWrap}
                                                                 >
-                                                                    <Text style={[s.healingMsg, { color: '#5D4E75' }]}>{card.healingMessage}</Text>
+                                                                    <Text style={[s.healingMsg, { color: colors.accentDark }]}>{card.healingMessage}</Text>
                                                                 </LinearGradient>
                                                             ) : null}
                                                         </HealingCard>
@@ -625,12 +625,12 @@ export default function ResultScreen() {
                                 style={[s.synthesisCard, { backgroundColor: 'rgba(255,255,255,0.92)', borderColor: 'rgba(74,74,74,0.08)' }]}
                             >
                                 <LinearGradient
-                                    colors={['#D4C5E8', '#B8E5E8']}
+                                    colors={['rgba(162,152,210,0.35)', 'rgba(106,196,196,0.35)']}
                                     start={{ x: 0, y: 0 }}
                                     end={{ x: 1, y: 0 }}
                                     style={s.synthesisHeader}
                                 >
-                                    <Sparkles size={16} color={'#3A2F52'} />
+                                    <Sparkles size={16} color={colors.accentDark} />
                                     <Text style={s.synthesisLabel}>{t('tarot.synthesisTitle')}</Text>
                                 </LinearGradient>
                                 {isGuidanceLoading ? (
@@ -641,7 +641,7 @@ export default function ResultScreen() {
                                     />
                                 ) : (
                                     <LinearGradient colors={['#FDFBFF', '#F4F9FA']} style={s.synthesisBodyWrap}>
-                                        <Text style={[s.synthesisText, { color: '#5D4E75' }]}>
+                                        <Text style={[s.synthesisText, { color: colors.accentDark }]}>
                                             {guidance?.energy_alignment || summaryText}
                                         </Text>
                                     </LinearGradient>
@@ -664,16 +664,16 @@ export default function ResultScreen() {
 
                         {hasFinalGuidance && (guidance?.recommendations?.length ?? 0) > 0 ? (
                             <LinearGradient
-                                colors={['#C5B8E0', '#E8DFF5']}
+                                colors={['rgba(162,152,210,0.40)', 'rgba(196,182,230,0.55)']}
                                 start={{ x: 0, y: 0 }}
                                 end={{ x: 1, y: 1 }}
                                 style={s.guidanceCard}
                             >
-                                <Text style={[s.sectionTitle, { color: '#5D4E75' }]}>{t('tarot.recommendations')}</Text>
+                                <Text style={[s.sectionTitle, { color: colors.accentDark }]}>{t('tarot.recommendations')}</Text>
                                 {guidance?.recommendations.map((item, index) => (
                                     <View key={`${item}-${index}`} style={s.adviceItem}>
                                         <Text style={s.adviceMark}>✓</Text>
-                                        <Text style={[s.listItem, { color: '#5D4E75' }]}>{item}</Text>
+                                        <Text style={[s.listItem, { color: colors.accentDark }]}>{item}</Text>
                                     </View>
                                 ))}
                             </LinearGradient>
@@ -698,7 +698,7 @@ export default function ResultScreen() {
 
                         {hasFinalGuidance && guidance?.energy_alignment ? (
                             <LinearGradient
-                                colors={['#9FD8D6', '#D4F1EF']}
+                                colors={['rgba(106,196,196,0.45)', 'rgba(180,230,230,0.60)']}
                                 start={{ x: 0, y: 0 }}
                                 end={{ x: 1, y: 1 }}
                                 style={s.energyCard}
@@ -721,7 +721,7 @@ export default function ResultScreen() {
                                 </LinearGradient>
                                 {clarifyQuestions.length > 0 ? (
                                     <>
-                                        <Text style={[s.detailTitle, { color: '#2D2438' }]}>{t('tarot.suggestedQuestions')}</Text>
+                                        <Text style={[s.detailTitle, { color: colors.textPrimary }]}>{t('tarot.suggestedQuestions')}</Text>
                                         <View style={s.chipWrap}>
                                             {clarifyQuestions.map((question) => {
                                                 const selected = selectedClarifyQuestion === question;
@@ -732,13 +732,13 @@ export default function ResultScreen() {
                                                             s.chip,
                                                             {
                                                                 backgroundColor: selected ? 'rgba(230,223,239,0.42)' : 'rgba(255,255,255,0.92)',
-                                                                borderColor: selected ? '#8B7AA8' : 'rgba(74,74,74,0.08)',
+                                                                borderColor: selected ? colors.accent : 'rgba(74,74,74,0.08)',
                                                             },
                                                         ]}
                                                         onPress={() => setSelectedClarifyQuestion(question)}
                                                         activeOpacity={0.85}
                                                     >
-                                                        <Text style={[s.chipText, { color: '#2D2438' }]}>{question}</Text>
+                                                        <Text style={[s.chipText, { color: colors.textPrimary }]}>{question}</Text>
                                                     </TouchableOpacity>
                                                 );
                                             })}
@@ -748,7 +748,7 @@ export default function ResultScreen() {
 
                                 {clarifySpreads.length > 0 ? (
                                     <>
-                                        <Text style={[s.detailTitle, { color: '#2D2438' }]}>{t('tarot.suggestedClarifySpreads')}</Text>
+                                        <Text style={[s.detailTitle, { color: colors.textPrimary }]}>{t('tarot.suggestedClarifySpreads')}</Text>
                                         {clarifySpreads.map((spread) => {
                                             const selected = spread.id === selectedClarifySpreadId;
                                             return (
@@ -757,17 +757,17 @@ export default function ResultScreen() {
                                                     style={[
                                                         s.suggestionCard,
                                                         {
-                                                            borderColor: selected ? '#8B7AA8' : 'rgba(74,74,74,0.08)',
+                                                            borderColor: selected ? colors.accent : 'rgba(74,74,74,0.08)',
                                                             backgroundColor: selected ? 'rgba(230,223,239,0.42)' : 'rgba(255,255,255,0.92)',
                                                         },
                                                     ]}
                                                     onPress={() => setSelectedClarifySpreadId(spread.id)}
                                                     activeOpacity={0.86}
                                                 >
-                                                    <Text style={[s.suggestionName, { color: '#2D2438' }]}>{spread.name}</Text>
-                                                    <Text style={[s.suggestionBody, { color: '#5D4E75' }]}>{spread.description}</Text>
+                                                    <Text style={[s.suggestionName, { color: colors.textPrimary }]}>{spread.name}</Text>
+                                                    <Text style={[s.suggestionBody, { color: colors.accentDark }]}>{spread.description}</Text>
                                                     {spread.reason ? (
-                                                        <Text style={[s.suggestionReason, { color: '#8B7AA8' }]}>
+                                                        <Text style={[s.suggestionReason, { color: colors.accent }]}>
                                                             {t('tarot.spreadReason', { reason: spread.reason })}
                                                         </Text>
                                                     ) : null}
@@ -795,10 +795,10 @@ export default function ResultScreen() {
                                 style={[s.interpretation, { backgroundColor: 'rgba(255,255,255,0.95)', borderColor: 'rgba(184,229,232,0.55)' }]}
                             >
                                 <View style={s.interpHeader}>
-                                    <Sparkles size={18} color={'#8B7AA8'} />
+                                    <Sparkles size={18} color={colors.accent} />
                                     <Text style={[s.sectionTitle, s.interpretationHeader]}>{t('tarot.interpretation')}</Text>
                                 </View>
-                                <Text style={[s.interpText, { color: '#5D4E75' }]}>{readingData.reading_text}</Text>
+                                <Text style={[s.interpText, { color: colors.accentDark }]}>{readingData.reading_text}</Text>
                             </HealingCard>
                         ) : null} */}
 
@@ -817,7 +817,7 @@ export default function ResultScreen() {
                                 title={t('tarot.newReading')}
                                 variant="secondary"
                                 onPress={() => router.dismissAll()}
-                                leftSlot={<RotateCcw size={15} color="#2D2438" />}
+                                leftSlot={<RotateCcw size={15} color={colors.textPrimary} />}
                                 style={[s.actionBtn, s.ghostActionBtn]}
                                 textStyle={s.ghostActionText}
                             />
@@ -843,7 +843,7 @@ export default function ResultScreen() {
                                 title={t('tarot.newReading')}
                                 variant="secondary"
                                 onPress={() => router.dismissAll()}
-                                leftSlot={<RotateCcw size={15} color="#2D2438" />}
+                                leftSlot={<RotateCcw size={15} color={colors.textPrimary} />}
                                 style={[s.actionBtn, s.ghostActionBtn]}
                                 textStyle={s.ghostActionText}
                             />
@@ -866,7 +866,7 @@ const s = StyleSheet.create({
         marginBottom: 12,
     },
     questionCardLabel: {
-        fontSize: 10,
+        fontSize: 12,
         textTransform: 'uppercase',
         letterSpacing: 0.6,
         color: '#7A7A7A',
@@ -879,19 +879,19 @@ const s = StyleSheet.create({
         paddingHorizontal: 10,
         paddingVertical: 4,
         borderRadius: 99,
-        backgroundColor: 'rgba(139,122,168,0.15)',
+        backgroundColor: 'rgba(162,152,210,0.15)',
         borderWidth: 1,
-        borderColor: 'rgba(139,122,168,0.35)',
+        borderColor: 'rgba(162,152,210,0.35)',
     },
     questionCardCount: {
         fontSize: 12,
-        color: '#7B5EA7',
+        color: '#8479C8',
         fontFamily: 'PlusJakartaSans_600SemiBold',
         letterSpacing: 0.4,
     },
     questionCardText: {
         fontSize: 14,
-        color: '#2D2438',
+        color: '#4A4A4A',
         lineHeight: 22,
         fontFamily: 'PlusJakartaSans_400Regular',
     },
@@ -904,7 +904,7 @@ const s = StyleSheet.create({
     },
     progressTitle: {
         fontSize: 14,
-        color: '#5D4E75',
+        color: '#6458A0',
         fontFamily: 'PlusJakartaSans_700Bold',
     },
     progressHint: {
@@ -916,7 +916,7 @@ const s = StyleSheet.create({
     progressTrack: {
         height: 12,
         borderRadius: 999,
-        backgroundColor: 'rgba(139,122,168,0.14)',
+        backgroundColor: 'rgba(162,152,210,0.14)',
         overflow: 'hidden',
     },
     progressFill: {
@@ -945,7 +945,7 @@ const s = StyleSheet.create({
         shadowOpacity: 1,
         elevation: 3,
     },
-    posBadgeText: { fontSize: 12, color: '#3A2F52', fontFamily: 'PlusJakartaSans_600SemiBold' },
+    posBadgeText: { fontSize: 12, color: '#6458A0', fontFamily: 'PlusJakartaSans_600SemiBold' },
     reversedBadge: {
         fontSize: 13,
         color: '#F4A896',
@@ -980,7 +980,7 @@ const s = StyleSheet.create({
     cardName: { fontSize: 22, lineHeight: 30, fontFamily: 'Lora_600SemiBold' },
     cardPositionText: {
         fontSize: 12,
-        color: '#8B7AA8',
+        color: '#8479C8',
         textTransform: 'uppercase',
         letterSpacing: 0.4,
         fontFamily: 'PlusJakartaSans_600SemiBold',
@@ -1016,9 +1016,9 @@ const s = StyleSheet.create({
         gap: 6,
     },
     synthesisLabel: {
-        fontSize: 11,
+        fontSize: 12,
         letterSpacing: 0.8,
-        color: '#3A2F52',
+        color: '#6458A0',
         fontFamily: 'PlusJakartaSans_700Bold',
     },
     synthesisBodyWrap: {
@@ -1091,17 +1091,12 @@ const s = StyleSheet.create({
     primaryActionBtn: {
         marginBottom: 12,
         borderColor: 'transparent',
-        backgroundColor: '#5C4A78',
-        shadowColor: '#5C4A78',
-        shadowOpacity: 0.3,
+        shadowOpacity: 0.28,
         shadowRadius: 12,
         shadowOffset: { width: 0, height: 7 },
         elevation: 5,
     },
-    primaryActionDone: {
-        backgroundColor: '#5C4A78',
-        shadowColor: '#5C4A78',
-    },
+    primaryActionDone: {},
     primaryActionText: {
         color: '#FFFFFF',
         fontFamily: 'PlusJakartaSans_700Bold',
@@ -1121,15 +1116,15 @@ const s = StyleSheet.create({
         backgroundColor: 'rgba(244,239,250,0.9)',
     },
     ghostActionText: {
-        color: '#2D2438',
+        color: '#4A4A4A',
         fontFamily: 'PlusJakartaSans_700Bold',
     },
     errorCard: { marginTop: 24 },
     errorText: { fontSize: 14, textAlign: 'center', marginTop: 40, fontFamily: 'PlusJakartaSans_400Regular' },
     clarifyPrimaryBtn: {
         borderColor: 'transparent',
-        backgroundColor: '#E57A6C',
-        shadowColor: '#E57A6C',
+        backgroundColor: '#6AC4C4',
+        shadowColor: '#6AC4C4',
         shadowOpacity: 0.26,
         shadowRadius: 12,
         shadowOffset: { width: 0, height: 6 },
@@ -1138,24 +1133,24 @@ const s = StyleSheet.create({
     },
     energyCard: {
         borderRadius: 16,
-        borderWidth: 2,
-        borderColor: 'rgba(118,209,204,0.35)',
+        borderWidth: 1,
+        borderColor: 'rgba(106,196,196,0.30)',
         padding: 14,
         gap: 6,
         marginBottom: 12,
     },
     energyLabel: {
-        fontSize: 9,
+        fontSize: 12,
         textTransform: 'uppercase',
         letterSpacing: 1,
-        color: '#2D2438',
+        color: '#4A4A4A',
         fontFamily: 'PlusJakartaSans_600SemiBold',
     },
     energyText: {
         fontSize: 14,
         lineHeight: 22,
         fontStyle: 'italic',
-        color: '#2D2438',
+        color: '#4A4A4A',
         fontFamily: 'PlusJakartaSans_400Regular',
     },
     clarifyPrimaryBtnText: {
