@@ -991,7 +991,7 @@ const s = StyleSheet.create({
     tapToRevealText: {
         fontSize: 14,
         lineHeight: 22,
-        color: '#5D4E75',
+        color: '#6458A0',
         textAlign: 'center',
         fontStyle: 'italic',
         fontFamily: 'PlusJakartaSans_500Medium',
@@ -1040,7 +1040,7 @@ const s = StyleSheet.create({
     detailCardTitle: {
         fontSize: 17,
         lineHeight: 24,
-        color: '#2D2438',
+        color: '#4A4A4A',
         fontFamily: 'Lora_600SemiBold',
     },
     detailCardSubtitle: {
@@ -1054,7 +1054,7 @@ const s = StyleSheet.create({
         fontSize: 18,
         lineHeight: 26,
         fontFamily: 'Lora_600SemiBold',
-        color: '#2D2438',
+        color: '#4A4A4A',
     },
     detailTitle: { fontSize: 14, fontFamily: 'PlusJakartaSans_600SemiBold' },
     listItem: { flex: 1, fontSize: 14, lineHeight: 21, fontFamily: 'PlusJakartaSans_400Regular' },
@@ -1069,7 +1069,7 @@ const s = StyleSheet.create({
     },
     adviceMark: {
         fontSize: 16,
-        color: '#8B7AA8',
+        color: '#8479C8',
         marginTop: 1,
     },
     warningMark: {
