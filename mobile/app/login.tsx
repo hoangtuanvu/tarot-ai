@@ -15,7 +15,6 @@ import { GradientScreen } from '../components/GradientScreen';
 import { HealingButton } from '../components/HealingButton';
 import { HealingCard } from '../components/HealingCard';
 import { SectionHeader } from '../components/SectionHeader';
-import { Gradients } from '../constants/theme';
 import { useTheme } from '../constants/ThemeContext';
 import { GOOGLE_SIGNIN_ERROR_CODES } from '../services/googleSignIn';
 import { useAuthStore } from '../store/authStore';
@@ -29,7 +28,7 @@ try {
 
 export default function LoginScreen() {
   const { t } = useTranslation();
-  const { colors, isDark } = useTheme();
+  const { colors, gradients, isDark } = useTheme();
   const { loginWithGoogle, loginWithApple, loginAsDev, isLoading } = useAuthStore();
 
   const handleGoogleLogin = async () => {
@@ -96,7 +95,7 @@ export default function LoginScreen() {
   };
 
   return (
-    <GradientScreen colors={Gradients.tarot}>
+    <GradientScreen colors={gradients.tarot}>
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
         <View style={s.hero}>
           <View

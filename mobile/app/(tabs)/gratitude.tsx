@@ -21,7 +21,6 @@ import { HealingButton } from '../../components/HealingButton';
 import { HealingCard } from '../../components/HealingCard';
 import { LoraText } from '../../components/LoraText';
 import { useTheme } from '../../constants/ThemeContext';
-import { Colors } from '../../constants/theme';
 import { gratitudeApi } from '../../services/api';
 import { useJourneyStore } from '../../store/journeyStore';
 
@@ -127,7 +126,7 @@ function detectEmoji(text: string): string {
 
 export default function GratitudeScreen() {
   const { t, i18n } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, gradients, isDark } = useTheme();
   const queryClient = useQueryClient();
   const router = useRouter();
 
@@ -265,7 +264,7 @@ export default function GratitudeScreen() {
   };
 
   return (
-    <GradientScreen colors={['#F9F5F1', '#FBE7D5']}>
+    <GradientScreen colors={gradients.gratitude}>
       <View style={s.roseShape} pointerEvents="none" />
 
       <KeyboardAvoidingView
@@ -290,25 +289,29 @@ export default function GratitudeScreen() {
                 </View>
 
                 <View style={s.ctaTextWrap}>
-                  <LoraText weight="500" style={s.ctaTitle}>
+                  <LoraText weight="500" style={[s.ctaTitle, { color: colors.textPrimary }]}>
                     {t('gratitude.cta.title')}
                   </LoraText>
-                  <Text style={s.ctaDescription}>{t('gratitude.cta.description')}</Text>
+                  <Text style={[s.ctaDescription, { color: colors.textMuted }]}>{t('gratitude.cta.description')}</Text>
                 </View>
 
                 <View style={s.ctaActions}>
                   <HealingButton
                     title={t('gratitude.cta.buttonWithPause')}
                     variant="secondary"
-                    style={s.primaryAction}
-                    textStyle={s.primaryActionText}
+                    style={[s.primaryAction, {
+                      backgroundColor: isDark ? 'rgba(164,158,224,0.20)' : '#E6DFEF',
+                      borderColor: isDark ? 'rgba(164,158,224,0.30)' : '#E6DFEF',
+                      shadowColor: isDark ? 'transparent' : '#E6DFEF',
+                    }]}
+                    textStyle={[s.primaryActionText, { color: isDark ? colors.accent : '#747474' }]}
                     onPress={handleStartWithPause}
                   />
                   <HealingButton
                     title={t('gratitude.cta.buttonDirect')}
                     variant="outline"
-                    style={s.secondaryAction}
-                    textStyle={s.secondaryActionText}
+                    style={[s.secondaryAction, { borderColor: colors.border }]}
+                    textStyle={[s.secondaryActionText, { color: colors.textMuted }]}
                     onPress={handleStartDirect}
                   />
                 </View>
@@ -316,24 +319,24 @@ export default function GratitudeScreen() {
 
               <View style={s.historyHeader}>
                 <View style={s.historyTitleWrap}>
-                  <Text style={s.historyTitle}>{t('gratitude.history.title')}</Text>
+                  <Text style={[s.historyTitle, { color: colors.textPrimary }]}>{t('gratitude.history.title')}</Text>
                 </View>
-                <View style={s.todayBadge}>
-                  <Text style={s.todayBadgeText}>{t('gratitude.todayCount', { count: todayCount })}</Text>
+                <View style={[s.todayBadge, { backgroundColor: isDark ? 'rgba(100,60,20,0.35)' : '#FBE7D5' }]}>
+                  <Text style={[s.todayBadgeText, { color: colors.textMuted }]}>{t('gratitude.todayCount', { count: todayCount })}</Text>
                 </View>
               </View>
 
-              <View style={s.historyWrap}>
+              <View style={[s.historyWrap, { backgroundColor: colors.cardBg, borderColor: colors.borderSubtle }]}>
                 {listQuery.isLoading ? (
                   <View style={s.stateWrap}>
-                    <ActivityIndicator size="small" color="#7A7A7A" />
-                    <Text style={s.stateText}>{t('gratitude.loading')}</Text>
+                    <ActivityIndicator size="small" color={colors.textMuted} />
+                    <Text style={[s.stateText, { color: colors.textMuted }]}>{t('gratitude.loading')}</Text>
                   </View>
                 ) : null}
 
                 {listQuery.isError ? (
                   <View style={s.stateWrap}>
-                    <Text style={[s.stateText, s.errorText]}>
+                    <Text style={[s.stateText, s.errorText, { color: colors.error }]}>
                       {getErrorMessage(listQuery.error, t('gratitude.error'))}
                     </Text>
                     <HealingButton title={t('common.retry')} variant="outline" onPress={() => listQuery.refetch()} />
@@ -342,13 +345,13 @@ export default function GratitudeScreen() {
 
                 {!listQuery.isLoading && !listQuery.isError && sortedDates.length === 0 ? (
                   <View style={s.stateWrap}>
-                    <Text style={s.stateText}>{t('gratitude.emptyState')}</Text>
+                    <Text style={[s.stateText, { color: colors.textMuted }]}>{t('gratitude.emptyState')}</Text>
                   </View>
                 ) : null}
 
                 {!listQuery.isLoading && !listQuery.isError && sortedDates.length > 0 ? (
                   <View style={s.timelineWrap}>
-                    <View style={s.timelineLine} />
+                    <View style={[s.timelineLine, { backgroundColor: colors.border }]} />
                     {sortedDates.map((dateKey) => {
                       const dateEntries = groupedByDate[dateKey] ?? [];
                       const isToday = dateKey === getDateKey(new Date().toISOString());
@@ -356,9 +359,15 @@ export default function GratitudeScreen() {
                       return (
                         <View key={dateKey} style={s.dateSection}>
                           <View style={s.dateHeader}>
-                            <View style={[s.dateMarker, isToday && s.dateMarkerToday]}>
+                          <View style={[s.dateMarker, isToday ? s.dateMarkerToday : null, isToday ? {
+                              borderColor: isDark ? colors.accent : '#747474',
+                              backgroundColor: isDark ? 'rgba(164,158,224,0.20)' : '#FBE7D5',
+                            } : {
+                              borderColor: isDark ? colors.border : '#E0D9D0',
+                              backgroundColor: isDark ? colors.surfaceStrong : '#FFFFFF',
+                            }]}>
                             </View>
-                            <Text style={s.dateLabel}>{formatDateLabel(dateKey, locale, t)}</Text>
+                            <Text style={[s.dateLabel, { color: colors.textSecondary }]}>{formatDateLabel(dateKey, locale, t)}</Text>
                           </View>
 
                           <View style={s.dateEntries}>
@@ -370,11 +379,11 @@ export default function GratitudeScreen() {
                                     <Text style={s.entryEmoji}>{entry.emoji}</Text>
                                     <View style={s.entryContent}>
                                       <View style={s.entryMetaRow}>
-                                        <Text style={s.entryMetaLabel}>{t('gratitude.history.gratitudeLabel')}</Text>
-                                        <Text style={s.entryMetaTime}>{formatTime(entry.timestamp, locale)}</Text>
+                                        <Text style={[s.entryMetaLabel, { color: colors.textSecondary }]}>{t('gratitude.history.gratitudeLabel')}</Text>
+                                        <Text style={[s.entryMetaTime, { color: colors.textMuted }]}>{formatTime(entry.timestamp, locale)}</Text>
                                       </View>
-                                      <Text style={s.entryText}>{entry.gratitude_text}</Text>
-                                      {entry.note ? <Text style={s.entryNote}>{entry.note}</Text> : null}
+                                      <Text style={[s.entryText, { color: colors.textMuted }]}>{entry.gratitude_text}</Text>
+                                      {entry.note ? <Text style={[s.entryNote, { color: colors.textMuted }]}>{entry.note}</Text> : null}
                                     </View>
                                   </View>
                                 </HealingCard>
@@ -387,52 +396,63 @@ export default function GratitudeScreen() {
                 ) : null}
               </View>
 
-              <Text style={s.bottomAffirmation}>{t('gratitude.history.affirmation')}</Text>
+              <Text style={[s.bottomAffirmation, { color: colors.textMuted }]}>{t('gratitude.history.affirmation')}</Text>
             </View>
           ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
 
       <Modal visible={showPauseMoment} transparent animationType="fade" statusBarTranslucent>
-        <View style={s.overlay}>
+        <View style={[s.overlay, { backgroundColor: isDark ? 'rgba(15,15,15,0.96)' : 'rgba(249,245,241,0.96)' }]}>
           <View style={s.pauseCard}>
             <View style={s.pauseCircleWrap}>
-              <Animated.View style={[s.pauseCircle, { transform: [{ scale: breathingScale }] }]}>
+              <Animated.View style={[s.pauseCircle, { transform: [{ scale: breathingScale }], backgroundColor: isDark ? 'rgba(120,80,50,0.30)' : '#FBE7D5', shadowColor: isDark ? 'transparent' : '#E6DFEF' }]}>
                 <Text style={s.pauseEmoji}>🌸</Text>
               </Animated.View>
             </View>
 
-            <Text style={s.pauseTitle}>
+            <Text style={[s.pauseTitle, { color: colors.textPrimary }]}>
               {breathingPhase === 'inhale' ? t('gratitude.breathing.inhale') : t('gratitude.breathing.exhale')}
             </Text>
-            <Text style={s.pauseHint}>{t('gratitude.breathing.hint')}</Text>
+            <Text style={[s.pauseHint, { color: colors.textMuted }]}>{t('gratitude.breathing.hint')}</Text>
 
             <HealingButton
               title={t('gratitude.breathing.skip')}
               variant="outline"
-              style={s.pauseSkipButton}
-              textStyle={s.pauseSkipText}
+              style={[s.pauseSkipButton, { borderColor: colors.border }]}
+              textStyle={[s.pauseSkipText, { color: colors.textMuted }]}
               onPress={openWritingSpace}
             />
           </View>
         </View>
       </Modal>
 
-      <Modal visible={showWritingSpace} transparent animationType="fade" statusBarTranslucent>
-        <View style={s.overlay}>
-          <View style={s.modalCard}>
-            <ScrollView contentContainerStyle={s.modalInner} keyboardShouldPersistTaps="handled">
-              <View style={s.modalHeader}>
-                <Text style={s.modalEmoji}>🌸</Text>
-                <LoraText weight="500" style={s.modalTitle}>{t('gratitude.writing.prompt')}</LoraText>
-                <Text style={s.modalHint}>
-                  {writingCount > 0
-                    ? t('gratitude.writing.characterCounter', { count: writingCount })
-                    : t('gratitude.writing.characterHint')}
-                </Text>
-              </View>
+      <Modal visible={showWritingSpace} animationType="slide" presentationStyle="pageSheet" onRequestClose={handleCloseWriting}>
+        <KeyboardAvoidingView
+          style={[s.writingRoot, { backgroundColor: colors.bg }]}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <View style={[s.writingHeader, { borderBottomColor: colors.borderSubtle }]}>
+            <LoraText weight="500" style={[s.writingHeaderTitle, { color: colors.textPrimary }]}>
+              🌸 {t('gratitude.writing.prompt')}
+            </LoraText>
+            <Pressable
+              style={[s.writingCloseBtn, { backgroundColor: colors.cardBg }]}
+              onPress={handleCloseWriting}
+              hitSlop={12}
+              disabled={createMutation.isPending}
+            >
+              <Text style={[s.writingCloseBtnText, { color: colors.textSecondary }]}>✕</Text>
+            </Pressable>
+          </View>
+          <ScrollView contentContainerStyle={s.modalInner} keyboardShouldPersistTaps="handled">
+              <Text style={[s.modalHint, { color: colors.textMuted }]}>
+                {writingCount > 0
+                  ? t('gratitude.writing.characterCounter', { count: writingCount })
+                  : t('gratitude.writing.characterHint')}
+              </Text>
 
-              <View style={s.textAreaCard}>
+              <View style={[s.textAreaCard, { backgroundColor: colors.inputBg, borderColor: colors.borderSubtle }]}>
                 <TextInput
                   value={gratitudeText}
                   onChangeText={(value) => {
@@ -441,19 +461,19 @@ export default function GratitudeScreen() {
                     }
                   }}
                   placeholder={t('gratitude.gratitudePlaceholder')}
-                  placeholderTextColor="#B0A3C2"
+                  placeholderTextColor={colors.textMuted}
                   multiline
                   autoFocus
                   textAlignVertical="top"
-                  style={s.textArea}
+                  style={[s.textArea, { color: colors.textPrimary }]}
                   editable={!createMutation.isPending}
                 />
 
                 <View style={s.modalFootRow}>
-                  {writingCount > 100 ? <Text style={s.goodLengthText}>{t('gratitude.writing.goodLength')}</Text> : <View />}
+                  {writingCount > 100 ? <Text style={[s.goodLengthText, { color: colors.accent }]}>{t('gratitude.writing.goodLength')}</Text> : <View />}
                   {writingCount > 0 ? (
                     <Pressable onPress={() => setGratitudeText('')}>
-                      <Text style={s.clearText}>{t('gratitude.writing.clear')}</Text>
+                      <Text style={[s.clearText, { color: colors.accent }]}>{t('gratitude.writing.clear')}</Text>
                     </Pressable>
                   ) : null}
                 </View>
@@ -463,57 +483,62 @@ export default function GratitudeScreen() {
                 <HealingButton
                   title={t('gratitude.writing.close')}
                   variant="outline"
-                  style={s.modalSecondaryButton}
-                  textStyle={s.modalSecondaryText}
+                  style={[s.modalSecondaryButton, { borderColor: colors.border }]}
+                  textStyle={[s.modalSecondaryText, { color: colors.textMuted }]}
                   onPress={handleCloseWriting}
                   disabled={createMutation.isPending}
                 />
                 <HealingButton
                   title={createMutation.isPending ? t('gratitude.writing.saving') : t('gratitude.writing.save')}
                   variant="secondary"
-                  style={s.modalPrimaryButton}
-                  textStyle={s.modalPrimaryText}
+                  style={[s.modalPrimaryButton, {
+                    backgroundColor: isDark ? 'rgba(164,158,224,0.20)' : '#E6DFEF',
+                    borderColor: isDark ? 'rgba(164,158,224,0.30)' : '#E6DFEF',
+                  }]}
+                  textStyle={[s.modalPrimaryText, { color: isDark ? colors.accent : '#747474' }]}
                   onPress={handleSave}
                   disabled={!canSave}
                 />
               </View>
 
               {createMutation.isError ? (
-                <Text style={s.modalErrorText}>{getErrorMessage(createMutation.error, t('gratitude.createError'))}</Text>
+                <Text style={[s.modalErrorText, { color: colors.error }]}>{getErrorMessage(createMutation.error, t('gratitude.createError'))}</Text>
               ) : null}
-            </ScrollView>
-          </View>
-        </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
       </Modal>
 
       <Modal visible={showAffirmation} transparent animationType="fade" statusBarTranslucent>
-        <View style={s.overlaySoft}>
+        <View style={[s.overlaySoft, { backgroundColor: isDark ? 'rgba(15,15,15,0.96)' : 'rgba(249,245,241,0.95)' }]}>
           <View style={s.affirmationBox}>
             <Text style={s.affirmationEmoji}>🌿</Text>
-            <Text style={s.affirmationText}>{t('gratitude.history.affirmation')}</Text>
+            <Text style={[s.affirmationText, { color: colors.textPrimary }]}>{t('gratitude.history.affirmation')}</Text>
           </View>
         </View>
       </Modal>
 
       <Modal visible={showTarotCta} transparent animationType="fade" statusBarTranslucent>
-        <View style={s.overlaySoft}>
-          <View style={s.tarotCtaCard}>
+        <View style={[s.overlaySoft, { backgroundColor: isDark ? 'rgba(15,15,15,0.96)' : 'rgba(249,245,241,0.95)' }]}>
+          <View style={[s.tarotCtaCard, { backgroundColor: colors.cardBg, borderColor: colors.borderSubtle }]}>
             <Text style={s.tarotEmoji}>✨</Text>
-            <Text style={s.tarotQuestion}>{t('gratitude.tarotCta.question')}</Text>
+            <Text style={[s.tarotQuestion, { color: colors.textPrimary }]}>{t('gratitude.tarotCta.question')}</Text>
 
             <HealingButton
               title={t('gratitude.tarotCta.reflect')}
               variant="secondary"
-              style={s.tarotPrimaryButton}
-              textStyle={s.tarotPrimaryText}
+              style={[s.tarotPrimaryButton, {
+                backgroundColor: isDark ? 'rgba(164,158,224,0.20)' : '#E6DFEF',
+                borderColor: isDark ? 'rgba(164,158,224,0.30)' : '#E6DFEF',
+              }]}
+              textStyle={[s.tarotPrimaryText, { color: isDark ? colors.accent : '#747474' }]}
               onPress={handleTarotAction}
             />
 
             <HealingButton
               title={t('gratitude.tarotCta.home')}
               variant="outline"
-              style={s.tarotSecondaryButton}
-              textStyle={s.tarotSecondaryText}
+              style={[s.tarotSecondaryButton, { borderColor: colors.border }]}
+              textStyle={[s.tarotSecondaryText, { color: colors.textMuted }]}
               onPress={handleContinueAction}
             />
           </View>
@@ -558,8 +583,6 @@ const s = StyleSheet.create({
     textAlign: 'center',
   },
   ctaCard: {
-    backgroundColor: '#FEFDFB',
-    borderColor: 'rgba(230, 223, 239, 0.22)',
     gap: 18,
     paddingVertical: 24,
   },
@@ -640,7 +663,6 @@ const s = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
-    backgroundColor: '#FBE7D5',
   },
   todayBadgeText: {
     fontSize: 12,
@@ -648,11 +670,9 @@ const s = StyleSheet.create({
     fontFamily: 'PlusJakartaSans_500Medium',
   },
   historyWrap: {
-    backgroundColor: 'rgba(255,255,255,0.55)',
     borderRadius: 20,
     padding: 14,
     borderWidth: 1,
-    borderColor: 'rgba(230, 223, 239, 0.2)',
   },
   stateWrap: {
     alignItems: 'center',
@@ -667,7 +687,6 @@ const s = StyleSheet.create({
     textAlign: 'center',
   },
   errorText: {
-    color: Colors.error,
   },
   timelineWrap: {
     gap: 16,
@@ -679,7 +698,6 @@ const s = StyleSheet.create({
     top: 8,
     bottom: 8,
     width: 2,
-    backgroundColor: '#E0D9D0',
   },
   dateSection: {
     gap: 10,
@@ -694,15 +712,10 @@ const s = StyleSheet.create({
     height: 36,
     borderRadius: 18,
     borderWidth: 2,
-    borderColor: '#E0D9D0',
-    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dateMarkerToday: {
-    borderColor: '#747474',
-    backgroundColor: '#FBE7D5',
-  },
+  dateMarkerToday: {},
   dateMarkerIcon: {
     fontSize: 13,
     color: '#7A7A7A',
@@ -720,8 +733,6 @@ const s = StyleSheet.create({
     gap: 10,
   },
   entryCard: {
-    backgroundColor: '#F9F5F1',
-    borderColor: 'rgba(249, 245, 241, 0.85)',
     gap: 0,
   },
   entryHeader: {
@@ -772,14 +783,12 @@ const s = StyleSheet.create({
   },
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(249,245,241,0.96)',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 20,
   },
   overlaySoft: {
     flex: 1,
-    backgroundColor: 'rgba(249,245,241,0.95)',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 20,
@@ -801,8 +810,6 @@ const s = StyleSheet.create({
     borderRadius: 60,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FBE7D5',
-    shadowColor: '#E6DFEF',
     shadowOpacity: 0.45,
     shadowRadius: 22,
     shadowOffset: { width: 0, height: 8 },
@@ -837,37 +844,37 @@ const s = StyleSheet.create({
     color: '#7A7A7A',
     fontSize: 13,
   },
-  modalCard: {
-    width: '100%',
-    maxWidth: 420,
-    maxHeight: '86%',
-    borderRadius: 28,
-    backgroundColor: '#FEFDFB',
-    borderWidth: 1,
-    borderColor: 'rgba(230,223,239,0.22)',
-    shadowColor: '#000',
-    shadowOpacity: 0.1,
-    shadowRadius: 20,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 8,
+  writingRoot: {
+    flex: 1,
+  },
+  writingHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  writingHeaderTitle: {
+    flex: 1,
+    fontSize: 18,
+    lineHeight: 26,
+  },
+  writingCloseBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 10,
+  },
+  writingCloseBtnText: {
+    fontSize: 16,
+    lineHeight: 20,
   },
   modalInner: {
     padding: 20,
     gap: 14,
-  },
-  modalHeader: {
-    alignItems: 'center',
-    gap: 6,
-  },
-  modalEmoji: {
-    fontSize: 38,
-    marginBottom: 2,
-  },
-  modalTitle: {
-    color: '#747474',
-    textAlign: 'center',
-    fontSize: 22,
-    lineHeight: 30,
   },
   modalHint: {
     color: '#999999',
@@ -878,11 +885,9 @@ const s = StyleSheet.create({
   textAreaCard: {
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: 'rgba(230,223,239,0.2)',
     paddingHorizontal: 14,
     paddingTop: 12,
     paddingBottom: 10,
-    backgroundColor: '#FEFDFB',
     shadowColor: '#000',
     shadowOpacity: 0.05,
     shadowRadius: 10,
@@ -947,7 +952,6 @@ const s = StyleSheet.create({
   },
   modalErrorText: {
     marginTop: 2,
-    color: Colors.error,
     fontSize: 13,
     lineHeight: 18,
     textAlign: 'center',
@@ -971,11 +975,9 @@ const s = StyleSheet.create({
     width: '100%',
     maxWidth: 360,
     borderRadius: 24,
-    backgroundColor: '#FEFDFB',
     padding: 22,
     gap: 12,
     borderWidth: 1,
-    borderColor: 'rgba(230,223,239,0.2)',
     shadowColor: '#000',
     shadowOpacity: 0.1,
     shadowRadius: 20,

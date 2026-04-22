@@ -65,17 +65,17 @@ export function TarotLoadingSpinner({
   return (
     <View style={[s.container, compact ? s.containerCompact : null]}>
       <View style={[s.ringWrap, compact ? s.ringWrapCompact : null]}>
-        <Animated.View style={[s.halo, glyphStyle]} />
+        <Animated.View style={[s.halo, glyphStyle, { backgroundColor: colors.accentGlow }]} />
         <Animated.View
           style={[
             s.ring,
             ringStyle,
-            { borderColor: '#8B7AA8' },
+            { borderColor: colors.accent },
           ]}
         />
-        <View style={s.innerRing} />
+        <View style={[s.innerRing, { backgroundColor: colors.surfaceStrong, borderColor: colors.accentTealSubtle }]} />
         <Animated.View style={glyphStyle}>
-          <Sparkles size={compact ? 20 : 24} color={'#7B68A6'} />
+          <Sparkles size={compact ? 20 : 24} color={colors.accent} />
         </Animated.View>
       </View>
       <Text style={[s.label, compact ? s.labelCompact : null, { color: colors.textPrimary }]}>
@@ -92,7 +92,7 @@ export function TarotLoadingSpinner({
               s.skeletonLine,
               i === 2 ? s.skeletonLineShort : null,
               shimmerStyle,
-              { backgroundColor: i === 0 ? 'rgba(123,104,166,0.14)' : 'rgba(118,209,204,0.2)' },
+              { backgroundColor: i === 0 ? colors.accentSubtle : colors.accentTealSubtle },
             ]}
           />
         ))}
@@ -125,7 +125,6 @@ const s = StyleSheet.create({
     width: 68,
     height: 68,
     borderRadius: 34,
-    backgroundColor: 'rgba(212,197,232,0.35)',
   },
   ring: {
     position: 'absolute',
@@ -140,9 +139,7 @@ const s = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: 'rgba(255,255,255,0.92)',
     borderWidth: 1,
-    borderColor: 'rgba(118,209,204,0.25)',
   },
   label: { fontSize: 15, letterSpacing: 0.2, textAlign: 'center', fontFamily: 'PlusJakartaSans_700Bold' },
   labelCompact: { fontSize: 14 },

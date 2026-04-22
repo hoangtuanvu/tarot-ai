@@ -14,13 +14,14 @@ import { agentApi, SuggestedSpread } from '../../services/api';
 import { GradientScreen } from '../../components/GradientScreen';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { TarotLoadingSpinner } from '../../components/TarotLoadingSpinner';
-import { Gradients } from '../../constants/theme';
+import { useTheme } from '../../constants/ThemeContext';
 import { isRequestTimeoutError, withTimeout } from '../../utils/requestTimeout';
 
 const REQUEST_TIMEOUT_MS = 18000;
 
 export default function RandomDrawScreen() {
     const { t } = useTranslation();
+    const { gradients, colors, isDark } = useTheme();
     const { question: questionParam } = useLocalSearchParams<{ question: string }>();
     const question = questionParam ?? '';
     const [spreads, setSpreads] = useState<SuggestedSpread[]>([]);
@@ -93,7 +94,7 @@ export default function RandomDrawScreen() {
     // Loading: AI fetching spread suggestions or reading in progress
     if (suggestMutation.isPending || readingMutation.isPending) {
         return (
-            <GradientScreen colors={Gradients.tarot}>
+            <GradientScreen colors={gradients.tarot}>
                 <TarotLoadingSpinner
                     title={t('tarot.loadingAnalyzing')}
                     subtitle={t('tarot.loadingEnergizing')}
@@ -103,11 +104,11 @@ export default function RandomDrawScreen() {
     }
 
     return (
-        <GradientScreen colors={Gradients.tarot}>
+        <GradientScreen colors={gradients.tarot}>
             <ScreenHeader
                 title={t('tarot.drawRandomTitle')}
-                titleColor="#2D2438"
-                iconColor="#5D4E75"
+                titleColor={isDark ? colors.textPrimary : '#2D2438'}
+                iconColor={isDark ? colors.accent : '#5D4E75'}
                 titleFontFamily="Lora_600SemiBold"
             />
             <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
@@ -115,19 +116,19 @@ export default function RandomDrawScreen() {
                 {question ? (
                     <View style={s.questionWrap}>
                         <Text style={s.questionGlyph}>✨</Text>
-                        <Text style={s.questionText}>"{question}"</Text>
+                        <Text style={[s.questionText, { color: isDark ? colors.textSecondary : '#5D4E75' }]}>"{question}"</Text>
                     </View>
                 ) : null}
 
                 {/* Section header */}
-                <Text style={s.sectionTitle}>{t('tarot.universeSuggests')}</Text>
+                <Text style={[s.sectionTitle, { color: isDark ? colors.accent : '#8B7AA8' }]}>{t('tarot.universeSuggests')}</Text>
 
                 {/* AI-suggested spread cards */}
                 <View style={s.options}>
                     {spreads.map((spread) => (
                         <TouchableOpacity
                             key={spread.id}
-                            style={s.optCard}
+                            style={[s.optCard, { backgroundColor: colors.cardBg, borderColor: isDark ? colors.border : 'rgba(212,197,232,0.40)' }]}
                             onPress={() => {
                                 if (!readingMutation.isPending) {
                                     readingMutation.mutate(spread);
@@ -137,12 +138,12 @@ export default function RandomDrawScreen() {
                             disabled={readingMutation.isPending}
                         >
                             <View style={s.optHeader}>
-                                <Text style={s.optLabel}>{spread.name}</Text>
+                                <Text style={[s.optLabel, { color: colors.textPrimary }]}>{spread.name}</Text>
                                 <Text style={s.optArrow}>›</Text>
                             </View>
 
                             {spread.description ? (
-                                <Text style={s.optDesc}>{spread.description}</Text>
+                                <Text style={[s.optDesc, { color: isDark ? colors.textSecondary : '#5D4E75' }]}>{spread.description}</Text>
                             ) : null}
 
                             {spread.reason ? (
@@ -152,7 +153,7 @@ export default function RandomDrawScreen() {
                             {/* Card slot previews */}
                             <View style={s.slotsRow}>
                                 {spread.positions.map((_, i) => (
-                                    <View key={i} style={s.slot}>
+                                    <View key={i} style={[s.slot, { backgroundColor: isDark ? 'rgba(100,80,140,0.25)' : 'rgba(212,197,232,0.45)' }]}>
                                         <Text style={s.slotNum}>{i + 1}</Text>
                                     </View>
                                 ))}
@@ -177,7 +178,6 @@ const s = StyleSheet.create({
     questionText: {
         fontSize: 15,
         lineHeight: 24,
-        color: '#5D4E75',
         fontStyle: 'italic',
         fontFamily: 'Lora_400Regular',
         textAlign: 'center',
@@ -186,7 +186,6 @@ const s = StyleSheet.create({
 
     sectionTitle: {
         fontSize: 14,
-        color: '#8B7AA8',
         fontFamily: 'PlusJakartaSans_600SemiBold',
         textTransform: 'uppercase',
         letterSpacing: 0.8,
@@ -195,10 +194,8 @@ const s = StyleSheet.create({
 
     options: { gap: 12 },
     optCard: {
-        backgroundColor: 'rgba(255,255,255,0.90)',
         borderRadius: 20,
         borderWidth: 1.5,
-        borderColor: 'rgba(212,197,232,0.40)',
         paddingVertical: 18,
         paddingHorizontal: 18,
         gap: 10,
@@ -215,7 +212,6 @@ const s = StyleSheet.create({
     },
     optLabel: {
         fontSize: 17,
-        color: '#2D2438',
         fontFamily: 'Lora_600SemiBold',
         lineHeight: 24,
         flex: 1,
@@ -250,7 +246,6 @@ const s = StyleSheet.create({
         width: 28,
         height: 44,
         borderRadius: 6,
-        backgroundColor: 'rgba(212,197,232,0.45)',
         alignItems: 'center',
         justifyContent: 'center',
     },

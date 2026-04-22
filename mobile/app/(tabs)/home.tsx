@@ -16,7 +16,6 @@ import { HealingCard } from '../../components/HealingCard';
 import { HealingButton } from '../../components/HealingButton';
 import { LoraText } from '../../components/LoraText';
 import { HealingArticlesStrip } from '../../components/HealingArticlesStrip';
-import { Colors, Gradients } from '../../constants/theme';
 import { useTheme } from '../../constants/ThemeContext';
 import { useAuthStore } from '../../store/authStore';
 import { useJourneyStore } from '../../store/journeyStore';
@@ -51,7 +50,7 @@ interface JourneyAction {
 
 export default function HomeScreen() {
   const { t } = useTranslation();
-  const { colors, isDark } = useTheme();
+  const { colors, gradients, isDark } = useTheme();
   const textPrimary = colors.textPrimary;
   const textMuted = colors.textMuted;
   const accent = colors.accent;
@@ -94,7 +93,7 @@ export default function HomeScreen() {
       title: t('home.journeyActions.feel.title'),
       label: t('home.journeyActions.feel.label'),
       route: '/(tabs)/journal',
-      gradient: ['#F9F5F1', '#EDE8E3', '#E8E3E0'] as const,
+      gradient: (isDark ? ['#1C1814', '#1A1710', '#181512'] : ['#F9F5F1', '#EDE8E3', '#E8E3E0']) as readonly [string, string, ...string[]],
       emoji: '💭',
     },
     {
@@ -102,7 +101,7 @@ export default function HomeScreen() {
       title: t('home.journeyActions.reflect.title'),
       label: t('home.journeyActions.reflect.label'),
       route: '/(tabs)/tarot',
-      gradient: ['#D4C5E8', '#B8E5E8'] as const,
+      gradient: (isDark ? ['#1E1830', '#131E22'] : ['#D4C5E8', '#B8E5E8']) as readonly [string, string, ...string[]],
       emoji: '🔮',
     },
     {
@@ -110,7 +109,7 @@ export default function HomeScreen() {
       title: t('home.journeyActions.gratitude.title'),
       label: t('home.journeyActions.gratitude.label'),
       route: '/(tabs)/gratitude',
-      gradient: ['#F9F5F1', '#FFEAE2'] as const,
+      gradient: (isDark ? ['#1C1410', '#1A100C'] : ['#F9F5F1', '#FFEAE2']) as readonly [string, string, ...string[]],
       emoji: '💝',
     },
   ];
@@ -121,7 +120,7 @@ export default function HomeScreen() {
   };
 
   return (
-    <GradientScreen colors={Gradients.home}>
+    <GradientScreen colors={gradients.home}>
       {/* Top-right purple blob */}
       <View style={{
         position: 'absolute', top: -30, right: -30,
@@ -164,28 +163,28 @@ export default function HomeScreen() {
                   colors={action.gradient}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
-                  style={s.actionCard}
+                  style={[s.actionCard, { borderColor: isDark ? colors.border : 'rgba(255,255,255,0.4)' }]}
                 >
                   <View style={s.actionRow}>
                     <View style={s.actionLead}>
-                      <View style={[s.actionIconWrap, { backgroundColor: 'rgba(255,255,255,0.62)' }]}>
+                      <View style={[s.actionIconWrap, { backgroundColor: isDark ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.62)' }]}>
                         <Text style={s.actionEmoji}>{action.emoji}</Text>
                       </View>
                       <View style={s.textWrap}>
-                        <Text style={[s.actionTitle, { color: Colors.textPrimary }]}>{action.title}</Text>
+                        <Text style={[s.actionTitle, { color: colors.textPrimary }]}>{action.title}</Text>
                         <Text style={[s.actionLabel, { color: textMuted }]}>{action.label}</Text>
                       </View>
                     </View>
                     {done ? (
                       <View style={s.doneBadge}>
-                        <Text style={s.doneTick}>✓</Text>
+                        <Text style={[s.doneTick, { color: colors.textPrimary }]}>✓</Text>
                       </View>
                     ) : (
-                      <ArrowRight size={18} color={Colors.textSecondary} style={{ opacity: 0.5 }} />
+                      <ArrowRight size={18} color={colors.textSecondary} style={{ opacity: 0.5 }} />
                     )}
                   </View>
                   {done && (
-                    <Text style={s.doneLabel}>{t('home.done')}</Text>
+                    <Text style={[s.doneLabel, { color: colors.textMuted }]}>{t('home.done')}</Text>
                   )}
                 </LinearGradient>
               </Pressable>
@@ -230,7 +229,7 @@ const s = StyleSheet.create({
     backgroundColor: 'rgba(15,15,15,0.05)',
     marginBottom: 8,
   },
-  trustBadgeText: { fontSize: 11, color: Colors.accent, fontWeight: '600', letterSpacing: 1 },
+  trustBadgeText: { fontSize: 11, fontWeight: '600', letterSpacing: 1 },
   badgePill: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
@@ -252,7 +251,6 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(15,15,15,0.06)',
-    shadowColor: Colors.accent,
     shadowOpacity: 0.2,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 0 },
@@ -305,13 +303,12 @@ const s = StyleSheet.create({
   },
   metaText: { fontSize: 12, fontWeight: '500' },
   headerBlock: { gap: 4 },
-  sectionTitle: { fontSize: 19 },
+  sectionTitle: { fontSize: 19, lineHeight: 26 },
   sectionSubtitle: { fontSize: 14, lineHeight: 22 },
   actionsWrap: { gap: 12 },
   actionCard: {
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.4)',
     padding: 16,
     gap: 8,
   },

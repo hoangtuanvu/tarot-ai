@@ -12,7 +12,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Send, X, CheckCircle, AlertCircle, Sparkles } from 'lucide-react-native';
+import { Send, X, AlertCircle, Sparkles } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTranslation } from 'react-i18next';
 import { feedbackApi } from '../services/api';
@@ -30,19 +30,43 @@ interface FeedbackTypeConfig {
   id: FeedbackType;
   icon: string;
   gradient: readonly [string, string];
+  gradientDark: readonly [string, string];
   borderColor: string;
+  borderColorDark: string;
+  accentColor: string;
+  accentColorDark: string;
 }
 
 const FEEDBACK_TYPES: FeedbackTypeConfig[] = [
-  { id: 'positive', icon: '💝', gradient: ['#FBE7D5', '#FFD6E0'], borderColor: 'rgba(255,179,199,0.5)' },
-  { id: 'feature', icon: '✨', gradient: ['#E6DFEF', '#D4C5E8'], borderColor: 'rgba(201,168,222,0.5)' },
-  { id: 'bug', icon: '🐛', gradient: ['#FFE5E5', '#FFD6D6'], borderColor: 'rgba(255,160,160,0.5)' },
-  { id: 'general', icon: '💭', gradient: ['#C9E5E9', '#B8E5E8'], borderColor: 'rgba(168,208,215,0.5)' },
+  {
+    id: 'positive', icon: '💝',
+    gradient: ['#FBE7D5', '#FFD6E0'], gradientDark: ['rgba(180,80,100,0.28)', 'rgba(140,60,80,0.22)'],
+    borderColor: 'rgba(255,179,199,0.5)', borderColorDark: 'rgba(200,100,130,0.45)',
+    accentColor: '#C06080', accentColorDark: '#E8A0B8',
+  },
+  {
+    id: 'feature', icon: '✨',
+    gradient: ['#E6DFEF', '#D4C5E8'], gradientDark: ['rgba(120,90,180,0.28)', 'rgba(90,60,150,0.22)'],
+    borderColor: 'rgba(201,168,222,0.5)', borderColorDark: 'rgba(160,120,220,0.45)',
+    accentColor: '#7048A8', accentColorDark: '#B89EE0',
+  },
+  {
+    id: 'bug', icon: '🐛',
+    gradient: ['#FFE5E5', '#FFD6D6'], gradientDark: ['rgba(160,50,50,0.28)', 'rgba(120,35,35,0.22)'],
+    borderColor: 'rgba(255,160,160,0.5)', borderColorDark: 'rgba(200,80,80,0.45)',
+    accentColor: '#C05050', accentColorDark: '#E08888',
+  },
+  {
+    id: 'general', icon: '💭',
+    gradient: ['#C9E5E9', '#B8E5E8'], gradientDark: ['rgba(50,130,140,0.28)', 'rgba(35,100,110,0.22)'],
+    borderColor: 'rgba(168,208,215,0.5)', borderColorDark: 'rgba(80,180,190,0.45)',
+    accentColor: '#3A8890', accentColorDark: '#6AC4C8',
+  },
 ];
 
 export function FeedbackModal({ visible, onClose }: FeedbackModalProps) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const user = useAuthStore((s) => s.user);
 
   const [feedbackType, setFeedbackType] = useState<FeedbackType>('general');
@@ -120,11 +144,11 @@ export function FeedbackModal({ visible, onClose }: FeedbackModalProps) {
       onRequestClose={handleClose}
     >
       <KeyboardAvoidingView
-        style={[s.root, { backgroundColor: colors.bg }]}
+        style={[s.root, { backgroundColor: isDark ? colors.bg : '#FAFAFA' }]}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         {/* Close button */}
-        <Pressable style={s.closeBtn} onPress={handleClose} hitSlop={12}>
+        <Pressable style={[s.closeBtn, { backgroundColor: isDark ? colors.cardBg : '#F0EEF5' }]} onPress={handleClose} hitSlop={12}>
           <X size={20} color={colors.textSecondary} />
         </Pressable>
 
@@ -156,46 +180,48 @@ export function FeedbackModal({ visible, onClose }: FeedbackModalProps) {
                 </Text>
               </View>
 
-              {/* Type selector */}
+              {/* Type selector — compact horizontal chips */}
               <Text style={[s.sectionLabel, { color: colors.textPrimary }]}>
                 {t('feedback.form.typeLabel')}
               </Text>
-              <View style={s.typeGrid}>
+              <View style={s.typeRow}>
                 {FEEDBACK_TYPES.map((ft) => {
                   const selected = feedbackType === ft.id;
+                  const grad = isDark ? ft.gradientDark : ft.gradient;
+                  const border = isDark ? ft.borderColorDark : ft.borderColor;
+                  const labelColor = selected
+                    ? (isDark ? ft.accentColorDark : ft.accentColor)
+                    : colors.textSecondary;
                   return (
                     <Pressable
                       key={ft.id}
-                      style={s.typeCell}
                       onPress={() => {
                         setFeedbackType(ft.id);
                         Haptics.selectionAsync();
                       }}
+                      style={s.typeChipWrap}
                     >
                       {selected ? (
                         <LinearGradient
-                          colors={ft.gradient}
-                          style={[s.typeBtn, { borderColor: ft.borderColor, borderWidth: 2 }]}
+                          colors={grad}
+                          start={{ x: 0, y: 0 }}
+                          end={{ x: 1, y: 1 }}
+                          style={[s.typeChip, { borderColor: border, borderWidth: 2 }]}
                         >
-                          <View style={s.selectedCheck}>
-                            <CheckCircle size={12} color="#fff" />
-                          </View>
-                          <Text style={s.typeIcon}>{ft.icon}</Text>
-                          <Text style={[s.typeLabel, { color: colors.textPrimary, fontWeight: '700' }]}>
+                          <Text style={s.typeChipIcon}>{ft.icon}</Text>
+                          <Text style={[s.typeChipLabel, { color: labelColor, fontWeight: '700' }]}>
                             {t(`feedback.type.${ft.id}.label`)}
-                          </Text>
-                          <Text style={[s.typeDesc, { color: colors.textSecondary }]}>
-                            {t(`feedback.type.${ft.id}.description`)}
                           </Text>
                         </LinearGradient>
                       ) : (
-                        <View style={[s.typeBtn, { backgroundColor: 'rgba(249,245,241,0.6)', borderColor: 'rgba(230,223,239,0.25)', borderWidth: 1.5 }]}>
-                          <Text style={[s.typeIcon, { opacity: 0.6 }]}>{ft.icon}</Text>
-                          <Text style={[s.typeLabel, { color: colors.textSecondary }]}>
+                        <View style={[s.typeChip, {
+                          backgroundColor: isDark ? colors.surfaceSoft : 'rgba(245,242,252,0.85)',
+                          borderColor: isDark ? colors.borderSubtle : 'rgba(220,215,235,0.7)',
+                          borderWidth: 1.5,
+                        }]}>
+                          <Text style={[s.typeChipIcon, { opacity: 0.55 }]}>{ft.icon}</Text>
+                          <Text style={[s.typeChipLabel, { color: colors.textMuted }]}>
                             {t(`feedback.type.${ft.id}.label`)}
-                          </Text>
-                          <Text style={[s.typeDesc, { color: colors.textMuted }]}>
-                            {t(`feedback.type.${ft.id}.description`)}
                           </Text>
                         </View>
                       )}
@@ -210,8 +236,8 @@ export function FeedbackModal({ visible, onClose }: FeedbackModalProps) {
                 <Text style={{ color: '#FF6B6B' }}>*</Text>
               </Text>
               <View style={[s.textAreaWrap, {
-                borderColor: isReady ? 'rgba(201,229,233,0.6)' : 'rgba(230,223,239,0.35)',
-                backgroundColor: colors.white,
+                borderColor: isReady ? 'rgba(201,229,233,0.6)' : (isDark ? colors.borderSubtle : 'rgba(230,223,239,0.45)'),
+                backgroundColor: colors.inputBg,
               }]}>
                 <TextInput
                   value={message}
@@ -253,8 +279,8 @@ export function FeedbackModal({ visible, onClose }: FeedbackModalProps) {
                 keyboardType="email-address"
                 autoCapitalize="none"
                 style={[s.emailInput, {
-                  backgroundColor: colors.white,
-                  borderColor: 'rgba(230,223,239,0.35)',
+                  backgroundColor: colors.inputBg,
+                  borderColor: isDark ? colors.borderSubtle : 'rgba(230,223,239,0.45)',
                   color: colors.textPrimary,
                 }]}
               />
@@ -266,46 +292,50 @@ export function FeedbackModal({ visible, onClose }: FeedbackModalProps) {
                   <Text style={s.errorText}>{error}</Text>
                 </View>
               )}
-
-              {/* Submit */}
-              <Pressable
-                onPress={handleSubmit}
-                disabled={!isReady || isSubmitting}
-                style={({ pressed }) => [
-                  s.submitBtn,
-                  { opacity: (!isReady || isSubmitting) ? 0.45 : pressed ? 0.85 : 1 },
-                ]}
-              >
-                {isReady && !isSubmitting ? (
-                  <LinearGradient
-                    colors={selectedType.gradient}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 0 }}
-                    style={s.submitInner}
-                  >
-                    <Text style={[s.submitText, { color: colors.textPrimary }]}>
-                      {t('feedback.form.submit')}
-                    </Text>
-                    <Send size={16} color={colors.textPrimary} />
-                  </LinearGradient>
-                ) : (
-                  <View style={[s.submitInner, { backgroundColor: '#E0E0E0' }]}>
-                    {isSubmitting ? (
-                      <ActivityIndicator size="small" color={colors.textSecondary} />
-                    ) : (
-                      <>
-                        <Text style={[s.submitText, { color: '#9E9E9E' }]}>
-                          {t('feedback.form.submit')}
-                        </Text>
-                        <Send size={16} color="#9E9E9E" />
-                      </>
-                    )}
-                  </View>
-                )}
-              </Pressable>
             </>
           )}
         </ScrollView>
+
+        {/* Submit — always visible at bottom */}
+        {!isSuccess && (
+          <View style={[s.submitBar, { backgroundColor: isDark ? colors.bg : '#FAFAFA', borderTopColor: isDark ? colors.borderSubtle : 'rgba(220,215,235,0.5)' }]}>
+            <Pressable
+              onPress={handleSubmit}
+              disabled={!isReady || isSubmitting}
+              style={({ pressed }) => [
+                s.submitBtn,
+                { opacity: (!isReady || isSubmitting) ? 0.45 : pressed ? 0.85 : 1 },
+              ]}
+            >
+              {isReady && !isSubmitting ? (
+                <LinearGradient
+                  colors={isDark ? selectedType.gradientDark : selectedType.gradient}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={s.submitInner}
+                >
+                  <Text style={[s.submitText, { color: isDark ? selectedType.accentColorDark : selectedType.accentColor }]}>
+                    {t('feedback.form.submit')}
+                  </Text>
+                  <Send size={16} color={isDark ? selectedType.accentColorDark : selectedType.accentColor} />
+                </LinearGradient>
+              ) : (
+                <View style={[s.submitInner, { backgroundColor: isDark ? 'rgba(255,255,255,0.10)' : '#E0E0E0' }]}>
+                  {isSubmitting ? (
+                    <ActivityIndicator size="small" color={colors.textSecondary} />
+                  ) : (
+                    <>
+                      <Text style={[s.submitText, { color: colors.textMuted }]}>
+                        {t('feedback.form.submit')}
+                      </Text>
+                      <Send size={16} color={colors.textMuted} />
+                    </>
+                  )}
+                </View>
+              )}
+            </Pressable>
+          </View>
+        )}
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -320,55 +350,43 @@ const s = StyleSheet.create({
     zIndex: 10,
     padding: 8,
     borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.9)',
   },
-  scroll: { paddingHorizontal: 20, paddingTop: 48, paddingBottom: 48, gap: 16 },
+  scroll: { paddingHorizontal: 20, paddingTop: 48, paddingBottom: 24, gap: 14 },
 
-  header: { alignItems: 'center', gap: 8, marginBottom: 8 },
-  headerEmoji: { fontSize: 48 },
+  header: { alignItems: 'center', gap: 6, marginBottom: 4 },
+  headerEmoji: { fontSize: 44 },
   headerTitle: {
     fontFamily: 'Lora_600SemiBold',
-    fontSize: 22,
+    fontSize: 20,
     textAlign: 'center',
   },
-  headerSubtitle: { fontSize: 14, textAlign: 'center', lineHeight: 20 },
+  headerSubtitle: { fontSize: 13, textAlign: 'center', lineHeight: 19 },
 
-  sectionLabel: { fontSize: 15, fontWeight: '600' },
+  sectionLabel: { fontSize: 14, fontWeight: '600', marginBottom: -6 },
 
-  typeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  typeCell: { width: '48%' },
-  typeBtn: {
-    borderRadius: 16,
-    padding: 14,
+  // Compact horizontal chips
+  typeRow: { flexDirection: 'row', gap: 8 },
+  typeChipWrap: { flex: 1 },
+  typeChip: {
+    borderRadius: 14,
+    paddingVertical: 10,
+    paddingHorizontal: 6,
     alignItems: 'center',
-    gap: 6,
-    position: 'relative',
+    gap: 4,
   },
-  selectedCheck: {
-    position: 'absolute',
-    top: -8,
-    right: -8,
-    backgroundColor: '#4CAF50',
-    borderRadius: 10,
-    width: 20,
-    height: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  typeIcon: { fontSize: 28 },
-  typeLabel: { fontSize: 14, fontWeight: '600', textAlign: 'center' },
-  typeDesc: { fontSize: 11, textAlign: 'center' },
+  typeChipIcon: { fontSize: 22 },
+  typeChipLabel: { fontSize: 12, fontWeight: '600', textAlign: 'center' },
 
   textAreaWrap: {
     borderWidth: 1.5,
     borderRadius: 16,
     padding: 14,
     position: 'relative',
-    minHeight: 110,
+    minHeight: 100,
   },
-  textArea: { fontSize: 15, lineHeight: 22, minHeight: 80 },
+  textArea: { fontSize: 15, lineHeight: 22, minHeight: 72 },
   sparkleWrap: { position: 'absolute', top: 12, right: 12 },
-  charRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: -8 },
+  charRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: -6 },
 
   emailInput: {
     borderWidth: 1,
@@ -389,7 +407,14 @@ const s = StyleSheet.create({
   },
   errorText: { fontSize: 14, color: '#E67E73', flex: 1, lineHeight: 20 },
 
-  submitBtn: { borderRadius: 14, overflow: 'hidden', marginTop: 8 },
+  // Fixed submit bar at bottom
+  submitBar: {
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: Platform.OS === 'ios' ? 32 : 20,
+    borderTopWidth: 1,
+  },
+  submitBtn: { borderRadius: 14, overflow: 'hidden' },
   submitInner: {
     flexDirection: 'row',
     alignItems: 'center',

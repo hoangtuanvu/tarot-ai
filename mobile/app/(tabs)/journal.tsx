@@ -23,7 +23,6 @@ import { HealingButton } from '../../components/HealingButton';
 import { HealingCard } from '../../components/HealingCard';
 import { LoraText } from '../../components/LoraText';
 import { useTheme } from '../../constants/ThemeContext';
-import { Gradients } from '../../constants/theme';
 import { journalApi } from '../../services/api';
 import { useJourneyStore } from '../../store/journeyStore';
 
@@ -114,7 +113,7 @@ function isLongNote(value: string): boolean {
 
 export default function JournalScreen() {
   const { t, i18n } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, gradients, isDark } = useTheme();
   const queryClient = useQueryClient();
 
   const [selectedEmotion, setSelectedEmotion] = useState<JournalEmotion | null>(null);
@@ -353,19 +352,19 @@ export default function JournalScreen() {
   };
 
   return (
-    <GradientScreen colors={Gradients.journal}>
+    <GradientScreen colors={gradients.journal}>
       <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
           <View style={s.headerWrap}>
-            <LoraText weight="500" style={s.headerTitle}>
+            <LoraText weight="500" style={[s.headerTitle, { color: colors.textPrimary }]}>
               {t('journal.title')}
             </LoraText>
             <Text style={[s.headerPrompt, { color: colors.textMuted }]}>{t('journal.prompt')}</Text>
           </View>
 
           {saveSuccessFlash ? (
-            <View style={s.successFlashWrap}>
-              <Text style={s.successFlashText}>{t('journal.saveSuccess')}</Text>
+            <View style={[s.successFlashWrap, { backgroundColor: isDark ? 'rgba(50,90,70,0.35)' : 'rgba(210,238,226,0.7)', borderColor: 'rgba(102,153,136,0.3)' }]}>
+              <Text style={[s.successFlashText, { color: isDark ? '#6FBD9E' : '#527A6E' }]}>{t('journal.saveSuccess')}</Text>
             </View>
           ) : null}
 
@@ -425,63 +424,67 @@ export default function JournalScreen() {
           <View style={s.timelineHeader}>
             <Text style={[s.historyTitle, { color: colors.textPrimary }]}>{t('journal.recentEntries')}</Text>
             {!listQuery.isLoading ? (
-              <Text style={s.todayBadge}>{t('journal.todayCount', { count: listQuery.data?.today_count ?? 0 })}</Text>
+              <Text style={[s.todayBadge, { backgroundColor: isDark ? 'rgba(100,60,20,0.35)' : '#FBE7D5', color: colors.textMuted }]}>{t('journal.todayCount', { count: listQuery.data?.today_count ?? 0 })}</Text>
             ) : null}
           </View>
 
           {listQuery.isLoading ? (
-            <View style={s.stateWrap}>
-              <ActivityIndicator size="small" color="#747474" />
+            <View style={[s.stateWrap, { backgroundColor: isDark ? colors.cardBg : 'rgba(255,255,255,0.6)' }]}>
+              <ActivityIndicator size="small" color={colors.textMuted} />
               <Text style={[s.stateText, { color: colors.textMuted }]}>{t('journal.loading')}</Text>
             </View>
           ) : null}
 
           {listQuery.isError ? (
-            <View style={s.stateWrap}>
+            <View style={[s.stateWrap, { backgroundColor: isDark ? colors.cardBg : 'rgba(255,255,255,0.6)' }]}>
               <Text style={[s.errorText, { color: colors.error }]}>{getErrorMessage(listQuery.error, t('journal.error'))}</Text>
               <HealingButton title={t('common.retry')} variant="outline" onPress={() => listQuery.refetch()} />
             </View>
           ) : null}
 
           {!listQuery.isLoading && !listQuery.isError && groupedByDate.length === 0 ? (
-            <View style={s.stateWrap}>
+            <View style={[s.stateWrap, { backgroundColor: isDark ? colors.cardBg : 'rgba(255,255,255,0.6)' }]}>
               <Text style={[s.stateText, { color: colors.textMuted }]}>{t('journal.emptyState')}</Text>
             </View>
           ) : null}
 
           {!listQuery.isLoading && !listQuery.isError && groupedByDate.length > 0 ? (
             <View style={s.timelineWrap}>
-              <View style={s.timelineLine} />
+              <View style={[s.timelineLine, { backgroundColor: colors.border }]} />
               {groupedByDate.map((group) => {
                 const isToday = group.key === todayKey;
                 return (
                   <View key={group.key} style={s.dateBlock}>
                     <View style={s.dateRow}>
-                      <View style={[s.dateDot, isToday ? s.dateDotToday : undefined]}>
-                        <Text style={[s.dateDotGlyph, isToday ? s.dateDotGlyphToday : undefined]}>◦</Text>
+                      <View style={[
+                        s.dateDot,
+                        { borderColor: isDark ? colors.border : '#E0D9D0', backgroundColor: isDark ? colors.surfaceStrong : '#FFFFFF' },
+                        isToday ? { backgroundColor: isDark ? 'rgba(122,209,204,0.20)' : '#C9E5E9', borderColor: isDark ? colors.accent : '#7A7A7A' } : null,
+                      ]}>
+                        <Text style={[s.dateDotGlyph, { color: isDark ? colors.textMuted : '#7A7A7A' }, isToday ? { color: isDark ? colors.accent : '#747474' } : null]}>◦</Text>
                       </View>
-                      <Text style={[s.dateTitle, isToday ? s.dateTitleToday : undefined]}>
+                      <Text style={[s.dateTitle, { color: colors.textSecondary }, isToday ? { color: colors.textPrimary } : null]}>
                         {formatDateLabel(group.key, locale, i18n.language)}
                       </Text>
                     </View>
 
                     <View style={s.entriesList}>
                       {group.entries.map((entry) => (
-                        <View key={entry.id} style={s.entryCard}>
+                        <View key={entry.id} style={[s.entryCard, { backgroundColor: colors.cardBg, borderColor: colors.border }]}>
                           <View style={s.entryHeader}>
-                            <Text style={s.entryLabel}>
+                            <Text style={[s.entryLabel, { color: colors.textSecondary }]}>
                               {entry.emoji} {t(`journal.emotions.${entry.emotion_label}`)}
                             </Text>
                             <Text style={[s.entryTime, { color: colors.textMuted }]}>{formatTime(entry.timestamp, locale)}</Text>
                           </View>
                           {entry.note ? (
                             <>
-                              <Text numberOfLines={3} style={[s.entryNote, { color: '#7A7A7A' }]}>
+                              <Text numberOfLines={3} style={[s.entryNote, { color: colors.textMuted }]}>
                                 {entry.note}
                               </Text>
                               {isLongNote(entry.note) ? (
                                 <Pressable onPress={() => setExpandedEntry(entry)}>
-                                  <Text style={s.viewFullLink}>{t('journal.viewFull')}</Text>
+                                  <Text style={[s.viewFullLink, { color: colors.textSecondary }]}>{t('journal.viewFull')}</Text>
                                 </Pressable>
                               ) : null}
                             </>
@@ -503,16 +506,25 @@ export default function JournalScreen() {
 
       <Modal
         visible={isReflectionVisible}
-        transparent
         animationType="slide"
+        presentationStyle="pageSheet"
         onRequestClose={() => {
           closeReflection();
         }}
       >
-        <View style={s.modalBackdrop}>
-          <View style={s.modalCard}>
-            <View style={s.sheetHandle} />
-            <ScrollView style={s.modalScroll} contentContainerStyle={s.modalScrollContent} showsVerticalScrollIndicator={false}>
+        <KeyboardAvoidingView
+          style={[s.modalRoot, { backgroundColor: colors.bg }]}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <View style={[s.modalHeader, { borderBottomColor: colors.borderSubtle }]}>
+            <LoraText weight="500" style={[s.modalHeaderTitle, { color: colors.textPrimary }]}>
+              {selectedEmotion ? `${selectedEmotion.emoji} ${t(`journal.emotions.${selectedEmotion.key}`)}` : ''}
+            </LoraText>
+            <Pressable style={[s.closeButton, { backgroundColor: colors.cardBg }]} onPress={() => closeReflection()} hitSlop={12}>
+              <Text style={[s.closeLabel, { color: colors.textSecondary }]}>✕</Text>
+            </Pressable>
+          </View>
+          <ScrollView style={s.modalScroll} contentContainerStyle={s.modalScrollContent} showsVerticalScrollIndicator={false}>
               <View style={s.modalEmotionBlock}>
                 <AnimatedText
                   style={[
@@ -539,17 +551,15 @@ export default function JournalScreen() {
                 >
                   {selectedEmotion?.emoji}
                 </AnimatedText>
-                <LoraText weight="500" style={s.modalTitle}>
-                  {selectedEmotion ? t(`journal.emotions.${selectedEmotion.key}`) : ''}
-                </LoraText>
+                <Text style={[s.modalPrompt, { color: colors.textSecondary }]}>{reflectionPrompt}</Text>
               </View>
 
               <View style={s.stepSection}>
-                <Text style={s.modalPrompt}>{t('journal.stepOnePrompt')}</Text>
+                <Text style={[s.modalPrompt, { color: colors.textSecondary }]}>{t('journal.stepOnePrompt')}</Text>
                 <View style={s.fieldGroup}>
-                  <View style={s.modalInputWrap}>
+                  <View style={[s.modalInputWrap, { backgroundColor: colors.inputBg, borderColor: colors.borderSubtle }]}>
                     <TextInput
-                      style={s.modalInput}
+                      style={[s.modalInput, { color: colors.textPrimary }]}
                       value={stepOneText}
                       onChangeText={setStepOneText}
                       multiline
@@ -570,40 +580,48 @@ export default function JournalScreen() {
                   <HealingButton
                     title={t('journal.skipEntry')}
                     variant="outline"
-                    style={[s.modalButton, s.skipButton]}
-                    textStyle={s.skipButtonText}
+                    style={[s.modalButton, s.skipButton, { borderColor: colors.border }]}
+                    textStyle={[s.skipButtonText, { color: colors.textMuted }]}
                     onPress={() => saveEntry(false)}
                     disabled={createMutation.isPending}
                   />
                   <HealingButton
                     title={t('journal.saveEntry')}
                     variant="secondary"
-                    style={[s.modalButton, s.saveButton]}
-                    textStyle={s.saveButtonText}
+                    style={[s.modalButton, s.saveButton, {
+                      backgroundColor: isDark ? 'rgba(164,158,224,0.20)' : '#E6DFEF',
+                      borderColor: isDark ? 'rgba(164,158,224,0.30)' : '#E6DFEF',
+                      shadowColor: isDark ? 'transparent' : '#E6DFEF',
+                    }]}
+                    textStyle={[s.saveButtonText, { color: isDark ? colors.accent : '#747474' }]}
                     loading={createMutation.isPending}
                     onPress={() => saveEntry(true)}
                   />
                 </View>
               </View>
-            </ScrollView>
-          </View>
-        </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
       </Modal>
 
       <Modal
         visible={Boolean(expandedEntry)}
-        transparent
-        animationType="fade"
+        animationType="slide"
+        presentationStyle="pageSheet"
         onRequestClose={() => setExpandedEntry(null)}
       >
-        <View style={s.modalBackdrop}>
-          <View style={s.modalCard}>
-            <LoraText weight="500" style={s.modalTitle}>
+        <View style={[s.modalRoot, { backgroundColor: colors.bg }]}>
+          <View style={[s.modalHeader, { borderBottomColor: colors.borderSubtle }]}>
+            <LoraText weight="500" style={[s.modalHeaderTitle, { color: colors.textPrimary }]}>
               {t('journal.fullEntryTitle')}
             </LoraText>
-            <ScrollView style={s.fullEntryScroll}>
-              <Text style={[s.entryNote, { color: '#7A7A7A' }]}>{expandedEntry?.note ?? ''}</Text>
-            </ScrollView>
+            <Pressable style={[s.closeButton, { backgroundColor: colors.cardBg }]} onPress={() => setExpandedEntry(null)} hitSlop={12}>
+              <Text style={[s.closeLabel, { color: colors.textSecondary }]}>✕</Text>
+            </Pressable>
+          </View>
+          <ScrollView style={s.fullEntryScroll} contentContainerStyle={{ padding: 20 }}>
+            <Text style={[s.entryNote, { color: colors.textMuted }]}>{expandedEntry?.note ?? ''}</Text>
+          </ScrollView>
+          <View style={[s.modalFooter, { borderTopColor: colors.borderSubtle }]}>
             <HealingButton
               title={t('common.close')}
               variant="outline"
@@ -634,7 +652,6 @@ const s = StyleSheet.create({
   headerTitle: {
     fontSize: 28,
     lineHeight: 34,
-    color: '#747474',
   },
   headerPrompt: {
     fontSize: 14,
@@ -653,22 +670,17 @@ const s = StyleSheet.create({
   },
   successFlashWrap: {
     borderRadius: 14,
-    backgroundColor: 'rgba(210, 238, 226, 0.7)',
-    borderColor: 'rgba(102, 153, 136, 0.3)',
     borderWidth: 1,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
   successFlashText: {
-    color: '#527A6E',
     textAlign: 'center',
     fontFamily: 'PlusJakartaSans_500Medium',
     fontSize: 13,
   },
   emotionCard: {
     borderRadius: 24,
-    borderColor: 'rgba(255,255,255,0.6)',
-    backgroundColor: '#FEFDFB',
     shadowColor: '#000000',
     shadowOpacity: 0.05,
     shadowRadius: 18,
@@ -713,11 +725,9 @@ const s = StyleSheet.create({
   },
   todayBadge: {
     fontSize: 12,
-    color: '#7A7A7A',
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 8,
-    backgroundColor: '#FBE7D5',
     fontFamily: 'PlusJakartaSans_500Medium',
   },
   stateWrap: {
@@ -726,7 +736,6 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
-    backgroundColor: 'rgba(255,255,255,0.6)',
   },
   stateText: {
     fontSize: 13,
@@ -747,7 +756,6 @@ const s = StyleSheet.create({
     top: 10,
     bottom: 0,
     width: 2,
-    backgroundColor: '#E0D9D0',
   },
   dateBlock: {
     gap: 10,
@@ -762,31 +770,20 @@ const s = StyleSheet.create({
     height: 38,
     borderRadius: 19,
     borderWidth: 2.5,
-    borderColor: '#E0D9D0',
-    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dateDotToday: {
-    backgroundColor: '#C9E5E9',
-    borderColor: '#7A7A7A',
-  },
+  dateDotToday: {},
   dateDotGlyph: {
     fontSize: 22,
     lineHeight: 22,
-    color: '#7A7A7A',
   },
-  dateDotGlyphToday: {
-    color: '#747474',
-  },
+  dateDotGlyphToday: {},
   dateTitle: {
     fontSize: 14,
-    color: '#747474',
     fontFamily: 'PlusJakartaSans_600SemiBold',
   },
-  dateTitleToday: {
-    color: '#4A4A4A',
-  },
+  dateTitleToday: {},
   entriesList: {
     marginLeft: 50,
     gap: 10,
@@ -794,8 +791,6 @@ const s = StyleSheet.create({
   entryCard: {
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(233, 223, 210, 0.5)',
-    backgroundColor: '#F9F5F1',
     paddingHorizontal: 14,
     paddingVertical: 12,
     shadowColor: '#000000',
@@ -813,7 +808,6 @@ const s = StyleSheet.create({
   },
   entryLabel: {
     flex: 1,
-    color: '#747474',
     fontSize: 13,
     fontFamily: 'PlusJakartaSans_500Medium',
   },
@@ -826,7 +820,6 @@ const s = StyleSheet.create({
     lineHeight: 20,
   },
   viewFullLink: {
-    color: '#7A7A7A',
     textDecorationLine: 'underline',
     fontFamily: 'PlusJakartaSans_500Medium',
     fontSize: 12,
@@ -836,57 +829,38 @@ const s = StyleSheet.create({
     fontSize: 13,
     paddingTop: 8,
   },
-  modalBackdrop: {
+  modalRoot: {
     flex: 1,
-    backgroundColor: 'rgba(42, 35, 55, 0.42)',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
   },
-  sheetHandle: {
-    alignSelf: 'center',
-    width: 52,
-    height: 5,
-    borderRadius: 999,
-    backgroundColor: 'rgba(122,122,122,0.35)',
-    marginBottom: 12,
-  },
-  modalCard: {
-    width: '100%',
-    maxWidth: 560,
-    maxHeight: '86%',
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    backgroundColor: '#FEFDFB',
-    paddingHorizontal: 20,
-    paddingTop: 14,
-    paddingBottom: 20,
-    shadowColor: '#000000',
-    shadowOpacity: 0.16,
-    shadowRadius: 20,
-    shadowOffset: { width: 0, height: -4 },
-    elevation: 6,
-    gap: 10,
-  },
-  modalTopRow: {
+  modalHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingTop: Platform.OS === 'ios' ? 20 : 16,
+    paddingBottom: 16,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  modalStepTitle: {
-    fontFamily: 'PlusJakartaSans_600SemiBold',
-    fontSize: 13,
-    color: '#7A7A7A',
+  modalHeaderTitle: {
+    fontSize: 18,
+    flex: 1,
+  },
+  modalFooter: {
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: Platform.OS === 'ios' ? 32 : 16,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
   closeButton: {
-    minHeight: 44,
-    minWidth: 56,
-    alignItems: 'flex-end',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
     justifyContent: 'center',
   },
   closeLabel: {
-    color: '#7A7A7A',
+    fontSize: 16,
     fontFamily: 'PlusJakartaSans_500Medium',
-    fontSize: 13,
   },
   progressRow: {
     flexDirection: 'row',
@@ -897,17 +871,16 @@ const s = StyleSheet.create({
     flex: 1,
     height: 6,
     borderRadius: 99,
-    backgroundColor: '#ECE5DE',
   },
-  progressSegmentActive: {
-    backgroundColor: '#DDBDDE',
-  },
+  progressSegmentActive: {},
   modalScroll: {
-    maxHeight: 560,
+    flex: 1,
+    paddingHorizontal: 20,
   },
   modalScrollContent: {
     gap: 14,
-    paddingBottom: 6,
+    paddingVertical: 16,
+    paddingBottom: 24,
   },
   modalEmotionBlock: {
     gap: 2,
@@ -919,11 +892,9 @@ const s = StyleSheet.create({
   modalTitle: {
     fontSize: 24,
     lineHeight: 30,
-    color: '#747474',
     textAlign: 'center',
   },
   modalPrompt: {
-    color: '#747474',
     lineHeight: 22,
     fontSize: 14,
     textAlign: 'center',
@@ -936,7 +907,6 @@ const s = StyleSheet.create({
     gap: 6,
   },
   fieldLabel: {
-    color: '#5E5966',
     fontFamily: 'PlusJakartaSans_600SemiBold',
     fontSize: 12,
     letterSpacing: 0.2,
@@ -945,13 +915,10 @@ const s = StyleSheet.create({
     borderRadius: 16,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    backgroundColor: '#F9F5F1',
     borderWidth: 1,
-    borderColor: 'rgba(122,122,122,0.12)',
   },
   modalInput: {
     minHeight: 96,
-    color: '#747474',
     fontSize: 14,
     lineHeight: 22,
   },
@@ -969,26 +936,20 @@ const s = StyleSheet.create({
   },
   skipButton: {
     backgroundColor: 'transparent',
-    borderColor: 'rgba(122, 122, 122, 0.2)',
     borderWidth: 1,
   },
   skipButtonText: {
-    color: '#7A7A7A',
     fontSize: 14,
     fontFamily: 'PlusJakartaSans_500Medium',
   },
   saveButton: {
-    backgroundColor: '#E6DFEF',
-    borderColor: '#E6DFEF',
     borderWidth: 1,
-    shadowColor: '#E6DFEF',
     shadowOpacity: 0.45,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
     elevation: 3,
   },
   saveButtonText: {
-    color: '#747474',
     fontSize: 14,
     fontFamily: 'PlusJakartaSans_600SemiBold',
   },

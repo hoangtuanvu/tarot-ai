@@ -22,6 +22,13 @@ jest.mock('../../constants/ThemeContext', () => ({
       accentDark: '#6458A0', accentTeal: '#6AC4C4',
       border: '#e8e0d8', cardBg: '#fff',
     },
+    gradients: {
+      home: ['#F9F5F1', '#FBE7D5'],
+      journal: ['#F9F5F1', '#EDE8E3'],
+      tarot: ['#F5F0FF', '#EBF6FF'],
+      gratitude: ['#FFF0F8', '#F5EDFF', '#EBF6FF'],
+      profile: ['#F9F5F1', '#EDE8E3'],
+    },
   }),
 }));
 jest.mock('../../components/GradientScreen', () => ({

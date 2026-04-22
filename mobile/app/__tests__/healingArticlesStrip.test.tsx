@@ -19,6 +19,13 @@ jest.mock('../../constants/ThemeContext', () => ({
       textMuted: '#746a61',
       textPrimary: '#4a4a4a',
     },
+    gradients: {
+      home: ['#F9F5F1', '#FBE7D5'],
+      journal: ['#F9F5F1', '#EDE8E3'],
+      tarot: ['#F5F0FF', '#EBF6FF'],
+      gratitude: ['#FFF0F8', '#F5EDFF', '#EBF6FF'],
+      profile: ['#F9F5F1', '#EDE8E3'],
+    },
   }),
 }));
 

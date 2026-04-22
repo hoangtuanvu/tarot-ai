@@ -18,7 +18,7 @@ import { agentApi, SuggestedSpread } from '../../services/api';
 import { GradientScreen } from '../../components/GradientScreen';
 import { HealingButton } from '../../components/HealingButton';
 import { HealingCard } from '../../components/HealingCard';
-import { Gradients } from '../../constants/theme';
+import { useTheme } from '../../constants/ThemeContext';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { TarotLoadingSpinner } from '../../components/TarotLoadingSpinner';
 import { isRequestTimeoutError, withTimeout } from '../../utils/requestTimeout';
@@ -37,6 +37,7 @@ const SPREAD_LABELS: Record<string, string> = {
 
 export default function ReadingScreen() {
   const { t } = useTranslation();
+  const { gradients, colors, isDark } = useTheme();
   const { spread, question: questionParam } = useLocalSearchParams<{
     spread: string;
     question: string;
@@ -118,24 +119,24 @@ export default function ReadingScreen() {
   });
 
   return (
-    <GradientScreen colors={Gradients.tarot}>
-      <ScreenHeader title={t('tarot.chooseSpreadTitle')} titleColor="#2D2438" iconColor="#5D4E75" titleFontFamily="Lora_600SemiBold" />
+    <GradientScreen colors={gradients.tarot}>
+      <ScreenHeader title={t('tarot.chooseSpreadTitle')} titleColor={isDark ? colors.textPrimary : '#2D2438'} iconColor={isDark ? colors.accent : '#5D4E75'} titleFontFamily="Lora_600SemiBold" />
       <KeyboardAvoidingView
         style={s.content}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
-          <HealingCard variant="elevated" style={[s.infoCard, { backgroundColor: 'rgba(255,255,255,0.86)', borderColor: 'rgba(74,74,74,0.08)' }]}>
-            <Text style={[s.eyebrow, { color: '#5D4E75' }]}>{t(`tarot.${spreadKey}`)}</Text>
-            <Text style={s.infoTitle}>{t('tarot.askQuestion')}</Text>
-            <Text style={[s.body, { color: '#5D4E75' }]}>{t('tarot.readingIntro')}</Text>
+          <HealingCard variant="elevated" style={[s.infoCard, { backgroundColor: colors.cardBg, borderColor: colors.border }]}>
+            <Text style={[s.eyebrow, { color: isDark ? colors.accent : '#5D4E75' }]}>{t(`tarot.${spreadKey}`)}</Text>
+            <Text style={[s.infoTitle, { color: colors.textPrimary }]}>{t('tarot.askQuestion')}</Text>
+            <Text style={[s.body, { color: isDark ? colors.textSecondary : '#5D4E75' }]}>{t('tarot.readingIntro')}</Text>
           </HealingCard>
 
-          <HealingCard style={[s.formCard, { backgroundColor: 'rgba(255,255,255,0.90)', borderColor: 'rgba(74,74,74,0.08)' }]}>
-            <Text style={[s.label, { color: '#2D2438' }]}>{t('tarot.readingSummaryTitle')}</Text>
-            <Text style={[s.refineLabel, { color: '#8B7AA8' }]}>{t('tarot.refineQuestionLabel')}</Text>
+          <HealingCard style={[s.formCard, { backgroundColor: colors.cardBg, borderColor: colors.border }]}>
+            <Text style={[s.label, { color: colors.textPrimary }]}>{t('tarot.readingSummaryTitle')}</Text>
+            <Text style={[s.refineLabel, { color: isDark ? colors.accent : '#8B7AA8' }]}>{t('tarot.refineQuestionLabel')}</Text>
             <TextInput
-              style={[s.input, { backgroundColor: 'rgba(249,245,241,0.98)', color: '#2D2438', borderColor: 'rgba(74,74,74,0.08)' }]}
+              style={[s.input, { backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.border }]}
               placeholder={t('tarot.questionPlaceholder')}
               placeholderTextColor="#A89BB9"
               value={question}
@@ -145,7 +146,7 @@ export default function ReadingScreen() {
               maxLength={MAX_QUESTION_REFINEMENT_CHARS}
               textAlignVertical="top"
             />
-            <Text style={[s.refineHint, { color: '#8B7AA8' }]}>
+            <Text style={[s.refineHint, { color: isDark ? colors.accent : '#8B7AA8' }]}>
               {t('tarot.refineQuestionHint', { remaining: remainingChars })}
             </Text>
             <HealingButton
@@ -155,12 +156,15 @@ export default function ReadingScreen() {
               disabled={!trimmedQuestion}
               loading={suggestionMutation.isPending}
               leftSlot={<Sparkles size={15} color="#4F6580" />}
-              style={s.tarotSuggestBtn}
-              textStyle={s.tarotSuggestBtnText}
+              style={[s.tarotSuggestBtn, {
+                backgroundColor: isDark ? 'rgba(164,158,224,0.12)' : 'rgba(244,239,250,0.92)',
+                borderColor: isDark ? 'rgba(164,158,224,0.25)' : 'rgba(92,74,120,0.25)',
+              }]}
+              textStyle={[s.tarotSuggestBtnText, { color: isDark ? colors.accent : '#5C4A78' }]}
             />
 
             {suggestionMutation.isPending ? (
-              <HealingCard style={[s.loadingCard, { backgroundColor: 'rgba(255,255,255,0.88)', borderColor: 'rgba(118,209,204,0.45)' }]}>
+              <HealingCard style={[s.loadingCard, { backgroundColor: colors.cardBg, borderColor: colors.accentMid }]}>
                 <TarotLoadingSpinner
                   title={t('tarot.loadingAnalyzing')}
                   subtitle={t('tarot.loadingEnergizing')}
@@ -170,7 +174,7 @@ export default function ReadingScreen() {
 
             {suggestedSpreads.length > 0 && (
               <View style={s.suggestionsWrap}>
-                <Text style={s.suggestionTitle}>
+                <Text style={[s.suggestionTitle, { color: colors.textPrimary }]}>
                   {t('tarot.suggestedSpreads')}
                 </Text>
                 {suggestedSpreads.map((suggestion) => {
@@ -181,17 +185,17 @@ export default function ReadingScreen() {
                       style={[
                         s.suggestionCard,
                         {
-                          borderColor: selected ? '#8B7AA8' : 'rgba(74,74,74,0.08)',
-                          backgroundColor: selected ? 'rgba(230,223,239,0.42)' : 'rgba(255,255,255,0.90)',
+                          borderColor: selected ? colors.accent : colors.border,
+                          backgroundColor: selected ? 'rgba(230,223,239,0.42)' : colors.cardBg,
                         },
                       ]}
                       onPress={() => setSelectedSpreadId(suggestion.id)}
                       activeOpacity={0.88}
                     >
-                      <Text style={[s.suggestionName, { color: '#2D2438' }]}>{suggestion.name}</Text>
-                      <Text style={[s.suggestionBody, { color: '#5D4E75' }]}>{suggestion.description}</Text>
+                      <Text style={[s.suggestionName, { color: colors.textPrimary }]}>{suggestion.name}</Text>
+                      <Text style={[s.suggestionBody, { color: isDark ? colors.textSecondary : '#5D4E75' }]}>{suggestion.description}</Text>
                       {suggestion.reason ? (
-                        <Text style={[s.suggestionReason, { color: '#8B7AA8' }]}>
+                        <Text style={[s.suggestionReason, { color: isDark ? colors.accent : '#8B7AA8' }]}>
                           {t('tarot.spreadReason', { reason: suggestion.reason })}
                         </Text>
                       ) : null}
@@ -232,7 +236,6 @@ const s = StyleSheet.create({
   infoTitle: {
     fontSize: 22,
     lineHeight: 30,
-    color: '#2D2438',
     fontFamily: 'Lora_600SemiBold',
   },
   body: { fontSize: 14, lineHeight: 22, fontFamily: 'PlusJakartaSans_400Regular' },
@@ -283,12 +286,8 @@ const s = StyleSheet.create({
     lineHeight: 16,
     fontFamily: 'PlusJakartaSans_400Regular',
   },
-  tarotSuggestBtn: {
-    borderColor: 'rgba(92,74,120,0.25)',
-    backgroundColor: 'rgba(244,239,250,0.92)',
-  },
+  tarotSuggestBtn: {},
   tarotSuggestBtnText: {
-    color: '#5C4A78',
     fontFamily: 'PlusJakartaSans_700Bold',
   },
   loadingCard: {

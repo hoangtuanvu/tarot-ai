@@ -13,6 +13,13 @@ jest.mock('../../constants/ThemeContext', () => ({
       accent: '#7B68A6',
       accentLight: 'rgba(123, 104, 166, 0.14)',
     },
+    gradients: {
+      home: ['#F9F5F1', '#FBE7D5'],
+      journal: ['#F9F5F1', '#EDE8E3'],
+      tarot: ['#F5F0FF', '#EBF6FF'],
+      gratitude: ['#FFF0F8', '#F5EDFF', '#EBF6FF'],
+      profile: ['#F9F5F1', '#EDE8E3'],
+    },
   }),
 }));
 
@@ -81,8 +88,8 @@ describe('TarotLoadingSpinner', () => {
     expect(renderer.toJSON()).not.toBeNull();
   });
 
-  it('contains the crystal ball glyph', () => {
+  it('contains a loading label', () => {
     const renderer = TestRenderer.create(<TarotLoadingSpinner />);
-    expect(JSON.stringify(renderer.toJSON())).toContain('🔮');
+    expect(JSON.stringify(renderer.toJSON())).toContain('tarot.loadingAnalyzing');
   });
 });

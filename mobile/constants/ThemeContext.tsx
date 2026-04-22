@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Colors, DarkColors } from './theme';
+import { Colors, DarkColors, Gradients, DarkGradients } from './theme';
 
 type ThemeMode = 'light' | 'dark' | 'auto';
 
@@ -9,6 +9,7 @@ interface ThemeContextValue {
   mode: ThemeMode;
   isDark: boolean;
   colors: typeof Colors;
+  gradients: typeof Gradients;
   setMode: (mode: ThemeMode) => void;
 }
 
@@ -16,6 +17,7 @@ const ThemeContext = createContext<ThemeContextValue>({
   mode: 'auto',
   isDark: false,
   colors: Colors,
+  gradients: Gradients,
   setMode: () => {},
 });
 
@@ -40,9 +42,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const isDark = mode === 'dark' || (mode === 'auto' && systemScheme === 'dark');
   const colors = isDark ? DarkColors : Colors;
+  const gradients = isDark ? DarkGradients : Gradients;
 
   return (
-    <ThemeContext.Provider value={{ mode, isDark, colors, setMode }}>
+    <ThemeContext.Provider value={{ mode, isDark, colors, gradients, setMode }}>
       {children}
     </ThemeContext.Provider>
   );

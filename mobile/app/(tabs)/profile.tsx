@@ -9,11 +9,10 @@ import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import { GradientScreen } from '../../components/GradientScreen';
 import { HealingCard } from '../../components/HealingCard';
-import { SectionHeader } from '../../components/SectionHeader';
 import { LoraText } from '../../components/LoraText';
 import { FeedbackModal } from '../../components/FeedbackModal';
+import { AppearanceSheet } from '../../components/AppearanceSheet';
 import { useTheme } from '../../constants/ThemeContext';
-import { Colors, Gradients } from '../../constants/theme';
 import { useAuthStore } from '../../store/authStore';
 import { useSettingsStore } from '../../store/settingsStore';
 import { gratitudeApi, journalApi, notificationsApi, readingsApi } from '../../services/api';
@@ -78,7 +77,7 @@ type AchievementMeta = {
   background: [string, string];
 };
 
-type ThemePalette = typeof Colors;
+type ThemePalette = ReturnType<typeof useTheme>['colors'];
 
 const MAX_TIMELINE_ITEMS = 240;
 const TIMELINE_GROUP_BATCH = 5;
@@ -224,7 +223,7 @@ function SettingsRow({
 
 export default function ProfileScreen() {
   const { t, i18n } = useTranslation();
-  const { colors, mode, setMode } = useTheme();
+  const { colors, gradients, mode, setMode } = useTheme();
   const { user, logout } = useAuthStore();
   const { language, setLanguage } = useSettingsStore();
   const [activeTab, setActiveTab] = useState<AccountContentTab>('overview');
@@ -234,6 +233,7 @@ export default function ProfileScreen() {
   const [selectedAchievementGuide, setSelectedAchievementGuide] = useState<AchievementType | null>(null);
   const [openingTarotEntryId, setOpeningTarotEntryId] = useState<string | null>(null);
   const [feedbackVisible, setFeedbackVisible] = useState(false);
+  const [appearanceVisible, setAppearanceVisible] = useState(false);
   const [notificationsEnabled, setNotificationsEnabled] = useState<boolean | null>(null);
   const [reduceMotionEnabled, setReduceMotionEnabled] = useState(false);
 
@@ -528,12 +528,6 @@ export default function ProfileScreen() {
     setLanguage(next);
   };
 
-  const handleThemeCycle = () => {
-    const modes = ['light', 'dark', 'auto'] as const;
-    const idx = modes.indexOf(mode);
-    setMode(modes[(idx + 1) % modes.length]);
-  };
-
   const handleSignOut = () => {
     Alert.alert(t('profile.signOut'), t('profile.signOutConfirm'), [
       { text: t('profile.cancel'), style: 'cancel' },
@@ -652,6 +646,11 @@ export default function ProfileScreen() {
       focusGradientTotal: isDark ? (['#2C2733', '#201D26'] as const) : (['#F9F5F1', '#EDE8E3'] as const),
       focusGradientDays: isDark ? (['#22323A', '#1A242B'] as const) : (['#DDECEF', '#EAF4F5'] as const),
       focusGradientStreak: isDark ? (['#3A2B26', '#2B221E'] as const) : (['#FBE7D5', '#F9F5F1'] as const),
+      statGradientEmotion: isDark ? (['rgba(52,44,62,0.90)', 'rgba(35,30,43,0.88)'] as const) : (['#F9F5F1', '#E8E3E0'] as const),
+      statGradientTarot: isDark ? (['rgba(22,36,50,0.90)', 'rgba(16,30,42,0.88)'] as const) : (['#D4C5E8', '#B8E5E8'] as const),
+      statGradientGratitude: isDark ? (['rgba(50,28,26,0.90)', 'rgba(36,20,18,0.88)'] as const) : (['#F9F5F1', '#FFEAE2'] as const),
+      statGradientTotal: isDark ? (['rgba(20,36,20,0.90)', 'rgba(14,28,14,0.88)'] as const) : (['#D9E8D8', '#C3D9C2'] as const),
+      achievementLockedGradient: isDark ? (['#3A3A3A', '#2E2E2E'] as const) : (['#F3F3F3', '#EBEBEB'] as const),
       settingsBg: isDark ? 'rgba(26,26,30,0.9)' : colors.cardBg,
       settingsBorder: isDark ? 'rgba(255,255,255,0.10)' : colors.border,
       signOutBg: isDark ? 'rgba(239,68,68,0.12)' : 'rgba(239,68,68,0.05)',
@@ -661,7 +660,7 @@ export default function ProfileScreen() {
   );
 
   return (
-    <GradientScreen colors={Gradients.profile}>
+    <GradientScreen colors={gradients.profile}>
       {/* Purple blob */}
       <View
         style={{
@@ -673,8 +672,33 @@ export default function ProfileScreen() {
       />
 
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-        <Text style={[s.eyebrow, { color: colors.accent }]}>{t('profile.accountEyebrow')}</Text>
-        <SectionHeader title={t('profile.title')} style={s.titleRow} />
+        <View style={s.headerWrap}>
+          <LoraText weight="600" style={[s.profileTitle, { color: colors.textPrimary }]}>{t('profile.title')}</LoraText>
+          <Text style={[s.eyebrow, { color: colors.accent }]}>{t('profile.accountEyebrow')}</Text>
+        </View>
+
+        <Animated.View style={fadeRise(heroAnim)}>
+          <HealingCard variant="elevated" style={[s.userCard, { backgroundColor: ui.heroCardBg, borderColor: ui.heroCardBorder }]}>
+            <View style={s.heroTopRow}>
+              <LinearGradient
+                colors={['rgba(15,15,15,0.10)', 'rgba(6,214,160,0.1)']}
+                style={s.avatar}
+              >
+                <User size={24} color={colors.accent} />
+              </LinearGradient>
+              <View style={s.userMeta}>
+                <LoraText weight="600" style={[s.userName, { color: colors.textPrimary }]}>
+                  {user?.name || user?.email?.split('@')[0]}
+                </LoraText>
+                <Text style={[s.userEmail, { color: colors.textMuted }]}>{user?.email}</Text>
+              </View>
+            </View>
+            <View style={[s.pulseRow, { backgroundColor: ui.pulseBg }]}>
+              <Text style={[s.pulseDot, { color: ui.pulseDot }]}>✦</Text>
+              <Text style={[s.pulseText, { color: ui.pulseText }]}>{wellnessPulse}</Text>
+            </View>
+          </HealingCard>
+        </Animated.View>
 
         <View style={[s.accountTabsShell, { backgroundColor: ui.chipBg, borderColor: ui.chipBorder }]}>
           <View style={s.accountTabsRow}>
@@ -718,29 +742,6 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        <Animated.View style={fadeRise(heroAnim)}>
-          <HealingCard variant="elevated" style={[s.userCard, { backgroundColor: ui.heroCardBg, borderColor: ui.heroCardBorder }]}>
-            <View style={s.heroTopRow}>
-              <LinearGradient
-                colors={['rgba(15,15,15,0.10)', 'rgba(6,214,160,0.1)']}
-                style={s.avatar}
-              >
-                <User size={24} color={Colors.accent} />
-              </LinearGradient>
-              <View style={s.userMeta}>
-                <LoraText weight="600" style={s.userName}>
-                  {user?.name || user?.email?.split('@')[0]}
-                </LoraText>
-                <Text style={[s.userEmail, { color: colors.textMuted }]}>{user?.email}</Text>
-              </View>
-            </View>
-            <View style={[s.pulseRow, { backgroundColor: ui.pulseBg }]}>
-              <Text style={[s.pulseDot, { color: ui.pulseDot }]}>✦</Text>
-              <Text style={[s.pulseText, { color: ui.pulseText }]}>{wellnessPulse}</Text>
-            </View>
-          </HealingCard>
-        </Animated.View>
-
         {activeTab === 'overview' ? (
           <Animated.View style={fadeRise(statsAnim)}>
             <Text style={[s.section, { color: colors.textMuted }]}>{t('profile.dashboard.statistics.title')}</Text>
@@ -753,7 +754,7 @@ export default function ProfileScreen() {
                   setActiveTab('timeline');
                 }}
               >
-                <LinearGradient colors={['#F9F5F1', '#E8E3E0']} style={{ borderRadius: 16, minHeight: 112, padding: 12, alignItems: 'center', justifyContent: 'center' }}>
+                <LinearGradient colors={ui.statGradientEmotion} style={{ borderRadius: 16, minHeight: 112, padding: 12, alignItems: 'center', justifyContent: 'center' }}>
                   <LoraText weight="600" style={{ fontSize: 30, lineHeight: 36, color: ui.statTextPrimary }}>{dashboard.stats.emotion}</LoraText>
                   <Text style={{ marginTop: 6, fontSize: 11, textAlign: 'center', letterSpacing: 0.3, color: ui.statTextSecondary, fontFamily: 'PlusJakartaSans_600SemiBold' }}>
                     {t('profile.dashboard.statistics.emotionJournal')}
@@ -769,7 +770,7 @@ export default function ProfileScreen() {
                   setActiveTab('timeline');
                 }}
               >
-                <LinearGradient colors={['#D4C5E8', '#B8E5E8']} style={{ borderRadius: 16, minHeight: 112, padding: 12, alignItems: 'center', justifyContent: 'center' }}>
+                <LinearGradient colors={ui.statGradientTarot} style={{ borderRadius: 16, minHeight: 112, padding: 12, alignItems: 'center', justifyContent: 'center' }}>
                   <LoraText weight="600" style={{ fontSize: 30, lineHeight: 36, color: ui.statTextPrimary }}>{dashboard.stats.tarot}</LoraText>
                   <Text style={{ marginTop: 6, fontSize: 11, textAlign: 'center', letterSpacing: 0.3, color: ui.statTextSecondary, fontFamily: 'PlusJakartaSans_600SemiBold' }}>
                     {t('profile.dashboard.statistics.tarotReadings')}
@@ -785,7 +786,7 @@ export default function ProfileScreen() {
                   setActiveTab('timeline');
                 }}
               >
-                <LinearGradient colors={['#F9F5F1', '#FFEAE2']} style={{ borderRadius: 16, minHeight: 112, padding: 12, alignItems: 'center', justifyContent: 'center' }}>
+                <LinearGradient colors={ui.statGradientGratitude} style={{ borderRadius: 16, minHeight: 112, padding: 12, alignItems: 'center', justifyContent: 'center' }}>
                   <LoraText weight="600" style={{ fontSize: 30, lineHeight: 36, color: ui.statTextPrimary }}>{dashboard.stats.gratitude}</LoraText>
                   <Text style={{ marginTop: 6, fontSize: 11, textAlign: 'center', letterSpacing: 0.3, color: ui.statTextSecondary, fontFamily: 'PlusJakartaSans_600SemiBold' }}>
                     {t('profile.dashboard.statistics.gratitudeNotes')}
@@ -801,7 +802,7 @@ export default function ProfileScreen() {
                   setActiveTab('timeline');
                 }}
               >
-                <LinearGradient colors={['#D9E8D8', '#C3D9C2']} style={{ borderRadius: 16, minHeight: 112, padding: 12, alignItems: 'center', justifyContent: 'center' }}>
+                <LinearGradient colors={ui.statGradientTotal} style={{ borderRadius: 16, minHeight: 112, padding: 12, alignItems: 'center', justifyContent: 'center' }}>
                   <LoraText weight="600" style={{ fontSize: 30, lineHeight: 36, color: ui.statTextPrimary }}>{dashboard.stats.total}</LoraText>
                   <Text style={{ marginTop: 6, fontSize: 11, textAlign: 'center', letterSpacing: 0.3, color: ui.statTextSecondary, fontFamily: 'PlusJakartaSans_600SemiBold' }}>
                     {t('profile.dashboard.statistics.total')}
@@ -992,7 +993,7 @@ export default function ProfileScreen() {
                       accessibilityLabel={`${t('profile.dashboard.achievements.viewGuide')}: ${t(`profile.dashboard.achievements.items.${item.type}`)}`}
                     >
                       <LinearGradient
-                        colors={unlocked ? item.background : ['#F3F3F3', '#EBEBEB']}
+                        colors={unlocked ? item.background : ui.achievementLockedGradient}
                         style={[
                           s.achievementCircle,
                           {
@@ -1056,7 +1057,7 @@ export default function ProfileScreen() {
                   description={t('profile.settingDescriptions.theme')}
                   value={themeLabel}
                   themeColors={colors}
-                  onPress={handleThemeCycle}
+                  onPress={() => setAppearanceVisible(true)}
                 />
                 <SettingsRow
                   icon={Bell}
@@ -1114,14 +1115,16 @@ export default function ProfileScreen() {
       </Modal>
 
       <FeedbackModal visible={feedbackVisible} onClose={() => setFeedbackVisible(false)} />
+      <AppearanceSheet visible={appearanceVisible} onClose={() => setAppearanceVisible(false)} />
     </GradientScreen>
   );
 }
 
 const s = StyleSheet.create({
-  scroll: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 104 },
-  eyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 8 },
-  titleRow: { marginBottom: 20 },
+  scroll: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 104, gap: 16 },
+  headerWrap: { alignItems: 'center', gap: 4, marginBottom: 4 },
+  eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' },
+  profileTitle: { fontSize: 28, lineHeight: 36 },
   userCard: {
     gap: 12,
     marginBottom: 16,
@@ -1143,7 +1146,7 @@ const s = StyleSheet.create({
     borderWidth: 2,
   },
   userMeta: { flex: 1 },
-  userName: { fontSize: 15, color: Colors.textPrimary },
+  userName: { fontSize: 15 },
   userEmail: { fontSize: 13, marginTop: 2 },
   pulseRow: {
     flexDirection: 'row',
@@ -1577,8 +1580,6 @@ const s = StyleSheet.create({
   },
   section: { fontSize: 12, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 12 },
   settingsGroupCard: {
-    backgroundColor: Colors.cardBg,
-    borderColor: Colors.border,
     borderWidth: 1,
     borderRadius: 20,
     padding: 14,
@@ -1615,7 +1616,6 @@ const s = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 8,
-    backgroundColor: Colors.accentLight,
     alignItems: 'center',
     justifyContent: 'center',
   },

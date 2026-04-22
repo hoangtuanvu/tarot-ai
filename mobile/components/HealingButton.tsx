@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 
 import { useTheme } from '../constants/ThemeContext';
-import { AccentGradient, Colors, FontSizes, Radius, Spacing } from '../constants/theme';
+import { AccentGradient, FontSizes, Radius, Spacing } from '../constants/theme';
 
 type HealingButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
 type HealingButtonSize = 'sm' | 'md' | 'lg';
@@ -57,9 +57,9 @@ export function HealingButton({
       textColor: colors.cardBg,
     },
     secondary: {
-      backgroundColor: Colors.accentLight,
+      backgroundColor: colors.accentLight,
       borderColor: 'rgba(15,15,15,0.10)',
-      textColor: Colors.accentDark,
+      textColor: colors.accentDark,
     },
     outline: {
       backgroundColor: 'transparent',
@@ -128,6 +128,7 @@ export function HealingButton({
             {
               minHeight: sizeStyles.minHeight,
               paddingHorizontal: sizeStyles.paddingHorizontal,
+              shadowColor: colors.accent,
             },
             style,
           ]}
@@ -162,7 +163,6 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   primaryButton: {
-    shadowColor: Colors.accent,
     shadowOpacity: Platform.OS === 'ios' ? 0.35 : 0,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 4 },

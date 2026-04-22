@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, PressableProps, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { AccentGradient, Colors, FontSizes, Radius, Spacing } from '../constants/theme';
+import { AccentGradient, FontSizes, Radius, Spacing } from '../constants/theme';
 import { useTheme } from '../constants/ThemeContext';
 
 interface EmotionChipProps {
@@ -77,6 +77,7 @@ export function EmotionChip({
               s.chip,
               variant === 'tile' ? s.tileChip : undefined,
               s.unselectedChip,
+              { backgroundColor: colors.accentLight, borderColor: colors.accentMid },
               variant === 'tile' ? [s.unselectedTileChip, { backgroundColor: colors.bg }] : undefined,
               { opacity },
               style,
@@ -88,6 +89,7 @@ export function EmotionChip({
                 s.label,
                 variant === 'tile' ? s.tileLabel : undefined,
                 s.unselectedText,
+                { color: colors.accentDark },
                 variant === 'tile' ? s.unselectedTileText : undefined,
               ]}
             >
@@ -115,8 +117,6 @@ const s = StyleSheet.create({
     borderColor: 'transparent',
   },
   unselectedChip: {
-    backgroundColor: Colors.accentLight,
-    borderColor: Colors.accentMid,
   },
   tileChip: {
     flexDirection: 'column',
@@ -163,7 +163,6 @@ const s = StyleSheet.create({
     fontFamily: 'PlusJakartaSans_500Medium',
   },
   unselectedText: {
-    color: Colors.accentDark,
   },
   unselectedTileText: {
     color: '#7A7A7A',

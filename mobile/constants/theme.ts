@@ -111,6 +111,14 @@ export const Gradients = {
   profile:   ['#F9F5F1', '#EDE8E3'] as const,
 };
 
+export const DarkGradients = {
+  home:      ['#0F0F0F', '#1A1530'] as const,
+  journal:   ['#0F0F0F', '#141414'] as const,
+  tarot:     ['#0D0D1A', '#0F1A1A'] as const,
+  gratitude: ['#1A0F18', '#150F1A', '#0F1A1A'] as const,
+  profile:   ['#0F0F0F', '#141414'] as const,
+} as const;
+
 export const Spacing = {
   xxs: 2,
   xs: 4,

@@ -52,7 +52,7 @@ type RemotePreview = {
 
 export function HealingArticlesStrip({ onPress }: HealingArticlesStripProps) {
   const { t, i18n } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const [remoteItems, setRemoteItems] = useState<RemotePreview[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -109,8 +109,8 @@ export function HealingArticlesStrip({ onPress }: HealingArticlesStripProps) {
             style={[
               s.card,
               {
-                backgroundColor: article.color,
-                borderColor: colors.surfaceBorderSoft,
+                backgroundColor: isDark ? colors.cardBg : article.color,
+                borderColor: isDark ? colors.border : colors.surfaceBorderSoft,
               },
             ]}
             onPress={() => onPress(article.id)}

@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Animated,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -14,7 +15,6 @@ import { HealingCard } from '../../components/HealingCard';
 import { HealingButton } from '../../components/HealingButton';
 import { LoraText } from '../../components/LoraText';
 import { SpreadListCard, type Spread } from '../../components/SpreadListCard';
-import { Gradients } from '../../constants/theme';
 import { useTheme } from '../../constants/ThemeContext';
 
 function isJestRuntime(): boolean {
@@ -33,7 +33,7 @@ const SPREADS: Spread[] = [
 
 export default function TarotScreen() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, gradients } = useTheme();
   const breatheAnim = React.useRef(new Animated.Value(1)).current;
   React.useEffect(() => {
     if (isJestRuntime()) {
@@ -72,20 +72,20 @@ export default function TarotScreen() {
   };
 
   return (
-    <GradientScreen colors={Gradients.tarot}>
+    <GradientScreen colors={gradients.tarot}>
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
         {/* Hero */}
         <View style={s.hero}>
-          <View style={s.heroBadgeRow}>
-            <Text style={[s.eyebrow, { color: colors.accentDark, backgroundColor: colors.accentSubtle }]}>✦ LIVE PREVIEW</Text>
-          </View>
           <LoraText weight="600" style={[s.title, { color: colors.textPrimary }]}>
             {t('tarot.title')}
           </LoraText>
           <Text style={[s.subtitle, { color: colors.accentDark }]}>
             {t('tarot.readingIntro')}
           </Text>
-          <Animated.Text style={[s.glyph, { color: colors.accent, transform: [{ scale: breatheAnim }] }]}>✦</Animated.Text>
+          <View style={s.heroBadgeRow}>
+            <Text style={[s.eyebrow, { color: colors.accentDark, backgroundColor: colors.accentSubtle }]}>✦ LIVE PREVIEW</Text>
+            <Animated.Text style={[s.glyph, { color: colors.accent, transform: [{ scale: breatheAnim }] }]}>✦</Animated.Text>
+          </View>
         </View>
 
         {/* Question input */}
@@ -103,6 +103,37 @@ export default function TarotScreen() {
             numberOfLines={3}
             textAlignVertical="top"
           />
+
+          {/* Suggested questions */}
+          <View style={s.suggestionWrap}>
+            <Text style={[s.suggestionLabel, { color: colors.textSecondary }]}>
+              {t('tarot.questionSuggestions')}
+            </Text>
+            <View style={s.chipRow}>
+              {([
+                t('tarot.questionExample1'),
+                t('tarot.questionExample2'),
+                t('tarot.questionExample3'),
+              ] as string[]).map((example) => (
+                <Pressable
+                  key={example}
+                  style={({ pressed }) => [
+                    s.chip,
+                    {
+                      backgroundColor: pressed
+                        ? 'rgba(164,158,224,0.25)'
+                        : 'rgba(230,223,239,0.30)',
+                      borderColor: 'rgba(168,155,185,0.25)',
+                    },
+                  ]}
+                  onPress={() => setQuestion(example)}
+                >
+                  <Text style={[s.chipText, { color: colors.textSecondary }]}>{example}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+
           <HealingButton
             title={t('tarot.suggestSpreadsBtn')}
             onPress={handleSuggestPress}
@@ -136,9 +167,9 @@ export default function TarotScreen() {
 }
 
 const s = StyleSheet.create({
-  scroll: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 110, gap: 16 },
-  hero: { alignItems: 'flex-start', gap: 8, paddingBottom: 2 },
-  heroBadgeRow: { alignSelf: 'center' },
+  scroll: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 110, gap: 16 },
+  hero: { alignItems: 'center', gap: 8, paddingBottom: 2 },
+  heroBadgeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'center' },
   eyebrow: {
     fontSize: 12,
     fontWeight: '700',
@@ -151,8 +182,8 @@ const s = StyleSheet.create({
     overflow: 'hidden',
   },
   glyph: { fontSize: 24, alignSelf: 'center' },
-  title: { fontSize: 36, lineHeight: 44, textAlign: 'left' },
-  subtitle: { fontSize: 18, lineHeight: 30, textAlign: 'left', paddingRight: 8, fontFamily: 'PlusJakartaSans_500Medium' },
+  title: { fontSize: 28, lineHeight: 36, textAlign: 'center' },
+  subtitle: { fontSize: 14, lineHeight: 20, textAlign: 'center', fontFamily: 'PlusJakartaSans_500Medium' },
   questionCard: { gap: 10 },
   questionLabel: {
     fontSize: 15,
@@ -189,5 +220,25 @@ const s = StyleSheet.create({
     fontFamily: 'PlusJakartaSans_500Medium',
   },
   spreadList: { gap: 12 },
+  suggestionWrap: { gap: 8 },
+  suggestionLabel: {
+    fontSize: 13,
+    fontFamily: 'PlusJakartaSans_500Medium',
+  },
+  chipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  chip: {
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 16,
+    borderWidth: 1,
+  },
+  chipText: {
+    fontSize: 13,
+    fontFamily: 'PlusJakartaSans_400Regular',
+  },
 
 });
