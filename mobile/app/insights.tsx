@@ -153,8 +153,10 @@ export default function InsightsScreen() {
                 </Text>
               </View>
 
-              {card.keywords ? (
-                <Text style={[s.keywords, { color: colors.textMuted }]}>{card.keywords}</Text>
+              {card.keywords && card.keywords.length > 0 ? (
+                <Text style={[s.keywords, { color: colors.textMuted }]}>
+                  {card.keywords.join(' · ')}
+                </Text>
               ) : null}
             </>
           ) : (

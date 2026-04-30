@@ -656,8 +656,8 @@ export const articlesApi = {
 export interface CardBasic {
   id: number;
   name: string;
-  image_url: string;
-  keywords: string;
+  image_url: string | null;
+  keywords: string[] | null;
 }
 
 export interface DailyInsight {

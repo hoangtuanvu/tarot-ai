@@ -1,4 +1,5 @@
 from sqlalchemy import Column, Integer, String, Text, DateTime, Date, Boolean, JSON, ForeignKey, UniqueConstraint
+from sqlalchemy.orm import relationship
 from datetime import datetime
 
 from app.db.base import Base
@@ -22,6 +23,9 @@ class DailyInsight(Base):
     morning_prompt_en = Column(Text, nullable=True)
     is_read = Column(Boolean, default=False, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+    # Eagerly load the card so DailyInsightResponse can serialize it
+    card_of_day = relationship("Card", foreign_keys=[card_of_day_id], lazy="selectin")
 
     __table_args__ = (
         UniqueConstraint("user_id", "date", "insight_type", name="uq_user_date_type"),

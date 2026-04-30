@@ -234,7 +234,11 @@ export default function SettingsScreen() {
       const easExtra = extra?.eas as { projectId?: string } | undefined;
       const easConfig = Constants.easConfig as { projectId?: string } | undefined;
       const projectId = easExtra?.projectId ?? easConfig?.projectId;
-      Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined)
+      if (!projectId) {
+        console.warn('[Push] No projectId configured — token registration skipped.');
+        return;
+      }
+      Notifications.getExpoPushTokenAsync({ projectId })
         .then((tokenData) => {
           const deviceId = Constants.installationId || 'unknown';
           return notificationsApi.registerToken({

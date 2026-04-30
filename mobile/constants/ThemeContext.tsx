@@ -9,7 +9,7 @@ interface ThemeContextValue {
   mode: ThemeMode;
   isDark: boolean;
   colors: typeof Colors;
-  gradients: typeof Gradients;
+  gradients: typeof Gradients | typeof DarkGradients;
   setMode: (mode: ThemeMode) => void;
 }
 
