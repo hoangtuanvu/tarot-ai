@@ -674,6 +674,8 @@ export default {
     reversed: 'Ngược',
     upright: 'Xuôi',
     generateDaily: 'Tạo thông điệp mới',
+    unlockedTitle: '✨ Insights sâu đã mở khóa!',
+    unlockedBody: 'Bạn đã hoàn thành cả 3 bước hôm nay — thông điệp đầy đủ đang chờ bạn.',
   },
 
   // Chuỗi ngày

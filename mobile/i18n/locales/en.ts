@@ -681,6 +681,8 @@ export default {
     reversed: 'Reversed',
     upright: 'Upright',
     generateDaily: 'Generate New Message',
+    unlockedTitle: '✨ Deep Insights Unlocked!',
+    unlockedBody: "You've completed all 3 steps today — your full message awaits.",
   },
 
   // Streaks

@@ -19,6 +19,9 @@ import { HealingArticlesStrip } from '../../components/HealingArticlesStrip';
 import { useTheme } from '../../constants/ThemeContext';
 import { useAuthStore } from '../../store/authStore';
 import { useJourneyStore } from '../../store/journeyStore';
+import { useQuery } from '@tanstack/react-query';
+import { insightsApi, streakApi } from '../../services/api';
+import type { DailyInsight, StreakData } from '../../services/api';
 
 function getTimeOfDay(): string {
   const hour = new Date().getHours();
@@ -49,7 +52,7 @@ interface JourneyAction {
 }
 
 export default function HomeScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { colors, gradients, isDark } = useTheme();
   const textPrimary = colors.textPrimary;
   const textMuted = colors.textMuted;
@@ -57,7 +60,24 @@ export default function HomeScreen() {
   const accentSubtle = colors.accentSubtle;
   const borderSoft = colors.border;
   const user = useAuthStore((s) => s.user);
-  const { completedSteps, markComplete, loadJourney } = useJourneyStore();
+  const { completedSteps, markComplete, loadJourney, allCompleteTriggeredDate, newlyEarnedBadges } = useJourneyStore();
+
+  const isVi = i18n.language.startsWith('vi');
+  const today = new Date().toISOString().split('T')[0];
+  const allDone = completedSteps.feel && completedSteps.heal && completedSteps.reflect;
+  const showCompletionBanner = allDone && allCompleteTriggeredDate === today;
+
+  const streakQuery = useQuery<StreakData>({
+    queryKey: ['streak'],
+    queryFn: streakApi.get,
+    staleTime: 60_000,
+  });
+
+  const insightQuery = useQuery<DailyInsight>({
+    queryKey: ['insights', 'today'],
+    queryFn: insightsApi.getToday,
+    staleTime: 300_000,
+  });
 
   useEffect(() => {
     if (isJestRuntime()) {
@@ -69,6 +89,7 @@ export default function HomeScreen() {
 
   // Subtle pulse for brand halo
   const breatheAnim = useRef(new Animated.Value(1)).current;
+  const bannerAnim = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (isJestRuntime()) {
       return;
@@ -86,6 +107,13 @@ export default function HomeScreen() {
       pulse.stop();
     };
   }, []);
+
+  useEffect(() => {
+    if (isJestRuntime()) return;
+    if (showCompletionBanner) {
+      Animated.spring(bannerAnim, { toValue: 1, useNativeDriver: true, damping: 14 } as Parameters<typeof Animated.spring>[1]).start();
+    }
+  }, [showCompletionBanner]);
 
   const journeyActions: JourneyAction[] = [
     {
@@ -138,6 +166,30 @@ export default function HomeScreen() {
           {t('home.greeting', { timeOfDay: t(`common.${getTimeOfDay()}`) })}
           {user?.name ? `, ${user.name}` : ''}
         </Text>
+
+        {/* Morning prompt subtitle */}
+        {insightQuery.data?.morning_prompt_vi ? (
+          <Pressable onPress={() => router.push('/insights')} accessibilityRole="button">
+            <LoraText style={[s.morningPrompt, { color: textMuted }]}>
+              {isVi ? insightQuery.data.morning_prompt_vi : insightQuery.data.morning_prompt_en}
+            </LoraText>
+          </Pressable>
+        ) : null}
+
+        {/* Streak row */}
+        {streakQuery.data && streakQuery.data.current_streak > 0 ? (
+          <Pressable
+            onPress={() => router.push('/(tabs)/profile')}
+            style={[s.streakRow, { backgroundColor: accentSubtle }]}
+            accessibilityRole="button"
+            accessibilityLabel={t('streak.title')}
+          >
+            <Text style={s.streakEmoji}>🔥</Text>
+            <Text style={[s.streakText, { color: textPrimary }]}>
+              {streakQuery.data.current_streak} {t('streak.days')}
+            </Text>
+          </Pressable>
+        ) : null}
 
         <View style={s.headerBlock}>
           <LoraText weight="600" style={[s.sectionTitle, { color: textPrimary }]}>
@@ -192,6 +244,24 @@ export default function HomeScreen() {
           })}
         </View>
 
+        {/* Daily card mini */}
+        {insightQuery.data?.card_of_day ? (
+          <Pressable
+            onPress={() => router.push('/insights')}
+            accessibilityRole="button"
+            accessibilityLabel={t('insights.todayCard')}
+          >
+            <View style={[s.dailyCardMini, { borderColor: borderSoft, backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.72)' }]}>
+              <Text style={[s.dailyCardLabel, { color: accent }]}>{t('insights.todayCard')}</Text>
+              <Text style={[s.dailyCardName, { color: textPrimary }]}>{insightQuery.data.card_of_day.name}</Text>
+              <Text style={[s.dailyCardOrientation, { color: textMuted }]}>
+                {insightQuery.data.card_of_day_reversed ? t('insights.reversed') : t('insights.upright')}
+              </Text>
+              <Text style={[s.dailyCardCta, { color: accent }]}>{t('dailyCard.viewInsight')} →</Text>
+            </View>
+          </Pressable>
+        ) : null}
+
         <View style={s.sectionRow}>
           <LoraText weight="500" style={[s.sectionTitle, { color: textPrimary }]}>
             {t('home.healingReads')}
@@ -207,6 +277,39 @@ export default function HomeScreen() {
         </View>
 
         <HealingArticlesStrip onPress={(id) => router.push(`/articles/${id}`)} />
+
+        {/* Completion banner */}
+        {showCompletionBanner ? (
+          <Animated.View
+            style={[s.completionBanner, {
+              backgroundColor: accentSubtle,
+              opacity: bannerAnim,
+              transform: [{ scale: bannerAnim }],
+            }]}
+          >
+            <Text style={[s.bannerTitle, { color: textPrimary }]}>{t('insights.unlockedTitle')}</Text>
+            <Text style={[s.bannerBody, { color: textMuted }]}>{t('insights.unlockedBody')}</Text>
+            {newlyEarnedBadges.length > 0 && (
+              <View style={s.badgeRow}>
+                {newlyEarnedBadges.map((b) => (
+                  <Text
+                    key={b.badge_type}
+                    style={[s.badgeChip, { backgroundColor: isDark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.06)', color: accent }]}
+                  >
+                    {isVi ? b.label_vi : b.label_en}
+                  </Text>
+                ))}
+              </View>
+            )}
+            <Pressable
+              onPress={() => router.push('/insights')}
+              style={[s.bannerCta, { backgroundColor: accent }]}
+              accessibilityRole="button"
+            >
+              <Text style={s.bannerCtaText}>{t('insights.generateDaily')}</Text>
+            </Pressable>
+          </Animated.View>
+        ) : null}
 
       </ScrollView>
     </GradientScreen>
@@ -331,4 +434,24 @@ const s = StyleSheet.create({
   doneLabel: { fontSize: 12, color: '#999', fontStyle: 'italic', marginTop: 2, paddingLeft: 56 },
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   seeAll: { fontSize: 13, fontWeight: '600' },
+  // Morning prompt
+  morningPrompt: { fontSize: 13, lineHeight: 20, fontStyle: 'italic' },
+  // Streak row
+  streakRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, alignSelf: 'flex-start' },
+  streakEmoji: { fontSize: 16 },
+  streakText: { fontSize: 13, fontWeight: '600' },
+  // Daily card mini
+  dailyCardMini: { borderRadius: 16, borderWidth: 1, padding: 14, gap: 4 },
+  dailyCardLabel: { fontSize: 10, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 },
+  dailyCardName: { fontSize: 16, fontWeight: '600' },
+  dailyCardOrientation: { fontSize: 12 },
+  dailyCardCta: { fontSize: 13, fontWeight: '600', marginTop: 4 },
+  // Completion banner
+  completionBanner: { borderRadius: 20, padding: 20, gap: 10 },
+  bannerTitle: { fontSize: 17, fontWeight: '700' },
+  bannerBody: { fontSize: 14, lineHeight: 22 },
+  badgeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  badgeChip: { fontSize: 12, fontWeight: '600', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
+  bannerCta: { borderRadius: 12, paddingVertical: 12, alignItems: 'center', marginTop: 4 },
+  bannerCtaText: { color: '#fff', fontWeight: '700', fontSize: 14 },
 });
