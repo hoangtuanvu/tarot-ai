@@ -9,10 +9,12 @@ import {
   Switch,
   Platform,
   Linking,
+  TextInput,
 } from 'react-native';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
-import { Globe, Palette, Bell, MessageSquare, Shield, LogOut, ChevronRight } from 'lucide-react-native';
+import { Globe, Palette, Bell, MessageSquare, Shield, LogOut, ChevronRight, Clock, Moon } from 'lucide-react-native';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import { GradientScreen } from '../components/GradientScreen';
@@ -22,7 +24,7 @@ import { FeedbackModal } from '../components/FeedbackModal';
 import { useTheme } from '../constants/ThemeContext';
 import { useAuthStore } from '../store/authStore';
 import { useSettingsStore } from '../store/settingsStore';
-import { notificationsApi } from '../services/api';
+import { notificationsApi, userSettingsApi } from '../services/api';
 import type { SupportedLanguage } from '../i18n';
 
 type ThemePalette = ReturnType<typeof useTheme>['colors'];
@@ -76,7 +78,9 @@ function SettingsRow({
   };
 
   const resolvedIconBg = destructive
-    ? isDark ? 'rgba(239,68,68,0.18)' : 'rgba(239,68,68,0.10)'
+    ? isDark
+      ? 'rgba(239,68,68,0.18)'
+      : 'rgba(239,68,68,0.10)'
     : iconBg ?? themeColors.accentLight;
   const resolvedIconColor = destructive ? '#EF4444' : iconColor ?? themeColors.accent;
   const labelColor = destructive ? '#EF4444' : themeColors.textPrimary;
@@ -143,10 +147,36 @@ export default function SettingsScreen() {
   const { logout } = useAuthStore();
   const { language, setLanguage } = useSettingsStore();
   const isDark = mode === 'dark';
+  const queryClient = useQueryClient();
 
   const [notificationsEnabled, setNotificationsEnabled] = useState<boolean | null>(null);
   const [appearanceVisible, setAppearanceVisible] = useState(false);
   const [feedbackVisible, setFeedbackVisible] = useState(false);
+
+  // API-backed notification settings
+  const [morningTime, setMorningTime] = useState('08:00');
+  const [eveningEnabled, setEveningEnabled] = useState(true);
+  const [notificationsEnabledSetting, setNotificationsEnabledSetting] = useState(true);
+
+  const settingsQuery = useQuery({
+    queryKey: ['userSettings'],
+    queryFn: userSettingsApi.get,
+  });
+
+  useEffect(() => {
+    if (settingsQuery.data) {
+      setMorningTime(settingsQuery.data.notification_morning_time ?? '08:00');
+      setEveningEnabled(settingsQuery.data.evening_reminder_enabled ?? true);
+      setNotificationsEnabledSetting(settingsQuery.data.notifications_enabled ?? true);
+    }
+  }, [settingsQuery.data]);
+
+  const saveMutation = useMutation({
+    mutationFn: userSettingsApi.update,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userSettings'] });
+    },
+  });
 
   useEffect(() => {
     Notifications.getPermissionsAsync()
@@ -244,6 +274,27 @@ export default function SettingsScreen() {
     Linking.openURL('https://healinglinh.life/privacy').catch(() => {});
   };
 
+  const handleNotificationsEnabledToggle = () => {
+    const next = !notificationsEnabledSetting;
+    setNotificationsEnabledSetting(next);
+    saveMutation.mutate({ notifications_enabled: next });
+  };
+
+  const handleEveningReminderToggle = () => {
+    const next = !eveningEnabled;
+    setEveningEnabled(next);
+    saveMutation.mutate({ evening_reminder_enabled: next });
+  };
+
+  const handleMorningTimeBlur = () => {
+    const valid = /^\d{2}:\d{2}$/.test(morningTime);
+    if (!valid) {
+      setMorningTime('08:00');
+      return;
+    }
+    saveMutation.mutate({ notification_morning_time: morningTime });
+  };
+
   const cardBg = isDark ? 'rgba(26,26,30,0.9)' : colors.cardBg;
   const cardBorder = isDark ? 'rgba(255,255,255,0.10)' : colors.border;
 
@@ -303,8 +354,89 @@ export default function SettingsScreen() {
             onPress={handleNotificationsPress}
             showToggle
             toggleValue={notificationsEnabled === true}
-            isLast
           />
+          <SettingsRow
+            icon={Bell}
+            iconBg={isDark ? 'rgba(251,191,36,0.18)' : '#FFFBEB'}
+            iconColor="#F59E0B"
+            label={t('profile.notificationsEnabled')}
+            themeColors={colors}
+            isDark={isDark}
+            onPress={handleNotificationsEnabledToggle}
+            showToggle
+            toggleValue={notificationsEnabledSetting}
+          />
+          {notificationsEnabledSetting ? (
+            <>
+              <View
+                style={[
+                  s.divider,
+                  {
+                    backgroundColor: isDark
+                      ? 'rgba(255,255,255,0.07)'
+                      : 'rgba(0,0,0,0.06)',
+                    marginLeft: 0,
+                  },
+                ]}
+              />
+              <View style={s.rowInner}>
+                <View
+                  style={[
+                    s.iconBadge,
+                    { backgroundColor: isDark ? 'rgba(96,165,250,0.18)' : '#EFF6FF' },
+                  ]}
+                >
+                  <Clock size={17} color="#3B82F6" strokeWidth={1.9} />
+                </View>
+                <View style={s.rowText}>
+                  <Text style={[s.rowLabel, { color: colors.textPrimary }]}>
+                    {t('profile.notificationTime')}
+                  </Text>
+                </View>
+                <TextInput
+                  value={morningTime}
+                  onChangeText={setMorningTime}
+                  onBlur={handleMorningTimeBlur}
+                  placeholder="08:00"
+                  keyboardType="numbers-and-punctuation"
+                  maxLength={5}
+                  style={[
+                    s.rowValue,
+                    s.timeInput,
+                    {
+                      color: colors.textPrimary,
+                      borderBottomColor: isDark
+                        ? 'rgba(255,255,255,0.25)'
+                        : 'rgba(0,0,0,0.18)',
+                    },
+                  ]}
+                />
+              </View>
+              <View
+                style={[
+                  s.divider,
+                  {
+                    backgroundColor: isDark
+                      ? 'rgba(255,255,255,0.07)'
+                      : 'rgba(0,0,0,0.06)',
+                    marginLeft: 0,
+                  },
+                ]}
+              />
+              <SettingsRow
+                icon={Moon}
+                iconBg={isDark ? 'rgba(139,92,246,0.18)' : '#F5F3FF'}
+                iconColor="#8B5CF6"
+                label={t('profile.eveningReminder')}
+                themeColors={colors}
+                isDark={isDark}
+                onPress={handleEveningReminderToggle}
+                showToggle
+                toggleValue={eveningEnabled}
+                isLast
+              />
+            </>
+          ) : null}
         </View>
 
         {/* Support */}
@@ -415,6 +547,12 @@ const s = StyleSheet.create({
   rowValue: {
     fontSize: 13,
     fontFamily: 'PlusJakartaSans_500Medium',
+  },
+  timeInput: {
+    minWidth: 54,
+    textAlign: 'right',
+    borderBottomWidth: 1,
+    paddingBottom: 2,
   },
   divider: {
     height: 1,
