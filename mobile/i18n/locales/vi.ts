@@ -379,7 +379,15 @@ export default {
       notifications: 'Quản lý nhắc nhở và thông báo check-in.',
       feedback: 'Góp ý để đội ngũ cải thiện trải nghiệm chữa lành.',
       signOut: 'Đăng xuất an toàn trên thiết bị này.',
+      privacyPolicy: 'Xem cách chúng tôi bảo vệ dữ liệu của bạn.',
     },
+    settingGroups: {
+      personalization: 'Cá Nhân Hóa',
+      alerts: 'Thông Báo',
+      support: 'Hỗ Trợ',
+      about: 'Thông Tin Ứng Dụng',
+    },
+    privacyPolicy: 'Chính Sách Bảo Mật',
     dashboard: {
       timeline: {
         title: 'Dòng thời gian',

@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, Animated, Easing, Modal, AccessibilityInfo, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, Animated, Easing, Modal, AccessibilityInfo, ActivityIndicator, Switch, Linking, Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { User, Globe, Palette, Bell, MessageSquare, LogOut, ChevronRight, Calendar } from 'lucide-react-native';
+import { User, Globe, Palette, Bell, MessageSquare, LogOut, ChevronRight, Calendar, Shield, Info } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
@@ -171,53 +171,87 @@ function groupTimelineByDate(entries: TimelineEntry[]): TimelineGroup[] {
 
 function SettingsRow({
   icon: Icon,
+  iconBg,
+  iconColor,
   label,
   description,
   value,
   themeColors,
+  isDark = false,
   onPress,
-  destructive,
+  destructive = false,
+  showToggle = false,
+  toggleValue = false,
+  isLast = false,
 }: {
   icon: any;
+  iconBg?: string;
+  iconColor?: string;
   label: string;
   description?: string;
   value?: string;
   themeColors: ThemePalette;
+  isDark?: boolean;
   onPress?: () => void;
   destructive?: boolean;
+  showToggle?: boolean;
+  toggleValue?: boolean;
+  isLast?: boolean;
 }) {
-  const iconColor = destructive ? '#EF4444' : themeColors.accent;
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+
+  const handlePressIn = () => {
+    Animated.spring(scaleAnim, { toValue: 0.97, useNativeDriver: true, speed: 60, bounciness: 2 }).start();
+  };
+  const handlePressOut = () => {
+    Animated.spring(scaleAnim, { toValue: 1, useNativeDriver: true, speed: 60, bounciness: 2 }).start();
+  };
+
+  const resolvedIconBg = destructive
+    ? (isDark ? 'rgba(239,68,68,0.18)' : 'rgba(239,68,68,0.10)')
+    : (iconBg ?? themeColors.accentLight);
+  const resolvedIconColor = destructive ? '#EF4444' : (iconColor ?? themeColors.accent);
+  const labelColor = destructive ? '#EF4444' : themeColors.textPrimary;
 
   return (
-    <TouchableOpacity
-      style={[
-        s.row,
-        {
-          borderColor: destructive ? 'rgba(239,68,68,0.2)' : themeColors.borderSubtle,
-          backgroundColor: destructive ? 'rgba(239,68,68,0.06)' : themeColors.cardBg,
-        },
-      ]}
-      onPress={onPress}
-      activeOpacity={0.7}
-    >
-      <View style={[s.iconBadge, { backgroundColor: destructive ? 'rgba(239,68,68,0.12)' : themeColors.accentLight }]}>
-        <Icon size={16} color={iconColor} />
-      </View>
-
-      <View style={s.rowTextWrap}>
-        <Text style={[s.rowLabel, { color: destructive ? '#EF4444' : themeColors.textPrimary }]}>{label}</Text>
-        {description ? <Text style={[s.rowDescription, { color: themeColors.textMuted }]}>{description}</Text> : null}
-      </View>
-
-      <View style={s.rowRight}>
-        {value && (
-          <View style={[s.rowValuePill, { borderColor: themeColors.borderSubtle, backgroundColor: themeColors.accentLight }]}>
-            <Text style={[s.rowValue, { color: themeColors.accent }]}>{value}</Text>
+    <>
+      <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
+        <Pressable
+          onPress={onPress}
+          onPressIn={onPress ? handlePressIn : undefined}
+          onPressOut={onPress ? handlePressOut : undefined}
+          style={s.settingsRowInner}
+        >
+          <View style={[s.settingsIconBadge, { backgroundColor: resolvedIconBg }]}>
+            <Icon size={17} color={resolvedIconColor} strokeWidth={1.9} />
           </View>
-        )}
-        <ChevronRight size={16} color={destructive ? '#EF4444' : themeColors.textMuted} />
-      </View>
-    </TouchableOpacity>
+          <View style={s.settingsRowText}>
+            <Text style={[s.settingsRowLabel, { color: labelColor }]}>{label}</Text>
+            {description ? (
+              <Text style={[s.settingsRowDesc, { color: themeColors.textMuted }]}>{description}</Text>
+            ) : null}
+          </View>
+          {showToggle ? (
+            <View pointerEvents="none">
+              <Switch
+                value={toggleValue}
+                trackColor={{ false: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.12)', true: themeColors.accent }}
+                thumbColor="#FFFFFF"
+                ios_backgroundColor={isDark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.12)'}
+                style={{ transform: [{ scaleX: 0.85 }, { scaleY: 0.85 }] }}
+              />
+            </View>
+          ) : value != null ? (
+            <Text style={[s.settingsRowValue, { color: themeColors.textMuted }]}>{value}</Text>
+          ) : onPress ? (
+            <ChevronRight size={15} color={destructive ? '#EF4444' : themeColors.textMuted} strokeWidth={1.8} />
+          ) : null}
+        </Pressable>
+      </Animated.View>
+      {!isLast ? (
+        <View style={[s.settingsDivider, { backgroundColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)' }]} />
+      ) : null}
+    </>
   );
 }
 
@@ -550,6 +584,10 @@ export default function ProfileScreen() {
 
   const handleFeedbackOpen = () => {
     setFeedbackVisible(true);
+  };
+
+  const handlePrivacyPolicy = () => {
+    Linking.openURL('https://healinglinh.life/privacy').catch(() => {});
   };
 
   const handleNotificationsPress = async () => {
@@ -1036,51 +1074,113 @@ export default function ProfileScreen() {
 
             <Text style={[s.section, { color: colors.textMuted }]}>{t('profile.settings')}</Text>
 
-            <View style={[s.settingsGroupCard, { backgroundColor: ui.settingsBg, borderColor: ui.settingsBorder }]}>
-              <View style={s.preferencesHeader}>
-                <Text style={[s.preferencesTitle, { color: colors.textPrimary }]}>{t('profile.preferencesTitle')}</Text>
-                <Text style={[s.preferencesSubtitle, { color: colors.textMuted }]}>{t('profile.preferencesSubtitle')}</Text>
-              </View>
-
-              <View style={s.preferencesRows}>
+            <View style={s.settingsWrap}>
+              {/* Personalization */}
+              <Text style={[s.settingsSectionLabel, { color: colors.textMuted }]}>
+                {t('profile.settingGroups.personalization')}
+              </Text>
+              <View style={[s.settingsCard, { backgroundColor: ui.settingsBg, borderColor: ui.settingsBorder }]}>
                 <SettingsRow
                   icon={Globe}
+                  iconBg={isDark ? 'rgba(59,130,246,0.18)' : '#EFF6FF'}
+                  iconColor="#3B82F6"
                   label={t('profile.language')}
                   description={t('profile.settingDescriptions.language')}
                   value={language.toUpperCase()}
                   themeColors={colors}
+                  isDark={isDark}
                   onPress={handleLanguageToggle}
                 />
                 <SettingsRow
                   icon={Palette}
+                  iconBg={isDark ? 'rgba(139,92,246,0.18)' : '#F5F3FF'}
+                  iconColor="#8B5CF6"
                   label={t('profile.theme')}
                   description={t('profile.settingDescriptions.theme')}
                   value={themeLabel}
                   themeColors={colors}
+                  isDark={isDark}
                   onPress={() => setAppearanceVisible(true)}
+                  isLast
                 />
+              </View>
+
+              {/* Alerts */}
+              <Text style={[s.settingsSectionLabel, { color: colors.textMuted }]}>
+                {t('profile.settingGroups.alerts')}
+              </Text>
+              <View style={[s.settingsCard, { backgroundColor: ui.settingsBg, borderColor: ui.settingsBorder }]}>
                 <SettingsRow
                   icon={Bell}
+                  iconBg={isDark ? 'rgba(239,68,68,0.18)' : '#FEF2F2'}
+                  iconColor="#EF4444"
                   label={t('profile.notifications')}
                   description={t('profile.settingDescriptions.notifications')}
-                  value={notificationsValue}
                   themeColors={colors}
+                  isDark={isDark}
                   onPress={handleNotificationsPress}
+                  showToggle
+                  toggleValue={notificationsEnabled === true}
+                  isLast
                 />
+              </View>
+
+              {/* Support */}
+              <Text style={[s.settingsSectionLabel, { color: colors.textMuted }]}>
+                {t('profile.settingGroups.support')}
+              </Text>
+              <View style={[s.settingsCard, { backgroundColor: ui.settingsBg, borderColor: ui.settingsBorder }]}>
                 <SettingsRow
                   icon={MessageSquare}
+                  iconBg={isDark ? 'rgba(16,185,129,0.18)' : '#ECFDF5'}
+                  iconColor="#10B981"
                   label={t('profile.feedback')}
                   description={t('profile.settingDescriptions.feedback')}
                   themeColors={colors}
+                  isDark={isDark}
                   onPress={handleFeedbackOpen}
                 />
+                <SettingsRow
+                  icon={Shield}
+                  iconBg={isDark ? 'rgba(100,116,139,0.18)' : '#F8FAFC'}
+                  iconColor="#64748B"
+                  label={t('profile.privacyPolicy')}
+                  description={t('profile.settingDescriptions.privacyPolicy')}
+                  themeColors={colors}
+                  isDark={isDark}
+                  onPress={handlePrivacyPolicy}
+                  isLast
+                />
+              </View>
+
+              {/* About */}
+              <Text style={[s.settingsSectionLabel, { color: colors.textMuted }]}>
+                {t('profile.settingGroups.about')}
+              </Text>
+              <View style={[s.settingsCard, { backgroundColor: ui.settingsBg, borderColor: ui.settingsBorder }]}>
+                <SettingsRow
+                  icon={Info}
+                  iconBg={isDark ? 'rgba(132,121,200,0.18)' : 'rgba(132,121,200,0.12)'}
+                  iconColor="#8479C8"
+                  label={t('profile.version')}
+                  value={`v${Constants.expoConfig?.version ?? '—'}`}
+                  themeColors={colors}
+                  isDark={isDark}
+                  isLast
+                />
+              </View>
+
+              {/* Danger zone */}
+              <View style={[s.settingsCard, { backgroundColor: isDark ? 'rgba(239,68,68,0.08)' : 'rgba(239,68,68,0.04)', borderColor: isDark ? 'rgba(239,68,68,0.25)' : 'rgba(239,68,68,0.15)' }]}>
                 <SettingsRow
                   icon={LogOut}
                   label={t('profile.signOut')}
                   description={t('profile.settingDescriptions.signOut')}
                   themeColors={colors}
+                  isDark={isDark}
                   onPress={handleSignOut}
                   destructive
+                  isLast
                 />
               </View>
             </View>
@@ -1579,77 +1679,57 @@ const s = StyleSheet.create({
     fontFamily: 'PlusJakartaSans_600SemiBold',
   },
   section: { fontSize: 12, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 12 },
-  settingsGroupCard: {
-    borderWidth: 1,
-    borderRadius: 20,
-    padding: 14,
+  settingsWrap: {
     marginBottom: 28,
   },
-  preferencesHeader: {
-    marginBottom: 12,
-    paddingHorizontal: 2,
+  settingsSectionLabel: {
+    fontSize: 11,
+    fontFamily: 'PlusJakartaSans_600SemiBold',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    marginBottom: 8,
+    marginHorizontal: 4,
   },
-  preferencesTitle: {
-    fontSize: 16,
-    fontFamily: 'Lora_600SemiBold',
-    marginBottom: 4,
+  settingsCard: {
+    borderWidth: 1,
+    borderRadius: 18,
+    overflow: 'hidden',
+    marginBottom: 20,
   },
-  preferencesSubtitle: {
-    fontSize: 12,
-    fontFamily: 'PlusJakartaSans_500Medium',
-    lineHeight: 18,
-  },
-  preferencesRows: {
-    gap: 10,
-  },
-  row: {
+  settingsRowInner: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 64,
-    borderRadius: 14,
-    borderWidth: 1,
-    paddingHorizontal: 12,
+    minHeight: 60,
+    paddingHorizontal: 16,
     paddingVertical: 10,
-    gap: 12,
+    gap: 14,
   },
-  iconBadge: {
-    width: 28,
-    height: 28,
-    borderRadius: 8,
+  settingsIconBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rowTextWrap: {
+  settingsRowText: {
     flex: 1,
   },
-  rowLabel: {
-    fontSize: 14,
+  settingsRowLabel: {
+    fontSize: 15,
     fontFamily: 'PlusJakartaSans_600SemiBold',
   },
-  rowDescription: {
+  settingsRowDesc: {
     marginTop: 2,
-    fontSize: 11,
-    lineHeight: 16,
+    fontSize: 12,
+    lineHeight: 17,
+    fontFamily: 'PlusJakartaSans_400Regular',
+  },
+  settingsRowValue: {
+    fontSize: 13,
     fontFamily: 'PlusJakartaSans_500Medium',
   },
-  rowRight: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  rowValuePill: {
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    marginRight: 4,
-  },
-  rowValue: {
-    fontSize: 11,
-    fontFamily: 'PlusJakartaSans_600SemiBold',
-  },
-  signOutCard: {
-    borderWidth: 1,
-  },
-  signOutText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#EF4444',
+  settingsDivider: {
+    height: 1,
+    marginLeft: 66,
   },
 });

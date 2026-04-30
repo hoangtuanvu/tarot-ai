@@ -386,7 +386,15 @@ export default {
       notifications: 'Manage reminder and check-in alerts.',
       feedback: 'Share ideas so we can improve your healing flow.',
       signOut: 'Sign out safely on this device.',
+      privacyPolicy: 'Read how we keep your data private.',
     },
+    settingGroups: {
+      personalization: 'Personalization',
+      alerts: 'Alerts',
+      support: 'Support',
+      about: 'About',
+    },
+    privacyPolicy: 'Privacy Policy',
     dashboard: {
       timeline: {
         title: 'Timeline',
