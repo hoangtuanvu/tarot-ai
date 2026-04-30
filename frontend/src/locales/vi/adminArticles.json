@@ -16,6 +16,12 @@
     "empty": "Chưa có bài viết nào.",
     "searchPlaceholder": "Tìm theo tiêu đề hoặc slug",
     "showDraftsOnly": "Chỉ bản nháp",
+    "filter": {
+      "all": "Tất cả",
+      "published": "Đã đăng",
+      "draft": "Nháp",
+      "featured": "Nổi bật"
+    },
     "results": "{{count}} mục",
     "results_plural": "{{count}} mục",
     "published": "Đã xuất bản",
@@ -31,6 +37,7 @@
     "category": "Danh mục",
     "readTime": "Thời gian đọc (phút)",
     "coverImage": "URL ảnh bìa",
+    "coverPreviewAlt": "Xem trước ảnh bìa",
     "uploadImage": "Tải ảnh lên",
     "titleVi": "Tiêu đề (Tiếng Việt)",
     "titleEn": "Tiêu đề (Tiếng Anh)",
@@ -59,6 +66,55 @@
       "contentVi": "Nội dung tiếng Việt là bắt buộc.",
       "contentEn": "Nội dung tiếng Anh là bắt buộc.",
       "readTime": "Thời gian đọc phải là số nguyên dương."
+    }
+  },
+  "ai": {
+    "panelTitle": "✨ Tạo bài viết bằng AI",
+    "panelSubtitle": "Chỉ cần nhập chủ đề và từ khoá, AI sẽ soạn thảo nội dung song ngữ cho bạn.",
+    "templateLabel": "Template bài viết",
+    "keywordsLabel": "Từ khoá / chủ đề",
+    "keywordsPlaceholder": "Ví dụ: kỹ thuật thở 4-7-8, giảm lo âu, ngủ ngon hơn",
+    "categoryLabel": "Danh mục",
+    "toneLabel": "Giọng văn",
+    "lengthLabel": "Độ dài",
+    "targetLanguageLabel": "Ngôn ngữ tạo",
+    "generateBtn": "Tạo bài viết",
+    "generating": "Đang tạo...",
+    "applyBtn": "Dùng nội dung này",
+    "previewTitle": "Xem trước nội dung",
+    "previewCoverImage": "Ảnh bìa gợi ý",
+    "previewUseImage": "Dùng ảnh này",
+    "previewMinRead": "phút đọc",
+    "previewFullContent": "Nội dung đầy đủ",
+    "seoPanel": "Thông tin SEO",
+    "seoFocusVi": "Từ khóa chính (VI)",
+    "seoFocusEn": "Từ khóa chính (EN)",
+    "seoChars": "ký tự",
+    "generateError": "Không thể tạo bài viết. Vui lòng thử lại.",
+    "templates": {
+      "healing_guide": "Hướng dẫn chữa lành",
+      "mindfulness_practice": "Thực hành chánh niệm",
+      "self_care_ritual": "Nghi thức tự chăm sóc",
+      "tarot_reflection": "Suy ngẫm với Tarot",
+      "emotional_awareness": "Nhận diện cảm xúc",
+      "breathing_exercise": "Bài tập thở",
+      "journaling_prompt": "Gợi ý viết nhật ký"
+    },
+    "tones": {
+      "gentle": "Nhẹ nhàng",
+      "empowering": "Truyền cảm hứng",
+      "reflective": "Suy ngẫm",
+      "practical": "Thực tế"
+    },
+    "lengths": {
+      "short": "Ngắn (~300 từ)",
+      "medium": "Vừa (~600 từ)",
+      "long": "Dài (~1000 từ)"
+    },
+    "languages": {
+      "both": "Tiếng Việt + Tiếng Anh",
+      "vi": "Chỉ Tiếng Việt",
+      "en": "Chỉ Tiếng Anh"
     }
   },
   "messages": {

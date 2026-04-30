@@ -83,6 +83,17 @@ export default defineConfig({
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'SAMEORIGIN',
       'X-XSS-Protection': '1; mode=block'
-    }
+    },
+    // Forward /uploads and /images to the backend so uploaded images load in dev
+    proxy: {
+      '/uploads': {
+        target: process.env.VITE_API_URL || 'http://localhost:6868',
+        changeOrigin: true,
+      },
+      '/images': {
+        target: process.env.VITE_API_URL || 'http://localhost:6868',
+        changeOrigin: true,
+      },
+    },
   },
 });

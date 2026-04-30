@@ -636,6 +636,11 @@ export const articlesApi = {
     const response = await api.get(`${API_PREFIX}/articles/${slug}?lang=${lang}`);
     return response.data;
   },
+
+  categories: async (): Promise<string[]> => {
+    const response = await api.get(`${API_PREFIX}/articles/categories`);
+    return (response.data?.categories as string[]) ?? [];
+  },
 };
 
 export default api;

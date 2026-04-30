@@ -16,3 +16,7 @@ export async function listArticles(params?: {
 export async function getArticleBySlug(slug: string, lang: 'vi' | 'en' = 'vi'): Promise<MobileArticleSummary> {
   return articlesApi.detail(slug, lang);
 }
+
+export async function listArticleCategories(): Promise<string[]> {
+  return articlesApi.categories();
+}

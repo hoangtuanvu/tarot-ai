@@ -10,6 +10,7 @@ import { MarkdownText } from '../../components/MarkdownText';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { useTheme } from '../../constants/ThemeContext';
 import { getArticleBySlug, type MobileArticleSummary } from '../../services/articlesPublicApi';
+import { resolveAssetUrl } from '../../utils/resolveAssetUrl';
 
 const DETAIL_TRANSLATION_PREFIX: Record<string, string> = {
   'daily-grounding': 'articles.placeholders.dailyGrounding',
@@ -105,7 +106,7 @@ export default function ArticleDetailScreen() {
         <HealingCard variant="elevated" style={s.card}>
           {article?.cover_image_url ? (
             <Image
-              source={{ uri: article.cover_image_url }}
+              source={{ uri: resolveAssetUrl(article.cover_image_url) }}
               style={s.coverImage}
               resizeMode="cover"
               accessibilityLabel={title}

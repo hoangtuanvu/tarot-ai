@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     OPENAI_API_KEY: str
     OPENAI_MODEL: str = "gpt-4o-mini"
+    # Optional: set to enable Unsplash image search for fresh article cover suggestions
+    UNSPLASH_ACCESS_KEY: str = ""
 
     LOGURU_LEVEL: str
     LOGURU_FILE: str

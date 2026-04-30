@@ -4,7 +4,7 @@ from typing import List, Optional
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile
-from sqlalchemy import func, select
+from sqlalchemy import distinct, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import get_current_user_id
@@ -13,6 +13,9 @@ from app.models.article import Article
 from app.models.user import User
 from app.schemas.article import (
     ArticleAdminResponse,
+    ArticleCategoriesResponse,
+    ArticleGenerateRequest,
+    ArticleGenerateResponse,
     ArticleImageUploadResponse,
     ArticlePublicListResponse,
     ArticlePublicResponse,
@@ -127,6 +130,20 @@ async def list_articles(
         limit=limit,
         offset=offset,
     )
+
+
+@router.get("/articles/categories", response_model=ArticleCategoriesResponse)
+async def list_article_categories(
+    db: AsyncSession = Depends(get_db),
+):
+    """Return distinct categories from published articles, sorted alphabetically."""
+    result = await db.execute(
+        select(distinct(Article.category))
+        .where(Article.is_published.is_(True))
+        .order_by(Article.category)
+    )
+    categories = [row[0] for row in result.fetchall() if row[0]]
+    return ArticleCategoriesResponse(categories=categories)
 
 
 @router.get("/articles/{slug}", response_model=ArticlePublicResponse)
@@ -271,3 +288,89 @@ async def admin_upload_article_image(
     target.write_bytes(content)
 
     return ArticleImageUploadResponse(image_url=f"/uploads/articles/{filename}")
+
+
+@router.post("/admin/articles/generate", response_model=ArticleGenerateResponse)
+async def admin_generate_article(
+    payload: ArticleGenerateRequest,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(_require_admin_user),
+):
+    """Use AI to generate bilingual article content from a template and keywords."""
+    from app.ai.article_generator import generate_article_content
+    from app.core.config import settings
+    from sqlalchemy import func
+
+    result = await generate_article_content(
+        template=payload.template,
+        keywords=payload.keywords,
+        category=payload.category,
+        target_language=payload.target_language,
+        tone=payload.tone,
+        length=payload.length,
+    )
+
+    image_url: str | None = None
+
+    # Try Unsplash search if an access key is configured — gives fresh, unique images.
+    if settings.UNSPLASH_ACCESS_KEY:
+        import urllib.parse
+        import random
+        import httpx as _httpx
+
+        # Build a search query from the English keywords / title
+        search_query = (result.get("title_en") or payload.keywords)[:100]
+        try:
+            async with _httpx.AsyncClient(timeout=8) as _client:
+                _resp = await _client.get(
+                    "https://api.unsplash.com/search/photos",
+                    params={
+                        "query": search_query,
+                        "per_page": 8,
+                        "orientation": "landscape",
+                        "content_filter": "high",
+                    },
+                    headers={
+                        "Authorization": f"Client-ID {settings.UNSPLASH_ACCESS_KEY}"
+                    },
+                )
+                if _resp.status_code == 200:
+                    _photos = _resp.json().get("results", [])
+                    if _photos:
+                        _photo = random.choice(_photos)
+                        image_url = _photo.get("urls", {}).get("regular") or _photo.get(
+                            "urls", {}
+                        ).get("full")
+        except Exception:
+            pass  # Fall through to DB fallback
+
+    # Fall back to a random existing published article image in the same category.
+    if not image_url:
+        image_url = (
+            await db.execute(
+                select(Article.cover_image_url)
+                .where(
+                    Article.is_published.is_(True),
+                    Article.category == payload.category,
+                    Article.cover_image_url.isnot(None),
+                )
+                .order_by(func.random())
+                .limit(1)
+            )
+        ).scalar_one_or_none()
+
+    if not image_url:
+        image_url = (
+            await db.execute(
+                select(Article.cover_image_url)
+                .where(
+                    Article.is_published.is_(True),
+                    Article.cover_image_url.isnot(None),
+                )
+                .order_by(func.random())
+                .limit(1)
+            )
+        ).scalar_one_or_none()
+
+    result["suggested_cover_image_url"] = image_url
+    return ArticleGenerateResponse(**result)

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
 import { useTheme } from '../constants/ThemeContext';
 import { FontSizes, Radius, Spacing } from '../constants/theme';
@@ -48,6 +49,8 @@ type RemotePreview = {
   eyebrow: string;
   color: string;
   imageUrl: string;
+  isFeatured: boolean;
+  isNew: boolean;
 };
 
 export function HealingArticlesStrip({ onPress }: HealingArticlesStripProps) {
@@ -57,24 +60,36 @@ export function HealingArticlesStrip({ onPress }: HealingArticlesStripProps) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const fetchFeatured = async () => {
+    const fetchArticles = async () => {
       setIsLoading(true);
       try {
         const lang = (i18n.language?.startsWith('en') ? 'en' : 'vi') as 'vi' | 'en';
-        const featuredData = await listArticles({ lang, featured: true, limit: 10 });
-        const candidates = featuredData.items.length > 0
-          ? featuredData.items
-          : (await listArticles({ lang, limit: 10 })).items;
+        // Fetch latest articles — API already orders by published_at desc
+        const data = await listArticles({ lang, limit: 12 });
+        const now = Date.now();
+        const NEW_THRESHOLD_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
-        const mapped = (candidates || []).slice(0, 10).map((item, index) => ({
-          id: item.slug,
-          title: item.title,
-          eyebrow: item.category,
-          color: ['#C9E5E9', '#FBE7D5', '#E6DFEF'][index % 3],
-          imageUrl: item.cover_image_url || `https://picsum.photos/seed/${item.slug}/320/200`,
-        }));
-        if (mapped.length > 0) {
-          setRemoteItems(mapped);
+        const mapped = (data.items || []).map((item, index) => {
+          const publishedMs = item.published_at ? new Date(item.published_at).getTime() : 0;
+          return {
+            id: item.slug,
+            title: item.title,
+            eyebrow: item.category,
+            color: ['#C9E5E9', '#FBE7D5', '#E6DFEF', '#D4F0E0', '#F0E4D4'][index % 5],
+            imageUrl: resolveAssetUrl(item.cover_image_url) || `https://picsum.photos/seed/${item.slug}/320/200`,
+            isFeatured: item.is_featured,
+            isNew: publishedMs > 0 && now - publishedMs < NEW_THRESHOLD_MS,
+          };
+        });
+
+        // Featured articles first, then newest
+        const sorted = [
+          ...mapped.filter((a) => a.isFeatured),
+          ...mapped.filter((a) => !a.isFeatured),
+        ];
+
+        if (sorted.length > 0) {
+          setRemoteItems(sorted);
         }
       } catch {
         // Keep fallback placeholders when API is unavailable.
@@ -83,7 +98,7 @@ export function HealingArticlesStrip({ onPress }: HealingArticlesStripProps) {
       }
     };
 
-    fetchFeatured();
+    fetchArticles();
   }, [i18n.language]);
 
   const visibleItems = remoteItems.length > 0
@@ -94,6 +109,8 @@ export function HealingArticlesStrip({ onPress }: HealingArticlesStripProps) {
       eyebrow: t(article.eyebrowKey),
       color: article.color,
       imageUrl: article.imageUrl,
+      isFeatured: false,
+      isNew: false,
     }));
 
   return (
@@ -117,13 +134,25 @@ export function HealingArticlesStrip({ onPress }: HealingArticlesStripProps) {
             activeOpacity={0.85}
             testID="article-item"
           >
-            <Image
-              source={{ uri: article.imageUrl }}
-              style={s.thumbnail}
-              resizeMode="cover"
-              accessibilityLabel={article.title}
-              testID="article-thumbnail"
-            />
+            <View style={s.thumbnailWrap}>
+              <Image
+                source={{ uri: article.imageUrl }}
+                style={s.thumbnail}
+                resizeMode="cover"
+                accessibilityLabel={article.title}
+                testID="article-thumbnail"
+              />
+              {article.isNew ? (
+                <View style={s.newBadge}>
+                  <Text style={s.newBadgeText}>MỚI</Text>
+                </View>
+              ) : null}
+              {article.isFeatured && !article.isNew ? (
+                <View style={[s.newBadge, s.featuredBadge]}>
+                  <Text style={s.newBadgeText}>★</Text>
+                </View>
+              ) : null}
+            </View>
             <View style={[s.tagPill, { backgroundColor: colors.surfaceStrong }]}>
               <Text style={[s.tagText, { color: colors.textMuted }]} numberOfLines={1}>
                 {article.eyebrow}
@@ -160,10 +189,31 @@ const s = StyleSheet.create({
     padding: Spacing.md,
     gap: Spacing.sm,
   },
+  thumbnailWrap: {
+    position: 'relative',
+  },
   thumbnail: {
     width: '100%',
     height: 92,
     borderRadius: Radius.md,
+  },
+  newBadge: {
+    position: 'absolute',
+    top: 6,
+    left: 6,
+    backgroundColor: '#7C3AED',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  featuredBadge: {
+    backgroundColor: '#D97706',
+  },
+  newBadgeText: {
+    color: '#fff',
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 0.5,
   },
   tagPill: {
     alignSelf: 'flex-start',

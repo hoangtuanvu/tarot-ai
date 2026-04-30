@@ -4,6 +4,21 @@ const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:6868';
 const API_URL = `${API_BASE}/api/v1/tarot-ai`;
 const AUTH_TOKEN_KEY = 'auth_token';
 
+/**
+ * Resolve local asset paths (e.g. /uploads/... or /images/...) to an absolute
+ * URL by prepending the API base. External URLs (http/https) are returned as-is.
+ * This is needed in dev where Vite (port 3000) and FastAPI (port 6868) are
+ * separate servers — the browser must fetch static assets from the backend.
+ */
+export function resolveAssetUrl(url: string | null | undefined): string {
+  if (!url) return '';
+  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('//')) {
+    return url;
+  }
+  // Local asset path served by the backend (/uploads/, /images/)
+  return `${API_BASE}${url}`;
+}
+
 class APIClient {
   constructor() {
     this.client = axios.create({
@@ -199,6 +214,27 @@ class APIClient {
     const formData = new FormData();
     formData.append('file', file);
     return this.upload('/admin/articles/upload-image', formData);
+  }
+
+  async adminGenerateArticle(data: {
+    template: string;
+    keywords: string;
+    category: string;
+    target_language: 'vi' | 'en' | 'both';
+    tone: string;
+    length: string;
+  }): Promise<{
+    title_vi: string;
+    title_en: string;
+    excerpt_vi: string;
+    excerpt_en: string;
+    content_vi: string;
+    content_en: string;
+    suggested_slug: string;
+    read_time_minutes: number;
+    suggested_cover_image_url?: string | null;
+  }> {
+    return this.post('/admin/articles/generate', data);
   }
 
   private handleExpiredToken() {

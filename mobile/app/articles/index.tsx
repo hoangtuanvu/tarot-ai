@@ -1,5 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +16,8 @@ import { HealingCard } from '../../components/HealingCard';
 import { HealingButton } from '../../components/HealingButton';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { useTheme } from '../../constants/ThemeContext';
-import { listArticles } from '../../services/articlesPublicApi';
+import { listArticles, listArticleCategories } from '../../services/articlesPublicApi';
+import { resolveAssetUrl } from '../../utils/resolveAssetUrl';
 
 const PLACEHOLDER_ARTICLES = [
   {
@@ -31,45 +40,66 @@ const PLACEHOLDER_ARTICLES = [
   },
 ] as const;
 
+type ArticleItem = {
+  id: string;
+  eyebrow: string;
+  title: string;
+  summary: string;
+  coverImageUrl?: string;
+  readTimeMinutes?: number;
+  publishedAt?: string;
+  isFeatured: boolean;
+};
+
 export default function ArticlesScreen() {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
-  const [remoteArticles, setRemoteArticles] = useState<Array<{
-    id: string;
-    eyebrow: string;
-    title: string;
-    summary: string;
-    coverImageUrl?: string;
-    readTimeMinutes?: number;
-    publishedAt?: string;
-    isFeatured: boolean;
-  }>>([]);
+  const [remoteArticles, setRemoteArticles] = useState<ArticleItem[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
   const lang = useMemo(() => (i18n.language?.startsWith('en') ? 'en' : 'vi') as 'vi' | 'en', [i18n.language]);
 
   const mapFallbackArticles = useCallback(
-    () =>
+    (): ArticleItem[] =>
       PLACEHOLDER_ARTICLES.map((article) => ({
         id: article.id,
         eyebrow: t(article.eyebrowKey),
         title: t(article.titleKey),
         summary: t(article.summaryKey),
         isFeatured: false,
+        coverImageUrl: undefined,
+        readTimeMinutes: undefined,
+        publishedAt: undefined,
       })),
     [t],
   );
 
+  const fetchCategories = useCallback(async () => {
+    try {
+      const data = await listArticleCategories();
+      setCategories(data);
+    } catch {
+      setCategories([]);
+    }
+  }, []);
+
   const fetchArticles = useCallback(async () => {
     setStatus('loading');
+    setRemoteArticles([]); // clear stale content so old articles don't show during reload
     try {
-      const data = await listArticles({ lang, limit: 30 });
+      const data = await listArticles({
+        lang,
+        limit: 30,
+        category: selectedCategory ?? undefined,
+      });
       const mapped = (data.items || []).map((item) => ({
         id: item.slug,
         eyebrow: item.category || 'general',
         title: item.title,
         summary: item.excerpt,
-        coverImageUrl: item.cover_image_url,
+        coverImageUrl: resolveAssetUrl(item.cover_image_url),
         readTimeMinutes: item.read_time_minutes,
         publishedAt: item.published_at,
         isFeatured: item.is_featured,
@@ -80,7 +110,11 @@ export default function ArticlesScreen() {
       setRemoteArticles([]);
       setStatus('error');
     }
-  }, [lang]);
+  }, [lang, selectedCategory]);
+
+  useEffect(() => {
+    fetchCategories();
+  }, [fetchCategories]);
 
   useEffect(() => {
     fetchArticles();
@@ -104,6 +138,11 @@ export default function ArticlesScreen() {
     }
   };
 
+  const getCategoryLabel = (key: string) => {
+    const mapped = t(`articles.categories.${key}`, { defaultValue: '' });
+    return mapped || key;
+  };
+
   const loadingCards = [0, 1, 2];
   const featuredArticles = remoteArticles.filter((article) => article.isFeatured);
   const visibleArticles = remoteArticles.length > 0 ? remoteArticles : mapFallbackArticles();
@@ -111,6 +150,63 @@ export default function ArticlesScreen() {
   return (
     <SafeAreaView style={[s.container, { backgroundColor: colors.bg }]}>
       <ScreenHeader title={t('articles.title')} />
+
+      {/* ── Category filter chips ─────────────────────────── */}
+      {categories.length > 0 ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={[s.chipScroll, { borderBottomColor: colors.accentSubtle }]}
+          contentContainerStyle={s.chipRow}
+        >
+          <Pressable
+            key="all"
+            style={[
+              s.chip,
+              {
+                backgroundColor: selectedCategory === null ? colors.accent : colors.accentSubtle,
+                borderColor: selectedCategory === null ? colors.accent : colors.accentLight,
+              },
+            ]}
+            onPress={() => setSelectedCategory(null)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: selectedCategory === null }}
+          >
+            <Text
+              style={[
+                s.chipText,
+                { color: selectedCategory === null ? '#fff' : colors.textSecondary },
+              ]}
+            >
+              {t('articles.filterAll')}
+            </Text>
+          </Pressable>
+
+          {categories.map((cat) => {
+            const isActive = selectedCategory === cat;
+            return (
+              <Pressable
+                key={cat}
+                style={[
+                  s.chip,
+                  {
+                    backgroundColor: isActive ? colors.accent : colors.accentSubtle,
+                    borderColor: isActive ? colors.accent : colors.accentLight,
+                  },
+                ]}
+                onPress={() => setSelectedCategory(isActive ? null : cat)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: isActive }}
+              >
+                <Text style={[s.chipText, { color: isActive ? '#fff' : colors.textSecondary }]}>
+                  {getCategoryLabel(cat)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      ) : null}
+
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
         <View style={s.stack}>
           {status === 'loading' ? (
@@ -142,9 +238,28 @@ export default function ArticlesScreen() {
 
           {status === 'success' && remoteArticles.length === 0 ? (
             <HealingCard variant="elevated" style={s.statusCard}>
-              <Text style={[s.statusTitle, { color: colors.textPrimary }]}>{t('articles.emptyTitle')}</Text>
-              <Text style={[s.body, { color: colors.textSecondary }]}>{t('articles.emptyBody')}</Text>
-              <HealingButton title={t('articles.retryLoadList')} variant="outline" onPress={fetchArticles} />
+              <Text style={[s.statusTitle, { color: colors.textPrimary }]}>
+                {selectedCategory
+                  ? t('articles.emptyCategoryTitle', { defaultValue: t('articles.emptyTitle') })
+                  : t('articles.emptyTitle')}
+              </Text>
+              <Text style={[s.body, { color: colors.textSecondary }]}>
+                {selectedCategory
+                  ? t('articles.emptyCategoryBody', {
+                    category: getCategoryLabel(selectedCategory),
+                    defaultValue: t('articles.emptyBody'),
+                  })
+                  : t('articles.emptyBody')}
+              </Text>
+              {selectedCategory ? (
+                <HealingButton
+                  title={t('articles.filterAll')}
+                  variant="outline"
+                  onPress={() => setSelectedCategory(null)}
+                />
+              ) : (
+                <HealingButton title={t('articles.retryLoadList')} variant="outline" onPress={fetchArticles} />
+              )}
             </HealingCard>
           ) : null}
 
@@ -154,7 +269,10 @@ export default function ArticlesScreen() {
 
           {(status === 'error' ? visibleArticles : remoteArticles).map((article) => {
             const publishedAt = formatPublishedAt(article.publishedAt);
-            const displayEyebrow = article.eyebrow === 'general' ? t('articles.uncategorized') : article.eyebrow;
+            const displayEyebrow =
+              article.eyebrow === 'general'
+                ? t('articles.uncategorized')
+                : getCategoryLabel(article.eyebrow);
 
             return (
               <HealingCard
@@ -200,10 +318,30 @@ const s = StyleSheet.create({
   container: {
     flex: 1,
   },
+  chipScroll: {
+    flexShrink: 0,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  chipRow: {
+    flexDirection: 'row',
+    gap: 8,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+  },
+  chip: {
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  chipText: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
   scroll: {
     flexGrow: 1,
     paddingHorizontal: 20,
-    paddingTop: 8,
+    paddingTop: 12,
     paddingBottom: 32,
   },
   stack: {
