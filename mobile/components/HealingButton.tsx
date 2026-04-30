@@ -163,10 +163,11 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   primaryButton: {
-    shadowOpacity: Platform.OS === 'ios' ? 0.35 : 0,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 8,
+    borderWidth: 0,
+    shadowOpacity: Platform.OS === 'ios' ? 0.28 : 0,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
   },
   contentRow: {
     flexDirection: 'row',

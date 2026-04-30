@@ -78,7 +78,7 @@ export default function RandomDrawScreen() {
             const e = err as { response?: { data?: { detail?: string } }; message?: string };
             const message = isRequestTimeoutError(err)
                 ? t('common.requestTimeout')
-                : e?.response?.data?.detail || e?.message || t('common.error');
+                : t('common.error');
             Alert.alert(t('common.error'), message);
         },
     });
@@ -195,7 +195,7 @@ const s = StyleSheet.create({
     options: { gap: 12 },
     optCard: {
         borderRadius: 20,
-        borderWidth: 1.5,
+        borderWidth: 1,
         paddingVertical: 18,
         paddingHorizontal: 18,
         gap: 10,

@@ -123,12 +123,7 @@ export function FeedbackModal({ visible, onClose }: FeedbackModalProps) {
       const detail = axiosErr?.response?.data?.detail;
       const networkMsg = axiosErr?.message;
       console.error('[FeedbackModal] submit failed', { status, detail, networkMsg });
-      const displayErr = detail
-        ? `Lỗi ${status}: ${detail}`
-        : networkMsg
-          ? `Lỗi mạng: ${networkMsg}`
-          : t('feedback.messages.error');
-      setError(displayErr);
+      setError(t('feedback.messages.error'));
       setIsSubmitting(false);
     }
   };
@@ -206,7 +201,7 @@ export function FeedbackModal({ visible, onClose }: FeedbackModalProps) {
                           colors={grad}
                           start={{ x: 0, y: 0 }}
                           end={{ x: 1, y: 1 }}
-                          style={[s.typeChip, { borderColor: border, borderWidth: 2 }]}
+                          style={[s.typeChip, { borderColor: border, borderWidth: 1 }]}
                         >
                           <Text style={s.typeChipIcon}>{ft.icon}</Text>
                           <Text style={[s.typeChipLabel, { color: labelColor, fontWeight: '700' }]}>
@@ -217,7 +212,7 @@ export function FeedbackModal({ visible, onClose }: FeedbackModalProps) {
                         <View style={[s.typeChip, {
                           backgroundColor: isDark ? colors.surfaceSoft : 'rgba(245,242,252,0.85)',
                           borderColor: isDark ? colors.borderSubtle : 'rgba(220,215,235,0.7)',
-                          borderWidth: 1.5,
+                          borderWidth: 1,
                         }]}>
                           <Text style={[s.typeChipIcon, { opacity: 0.55 }]}>{ft.icon}</Text>
                           <Text style={[s.typeChipLabel, { color: colors.textMuted }]}>
@@ -378,7 +373,7 @@ const s = StyleSheet.create({
   typeChipLabel: { fontSize: 12, fontWeight: '600', textAlign: 'center' },
 
   textAreaWrap: {
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderRadius: 16,
     padding: 14,
     position: 'relative',

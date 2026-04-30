@@ -1,6 +1,7 @@
 import React from 'react';
 import { Modal, View, Pressable, Text, StyleSheet, Platform, TouchableOpacity } from 'react-native';
 import { X } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../constants/ThemeContext';
 
 type ThemeMode = 'light' | 'dark' | 'auto';
@@ -10,14 +11,15 @@ interface AppearanceSheetProps {
   onClose: () => void;
 }
 
-const OPTIONS: Array<{ mode: ThemeMode; icon: string; label: string; subtitle: string }> = [
-  { mode: 'light', icon: '☀️', label: 'Light',      subtitle: 'Always light theme' },
-  { mode: 'dark',  icon: '🌙', label: 'Dark',       subtitle: 'Always dark theme' },
-  { mode: 'auto',  icon: '📱', label: 'Use System', subtitle: 'Follows your device setting' },
-];
-
 export function AppearanceSheet({ visible, onClose }: AppearanceSheetProps) {
   const { colors, mode, setMode } = useTheme();
+  const { t } = useTranslation();
+
+  const OPTIONS: Array<{ mode: ThemeMode; icon: string; label: string; subtitle: string }> = [
+    { mode: 'light', icon: '☀️', label: t('profile.themeLight'), subtitle: t('profile.themeLightSubtitle') },
+    { mode: 'dark',  icon: '🌙', label: t('profile.themeDark'),  subtitle: t('profile.themeDarkSubtitle') },
+    { mode: 'auto',  icon: '📱', label: t('profile.themeAuto'),  subtitle: t('profile.themeAutoSubtitle') },
+  ];
 
   const handleSelect = (selected: ThemeMode) => {
     setMode(selected);
@@ -33,7 +35,7 @@ export function AppearanceSheet({ visible, onClose }: AppearanceSheetProps) {
     >
       <View style={[s.root, { backgroundColor: colors.bg }]}>
         <View style={[s.header, { borderBottomColor: colors.borderSubtle }]}>
-          <Text style={[s.title, { color: colors.textPrimary }]}>Appearance</Text>
+          <Text style={[s.title, { color: colors.textPrimary }]}>{t('profile.themeSheetTitle')}</Text>
           <TouchableOpacity style={[s.closeBtn, { backgroundColor: colors.cardBg }]} onPress={onClose} hitSlop={12}>
             <X size={20} color={colors.textSecondary} />
           </TouchableOpacity>

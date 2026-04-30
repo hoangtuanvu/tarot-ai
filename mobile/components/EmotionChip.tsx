@@ -52,6 +52,7 @@ export function EmotionChip({
                 variant === 'tile' ? s.tileChip : undefined,
                 s.selectedChip,
                 variant === 'tile' ? s.selectedTileChip : undefined,
+                variant === 'tile' ? { borderColor: colors.border } : undefined,
                 { opacity },
                 style,
               ]}
@@ -78,7 +79,7 @@ export function EmotionChip({
               variant === 'tile' ? s.tileChip : undefined,
               s.unselectedChip,
               { backgroundColor: colors.accentLight, borderColor: colors.accentMid },
-              variant === 'tile' ? [s.unselectedTileChip, { backgroundColor: colors.bg }] : undefined,
+              variant === 'tile' ? [s.unselectedTileChip, { backgroundColor: colors.bg, borderColor: colors.border }] : undefined,
               { opacity },
               style,
             ]}
@@ -125,18 +126,16 @@ const s = StyleSheet.create({
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.sm,
     gap: Spacing.xs,
-    borderColor: 'rgba(224, 217, 208, 0.5)',
   },
   selectedTileChip: {
-    borderColor: 'rgba(116, 116, 116, 0.5)',
+    borderColor: 'rgba(116, 116, 116, 0.35)',
     shadowColor: '#E6DFEF',
-    shadowOpacity: 0.45,
+    shadowOpacity: 0.28,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 3 },
-    elevation: 4,
+    elevation: 3,
   },
   unselectedTileChip: {
-    borderColor: 'rgba(224, 217, 208, 0.5)',
   },
   emoji: {
     fontSize: FontSizes.body,

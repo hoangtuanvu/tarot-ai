@@ -353,8 +353,6 @@ export default function LoginScreen() {
         return;
       }
       const msg =
-        err?.response?.data?.detail ||
-        err?.message ||
         t('login.genericError');
       Alert.alert(t('login.loginFailed'), msg);
     }
@@ -389,9 +387,13 @@ export default function LoginScreen() {
       setResendCountdown(RESEND_COOLDOWN_SECONDS);
       transitionTo('signup-otp');
     } catch (err: any) {
-      setFormError(
-        err?.response?.data?.detail || err?.message || t('login.genericError'),
-      );
+      if (err instanceof EmailLoginError && err.reason === 'email_taken') {
+        setFormError(t('login.emailAlreadyExists'));
+      } else if (err instanceof EmailLoginError && err.reason === 'email_send_failed') {
+        setFormError(t('login.emailSendFailed'));
+      } else {
+        setFormError(t('login.genericError'));
+      }
     } finally {
       setFormLoading(false);
     }
@@ -421,7 +423,7 @@ export default function LoginScreen() {
         return;
       }
       setFormError(
-        err?.response?.data?.detail || err?.message || t('login.genericError'),
+        t('login.genericError'),
       );
     } finally {
       setFormLoading(false);
@@ -442,11 +444,11 @@ export default function LoginScreen() {
       router.replace('/(tabs)/home');
     } catch (err: any) {
       shakeOtp();
-      setOtpError(
-        err?.response?.data?.detail ||
-          err?.message ||
-          t('login.otpIncorrect'),
-      );
+      if (err instanceof EmailLoginError && err.reason === 'otp_invalid') {
+        setOtpError(t('login.otpIncorrect'));
+      } else {
+        setOtpError(t('login.genericError'));
+      }
     } finally {
       setOtpLoading(false);
     }
@@ -497,9 +499,7 @@ export default function LoginScreen() {
     } catch (err: any) {
       Alert.alert(
         t('login.errorTitle'),
-        err?.response?.data?.detail ||
-          err?.message ||
-          t('login.genericError'),
+        t('login.genericError'),
       );
     }
   };
@@ -712,7 +712,7 @@ export default function LoginScreen() {
                   <HealingButton
                     title={t('login.signUpWithEmail')}
                     variant="primary"
-                    size="lg"
+                    size="md"
                     onPress={() => transitionTo('signup-email')}
                     leftSlot={
                       <Mail size={17} color="#fff" strokeWidth={2} />
@@ -1460,7 +1460,7 @@ const s = StyleSheet.create({
     height: 58,
     maxWidth: 52,
     borderRadius: 14,
-    borderWidth: 2,
+    borderWidth: 1.5,
     fontSize: 24,
     fontFamily: 'PlusJakartaSans_700Bold',
     fontWeight: '700',

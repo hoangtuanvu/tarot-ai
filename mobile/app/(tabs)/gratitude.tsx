@@ -61,10 +61,8 @@ const EMOJI_KEYWORDS: Array<{ keyword: string; emoji: string }> = [
   { keyword: 'sleep', emoji: '😴' },
 ];
 
-function getErrorMessage(error: unknown, fallback: string): string {
-  const detail = (error as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
-  const message = (error as { message?: string })?.message;
-  return detail || message || fallback;
+function getErrorMessage(_error: unknown, fallback: string): string {
+  return fallback;
 }
 
 function getDateKey(timestamp: string): string {
@@ -711,7 +709,7 @@ const s = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    borderWidth: 2,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },

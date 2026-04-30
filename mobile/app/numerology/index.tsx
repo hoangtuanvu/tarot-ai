@@ -61,10 +61,8 @@ function isValidBirthDate(value: string): boolean {
   );
 }
 
-function getErrorMessage(error: unknown, fallback: string): string {
-  const detail = (error as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
-  const message = (error as { message?: string })?.message;
-  return detail || message || fallback;
+function getErrorMessage(_error: unknown, fallback: string): string {
+  return fallback;
 }
 
 function isNotFoundError(error: unknown): boolean {

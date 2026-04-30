@@ -8,7 +8,7 @@ interface User {
   name?: string;
 }
 
-export type EmailLoginErrorReason = 'unverified' | 'invalid' | 'unknown';
+export type EmailLoginErrorReason = 'unverified' | 'invalid' | 'email_taken' | 'email_send_failed' | 'otp_invalid' | 'unknown';
 
 export class EmailLoginError extends Error {
   reason: EmailLoginErrorReason;
@@ -103,8 +103,16 @@ export const useAuthStore = create<AuthState>((set) => ({
       await authApi.register(email, password, name);
       set({ isLoading: false });
       return { verificationRequired: true, email };
-    } catch (error) {
+    } catch (error: any) {
       set({ isLoading: false });
+      const status = error?.response?.status;
+      const detail: string = error?.response?.data?.detail ?? '';
+      if (status === 400 && detail.toLowerCase().includes('already exists')) {
+        throw new EmailLoginError('email_taken', email, detail);
+      }
+      if (status === 400 && detail.toLowerCase().includes('could not send')) {
+        throw new EmailLoginError('email_send_failed', email, detail);
+      }
       throw error;
     }
   },
@@ -120,8 +128,13 @@ export const useAuthStore = create<AuthState>((set) => ({
         isAuthenticated: true,
         isLoading: false,
       });
-    } catch (error) {
+    } catch (error: any) {
       set({ isLoading: false });
+      const status = error?.response?.status;
+      const detail: string = error?.response?.data?.detail ?? '';
+      if (status === 400 && (detail.toLowerCase().includes('incorrect') || detail.toLowerCase().includes('expired'))) {
+        throw new EmailLoginError('otp_invalid', email, detail);
+      }
       throw error;
     }
   },

@@ -65,7 +65,7 @@ export default function ReadingScreen() {
     onError: (err: any) => {
       const message = isRequestTimeoutError(err)
         ? t('common.requestTimeout')
-        : err?.response?.data?.detail || err?.message || t('common.error');
+        : t('common.error');
       Alert.alert(t('common.error'), message);
     },
   });
@@ -113,7 +113,7 @@ export default function ReadingScreen() {
     onError: (err: any) => {
       const message = isRequestTimeoutError(err)
         ? t('common.requestTimeout')
-        : err?.response?.data?.detail || err?.message || t('common.error');
+        : t('common.error');
       Alert.alert(t('common.error'), message);
     },
   });

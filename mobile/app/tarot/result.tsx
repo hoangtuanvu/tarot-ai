@@ -429,7 +429,7 @@ export default function ResultScreen() {
         onError: (err: any) => {
             const message = isRequestTimeoutError(err)
                 ? t('common.requestTimeout')
-                : err?.message || err?.response?.data?.detail || t('common.error');
+                : t('common.error');
             Alert.alert(t('common.error'), message);
         },
     });
@@ -475,7 +475,7 @@ export default function ResultScreen() {
         onError: (err: any) => {
             const message = isRequestTimeoutError(err)
                 ? t('common.requestTimeout')
-                : err?.message || err?.response?.data?.detail || t('common.error');
+                : t('common.error');
             Alert.alert(t('common.error'), message);
         },
     });

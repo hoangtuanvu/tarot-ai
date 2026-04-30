@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, Animated, Easing, Modal, AccessibilityInfo, ActivityIndicator, Switch, Linking, Pressable } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, Animated, Easing, Modal, AccessibilityInfo, ActivityIndicator, Switch, Linking, Pressable, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -610,20 +610,31 @@ export default function ProfileScreen() {
         return;
       }
 
-      const tokenData = await Notifications.getExpoPushTokenAsync();
-      const deviceId = Constants.installationId || 'unknown';
-      await notificationsApi.registerToken({
-        device_id: deviceId,
-        expo_push_token: tokenData.data,
-        platform: 'ios',
-      });
-
+      // Permission granted — update UI immediately regardless of token registration
       setNotificationsEnabled(true);
       Alert.alert(
         t('profile.notificationsPromptTitle'),
         t('profile.notificationsPromptEnabled'),
         [{ text: t('common.ok') }],
       );
+
+      // Register push token silently in the background
+      const extra = Constants.expoConfig?.extra as Record<string, unknown> | undefined;
+      const easExtra = extra?.eas as { projectId?: string } | undefined;
+      const easConfig = Constants.easConfig as { projectId?: string } | undefined;
+      const projectId = easExtra?.projectId ?? easConfig?.projectId;
+      Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined)
+        .then((tokenData) => {
+          const deviceId = Constants.installationId || 'unknown';
+          return notificationsApi.registerToken({
+            device_id: deviceId,
+            expo_push_token: tokenData.data,
+            platform: Platform.OS,
+          });
+        })
+        .catch((err) => {
+          console.warn('Push token registration failed (non-blocking):', err);
+        });
     } catch {
       setNotificationsEnabled(null);
       Alert.alert(
@@ -1242,8 +1253,8 @@ const s = StyleSheet.create({
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    borderColor: 'rgba(15,15,15,0.12)',
-    borderWidth: 2,
+    borderColor: 'rgba(15,15,15,0.10)',
+    borderWidth: 1,
   },
   userMeta: { flex: 1 },
   userName: { fontSize: 15 },
@@ -1428,8 +1439,8 @@ const s = StyleSheet.create({
     height: 32,
     borderRadius: 16,
     backgroundColor: '#FFFFFF',
-    borderWidth: 1.5,
-    borderColor: '#E0D9D0',
+    borderWidth: 1,
+    borderColor: '#E8E3DC',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1558,8 +1569,8 @@ const s = StyleSheet.create({
     width: 54,
     height: 54,
     borderRadius: 27,
-    borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.8)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.6)',
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
