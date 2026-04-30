@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
@@ -155,6 +156,7 @@ export default function GratitudeScreen() {
   const { colors, gradients, isDark } = useTheme();
   const queryClient = useQueryClient();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
 
   const locale = useMemo(() => (i18n.language === 'vi' ? 'vi-VN' : 'en-US'), [i18n.language]);
 
@@ -162,8 +164,7 @@ export default function GratitudeScreen() {
   const [showPauseMoment, setShowPauseMoment] = useState(false);
   const [showWritingSpace, setShowWritingSpace] = useState(false);
   const [showAffirmation, setShowAffirmation] = useState(false);
-  const [showTarotCta, setShowTarotCta] = useState(false);
-  const [showShareCard, setShowShareCard] = useState(false);
+  const [showCompletion, setShowCompletion] = useState(false);
   const [gratitudeText, setGratitudeText] = useState('');
   const [breathingPhase, setBreathingPhase] = useState<BreathingPhase>('inhale');
   const [selectedMood, setSelectedMood] = useState<MoodKey | null>(null);
@@ -200,6 +201,7 @@ export default function GratitudeScreen() {
       setPreFillPrompt(null);
       await queryClient.invalidateQueries({ queryKey: GRATITUDE_QUERY_KEY });
       await queryClient.invalidateQueries({ queryKey: GRATITUDE_STREAK_KEY });
+      queryClient.invalidateQueries({ queryKey: ['profileDashboard'] });
       useJourneyStore.getState().markComplete('reflect');
 
       setShowWritingSpace(false);
@@ -207,8 +209,8 @@ export default function GratitudeScreen() {
 
       setTimeout(() => {
         setShowAffirmation(false);
-        setShowShareCard(true);
-      }, 1800);
+        setShowCompletion(true);
+      }, 1600);
     },
   });
 
@@ -293,14 +295,14 @@ export default function GratitudeScreen() {
     await Share.share({ message: parts.filter(Boolean).join('\n') });
   };
 
-  const handleTarotAction = () => {
-    setShowTarotCta(false);
+  const handleCompletionTarot = () => {
+    setShowCompletion(false);
     setShowLanding(true);
     router.push('/(tabs)/tarot');
   };
 
-  const handleContinueAction = () => {
-    setShowTarotCta(false);
+  const handleCompletionHome = () => {
+    setShowCompletion(false);
     setShowLanding(true);
   };
 
@@ -359,35 +361,6 @@ export default function GratitudeScreen() {
                 <Text style={[s.headerSubtitle, { color: colors.textMuted }]}>
                   {t('gratitude.header.subtitle')}
                 </Text>
-              </View>
-
-              {/* ── Streak Banner ── */}
-              <View style={[s.streakBanner, { backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.60)', borderColor: colors.borderSubtle }]}>
-                <View style={s.streakItem}>
-                  <Text style={s.streakFlame}>🔥</Text>
-                  <Text style={[s.streakNumber, { color: colors.roseAccent }]}>{currentStreak}</Text>
-                  <Text style={[s.streakLabel, { color: colors.textMuted }]}>
-                    {currentStreak === 0
-                      ? t('gratitude.streak.noneYet')
-                      : t('gratitude.streak.current', { count: currentStreak })}
-                  </Text>
-                </View>
-                <View style={[s.streakDivider, { backgroundColor: colors.border }]} />
-                <View style={s.streakItem}>
-                  <Text style={[s.streakNumber, { color: colors.accent }]}>{totalEntries}</Text>
-                  <Text style={[s.streakLabel, { color: colors.textMuted }]}>
-                    {t('gratitude.streak.total', { count: totalEntries })}
-                  </Text>
-                </View>
-                <View style={[s.streakDivider, { backgroundColor: colors.border }]} />
-                <View style={s.weekPips}>
-                  {weekDays.map((active: boolean, i: number) => (
-                    <View
-                      key={i}
-                      style={[s.weekPip, { backgroundColor: active ? colors.roseAccent : colors.border }]}
-                    />
-                  ))}
-                </View>
               </View>
 
               {/* ── Glassmorphism CTA Card ── */}
@@ -719,92 +692,99 @@ export default function GratitudeScreen() {
         </View>
       </Modal>
 
-      {/* ── Share Card Modal ── */}
-      <Modal visible={showShareCard} transparent animationType="slide" statusBarTranslucent onRequestClose={() => { setShowShareCard(false); setShowTarotCta(true); }}>
-        <View style={[s.shareOverlay, { backgroundColor: isDark ? 'rgba(15,15,15,0.88)' : 'rgba(249,245,241,0.90)' }]}>
-          <View style={[s.shareCard, { backgroundColor: colors.cardBg, borderColor: colors.borderSubtle }]}>
+      {/* ── Completion Sheet (replaces share card + tarot CTA) ── */}
+      <Modal
+        visible={showCompletion}
+        transparent
+        animationType="slide"
+        statusBarTranslucent
+        onRequestClose={handleCompletionHome}
+      >
+        <Pressable
+          style={[s.completionBackdrop, { backgroundColor: isDark ? 'rgba(0,0,0,0.70)' : 'rgba(0,0,0,0.40)' }]}
+          onPress={handleCompletionHome}
+        >
+          <Pressable
+            style={[
+              s.completionSheet,
+              { backgroundColor: colors.cardBg, paddingBottom: Math.max(insets.bottom, 24) },
+            ]}
+            onPress={() => {}}
+          >
+            {/* gradient top bar */}
             <LinearGradient
               colors={['#EC8CAE', '#C4A0D8', '#8479C8']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
-              style={s.shareCardBar}
+              style={s.completionBar}
             />
-            <View style={s.shareCardBody}>
-              <Text style={s.shareCardEmoji}>{savedEntry?.emoji ?? '🌸'}</Text>
-              <LoraText weight="500" style={[s.shareCardText, { color: colors.textPrimary }]}>
-                {savedEntry?.gratitude_text}
-              </LoraText>
-              {savedEntry?.mood_tag ? (
-                <View style={[s.shareCardMoodPill, {
-                  backgroundColor: isDark ? `${MOOD_COLORS[savedEntry.mood_tag as MoodKey] ?? colors.accent}20` : `${MOOD_COLORS[savedEntry.mood_tag as MoodKey] ?? colors.accent}15`,
-                  borderColor: `${MOOD_COLORS[savedEntry.mood_tag as MoodKey] ?? colors.accent}50`,
-                }]}>
-                  <Text style={[s.shareCardMoodText, { color: MOOD_COLORS[savedEntry.mood_tag as MoodKey] ?? colors.accent }]}>
-                    {getMoodEmoji(savedEntry.mood_tag)} {t(`gratitude.moodTags.${savedEntry.mood_tag}`)}
-                  </Text>
-                </View>
-              ) : null}
-              <Text style={[s.shareCardDate, { color: colors.textMuted }]}>
-                {new Date().toLocaleDateString(locale, { month: 'long', day: 'numeric', year: 'numeric' })}
-              </Text>
-              <Text style={[s.shareCardTagline, { color: colors.textMuted }]}>
-                {t('gratitude.share.cardTagline')}
-              </Text>
-            </View>
 
-            <View style={s.shareActions}>
+            {/* drag handle */}
+            <View style={[s.completionHandle, { backgroundColor: colors.border }]} />
+
+            {/* affirmation line */}
+            <Text style={[s.completionAffirmation, { color: colors.textMuted }]}>
+              {t('gratitude.history.affirmation')}
+            </Text>
+
+            {/* saved entry card */}
+            {savedEntry ? (
+              <View style={[s.completionEntryCard, { backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.70)', borderColor: colors.borderSubtle }]}>
+                <Text style={s.completionEmoji}>{savedEntry.emoji}</Text>
+                <LoraText weight="500" style={[s.completionText, { color: colors.textPrimary }]}>
+                  {savedEntry.gratitude_text}
+                </LoraText>
+                {savedEntry.mood_tag ? (
+                  <View style={[s.completionMoodPill, {
+                    backgroundColor: `${MOOD_COLORS[savedEntry.mood_tag as MoodKey] ?? colors.accent}18`,
+                    borderColor: `${MOOD_COLORS[savedEntry.mood_tag as MoodKey] ?? colors.accent}55`,
+                  }]}>
+                    <Text style={[s.completionMoodText, { color: MOOD_COLORS[savedEntry.mood_tag as MoodKey] ?? colors.accent }]}>
+                      {getMoodEmoji(savedEntry.mood_tag)} {t(`gratitude.moodTags.${savedEntry.mood_tag}`)}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+            ) : null}
+
+            {/* tarot question prompt */}
+            <Text style={[s.completionQuestion, { color: colors.textSecondary }]}>
+              {t('gratitude.tarotCta.question')}
+            </Text>
+
+            {/* action buttons — always above home indicator */}
+            <View style={s.completionActions}>
+              <HealingButton
+                title={t('gratitude.tarotCta.reflect')}
+                variant="secondary"
+                style={[s.completionPrimaryBtn, {
+                  backgroundColor: isDark ? 'rgba(236,140,174,0.22)' : 'rgba(236,140,174,0.16)',
+                  borderColor: isDark ? 'rgba(236,140,174,0.40)' : 'rgba(236,140,174,0.45)',
+                  shadowColor: colors.roseGlow,
+                  shadowOpacity: 0.35,
+                  shadowRadius: 14,
+                  shadowOffset: { width: 0, height: 4 },
+                }]}
+                textStyle={{ color: isDark ? colors.roseAccent : colors.roseDark, fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 15 }}
+                onPress={handleCompletionTarot}
+              />
               <HealingButton
                 title={t('gratitude.share.shareText')}
-                variant="secondary"
-                style={[s.shareButton, {
-                  backgroundColor: isDark ? 'rgba(236,140,174,0.18)' : 'rgba(255,240,248,0.90)',
-                  borderColor: isDark ? 'rgba(236,140,174,0.30)' : 'rgba(236,140,174,0.45)',
-                  shadowColor: colors.roseGlow,
-                  shadowOpacity: 0.30,
-                  shadowRadius: 10,
-                }]}
-                textStyle={[s.shareButtonText, { color: isDark ? colors.roseAccent : colors.roseDark }]}
+                variant="outline"
+                style={[s.completionShareBtn, { borderColor: colors.border }]}
+                textStyle={{ color: colors.textMuted, fontSize: 14 }}
                 onPress={handleShareText}
               />
               <HealingButton
-                title={t('gratitude.share.close')}
-                variant="outline"
-                style={[s.shareCloseButton, { borderColor: colors.border }]}
-                textStyle={{ color: colors.textMuted }}
-                onPress={() => { setShowShareCard(false); setShowTarotCta(true); }}
+                title={t('gratitude.tarotCta.home')}
+                variant="ghost"
+                style={s.completionHomeBtn}
+                textStyle={{ color: colors.textMuted, fontSize: 14 }}
+                onPress={handleCompletionHome}
               />
             </View>
-          </View>
-        </View>
-      </Modal>
-
-      {/* ── Tarot CTA Modal ── */}
-      <Modal visible={showTarotCta} transparent animationType="fade" statusBarTranslucent>
-        <View style={[s.overlaySoft, { backgroundColor: isDark ? 'rgba(15,15,15,0.96)' : 'rgba(249,245,241,0.95)' }]}>
-          <View style={[s.tarotCtaCard, { backgroundColor: colors.cardBg, borderColor: colors.borderSubtle }]}>
-            <Text style={s.tarotEmoji}>✨</Text>
-            <Text style={[s.tarotQuestion, { color: colors.textPrimary }]}>{t('gratitude.tarotCta.question')}</Text>
-
-            <HealingButton
-              title={t('gratitude.tarotCta.reflect')}
-              variant="secondary"
-              style={[s.tarotPrimaryButton, {
-                backgroundColor: isDark ? 'rgba(164,158,224,0.20)' : '#E6DFEF',
-                borderColor: isDark ? 'rgba(164,158,224,0.30)' : '#E6DFEF',
-              }]}
-              textStyle={[s.tarotPrimaryText, { color: isDark ? colors.accent : '#747474' }]}
-              onPress={handleTarotAction}
-            />
-
-            <HealingButton
-              title={t('gratitude.tarotCta.home')}
-              variant="outline"
-              style={[s.tarotSecondaryButton, { borderColor: colors.border }]}
-              textStyle={[s.tarotSecondaryText, { color: colors.textMuted }]}
-              onPress={handleContinueAction}
-            />
-          </View>
-        </View>
+          </Pressable>
+        </Pressable>
       </Modal>
 
       {/* ── Entry Detail Bottom Sheet ── */}
@@ -1031,39 +1011,31 @@ const s = StyleSheet.create({
   affirmationEmoji: { fontSize: 58 },
   affirmationText: { fontSize: 17, lineHeight: 24, textAlign: 'center', fontFamily: 'Lora_500Medium' },
 
-  // ── Share Card ──
-  shareOverlay: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingHorizontal: 0, paddingBottom: 0 },
-  shareCard: {
+  // ── Completion Sheet ──
+  completionBackdrop: { flex: 1, justifyContent: 'flex-end' },
+  completionSheet: {
     width: '100%',
     borderTopLeftRadius: 28, borderTopRightRadius: 28,
-    borderWidth: 1, overflow: 'hidden',
-    shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 24, shadowOffset: { width: 0, height: -8 },
-    elevation: 12,
+    paddingHorizontal: 20, paddingTop: 0,
+    shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 28, shadowOffset: { width: 0, height: -8 },
+    elevation: 14,
+    gap: 14,
   },
-  shareCardBar: { height: 5, width: '100%' },
-  shareCardBody: { padding: 28, alignItems: 'center', gap: 10 },
-  shareCardEmoji: { fontSize: 52 },
-  shareCardText: { fontSize: 18, lineHeight: 28, textAlign: 'center', fontFamily: 'Lora_500Medium' },
-  shareCardMoodPill: { borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 5 },
-  shareCardMoodText: { fontSize: 13, fontFamily: 'PlusJakartaSans_500Medium' },
-  shareCardDate: { fontSize: 13 },
-  shareCardTagline: { fontSize: 12, fontFamily: 'PlusJakartaSans_600SemiBold', letterSpacing: 0.4 },
-  shareActions: { flexDirection: 'row', gap: 10, padding: 20, paddingTop: 0 },
-  shareButton: { flex: 1, minHeight: 50, borderRadius: 14, borderWidth: 1, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
-  shareButtonText: { fontSize: 14, fontFamily: 'PlusJakartaSans_600SemiBold' },
-  shareCloseButton: { flex: 1, minHeight: 50, borderRadius: 14, borderWidth: 1 },
-
-  // ── Tarot CTA ──
-  tarotCtaCard: {
-    width: '100%', maxWidth: 360, borderRadius: 24, padding: 22, gap: 12, borderWidth: 1,
-    shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 8,
+  completionBar: { height: 5, width: '100%', borderTopLeftRadius: 28, borderTopRightRadius: 28 },
+  completionHandle: { width: 40, height: 4, borderRadius: 2, alignSelf: 'center', marginTop: 12 },
+  completionAffirmation: { textAlign: 'center', fontSize: 13, fontFamily: 'PlusJakartaSans_500Medium', letterSpacing: 0.2 },
+  completionEntryCard: {
+    borderRadius: 16, borderWidth: 1, padding: 20, gap: 10, alignItems: 'center',
   },
-  tarotEmoji: { fontSize: 48, textAlign: 'center' },
-  tarotQuestion: { textAlign: 'center', fontSize: 15, lineHeight: 22 },
-  tarotPrimaryButton: { minHeight: 52, borderRadius: 12, marginTop: 6, borderWidth: 1 },
-  tarotPrimaryText: { fontSize: 15, fontFamily: 'PlusJakartaSans_600SemiBold' },
-  tarotSecondaryButton: { minHeight: 48, borderRadius: 12, borderWidth: 1 },
-  tarotSecondaryText: { fontSize: 14 },
+  completionEmoji: { fontSize: 42 },
+  completionText: { fontSize: 16, lineHeight: 26, textAlign: 'center', fontFamily: 'Lora_500Medium' },
+  completionMoodPill: { borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 4 },
+  completionMoodText: { fontSize: 13, fontFamily: 'PlusJakartaSans_500Medium' },
+  completionQuestion: { textAlign: 'center', fontSize: 14, lineHeight: 20, fontFamily: 'PlusJakartaSans_500Medium', opacity: 0.75 },
+  completionActions: { gap: 10, paddingBottom: 8 },
+  completionPrimaryBtn: { minHeight: 52, borderRadius: 14, borderWidth: 1 },
+  completionShareBtn: { minHeight: 46, borderRadius: 14, borderWidth: 1 },
+  completionHomeBtn: { minHeight: 44, borderRadius: 14 },
 
   // ── Entry Detail Bottom Sheet ──
   detailBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)' },

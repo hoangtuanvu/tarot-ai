@@ -14,7 +14,7 @@ import { useLocalSearchParams, router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, RotateCcw, Share2, Sparkles } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
 import { GradientScreen } from '../../components/GradientScreen';
 import { HealingButton } from '../../components/HealingButton';
@@ -114,6 +114,7 @@ export default function ResultScreen() {
     const { t } = useTranslation();
     const { colors, gradients, isDark } = useTheme();
     const markJourneyComplete = useJourneyStore((s) => s.markComplete);
+    const queryClient = useQueryClient();
     const { data: dataStr } = useLocalSearchParams<{ data: string }>();
     const slideWidth = Math.max(280, Dimensions.get('window').width - 40);
     const cardsPagerRef = useRef<ScrollView>(null);
@@ -293,8 +294,9 @@ export default function ResultScreen() {
     useEffect(() => {
         if (readingData && (readingData.reading_id || (readingData.cards ?? []).length > 0)) {
             markJourneyComplete('heal');
+            queryClient.invalidateQueries({ queryKey: ['profileDashboard'] });
         }
-    }, [readingData, markJourneyComplete]);
+    }, [readingData, markJourneyComplete, queryClient]);
 
     useEffect(() => {
         setGuidance(

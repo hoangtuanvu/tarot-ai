@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -13,8 +13,8 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { router } from 'expo-router';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { router, useFocusEffect } from 'expo-router';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Settings } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { GradientScreen } from '../../components/GradientScreen';
@@ -164,6 +164,7 @@ export default function ProfileScreen() {
   const { t, i18n } = useTranslation();
   const { colors, gradients, mode } = useTheme();
   const { user } = useAuthStore();
+  const queryClient = useQueryClient();
   const isDark = mode === 'dark';
   const locale = useMemo(() => (i18n.language === 'vi' ? 'vi-VN' : 'en-US'), [i18n.language]);
 
@@ -211,6 +212,13 @@ export default function ProfileScreen() {
     opacity: value,
     transform: [{ translateY: value.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }],
   });
+
+  // ── Proactive refresh on tab focus ─────────────────────────────────────────
+  useFocusEffect(
+    useCallback(() => {
+      queryClient.invalidateQueries({ queryKey: ['profileDashboard'] });
+    }, [queryClient]),
+  );
 
   // ── Data fetching ──────────────────────────────────────────────────────────
   const dashboardQuery = useQuery<DashboardData>({
