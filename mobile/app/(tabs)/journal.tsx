@@ -15,6 +15,8 @@ import {
   View,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { EmotionChip } from '../../components/EmotionChip';
@@ -58,6 +60,25 @@ const JOURNAL_EMOTIONS = [
 ] as const;
 
 type JournalEmotion = (typeof JOURNAL_EMOTIONS)[number];
+
+const EMOTION_COLORS: Record<string, string> = {
+  peaceful:    '#8FB9BE',
+  happy:       '#E8BE6A',
+  sad:         '#8499C8',
+  anxious:     '#E8A66A',
+  angry:       '#E87A6A',
+  fragile:     '#C4A0D8',
+  overwhelmed: '#9479C8',
+  stressed:    '#D48090',
+  reflective:  '#8479C8',
+  confused:    '#B0A080',
+  strong:      '#6AC4C4',
+  serene:      '#EC8CAE',
+};
+
+function emotionColor(key: string): string {
+  return EMOTION_COLORS[key] ?? '#8479C8';
+}
 
 function getErrorMessage(_error: unknown, fallback: string): string {
   return fallback;
@@ -106,13 +127,14 @@ function formatTime(timestamp: string, locale: string): string {
 }
 
 function isLongNote(value: string): boolean {
-  return value.trim().length > 190;
+  return value.trim().length > 280;
 }
 
 export default function JournalScreen() {
   const { t, i18n } = useTranslation();
   const { colors, gradients, isDark } = useTheme();
   const queryClient = useQueryClient();
+  const insets = useSafeAreaInsets();
 
   const [selectedEmotion, setSelectedEmotion] = useState<JournalEmotion | null>(null);
   const [isReflectionVisible, setIsReflectionVisible] = useState(false);
@@ -120,7 +142,9 @@ export default function JournalScreen() {
   const [stepOneText, setStepOneText] = useState('');
   const [stepTwoText, setStepTwoText] = useState('');
   const [tinyIntentionText, setTinyIntentionText] = useState('');
-  const [saveSuccessFlash, setSaveSuccessFlash] = useState(false);
+  const [showCompletion, setShowCompletion] = useState(false);
+  const [completedEmotion, setCompletedEmotion] = useState<JournalEmotion | null>(null);
+  const [completedNote, setCompletedNote] = useState<string | undefined>(undefined);
   const [expandedEntry, setExpandedEntry] = useState<JournalEntry | null>(null);
   const animatedApi = (Animated as unknown as {
     Value?: new (value: number) => Animated.Value;
@@ -262,11 +286,17 @@ export default function JournalScreen() {
       return { previous, optimisticId };
     },
     onSuccess: async (createdEntry: JournalEntry, _payload, context) => {
-      setSaveSuccessFlash(true);
+      const savedNote = composeStructuredNote();
+      const savedEmotion = selectedEmotion;
       setIsReflectionVisible(false);
       resetReflectionInputs();
       setSelectedEmotion(null);
       useJourneyStore.getState().markComplete('feel');
+
+      setCompletedEmotion(savedEmotion);
+      setCompletedNote(savedNote);
+      setShowCompletion(true);
+      setTimeout(() => setShowCompletion(false), 3000);
 
       queryClient.setQueryData<JournalListResponse>(JOURNAL_QUERY_KEY, (current) => {
         if (!current) {
@@ -287,6 +317,7 @@ export default function JournalScreen() {
       });
 
       await queryClient.invalidateQueries({ queryKey: JOURNAL_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ['profileDashboard'] });
     },
     onError: (_error, _payload, context) => {
       if (context?.previous) {
@@ -295,21 +326,14 @@ export default function JournalScreen() {
     },
   });
 
-  useEffect(() => {
-    if (!saveSuccessFlash) {
-      return;
-    }
-
-    const timeout = setTimeout(() => {
-      setSaveSuccessFlash(false);
-    }, 1800);
-
-    return () => clearTimeout(timeout);
-  }, [saveSuccessFlash]);
-
   const entries = listQuery.data?.entries ?? [];
   const locale = useMemo(() => (i18n.language === 'vi' ? 'vi-VN' : 'en-US'), [i18n.language]);
   const todayKey = toDateKey(new Date().toISOString());
+
+  const todayEntries = useMemo(
+    () => entries.filter((e) => toDateKey(e.timestamp) === todayKey),
+    [entries, todayKey],
+  );
 
   const groupedByDate = useMemo(() => {
     const groups: Record<string, JournalEntry[]> = {};
@@ -360,11 +384,29 @@ export default function JournalScreen() {
             <Text style={[s.headerPrompt, { color: colors.textMuted }]}>{t('journal.prompt')}</Text>
           </View>
 
-          {saveSuccessFlash ? (
-            <View style={[s.successFlashWrap, { backgroundColor: isDark ? 'rgba(50,90,70,0.35)' : 'rgba(210,238,226,0.7)', borderColor: 'rgba(102,153,136,0.3)' }]}>
-              <Text style={[s.successFlashText, { color: isDark ? '#6FBD9E' : '#527A6E' }]}>{t('journal.saveSuccess')}</Text>
-            </View>
-          ) : null}
+          {/* Today snapshot */}
+          <View style={[s.snapshotCard, { backgroundColor: colors.cardBg, borderColor: colors.borderSubtle }]}>
+            {todayEntries.length === 0 ? (
+              <Text style={[s.snapshotEmpty, { color: colors.textMuted }]}>
+                {t('journal.todaySnapshotEmpty')}
+              </Text>
+            ) : (
+              <View style={s.snapshotRow}>
+                {todayEntries.slice(0, 5).map((entry) => {
+                  const ec = emotionColor(entry.emotion_label);
+                  return (
+                    <View key={entry.id} style={[s.snapshotPill, { backgroundColor: `${ec}18`, borderColor: `${ec}40` }]}>
+                      <Text style={s.snapshotPillEmoji}>{entry.emoji}</Text>
+                      <Text style={[s.snapshotPillLabel, { color: ec }]}>{t(`journal.emotions.${entry.emotion_label}`)}</Text>
+                    </View>
+                  );
+                })}
+                {todayEntries.length > 5 ? (
+                  <Text style={[s.snapshotMore, { color: colors.textMuted }]}>+{todayEntries.length - 5}</Text>
+                ) : null}
+              </View>
+            )}
+          </View>
 
           <HealingCard variant="elevated" style={s.emotionCard}>
             <View style={s.grid}>
@@ -404,7 +446,17 @@ export default function JournalScreen() {
                         animateEmotionTap(emotion);
                       }}
                       accessibilityLabel={label}
-                      style={s.emotionTile}
+                      style={[
+                        s.emotionTile,
+                        {
+                          backgroundColor: selectedEmotion?.key === emotion.key
+                            ? `${emotionColor(emotion.key)}22`
+                            : `${emotionColor(emotion.key)}12`,
+                          borderColor: selectedEmotion?.key === emotion.key
+                            ? `${emotionColor(emotion.key)}80`
+                            : `${emotionColor(emotion.key)}30`,
+                        },
+                      ]}
                     />
                   </AnimatedView>
                 );
@@ -457,10 +509,11 @@ export default function JournalScreen() {
                       <View style={[
                         s.dateDot,
                         { borderColor: isDark ? colors.border : '#E0D9D0', backgroundColor: isDark ? colors.surfaceStrong : '#FFFFFF' },
-                        isToday ? { backgroundColor: isDark ? 'rgba(122,209,204,0.20)' : '#C9E5E9', borderColor: isDark ? colors.accent : '#7A7A7A' } : null,
-                      ]}>
-                        <Text style={[s.dateDotGlyph, { color: isDark ? colors.textMuted : '#7A7A7A' }, isToday ? { color: isDark ? colors.accent : '#747474' } : null]}>◦</Text>
-                      </View>
+                        isToday ? {
+                          backgroundColor: group.entries[0] ? emotionColor(group.entries[0].emotion_label) : (isDark ? 'rgba(122,209,204,0.20)' : '#C9E5E9'),
+                          borderColor: group.entries[0] ? emotionColor(group.entries[0].emotion_label) : (isDark ? colors.accent : '#7A7A7A'),
+                        } : null,
+                      ]} />
                       <Text style={[s.dateTitle, { color: colors.textSecondary }, isToday ? { color: colors.textPrimary } : null]}>
                         {formatDateLabel(group.key, locale, i18n.language)}
                       </Text>
@@ -468,7 +521,7 @@ export default function JournalScreen() {
 
                     <View style={s.entriesList}>
                       {group.entries.map((entry) => (
-                        <View key={entry.id} style={[s.entryCard, { backgroundColor: colors.cardBg, borderColor: colors.border }]}>
+                        <View key={entry.id} style={[s.entryCard, { backgroundColor: colors.cardBg, borderColor: colors.border, borderLeftWidth: 4, borderLeftColor: emotionColor(entry.emotion_label) }]}>
                           <View style={s.entryHeader}>
                             <Text style={[s.entryLabel, { color: colors.textSecondary }]}>
                               {entry.emoji} {t(`journal.emotions.${entry.emotion_label}`)}
@@ -514,6 +567,14 @@ export default function JournalScreen() {
           style={[s.modalRoot, { backgroundColor: colors.bg }]}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
+          {selectedEmotion ? (
+            <LinearGradient
+              colors={[`${emotionColor(selectedEmotion.key)}40`, `${emotionColor(selectedEmotion.key)}00`]}
+              style={s.modalGradientBar}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+            />
+          ) : null}
           <View style={[s.modalHeader, { borderBottomColor: colors.borderSubtle }]}>
             <LoraText weight="500" style={[s.modalHeaderTitle, { color: colors.textPrimary }]}>
               {selectedEmotion ? `${selectedEmotion.emoji} ${t(`journal.emotions.${selectedEmotion.key}`)}` : ''}
@@ -570,6 +631,40 @@ export default function JournalScreen() {
                   </View>
                 </View>
 
+                <Text style={[s.modalPrompt, s.stepPromptSpaced, { color: colors.textSecondary }]}>{t('journal.stepTwoPrompt')}</Text>
+                <View style={s.fieldGroup}>
+                  <View style={[s.modalInputWrap, { backgroundColor: colors.inputBg, borderColor: colors.borderSubtle }]}>
+                    <TextInput
+                      style={[s.modalInput, { color: colors.textPrimary }]}
+                      value={stepTwoText}
+                      onChangeText={setStepTwoText}
+                      multiline
+                      numberOfLines={3}
+                      textAlignVertical="top"
+                      placeholder={t('journal.stepTwoPrompt')}
+                      placeholderTextColor={colors.textPlaceholder}
+                      editable={!createMutation.isPending}
+                    />
+                  </View>
+                </View>
+
+                <Text style={[s.modalPrompt, s.stepPromptSpaced, { color: colors.textSecondary }]}>{t('journal.intentionPrompt')}</Text>
+                <View style={s.fieldGroup}>
+                  <View style={[s.modalInputWrap, { backgroundColor: colors.inputBg, borderColor: colors.borderSubtle }]}>
+                    <TextInput
+                      style={[s.modalInput, { color: colors.textPrimary }]}
+                      value={tinyIntentionText}
+                      onChangeText={setTinyIntentionText}
+                      multiline
+                      numberOfLines={2}
+                      textAlignVertical="top"
+                      placeholder={t('journal.intentionPrompt')}
+                      placeholderTextColor={colors.textPlaceholder}
+                      editable={!createMutation.isPending}
+                    />
+                  </View>
+                </View>
+
                 {createMutation.isError ? (
                   <Text style={[s.errorText, { color: colors.error }]}>{getErrorMessage(createMutation.error, t('journal.createError'))}</Text>
                 ) : null}
@@ -587,11 +682,10 @@ export default function JournalScreen() {
                     title={t('journal.saveEntry')}
                     variant="secondary"
                     style={[s.modalButton, s.saveButton, {
-                      backgroundColor: isDark ? 'rgba(164,158,224,0.20)' : '#E6DFEF',
-                      borderColor: isDark ? 'rgba(164,158,224,0.30)' : '#E6DFEF',
-                      shadowColor: isDark ? 'transparent' : '#E6DFEF',
+                      backgroundColor: selectedEmotion ? `${emotionColor(selectedEmotion.key)}30` : (isDark ? 'rgba(164,158,224,0.20)' : '#E6DFEF'),
+                      borderColor: selectedEmotion ? `${emotionColor(selectedEmotion.key)}50` : (isDark ? 'rgba(164,158,224,0.30)' : '#E6DFEF'),
                     }]}
-                    textStyle={[s.saveButtonText, { color: isDark ? colors.accent : '#747474' }]}
+                    textStyle={[s.saveButtonText, { color: selectedEmotion ? emotionColor(selectedEmotion.key) : (isDark ? colors.accent : '#747474') }]}
                     loading={createMutation.isPending}
                     onPress={() => saveEntry(true)}
                   />
@@ -628,6 +722,39 @@ export default function JournalScreen() {
           </View>
         </View>
       </Modal>
+
+      {/* Completion sheet */}
+      <Modal
+        visible={showCompletion}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowCompletion(false)}
+      >
+        <Pressable style={s.completionBackdrop} onPress={() => setShowCompletion(false)}>
+          <Pressable style={[s.completionSheet, { backgroundColor: colors.cardBg, paddingBottom: insets.bottom + 24 }]} onPress={() => {}}>
+            {completedEmotion ? (
+              <LinearGradient
+                colors={[`${emotionColor(completedEmotion.key)}50`, `${emotionColor(completedEmotion.key)}00`]}
+                style={s.completionGradientBar}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+              />
+            ) : null}
+            <View style={[s.completionHandle, { backgroundColor: colors.border }]} />
+            <Text style={s.completionEmoji}>{completedEmotion?.emoji ?? '✨'}</Text>
+            <LoraText weight="500" style={[s.completionLabel, { color: colors.textPrimary }]}>
+              {completedEmotion ? t(`journal.emotions.${completedEmotion.key}`) : ''}
+            </LoraText>
+            {completedNote ? (
+              <Text numberOfLines={3} style={[s.completionNote, { color: colors.textMuted }]}>{completedNote}</Text>
+            ) : null}
+            <Text style={[s.completionAffirmation, { color: colors.textSecondary }]}>{t('journal.affirmation')}</Text>
+            <Pressable style={[s.completionClose, { borderColor: colors.border }]} onPress={() => setShowCompletion(false)}>
+              <Text style={[s.completionCloseText, { color: colors.textMuted }]}>{t('common.close')}</Text>
+            </Pressable>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </GradientScreen>
   );
 }
@@ -657,26 +784,7 @@ const s = StyleSheet.create({
     textAlign: 'center',
     paddingHorizontal: 8,
   },
-  todayBadgeInline: {
-    fontSize: 12,
-    color: '#7A7A7A',
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 8,
-    backgroundColor: '#FBE7D5',
-    fontFamily: 'PlusJakartaSans_500Medium',
-  },
-  successFlashWrap: {
-    borderRadius: 14,
-    borderWidth: 1,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
-  successFlashText: {
-    textAlign: 'center',
-    fontFamily: 'PlusJakartaSans_500Medium',
-    fontSize: 13,
-  },
+  todayBadgeInline: {},
   emotionCard: {
     borderRadius: 24,
     shadowColor: '#000000',
@@ -703,14 +811,8 @@ const s = StyleSheet.create({
     textAlign: 'center',
     marginTop: 2,
   },
-  startReflectionButton: {
-    marginTop: 4,
-    borderRadius: 12,
-  },
-  startReflectionButtonText: {
-    fontFamily: 'PlusJakartaSans_600SemiBold',
-    color: '#747474',
-  },
+  startReflectionButton: {},
+  startReflectionButtonText: {},
   timelineHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -764,19 +866,12 @@ const s = StyleSheet.create({
     gap: 12,
   },
   dateDot: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 14,
+    height: 14,
+    borderRadius: 7,
     borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   dateDotToday: {},
-  dateDotGlyph: {
-    fontSize: 22,
-    lineHeight: 22,
-  },
-  dateDotGlyphToday: {},
   dateTitle: {
     fontSize: 14,
     fontFamily: 'PlusJakartaSans_600SemiBold',
@@ -860,16 +955,8 @@ const s = StyleSheet.create({
     fontSize: 16,
     fontFamily: 'PlusJakartaSans_500Medium',
   },
-  progressRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 8,
-  },
-  progressSegment: {
-    flex: 1,
-    height: 6,
-    borderRadius: 99,
-  },
+  progressRow: {},
+  progressSegment: {},
   progressSegmentActive: {},
   modalScroll: {
     flex: 1,
@@ -953,5 +1040,110 @@ const s = StyleSheet.create({
   },
   fullEntryScroll: {
     maxHeight: 280,
+  },
+  snapshotCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  snapshotEmpty: {
+    fontSize: 13,
+    lineHeight: 19,
+    textAlign: 'center',
+  },
+  snapshotRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    alignItems: 'center',
+  },
+  snapshotPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 99,
+    borderWidth: 1,
+  },
+  snapshotPillEmoji: {
+    fontSize: 14,
+  },
+  snapshotPillLabel: {
+    fontSize: 12,
+    fontFamily: 'PlusJakartaSans_500Medium',
+  },
+  snapshotMore: {
+    fontSize: 12,
+    fontFamily: 'PlusJakartaSans_500Medium',
+  },
+  modalGradientBar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 6,
+  },
+  stepPromptSpaced: {
+    marginTop: 8,
+  },
+  completionBackdrop: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(0,0,0,0.35)',
+  },
+  completionSheet: {
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    paddingTop: 12,
+    paddingHorizontal: 24,
+    alignItems: 'center',
+    gap: 10,
+    overflow: 'hidden',
+  },
+  completionGradientBar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 6,
+  },
+  completionHandle: {
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    marginBottom: 6,
+  },
+  completionEmoji: {
+    fontSize: 52,
+    textAlign: 'center',
+  },
+  completionLabel: {
+    fontSize: 22,
+    textAlign: 'center',
+  },
+  completionNote: {
+    fontSize: 13,
+    lineHeight: 20,
+    textAlign: 'center',
+    paddingHorizontal: 8,
+  },
+  completionAffirmation: {
+    fontSize: 13,
+    lineHeight: 20,
+    textAlign: 'center',
+    fontStyle: 'italic',
+  },
+  completionClose: {
+    marginTop: 8,
+    paddingHorizontal: 28,
+    paddingVertical: 10,
+    borderRadius: 99,
+    borderWidth: 1,
+  },
+  completionCloseText: {
+    fontFamily: 'PlusJakartaSans_500Medium',
+    fontSize: 14,
   },
 });

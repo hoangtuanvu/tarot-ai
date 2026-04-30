@@ -195,6 +195,9 @@ export default {
     viewFull: 'View full entry',
     fullEntryTitle: 'Journal entry',
     affirmation: 'Every emotion deserves to be heard.',
+    stepTwoPrompt: 'What could support you right now?',
+    intentionPrompt: 'A tiny intention for today',
+    todaySnapshotEmpty: "You haven't checked in yet today — every feeling is worth noting.",
     emotions: {
       peaceful: 'Peaceful',
       happy: 'Happy',

@@ -192,6 +192,9 @@ export default {
     viewFull: 'Xem đầy đủ',
     fullEntryTitle: 'Mục nhật ký',
     affirmation: 'Mọi cảm xúc đều xứng đáng được lắng nghe.',
+    stepTwoPrompt: 'Điều gì có thể nâng đỡ bạn lúc này?',
+    intentionPrompt: 'Một ý định nhỏ cho hôm nay',
+    todaySnapshotEmpty: 'Bạn chưa check-in hôm nay — mọi cảm xúc đều xứng đáng được ghi lại.',
     emotions: {
       peaceful: 'Bình yên',
       happy: 'Hạnh phúc',
