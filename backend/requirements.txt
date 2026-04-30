@@ -21,3 +21,4 @@ sqlmodel
 PyJWT[crypto]
 psycopg2-binary
 python-multipart
+apscheduler>=3.10

@@ -30,6 +30,7 @@ from app.core.exceptions import (
     validation_exception_handler,
     http_exception_handler,
 )
+from app.core.scheduler import create_scheduler
 from app.db.models import connect_to_database
 
 
@@ -44,7 +45,14 @@ async def lifespan(app: FastAPI):
     cache.clear()
     logger.info("Clear cache when shutdown successfully.")
 
+    scheduler = create_scheduler()
+    scheduler.start()
+    logger.info("APScheduler started")
+
     yield
+
+    scheduler.shutdown(wait=False)
+    logger.info("APScheduler stopped")
     cache.clear()
     logger.info("Clear cache when shutdown successfully.")
 
