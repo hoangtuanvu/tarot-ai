@@ -643,4 +643,122 @@ export const articlesApi = {
   },
 };
 
+// ── Insights ──────────────────────────────────────────────────────────────────
+
+export interface CardBasic {
+  id: number;
+  name: string;
+  image_url: string;
+  keywords: string;
+}
+
+export interface DailyInsight {
+  id: number;
+  user_id: number;
+  date: string;           // "YYYY-MM-DD"
+  insight_type: 'daily' | 'weekly';
+  content_vi: string;
+  content_en: string;
+  action_suggestions_vi: string[];
+  action_suggestions_en: string[];
+  source_data: Record<string, unknown>;
+  card_of_day_id: number | null;
+  card_of_day_reversed: boolean;
+  morning_prompt_vi: string;
+  morning_prompt_en: string;
+  is_read: boolean;
+  created_at: string | null;
+  card_of_day: CardBasic | null;
+}
+
+// ── Streaks ───────────────────────────────────────────────────────────────────
+
+export interface Badge {
+  badge_type: string;
+  earned_at: string;
+  label_vi: string;
+  label_en: string;
+}
+
+export interface StreakData {
+  current_streak: number;
+  longest_streak: number;
+  last_activity_date: string | null;
+  badges: Badge[];
+}
+
+export interface StreakPingData extends StreakData {
+  newly_earned_badges: Badge[];
+}
+
+// ── User Settings ─────────────────────────────────────────────────────────────
+
+export interface UserSettings {
+  user_id: number;
+  notification_morning_time: string;   // "HH:MM"
+  timezone: string;
+  evening_reminder_enabled: boolean;
+  notifications_enabled: boolean;
+}
+
+export interface UserSettingsUpdate {
+  notification_morning_time?: string;
+  timezone?: string;
+  evening_reminder_enabled?: boolean;
+  notifications_enabled?: boolean;
+}
+
+// ── Insights API ──────────────────────────────────────────────────────────────
+
+export const insightsApi = {
+  getToday: async (): Promise<DailyInsight> => {
+    const response = await api.get(`${API_PREFIX}/insights/today`);
+    return response.data;
+  },
+
+  getWeekly: async (): Promise<DailyInsight> => {
+    const response = await api.get(`${API_PREFIX}/insights/weekly`);
+    return response.data;
+  },
+
+  markRead: async (insightId: number): Promise<DailyInsight> => {
+    const response = await api.patch(`${API_PREFIX}/insights/${insightId}/read`);
+    return response.data;
+  },
+
+  generateDaily: async (): Promise<{ message: string }> => {
+    const response = await api.post(`${API_PREFIX}/insights/generate-daily`);
+    return response.data;
+  },
+};
+
+// ── Streak API ────────────────────────────────────────────────────────────────
+
+export const streakApi = {
+  get: async (): Promise<StreakData> => {
+    const response = await api.get(`${API_PREFIX}/streaks/`);
+    return response.data;
+  },
+
+  ping: async (): Promise<StreakPingData> => {
+    const response = await api.post(`${API_PREFIX}/streaks/ping`);
+    return response.data;
+  },
+};
+
+// ── User Settings API ─────────────────────────────────────────────────────────
+
+export const userSettingsApi = {
+  get: async (): Promise<UserSettings> => {
+    const response = await api.get(`${API_PREFIX}/settings/`);
+    return response.data;
+  },
+
+  update: async (data: UserSettingsUpdate): Promise<UserSettings> => {
+    const response = await api.patch(`${API_PREFIX}/settings/`, data);
+    return response.data;
+  },
+};
+
 export default api;
+
