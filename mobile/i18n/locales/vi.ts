@@ -474,6 +474,7 @@ export default {
         activeDays: 'Ngày hiện diện',
         journeyDaysHint: 'Số ngày bạn quay lại',
         currentStreak: 'Chuỗi hiện tại',
+        dayStreak: '{{count}} ngày liên tiếp',
         last7Days: '{{count}}/7 ngày',
       },
       wellnessPulse: {

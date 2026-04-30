@@ -478,6 +478,7 @@ export default {
         activeDays: 'Active days',
         journeyDaysHint: 'Days you showed up',
         currentStreak: 'Current streak',
+        dayStreak: '{{count}}-day streak',
         last7Days: '{{count}}/7 days',
       },
       wellnessPulse: {
