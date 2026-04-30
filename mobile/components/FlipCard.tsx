@@ -9,6 +9,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../constants/ThemeContext';
 
 type CardPosition = 'past' | 'present' | 'future';
@@ -27,6 +28,7 @@ interface TarotCardBackProps {
 
 function TarotCardBack({ positionLabel }: TarotCardBackProps) {
   const { isDark } = useTheme();
+  const { t } = useTranslation();
   const pulseAnim = useRef(new RNAnimated.Value(1)).current;
 
   useEffect(() => {
@@ -52,7 +54,7 @@ function TarotCardBack({ positionLabel }: TarotCardBackProps) {
         {positionLabel ? (
           <Text style={back.posLabel}>{positionLabel}</Text>
         ) : null}
-        <Text style={back.hint}>Nhấn để lật</Text>
+        <Text style={back.hint}>{t('tarot.flipHint')}</Text>
       </View>
     </LinearGradient>
   );
@@ -89,8 +91,7 @@ const back = StyleSheet.create({
 });
 
 // ── Loading overlay (orbiting particles) ──────────────────────────────────────
-function LoadingOverlay() {
-  const rotAnim = useRef(new RNAnimated.Value(0)).current;
+function LoadingOverlay() {  const { t } = useTranslation();  const rotAnim = useRef(new RNAnimated.Value(0)).current;
   const pulseAnim = useRef(new RNAnimated.Value(1)).current;
 
   useEffect(() => {
@@ -134,7 +135,7 @@ function LoadingOverlay() {
         </RNAnimated.View>
         <RNAnimated.Text style={[ov.centerEmoji, { transform: [{ scale: pulseAnim }] }]}>🔮</RNAnimated.Text>
       </View>
-      <Text style={ov.text}>Đang khám phá...</Text>
+      <Text style={ov.text}>{t('tarot.exploring')}</Text>
     </View>
   );
 }

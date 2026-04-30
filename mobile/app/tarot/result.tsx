@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, RotateCcw, Share2, Sparkles } from 'lucide-react-native';
+import { RotateCcw, Share2, Sparkles } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -344,6 +344,14 @@ export default function ResultScreen() {
         }
     };
 
+    // Auto-finalize once all cards are revealed — no manual button needed
+    useEffect(() => {
+        if (allCardsRevealed && hasLiveSession && !hasFinalGuidance && !isGuidanceLoading) {
+            handleFinalizeReading();
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [allCardsRevealed]);
+
     useEffect(() => {
         if (isJestRuntime()) {
             return;
@@ -378,7 +386,8 @@ export default function ResultScreen() {
         return () => {
             mounted = false;
         };
-    }, [hasFinalGuidance, readingData?.question, selectedClarifyQuestion, summaryText, t]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [hasFinalGuidance, readingData?.question, summaryText, t]);
 
     useEffect(() => {
         if (isJestRuntime()) {
@@ -505,7 +514,7 @@ export default function ResultScreen() {
                             ) : null}
                         </LinearGradient>
 
-                        {hasLiveSession ? (
+                        {hasLiveSession && !allCardsRevealed ? (
                             <HealingCard
                                 variant="elevated"
                                 style={[s.progressCard, { backgroundColor: colors.cardBg, borderColor: colors.border }]}
@@ -533,6 +542,14 @@ export default function ResultScreen() {
                                     />
                                 </View>
                             </HealingCard>
+                        ) : null}
+
+                        {!hasLiveSession && visibleCards.length > 1 ? (
+                            <View style={s.swipeNavHint}>
+                                <Text style={[s.swipeNavHintText, { color: colors.textMuted }]}>
+                                    👈  {t('tarot.swipeToNavigate')}  👉
+                                </Text>
+                            </View>
                         ) : null}
 
                         <ScrollView
@@ -568,7 +585,7 @@ export default function ResultScreen() {
                                                 >
                                                     <Text style={[s.posBadgeText, { color: isDark ? colors.textPrimary : '#6458A0' }]}>✨ {card.position || t('tarot.positionDefault', { n: idx + 1 })}</Text>
                                                 </LinearGradient>
-                                                {isReversed ? <Text style={[s.reversedBadge, isDark && { color: '#F8C9C0', backgroundColor: 'rgba(140,55,55,0.38)', borderColor: 'rgba(200,100,100,0.22)' }]}>{t('tarot.reversedShort')}</Text> : null}
+                                                {isRevealed && isReversed ? <Text style={[s.reversedBadge, isDark && { color: '#F8C9C0', backgroundColor: 'rgba(140,55,55,0.38)', borderColor: 'rgba(200,100,100,0.22)' }]}>{t('tarot.reversedShort')}</Text> : null}
                                             </View>
 
                                             <View style={s.flipWrap}>
@@ -584,7 +601,11 @@ export default function ResultScreen() {
                                                         <HealingCard style={[s.cardBack, { backgroundColor: colors.cardBg, borderColor: colors.border }]}>
                                                             <View style={s.cardBodyTopRow}>
                                                                 {cardImage ? (
-                                                                    <Image source={{ uri: cardImage }} style={s.cardImage} resizeMode="cover" />
+                                                                    <Image
+                                                                        source={{ uri: cardImage }}
+                                                                        style={[s.cardImage, isReversed && { transform: [{ rotate: '180deg' }] }]}
+                                                                        resizeMode="cover"
+                                                                    />
                                                                 ) : null}
                                                                 <View style={s.cardHeadingWrap}>
                                                                     <Text style={[s.cardName, { color: colors.textPrimary }]}>
@@ -652,17 +673,10 @@ export default function ResultScreen() {
                             </HealingCard>
                         ) : null}
 
-                        {hasLiveSession ? (
-                            <HealingButton
-                                title={hasFinalGuidance ? t('tarot.finalizedReading') : t('tarot.finalizeReading')}
-                                variant="primary"
-                                onPress={() => handleFinalizeReading()}
-                                loading={isGuidanceLoading}
-                                disabled={!allCardsRevealed || isGuidanceLoading || hasFinalGuidance}
-                                leftSlot={<CheckCircle2 size={16} color="#FFFFFF" />}
-                                style={s.primaryActionBtn}
-                                textStyle={s.primaryActionText}
-                            />
+                        {hasLiveSession && isGuidanceLoading && !hasFinalGuidance ? (
+                            <View style={s.autoFinalizeIndicator}>
+                                <TarotLoadingSpinner compact title={t('tarot.fetchingGuidance')} />
+                            </View>
                         ) : null}
 
                         {hasFinalGuidance && (guidance?.recommendations?.length ?? 0) > 0 ? (
@@ -923,7 +937,7 @@ const s = StyleSheet.create({
     },
     cardsPager: { marginBottom: 10 },
     cardsPagerContent: { alignItems: 'stretch' },
-    cardSlide: { paddingRight: 10 },
+    cardSlide: {},
     cardStageCard: {
         gap: 10,
     },
@@ -1088,6 +1102,21 @@ const s = StyleSheet.create({
     primaryActionText: {
         color: '#FFFFFF',
         fontFamily: 'PlusJakartaSans_700Bold',
+    },
+    autoFinalizeIndicator: {
+        alignItems: 'center',
+        paddingVertical: 8,
+        marginBottom: 12,
+    },
+    swipeNavHint: {
+        alignItems: 'center',
+        paddingVertical: 6,
+        marginBottom: 4,
+    },
+    swipeNavHintText: {
+        fontSize: 12,
+        fontFamily: 'PlusJakartaSans_400Regular',
+        letterSpacing: 0.3,
     },
     actionsRow: { flexDirection: 'row', gap: 10, marginTop: 4, marginBottom: 8 },
     actionBtn: { flex: 1 },

@@ -213,16 +213,12 @@ export default function ProfileScreen() {
     transform: [{ translateY: value.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }],
   });
 
-  // ── Proactive refresh on tab focus ─────────────────────────────────────────
-  useFocusEffect(
-    useCallback(() => {
-      queryClient.invalidateQueries({ queryKey: ['profileDashboard'] });
-    }, [queryClient]),
-  );
+  // ── Proactive refresh on tab focus — moved below dashboardQuery declaration
 
   // ── Data fetching ──────────────────────────────────────────────────────────
   const dashboardQuery = useQuery<DashboardData>({
     queryKey: ['profileDashboard'],
+    staleTime: 0,
     queryFn: async () => {
       const [journalResult, gratitudeResult, readingsResult] = await Promise.allSettled([
         journalApi.list(),
@@ -300,6 +296,14 @@ export default function ProfileScreen() {
     timeline: [],
     stats: { emotion: 0, tarot: 0, gratitude: 0, total: 0 },
   };
+
+  // ── Proactive refresh on tab focus ─────────────────────────────────────────
+  useFocusEffect(
+    useCallback(() => {
+      dashboardQuery.refetch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []),
+  );
 
   // ── Timeline open reading ──────────────────────────────────────────────────
   const openReadingMutation = useMutation({
@@ -543,9 +547,13 @@ export default function ProfileScreen() {
 
         {/* ─── Bento stats ──────────────────────────────────────────────── */}
         <Animated.View style={[s.section, fadeRise(statsAnim)]}>
-          <Text style={[s.sectionLabel, { color: ui.sectionLabel }]}>
-            {t('profile.dashboard.statistics.title')}
-          </Text>
+          <View style={[s.sectionDivider, { borderTopColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)' }]} />
+          <View style={s.sectionHeaderRow}>
+            <View style={[s.sectionAccent, { backgroundColor: colors.accent }]} />
+            <Text style={[s.sectionLabelLg, { color: colors.textPrimary }]}>
+              {t('profile.dashboard.statistics.title')}
+            </Text>
+          </View>
 
           {/* Row 1 — 3 columns */}
           <View style={s.bentoRow3}>
@@ -611,9 +619,13 @@ export default function ProfileScreen() {
 
         {/* ─── Achievements grid (all visible) ──────────────────────────── */}
         <Animated.View style={[s.section, fadeRise(contentAnim)]}>
-          <Text style={[s.sectionLabel, { color: ui.sectionLabel }]}>
-            {`🏆 ${t('profile.dashboard.achievements.title')}`}
-          </Text>
+          <View style={[s.sectionDivider, { borderTopColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)' }]} />
+          <View style={s.sectionHeaderRow}>
+            <View style={[s.sectionAccent, { backgroundColor: '#E6A040' }]} />
+            <Text style={[s.sectionLabelLg, { color: colors.textPrimary }]}>
+              {`🏆 ${t('profile.dashboard.achievements.title')}`}
+            </Text>
+          </View>
           <View style={s.achievementGrid}>
             {ACHIEVEMENTS.map((item) => {
               const unlocked = achievements[item.type];
@@ -652,10 +664,14 @@ export default function ProfileScreen() {
 
         {/* ─── Activity timeline ─────────────────────────────────────────── */}
         <Animated.View style={[s.section, fadeRise(contentAnim)]}>
+          <View style={[s.sectionDivider, { borderTopColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)' }]} />
           <View style={s.timelineHeader}>
-            <Text style={[s.sectionLabel, { color: ui.sectionLabel }]}>
-              {t('profile.dashboard.timeline.title')}
-            </Text>
+            <View style={s.sectionHeaderRow}>
+              <View style={[s.sectionAccent, { backgroundColor: isDark ? '#7AD1CC' : '#4A9B9A' }]} />
+              <Text style={[s.sectionLabelLg, { color: colors.textPrimary }]}>
+                {t('profile.dashboard.timeline.title')}
+              </Text>
+            </View>
             {selectedTimelineType ? (
               <TouchableOpacity onPress={() => setSelectedTimelineType(null)} activeOpacity={0.8}>
                 <Text style={[s.clearFilter, { color: ui.clearFilter }]}>
@@ -967,6 +983,25 @@ const s = StyleSheet.create({
     letterSpacing: 0.9,
     textTransform: 'uppercase',
     marginBottom: 2,
+  },
+  sectionDivider: {
+    borderTopWidth: 1,
+    marginBottom: 4,
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  sectionAccent: {
+    width: 4,
+    height: 20,
+    borderRadius: 3,
+  },
+  sectionLabelLg: {
+    fontSize: 15,
+    fontFamily: 'PlusJakartaSans_700Bold',
+    letterSpacing: 0.1,
   },
 
   // Hero

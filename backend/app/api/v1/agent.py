@@ -335,13 +335,29 @@ async def create_clarification_reading(
         if not parent:
             raise ValueError("Parent reading not found")
 
+        # For clarification readings, default to "clarity-three" spread if none provided.
+        # The frontend may not pass spread_id/spread_object when clarifying, so we resolve here.
+        spread_id = req.spread_id
+        spread_object = req.spread_object
+        if not spread_id and not spread_object:
+            # Prefer the dedicated clarification spread; fall back to "single-card"
+            spread_id = (
+                "clarity-three"
+                if "clarity-three" in agent_service.spread_index
+                else "single-card"
+            )
+            logger.info(
+                f"No spread provided for clarification reading {parent_id}; "
+                f"defaulting to spread_id='{spread_id}'"
+            )
+
         # Create new reading with clarification context
         session_id, cards, spread_used = await agent_service.create_cards_for_question(
             db=db,
             question=req.question,
             deck_id=req.deck_id,
-            spread_id=req.spread_id,
-            spread_object=req.spread_object,
+            spread_id=spread_id,
+            spread_object=spread_object,
             user_id=user_id,
         )
 
