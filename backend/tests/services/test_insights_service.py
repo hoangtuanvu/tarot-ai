@@ -166,8 +166,26 @@ async def test_generate_weekly_deep_dive_uses_30_days_data(mock_db):
 
     assert "content_vi" in result
     assert "content_en" in result
-    assert "action_suggestions_vi" in result
-    assert "action_suggestions_en" in result
+    assert len(result["action_suggestions_vi"]) == 3
+    assert len(result["action_suggestions_en"]) == 3
+
+
+async def test_generate_weekly_deep_dive_fallback_on_wrong_action_count(mock_db):
+    """Weekly deep dive falls back when LLM returns wrong action_suggestions count."""
+    service = InsightsService(mock_db)
+    mock_db.execute.return_value = _scalars_result([])
+
+    bad_llm_response = {
+        "content_vi": "Nội dung.",
+        "content_en": "Content.",
+        "action_suggestions_vi": ["Chỉ một"],  # only 1, not 3
+        "action_suggestions_en": ["Only one"],
+    }
+    with patch.object(service, "_call_llm_json", new=AsyncMock(return_value=bad_llm_response)):
+        result = await service.generate_weekly_deep_dive(1, date(2026, 4, 27))
+
+    assert len(result["action_suggestions_vi"]) == 3
+    assert len(result["action_suggestions_en"]) == 3
 
 
 # ---------------------------------------------------------------------------

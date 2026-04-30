@@ -347,7 +347,9 @@ class InsightsService:
                 and isinstance(llm_result.get("content_vi"), str)
                 and isinstance(llm_result.get("content_en"), str)
                 and isinstance(llm_result.get("action_suggestions_vi"), list)
+                and len(llm_result["action_suggestions_vi"]) == 3
                 and isinstance(llm_result.get("action_suggestions_en"), list)
+                and len(llm_result["action_suggestions_en"]) == 3
             ):
                 return llm_result
 
