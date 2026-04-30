@@ -248,6 +248,8 @@ export default {
       close: 'Đóng',
       save: 'Lưu',
       saving: 'Đang lưu...',
+      moodPrompt: 'Bạn đang cảm thấy thế nào?',
+      aiPromptHint: '✨ Gợi ý hôm nay — nhấn để dùng',
     },
     history: {
       title: 'Dòng thời gian biết ơn',
@@ -260,6 +262,26 @@ export default {
       question: 'Bạn có muốn rút một lá Tarot để soi chiếu thêm không?',
       reflect: 'Soi chiếu với Tarot',
       home: 'Về trang chủ',
+    },
+    streak: {
+      title: 'Chuỗi của bạn',
+      current: '{{count}} ngày liên tiếp',
+      longest: 'Kỷ lục: {{count}} ngày',
+      total: '{{count}} tổng cộng',
+      noneYet: 'Bắt đầu chuỗi hôm nay',
+    },
+    moodTags: {
+      grateful: 'Biết ơn',
+      peaceful: 'Bình yên',
+      joyful: 'Hạnh phúc',
+      reflective: 'Suy tư',
+      hopeful: 'Hy vọng',
+    },
+    share: {
+      title: 'Chia sẻ khoảnh khắc biết ơn',
+      shareText: 'Chia sẻ dạng văn bản',
+      close: 'Đóng',
+      cardTagline: 'Tarot AI · Biết Ơn',
     },
   },
 

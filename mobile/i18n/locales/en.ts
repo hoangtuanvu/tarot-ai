@@ -251,6 +251,8 @@ export default {
       close: 'Close',
       save: 'Save',
       saving: 'Saving...',
+      moodPrompt: 'How are you feeling?',
+      aiPromptHint: '✨ Suggested prompt — tap to use',
     },
     history: {
       title: 'Gratitude timeline',
@@ -263,6 +265,26 @@ export default {
       question: 'Would you like one Tarot reflection for this feeling?',
       reflect: 'Reflect with Tarot',
       home: 'Back to home',
+    },
+    streak: {
+      title: 'Your streak',
+      current: '{{count}} day streak',
+      longest: 'Best: {{count}} days',
+      total: '{{count}} total',
+      noneYet: 'Start your streak today',
+    },
+    moodTags: {
+      grateful: 'Grateful',
+      peaceful: 'Peaceful',
+      joyful: 'Joyful',
+      reflective: 'Reflective',
+      hopeful: 'Hopeful',
+    },
+    share: {
+      title: 'Share your gratitude',
+      shareText: 'Share as text',
+      close: 'Close',
+      cardTagline: 'Tarot AI · Gratitude',
     },
   },
 

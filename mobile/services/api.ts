@@ -534,14 +534,35 @@ export const journalApi = {
 
 // ── Gratitude API ─────────────────────────────────────────────────────────────
 
+export interface GratitudeStreakResponse {
+  current_streak: number;
+  longest_streak: number;
+  total_entries: number;
+  week_days: boolean[]; // 7 items: Mon(0)–Sun(6) of current ISO week
+}
+
+export interface GratitudePromptsResponse {
+  prompts: string[];
+}
+
 export const gratitudeApi = {
-  create: async (data: { emoji: string; gratitude_text: string; note?: string }) => {
+  create: async (data: { emoji: string; gratitude_text: string; note?: string; mood_tag?: string }) => {
     const response = await api.post(`${API_PREFIX}/gratitude/entries`, data);
     return response.data;
   },
 
   list: async () => {
     const response = await api.get(`${API_PREFIX}/gratitude/entries`);
+    return response.data;
+  },
+
+  getStreak: async (): Promise<GratitudeStreakResponse> => {
+    const response = await api.get(`${API_PREFIX}/gratitude/streak`);
+    return response.data;
+  },
+
+  getPrompts: async (language = 'en'): Promise<GratitudePromptsResponse> => {
+    const response = await api.get(`${API_PREFIX}/gratitude/prompts`, { params: { language } });
     return response.data;
   },
 };
