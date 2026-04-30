@@ -234,6 +234,14 @@ export const authApi = {
     const response = await api.post(`${API_PREFIX}/auth/forgot-password`, { email });
     return response.data;
   },
+
+  signInDev: async () => {
+    const response = await api.post(`${API_PREFIX}/auth/signin-google`, {
+      email: 'dev@test.local',
+      name: 'Dev User',
+    });
+    return response.data;
+  },
 };
 
 // ── Readings API ──────────────────────────────────────────────────────────────
