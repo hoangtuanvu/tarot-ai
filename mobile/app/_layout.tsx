@@ -3,7 +3,8 @@ import { View, ActivityIndicator, Platform, AppState } from 'react-native';
 import { Stack, router } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from '../utils/queryClient';
 import { StatusBar } from 'expo-status-bar';
 import { useAuthStore } from '../store/authStore';
 import { useSettingsStore } from '../store/settingsStore';
@@ -69,19 +70,6 @@ async function registerForPushNotifications(): Promise<void> {
 }
 
 const INSIGHT_SPLASH_KEY = 'insight_splash_shown_date';
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 60_000,
-      gcTime: 5 * 60_000,
-      refetchOnWindowFocus: false,
-      refetchOnReconnect: true,
-      retry: 1,
-    },
-    mutations: { retry: 1 },
-  },
-});
 
 function AuthGate({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, loadStoredAuth } = useAuthStore();

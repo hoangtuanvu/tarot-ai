@@ -41,6 +41,9 @@ export default function InsightsScreen() {
     queryKey: INSIGHTS_TODAY_KEY,
     queryFn: () => insightsApi.getToday(),
     retry: 1,
+    // Always fetch fresh when this screen mounts — insight may have just been generated
+    refetchOnMount: 'always',
+    staleTime: 0,
   });
 
   const markReadMutation = useMutation({

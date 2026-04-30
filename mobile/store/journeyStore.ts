@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { streakApi, insightsApi } from '../services/api';
 import type { Badge } from '../services/api';
+import { queryClient } from '../utils/queryClient';
 
 export type JourneyKey = 'feel' | 'heal' | 'reflect';
 
@@ -62,6 +63,9 @@ export const useJourneyStore = create<JourneyState>((set, get) => ({
         streakApi.ping(),
         insightsApi.generateDaily(),
       ]);
+
+      // Insight is now generated — invalidate cache so home + insights screens refresh
+      await queryClient.invalidateQueries({ queryKey: ['insights', 'today'] });
 
       if (pingResult.newly_earned_badges.length > 0) {
         set({ newlyEarnedBadges: pingResult.newly_earned_badges });
