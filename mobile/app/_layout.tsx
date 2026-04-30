@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, ActivityIndicator, Platform } from 'react-native';
+import { View, ActivityIndicator, Platform, AppState } from 'react-native';
 import { Stack, router } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -8,6 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useAuthStore } from '../store/authStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { ThemeProvider, useTheme } from '../constants/ThemeContext';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import '../i18n';
 import { notificationsApi } from '../services/api';
@@ -59,6 +60,8 @@ async function registerForPushNotifications(): Promise<void> {
   }
 }
 
+const INSIGHT_SPLASH_KEY = 'insight_splash_shown_date';
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -93,6 +96,53 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!isAuthenticated) return;
     registerForPushNotifications();
+  }, [isAuthenticated]);
+
+  // Notification tap routing
+  useEffect(() => {
+    Notifications.getLastNotificationResponseAsync().then((response) => {
+      if (response?.notification.request.content.data?.screen === 'insights') {
+        router.push('/insights');
+      }
+    });
+
+    const notifSubscription = Notifications.addNotificationResponseReceivedListener((response) => {
+      const screen = response.notification.request.content.data?.screen;
+      if (screen === 'insights') {
+        router.push('/insights');
+      }
+    });
+
+    return () => notifSubscription.remove();
+  }, []);
+
+  // Daily insight splash — once per day, authenticated users only
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    const checkAndShowInsightSplash = async () => {
+      try {
+        const today = new Date().toISOString().slice(0, 10);
+        const lastShown = await AsyncStorage.getItem(INSIGHT_SPLASH_KEY);
+        if (lastShown === today) return;
+        await AsyncStorage.setItem(INSIGHT_SPLASH_KEY, today);
+        router.push('/insights');
+      } catch {
+        // Never crash on this optional feature
+      }
+    };
+
+    const timer = setTimeout(checkAndShowInsightSplash, 1500);
+    const appStateSub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        checkAndShowInsightSplash();
+      }
+    });
+
+    return () => {
+      clearTimeout(timer);
+      appStateSub.remove();
+    };
   }, [isAuthenticated]);
 
   if (checking) {
