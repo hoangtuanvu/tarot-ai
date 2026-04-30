@@ -1,11 +1,23 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { authApi, setApiAccessToken } from '../services/api';
+import { authApi, setApiAccessToken, type AuthSession } from '../services/api';
 
 interface User {
   id: number;
   email: string;
   name?: string;
+}
+
+export type EmailLoginErrorReason = 'unverified' | 'invalid' | 'unknown';
+
+export class EmailLoginError extends Error {
+  reason: EmailLoginErrorReason;
+  email: string;
+  constructor(reason: EmailLoginErrorReason, email: string, message?: string) {
+    super(message ?? reason);
+    this.reason = reason;
+    this.email = email;
+  }
 }
 
 interface AuthState {
@@ -15,10 +27,26 @@ interface AuthState {
   isAuthenticated: boolean;
 
   loginWithGoogle: () => Promise<void>;
-  loginWithApple: (identityToken: string, email?: string | null, name?: string | null) => Promise<void>;
-  loginAsDev: () => Promise<void>;
+  loginWithEmail: (email: string, password: string) => Promise<void>;
+  registerWithEmail: (
+    email: string,
+    password: string,
+    name?: string,
+  ) => Promise<{ verificationRequired: true; email: string }>;
+  verifyOtp: (email: string, code: string) => Promise<void>;
+  resendOtp: (email: string) => Promise<void>;
   logout: () => Promise<void>;
   loadStoredAuth: () => Promise<void>;
+}
+
+async function persistSession(session: AuthSession) {
+  const userPayload = { id: session.id, email: session.email, name: session.name };
+  await AsyncStorage.multiSet([
+    ['accessToken', session.access_token],
+    ['user', JSON.stringify(userPayload)],
+  ]);
+  setApiAccessToken(session.access_token);
+  return userPayload;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -31,15 +59,9 @@ export const useAuthStore = create<AuthState>((set) => ({
     try {
       set({ isLoading: true });
       const response = await authApi.signInGoogle();
-
-      await AsyncStorage.multiSet([
-        ['accessToken', response.access_token],
-        ['user', JSON.stringify({ id: response.id, email: response.email, name: response.name })],
-      ]);
-      setApiAccessToken(response.access_token);
-
+      const user = await persistSession(response);
       set({
-        user: { id: response.id, email: response.email, name: response.name },
+        user,
         accessToken: response.access_token,
         isAuthenticated: true,
         isLoading: false,
@@ -50,19 +72,50 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
-  loginWithApple: async (identityToken, email, name) => {
+  loginWithEmail: async (email, password) => {
+    set({ isLoading: true });
     try {
-      set({ isLoading: true });
-      const response = await authApi.signInApple(identityToken, email, name);
-
-      await AsyncStorage.multiSet([
-        ['accessToken', response.access_token],
-        ['user', JSON.stringify({ id: response.id, email: response.email, name: response.name })],
-      ]);
-      setApiAccessToken(response.access_token);
-
+      const response = await authApi.login(email, password);
+      const user = await persistSession(response);
       set({
-        user: { id: response.id, email: response.email, name: response.name },
+        user,
+        accessToken: response.access_token,
+        isAuthenticated: true,
+        isLoading: false,
+      });
+    } catch (error: any) {
+      set({ isLoading: false });
+      const status = error?.response?.status;
+      const detail = error?.response?.data?.detail;
+      if (status === 403 && detail === 'email_not_verified') {
+        throw new EmailLoginError('unverified', email);
+      }
+      if (status === 401) {
+        throw new EmailLoginError('invalid', email, detail);
+      }
+      throw error;
+    }
+  },
+
+  registerWithEmail: async (email, password, name) => {
+    set({ isLoading: true });
+    try {
+      await authApi.register(email, password, name);
+      set({ isLoading: false });
+      return { verificationRequired: true, email };
+    } catch (error) {
+      set({ isLoading: false });
+      throw error;
+    }
+  },
+
+  verifyOtp: async (email, code) => {
+    set({ isLoading: true });
+    try {
+      const response = await authApi.verifyOtp(email, code);
+      const user = await persistSession(response);
+      set({
+        user,
         accessToken: response.access_token,
         isAuthenticated: true,
         isLoading: false,
@@ -73,34 +126,8 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
-  // Dev mode bypass - sets mock credentials without API call
-  loginAsDev: async () => {
-    try {
-      set({ isLoading: true });
-      const response = await authApi.signInDev();
-      const devUser = {
-        id: response.id,
-        email: response.email,
-        name: response.name,
-      };
-      const accessToken = response.access_token;
-
-      await AsyncStorage.multiSet([
-        ['accessToken', accessToken],
-        ['user', JSON.stringify(devUser)],
-      ]);
-      setApiAccessToken(accessToken);
-
-      set({
-        user: devUser,
-        accessToken,
-        isAuthenticated: true,
-        isLoading: false,
-      });
-    } catch (error) {
-      set({ isLoading: false });
-      throw error;
-    }
+  resendOtp: async (email) => {
+    await authApi.resendOtp(email);
   },
 
   logout: async () => {

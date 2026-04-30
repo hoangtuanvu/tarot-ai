@@ -63,5 +63,13 @@ class Settings(BaseSettings):
     # Upload directory
     UPLOAD_DIR: str = "uploads/community"
 
+    # SMTP / Email
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM: str = "Healing Tarot <no-reply@healinglinh.life>"
+    SMTP_USE_TLS: bool = True
+
 
 settings = Settings()

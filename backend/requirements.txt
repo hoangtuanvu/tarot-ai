@@ -16,6 +16,7 @@ loguru
 cachetools
 slowapi
 passlib
+bcrypt<4.1
 sqlmodel
 PyJWT[crypto]
 psycopg2-binary

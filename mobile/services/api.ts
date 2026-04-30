@@ -160,21 +160,32 @@ api.interceptors.response.use(
 
 // ── Auth API ──────────────────────────────────────────────────────────────────
 
+export interface AuthUser {
+  id: number;
+  email: string;
+  name?: string;
+  is_admin?: boolean;
+  email_verified?: boolean;
+  auth_provider?: 'local' | 'google' | 'apple';
+}
+
+export interface AuthSession extends AuthUser {
+  access_token: string;
+  token_type: string;
+}
+
+export interface RegisterPendingResponse {
+  email: string;
+  email_verification_required: true;
+  message?: string;
+}
+
 export const authApi = {
-  signInGoogle: async () => {
+  signInGoogle: async (): Promise<AuthSession> => {
     const googleUser = await runGoogleNativeSignIn();
     const response = await api.post(`${API_PREFIX}/auth/signin-google`, {
       email: googleUser.email,
       name: googleUser.name,
-    });
-    return response.data;
-  },
-
-  signInApple: async (identityToken: string, email?: string | null, name?: string | null) => {
-    const response = await api.post(`${API_PREFIX}/auth/signin-apple`, {
-      identity_token: identityToken,
-      email,
-      name,
     });
     return response.data;
   },
@@ -184,12 +195,43 @@ export const authApi = {
     return response.data;
   },
 
-  // Dev-only helper used by bypass auth mode to receive a real backend JWT.
-  signInDev: async () => {
-    const response = await api.post(`${API_PREFIX}/auth/signin-google`, {
-      email: 'dev@test.local',
-      name: 'Dev User',
+  // Email + password flow ----------------------------------------------------
+  register: async (
+    email: string,
+    password: string,
+    name?: string,
+  ): Promise<RegisterPendingResponse> => {
+    const response = await api.post(`${API_PREFIX}/auth/register`, {
+      email,
+      password,
+      name,
     });
+    return response.data;
+  },
+
+  login: async (email: string, password: string): Promise<AuthSession> => {
+    const response = await api.post(`${API_PREFIX}/auth/login`, {
+      email,
+      password,
+    });
+    return response.data;
+  },
+
+  verifyOtp: async (email: string, code: string): Promise<AuthSession> => {
+    const response = await api.post(`${API_PREFIX}/auth/verify-otp`, {
+      email,
+      code,
+    });
+    return response.data;
+  },
+
+  resendOtp: async (email: string): Promise<{ message: string }> => {
+    const response = await api.post(`${API_PREFIX}/auth/resend-otp`, { email });
+    return response.data;
+  },
+
+  forgotPassword: async (email: string): Promise<{ message: string }> => {
+    const response = await api.post(`${API_PREFIX}/auth/forgot-password`, { email });
     return response.data;
   },
 };

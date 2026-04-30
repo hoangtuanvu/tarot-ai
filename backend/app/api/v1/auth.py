@@ -1,16 +1,296 @@
+import secrets
+from datetime import datetime, timedelta
+
 from fastapi import APIRouter, HTTPException, Depends, Request
-from pydantic import BaseModel
+from typing import Literal
+
+
+def _lang_from_request(request: Request) -> Literal["en", "vi"]:
+    """Extract the UI language from Accept-Language header; default to 'vi'."""
+    accept = request.headers.get("Accept-Language", "")
+    return "en" if accept.lower().startswith("en") else "vi"
+from passlib.context import CryptContext
+from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from loguru import logger
 
 from app.db.models import get_db
-from app.models.user import User
+from app.models.user import (
+    User,
+    AUTH_PROVIDER_LOCAL,
+    AUTH_PROVIDER_GOOGLE,
+    AUTH_PROVIDER_APPLE,
+)
 from app.core.security import create_access_token, get_current_user_id
 from app.core.config import settings
+from app.services import email_service
 
 
 router = APIRouter()
+
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+OTP_TTL_MINUTES = 10
+
+
+def _hash_password(password: str) -> str:
+    return pwd_context.hash(password)
+
+
+def _verify_password(plain: str, hashed: str | None) -> bool:
+    if not hashed:
+        return False
+    try:
+        return pwd_context.verify(plain, hashed)
+    except Exception:
+        return False
+
+
+def _generate_otp() -> str:
+    return f"{secrets.randbelow(1_000_000):06d}"
+
+
+def _user_payload(user: User) -> dict:
+    """Shape returned to the mobile app for any successful auth event."""
+    access_token = create_access_token(data={"sub": str(user.id)})
+    return {
+        "id": user.id,
+        "name": user.name,
+        "email": user.email,
+        "is_admin": user.is_admin,
+        "email_verified": bool(user.email_verified),
+        "auth_provider": user.auth_provider or AUTH_PROVIDER_LOCAL,
+        "access_token": access_token,
+        "token_type": "bearer",
+    }
+
+
+# ── Email + password (mobile) ─────────────────────────────────────────────────
+
+
+class RegisterRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+    name: str | None = Field(default=None, max_length=120)
+
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=1, max_length=128)
+
+
+class VerifyOtpRequest(BaseModel):
+    email: EmailStr
+    code: str = Field(min_length=4, max_length=8)
+
+
+class ResendOtpRequest(BaseModel):
+    email: EmailStr
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+@router.post("/register")
+async def register(request: Request, data: RegisterRequest, db: AsyncSession = Depends(get_db)):
+    """Create a new local account and email a 6-digit verification code.
+
+    Tokens are withheld until the user confirms their address via
+    `/auth/verify-otp`. The mobile app drives the flow with three steps:
+    email → password → OTP.
+    """
+    email = data.email.strip().lower()
+
+    result = await db.execute(select(User).where(User.email == email))
+    existing = result.scalar_one_or_none()
+
+    if existing and existing.email_verified:
+        raise HTTPException(
+            status_code=400,
+            detail="An account with this email already exists. Please sign in instead.",
+        )
+
+    code = _generate_otp()
+    expires = datetime.utcnow() + timedelta(minutes=OTP_TTL_MINUTES)
+
+    if existing and not existing.email_verified:
+        # Allow the user to restart registration if they never confirmed.
+        existing.password_hash = _hash_password(data.password)
+        if data.name:
+            existing.name = data.name.strip()
+        existing.auth_provider = AUTH_PROVIDER_LOCAL
+        existing.email_verification_code = code
+        existing.email_verification_expires = expires
+        user = existing
+    else:
+        user = User(
+            email=email,
+            name=(data.name or email.split("@")[0]).strip(),
+            password_hash=_hash_password(data.password),
+            auth_provider=AUTH_PROVIDER_LOCAL,
+            email_verified=False,
+            email_verification_code=code,
+            email_verification_expires=expires,
+        )
+        db.add(user)
+
+    await db.commit()
+
+    lang = _lang_from_request(request)
+    try:
+        await email_service.send_otp_email(user.email, code, user.name, lang=lang)
+    except Exception as exc:
+        logger.error(f"OTP send failed for {user.email}: {exc}")
+        raise HTTPException(
+            status_code=503,
+            detail="We could not send your verification email. Please try again shortly.",
+        ) from exc
+
+    logger.info(f"Registered (pending verification): {user.email}")
+    return {
+        "email": user.email,
+        "email_verification_required": True,
+        "message": "Verification code sent. Please check your inbox.",
+    }
+
+
+@router.post("/login")
+async def login(data: LoginRequest, db: AsyncSession = Depends(get_db)):
+    """Authenticate a local (email/password) user and issue a JWT."""
+    email = data.email.strip().lower()
+
+    result = await db.execute(select(User).where(User.email == email))
+    user = result.scalar_one_or_none()
+
+    # Block password login on OAuth-only accounts so the user is steered
+    # toward the right provider button.
+    if user and user.auth_provider in (AUTH_PROVIDER_GOOGLE, AUTH_PROVIDER_APPLE) and not user.password_hash:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "This account uses social sign-in. "
+                "Please continue with the same provider you used to register."
+            ),
+        )
+
+    if not user or not _verify_password(data.password, user.password_hash):
+        raise HTTPException(status_code=401, detail="Invalid email or password.")
+
+    if user.auth_provider == AUTH_PROVIDER_LOCAL and not user.email_verified:
+        # Re-issue a fresh OTP so the user can complete verification.
+        code = _generate_otp()
+        user.email_verification_code = code
+        user.email_verification_expires = datetime.utcnow() + timedelta(minutes=OTP_TTL_MINUTES)
+        await db.commit()
+        try:
+            await email_service.send_otp_email(user.email, code, user.name, lang="vi")
+        except Exception:
+            pass
+        raise HTTPException(
+            status_code=403,
+            detail="email_not_verified",
+        )
+
+    logger.info(f"Email login: {user.email}")
+    return _user_payload(user)
+
+
+@router.post("/verify-otp")
+async def verify_otp(data: VerifyOtpRequest, db: AsyncSession = Depends(get_db)):
+    """Confirm an OTP code and issue a JWT for the verified account."""
+    email = data.email.strip().lower()
+    code = data.code.strip()
+
+    result = await db.execute(select(User).where(User.email == email))
+    user = result.scalar_one_or_none()
+
+    if not user:
+        raise HTTPException(status_code=404, detail="No account found for that email.")
+
+    # Idempotent — re-verifying issues a fresh JWT instead of erroring.
+    if user.email_verified:
+        return _user_payload(user)
+
+    if (
+        not user.email_verification_code
+        or not user.email_verification_expires
+        or datetime.utcnow() > user.email_verification_expires
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Your code has expired. Please request a new one.",
+        )
+
+    # Constant-time comparison to neutralise timing oracles.
+    if not secrets.compare_digest(user.email_verification_code, code):
+        raise HTTPException(status_code=400, detail="Incorrect or expired code.")
+
+    user.email_verified = True
+    user.email_verification_code = None
+    user.email_verification_expires = None
+    await db.commit()
+
+    logger.info(f"OTP verified: {user.email}")
+    return _user_payload(user)
+
+
+@router.post("/resend-otp")
+async def resend_otp(request: Request, data: ResendOtpRequest, db: AsyncSession = Depends(get_db)):
+    """Generate and resend a fresh verification code.
+
+    Always returns 200 to avoid leaking which emails are registered.
+    """
+    email = data.email.strip().lower()
+
+    result = await db.execute(select(User).where(User.email == email))
+    user = result.scalar_one_or_none()
+
+    if user and not user.email_verified and user.auth_provider == AUTH_PROVIDER_LOCAL:
+        code = _generate_otp()
+        user.email_verification_code = code
+        user.email_verification_expires = datetime.utcnow() + timedelta(minutes=OTP_TTL_MINUTES)
+        await db.commit()
+        lang = _lang_from_request(request)
+        try:
+            await email_service.send_otp_email(user.email, code, user.name, lang=lang)
+        except Exception as exc:
+            logger.error(f"Resend OTP failed for {email}: {exc}")
+            raise HTTPException(
+                status_code=503,
+                detail="We could not send your verification email. Please try again shortly.",
+            ) from exc
+
+    return {"message": "If an unverified account exists for that email, a new code has been sent."}
+
+
+@router.post("/forgot-password")
+async def forgot_password(request: Request, data: ForgotPasswordRequest, db: AsyncSession = Depends(get_db)):
+    """Stub forgot-password: silently emails a reset code.
+
+    Currently only sends a notification — the password reset flow itself
+    is not yet wired to mobile UI. Always returns 200.
+    """
+    email = data.email.strip().lower()
+
+    result = await db.execute(select(User).where(User.email == email))
+    user = result.scalar_one_or_none()
+
+    if user and user.auth_provider == AUTH_PROVIDER_LOCAL:
+        code = _generate_otp()
+        user.email_verification_code = code
+        user.email_verification_expires = datetime.utcnow() + timedelta(minutes=OTP_TTL_MINUTES)
+        await db.commit()
+        lang = _lang_from_request(request)
+        try:
+            await email_service.send_password_reset_email(user.email, code, user.name, lang=lang)
+        except Exception as exc:
+            logger.warning(f"Password reset email failed for {email}: {exc}")
+
+    return {"message": "If an account exists for that email, a reset link has been sent."}
+
+
+# ── Existing OAuth endpoints ──────────────────────────────────────────────────
 
 
 class GoogleSignInRequest(BaseModel):
@@ -35,9 +315,17 @@ async def signin_google(data: GoogleSignInRequest, db: AsyncSession = Depends(ge
         user = User(
             email=email,
             name=name,
-            password_hash="google_oauth",  # Mark as OAuth user
+            password_hash=None,
+            auth_provider=AUTH_PROVIDER_GOOGLE,
+            email_verified=True,
         )
         db.add(user)
+        await db.commit()
+    else:
+        if not user.email_verified:
+            user.email_verified = True
+        if user.auth_provider == AUTH_PROVIDER_LOCAL:
+            user.auth_provider = AUTH_PROVIDER_GOOGLE
         await db.commit()
 
     # Generate JWT token
@@ -48,6 +336,8 @@ async def signin_google(data: GoogleSignInRequest, db: AsyncSession = Depends(ge
         "name": user.name,
         "email": user.email,
         "is_admin": user.is_admin,
+        "email_verified": True,
+        "auth_provider": user.auth_provider or AUTH_PROVIDER_GOOGLE,
         "access_token": access_token,
         "token_type": "bearer",
     }
@@ -141,9 +431,17 @@ async def signin_apple(data: AppleSignInRequest, db: AsyncSession = Depends(get_
         user = User(
             email=email,
             name=data.name or email.split("@")[0],
-            password_hash="apple_oauth",
+            password_hash=None,
+            auth_provider=AUTH_PROVIDER_APPLE,
+            email_verified=True,
         )
         db.add(user)
+        await db.commit()
+    else:
+        if not user.email_verified:
+            user.email_verified = True
+        if user.auth_provider == AUTH_PROVIDER_LOCAL:
+            user.auth_provider = AUTH_PROVIDER_APPLE
         await db.commit()
 
     access_token = create_access_token(data={"sub": str(user.id)})
@@ -153,6 +451,8 @@ async def signin_apple(data: AppleSignInRequest, db: AsyncSession = Depends(get_
         "name": user.name,
         "email": user.email,
         "is_admin": user.is_admin,
+        "email_verified": True,
+        "auth_provider": user.auth_provider or AUTH_PROVIDER_APPLE,
         "access_token": access_token,
         "token_type": "bearer",
     }
