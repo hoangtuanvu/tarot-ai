@@ -48,7 +48,15 @@ async function registerForPushNotifications(): Promise<void> {
   if (finalStatus !== 'granted') return;
 
   try {
-    const tokenData = await Notifications.getExpoPushTokenAsync();
+    const extra = Constants.expoConfig?.extra as Record<string, unknown> | undefined;
+    const easExtra = extra?.eas as { projectId?: string } | undefined;
+    const easConfig = Constants.easConfig as { projectId?: string } | undefined;
+    const projectId = easExtra?.projectId || easConfig?.projectId;
+    if (!projectId) {
+      console.warn('[Push] No projectId found — push token registration skipped. Set EXPO_EAS_PROJECT_ID in your environment.');
+      return;
+    }
+    const tokenData = await Notifications.getExpoPushTokenAsync({ projectId });
     const deviceId = Constants.installationId || 'unknown';
     await notificationsApi.registerToken({
       device_id: deviceId,
