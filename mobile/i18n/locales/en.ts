@@ -533,6 +533,12 @@ export default {
         start: 'A soft start is still progress. Keep showing up for yourself.',
       },
     },
+    notificationTime: 'Morning Reminder Time',
+    eveningReminder: 'Evening Reminder',
+    notificationsEnabled: 'Enable Notifications',
+    timezone: 'Timezone',
+    saveSettings: 'Save Settings',
+    settingsSaved: 'Settings Saved',
   },
 
   // Auth
@@ -660,5 +666,49 @@ export default {
     journalNudge: 'How are you feeling today? Take a moment to reflect 💫',
     achievementUnlock: 'You earned: {{badge}} 🏆',
     compatibilityReady: 'Your compatibility reading is ready 🔮',
+  },
+
+  // Daily Insights
+  insights: {
+    todayCard: 'Your Card Today',
+    morningPrompt: 'Morning Reflection',
+    dailyBrief: "Today's Message",
+    weeklyDive: 'Weekly Insights',
+    actionSuggestions: 'Suggested Actions',
+    markRead: 'Mark as Read',
+    loading: 'Loading your message...',
+    empty: "No message yet. Complete today's journey!",
+    reversed: 'Reversed',
+    upright: 'Upright',
+    generateDaily: 'Generate New Message',
+  },
+
+  // Streaks
+  streak: {
+    title: 'Daily Streak',
+    current: 'Current',
+    longest: 'Longest',
+    days: 'days',
+    newBadge: 'New Badge!',
+    keepGoing: 'Keep going!',
+  },
+
+  // Badges
+  badges: {
+    title: 'Badges',
+    streak_7: '7-Day Streak',
+    streak_30: '30-Day Streak',
+    streak_100: '100-Day Streak',
+    all_complete_first: 'First Complete Day',
+    all_complete_7: '7 Complete Days',
+    all_complete_30: '30 Complete Days',
+    earned: 'Earned on',
+    locked: 'Not yet earned',
+  },
+
+  // Daily Card
+  dailyCard: {
+    title: 'Card of {{date}}',
+    viewInsight: 'View Message',
   },
 } as const;

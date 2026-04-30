@@ -529,6 +529,12 @@ export default {
         start: 'Bắt đầu nhẹ nhàng vẫn là tiến bộ. Cứ tiếp tục ở bên chính mình nhé.',
       },
     },
+    notificationTime: 'Giờ nhắc nhở buổi sáng',
+    eveningReminder: 'Nhắc nhở buổi tối',
+    notificationsEnabled: 'Bật thông báo',
+    timezone: 'Múi giờ',
+    saveSettings: 'Lưu cài đặt',
+    settingsSaved: 'Đã lưu cài đặt',
   },
 
   login: {
@@ -653,5 +659,49 @@ export default {
     journalNudge: 'Hôm nay bạn cảm thấy thế nào? Hãy dành chút thời gian suy ngẫm 💫',
     achievementUnlock: 'Bạn đạt được: {{badge}} 🏆',
     compatibilityReady: 'Kết quả hợp nhau của bạn đã sẵn sàng 🔮',
+  },
+
+  // Thông điệp hàng ngày
+  insights: {
+    todayCard: 'Lá bài hôm nay',
+    morningPrompt: 'Câu hỏi suy ngẫm',
+    dailyBrief: 'Thông điệp hôm nay',
+    weeklyDive: 'Tổng kết tuần',
+    actionSuggestions: 'Hành động gợi ý',
+    markRead: 'Đã đọc',
+    loading: 'Đang tải thông điệp...',
+    empty: 'Chưa có thông điệp. Hãy hoàn thành hành trình hôm nay!',
+    reversed: 'Ngược',
+    upright: 'Xuôi',
+    generateDaily: 'Tạo thông điệp mới',
+  },
+
+  // Chuỗi ngày
+  streak: {
+    title: 'Chuỗi ngày',
+    current: 'Hiện tại',
+    longest: 'Dài nhất',
+    days: 'ngày',
+    newBadge: 'Huy hiệu mới!',
+    keepGoing: 'Tiếp tục nhé!',
+  },
+
+  // Huy hiệu
+  badges: {
+    title: 'Huy hiệu',
+    streak_7: '7 ngày liên tiếp',
+    streak_30: '30 ngày liên tiếp',
+    streak_100: '100 ngày liên tiếp',
+    all_complete_first: 'Hoàn thành lần đầu',
+    all_complete_7: 'Hoàn thành 7 ngày',
+    all_complete_30: 'Hoàn thành 30 ngày',
+    earned: 'Đạt được lúc',
+    locked: 'Chưa đạt được',
+  },
+
+  // Lá bài trong ngày
+  dailyCard: {
+    title: 'Lá bài ngày {{date}}',
+    viewInsight: 'Xem thông điệp',
   },
 } as const;
