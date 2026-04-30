@@ -1,6 +1,7 @@
 from enum import Enum
 
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, UniqueConstraint
+from sqlalchemy import Column, Integer, DateTime, ForeignKey, UniqueConstraint
+from sqlalchemy import Enum as SAEnum
 from datetime import datetime
 
 from app.db.base import Base
@@ -20,7 +21,7 @@ class UserBadge(Base):
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    badge_type = Column(String, nullable=False)
+    badge_type = Column(SAEnum(BadgeType, values_callable=lambda e: [x.value for x in e], name="badgetype"), nullable=False)
     earned_at = Column(DateTime, default=datetime.utcnow)
 
     __table_args__ = (

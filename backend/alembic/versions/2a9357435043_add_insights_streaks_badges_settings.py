@@ -24,7 +24,7 @@ def upgrade() -> None:
     op.create_table('user_badges',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('user_id', sa.Integer(), nullable=False),
-    sa.Column('badge_type', sa.String(), nullable=False),
+    sa.Column('badge_type', sa.Enum('streak_7','streak_30','streak_100','all_complete_first','all_complete_7','all_complete_30', name='badgetype'), nullable=False),
     sa.Column('earned_at', sa.DateTime(), nullable=True),
     sa.ForeignKeyConstraint(['user_id'], ['users.id'], ),
     sa.PrimaryKeyConstraint('id'),
@@ -34,7 +34,7 @@ def upgrade() -> None:
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('user_id', sa.Integer(), nullable=False),
     sa.Column('notification_morning_time', sa.String(length=5), nullable=False),
-    sa.Column('timezone', sa.String(length=50), nullable=False),
+    sa.Column('timezone', sa.String(length=64), nullable=False),
     sa.Column('evening_reminder_enabled', sa.Boolean(), nullable=False),
     sa.Column('notifications_enabled', sa.Boolean(), nullable=False),
     sa.Column('updated_at', sa.DateTime(), nullable=True),
@@ -57,14 +57,14 @@ def upgrade() -> None:
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('user_id', sa.Integer(), nullable=False),
     sa.Column('date', sa.Date(), nullable=False),
-    sa.Column('type', sa.String(), nullable=False),
+    sa.Column('insight_type', sa.String(), nullable=False),
     sa.Column('content_vi', sa.Text(), nullable=True),
     sa.Column('content_en', sa.Text(), nullable=True),
     sa.Column('action_suggestions_vi', sa.JSON(), nullable=True),
     sa.Column('action_suggestions_en', sa.JSON(), nullable=True),
     sa.Column('source_data', sa.JSON(), nullable=True),
     sa.Column('card_of_day_id', sa.Integer(), nullable=True),
-    sa.Column('card_of_day_reversed', sa.Boolean(), nullable=True),
+    sa.Column('card_of_day_reversed', sa.Boolean(), nullable=False),
     sa.Column('morning_prompt_vi', sa.Text(), nullable=True),
     sa.Column('morning_prompt_en', sa.Text(), nullable=True),
     sa.Column('is_read', sa.Boolean(), nullable=False),
@@ -72,7 +72,7 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['card_of_day_id'], ['cards.id'], ),
     sa.ForeignKeyConstraint(['user_id'], ['users.id'], ),
     sa.PrimaryKeyConstraint('id'),
-    sa.UniqueConstraint('user_id', 'date', 'type', name='uq_user_date_type')
+    sa.UniqueConstraint('user_id', 'date', 'insight_type', name='uq_user_date_type')
     )
     op.drop_constraint(op.f('uq_articles_slug'), 'articles', type_='unique')
     op.alter_column('cards', 'id',
