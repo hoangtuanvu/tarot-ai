@@ -20,14 +20,24 @@ import { useTheme } from '../../constants/ThemeContext';
 import { useAuthStore } from '../../store/authStore';
 import { useJourneyStore } from '../../store/journeyStore';
 import { useQuery } from '@tanstack/react-query';
-import { insightsApi, streakApi } from '../../services/api';
+import { API_BASE_URL, insightsApi, streakApi } from '../../services/api';
 import type { DailyInsight, StreakData } from '../../services/api';
+import { getCardName } from '../../utils/cardNames';
+import { translateKeyword } from '../../utils/cardKeywords';
+import { FontSizes, Radius } from '../../constants/theme';
 
 function getTimeOfDay(): string {
   const hour = new Date().getHours();
   if (hour < 12) return 'morning';
   if (hour < 18) return 'afternoon';
   return 'evening';
+}
+
+function resolveCardImageUrl(imageUrl?: string | null): string | undefined {
+  if (!imageUrl) return undefined;
+  if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) return imageUrl;
+  if (imageUrl.startsWith('/')) return `${API_BASE_URL}${imageUrl}`;
+  return `${API_BASE_URL}/${imageUrl}`;
 }
 
 function isJestRuntime(): boolean {
@@ -244,23 +254,106 @@ export default function HomeScreen() {
           })}
         </View>
 
-        {/* Daily card mini */}
-        {insightQuery.data?.card_of_day ? (
-          <Pressable
-            onPress={() => router.push('/insights')}
-            accessibilityRole="button"
-            accessibilityLabel={t('insights.todayCard')}
-          >
-            <View style={[s.dailyCardMini, { borderColor: borderSoft, backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.72)' }]}>
-              <Text style={[s.dailyCardLabel, { color: accent }]}>{t('insights.todayCard')}</Text>
-              <Text style={[s.dailyCardName, { color: textPrimary }]}>{insightQuery.data.card_of_day.name}</Text>
-              <Text style={[s.dailyCardOrientation, { color: textMuted }]}>
-                {insightQuery.data.card_of_day_reversed ? t('insights.reversed') : t('insights.upright')}
-              </Text>
-              <Text style={[s.dailyCardCta, { color: accent }]}>{t('dailyCard.viewInsight')} →</Text>
-            </View>
-          </Pressable>
-        ) : null}
+        {/* ── Card of Day Widget ─────────────────────────────────── */}
+        {insightQuery.data?.card_of_day ? (() => {
+          const card = insightQuery.data.card_of_day!;
+          const isReversed = insightQuery.data.card_of_day_reversed;
+          const cardName = getCardName(card.name, i18n.language);
+          const cardImageUri = resolveCardImageUrl(card.image_url);
+          const keywords = (card.keywords ?? []).slice(0, 2);
+
+          return (
+            <Pressable
+              onPress={() => router.push('/insights')}
+              accessibilityRole="button"
+              accessibilityLabel={t('insights.todayCard')}
+              style={({ pressed }) => pressed ? { opacity: 0.94, transform: [{ scale: 0.99 }] } : undefined}
+            >
+              <LinearGradient
+                colors={isDark
+                  ? ['#1A1530', '#0F1522'] as const
+                  : ['rgba(255,255,255,0.95)', 'rgba(245,240,255,0.90)'] as const}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={[s.cardWidget, { borderColor: isDark ? 'rgba(164,158,224,0.22)' : 'rgba(132,121,200,0.18)' }]}
+              >
+                {/* Ambient glow blob */}
+                <View style={[s.cardWidgetGlow, { backgroundColor: isDark ? 'rgba(164,158,224,0.10)' : 'rgba(132,121,200,0.07)' }]} pointerEvents="none" />
+
+                {/* Top row: label + orientation badge */}
+                <View style={s.cardWidgetTopRow}>
+                  <Text style={[s.cardWidgetLabel, { color: accent }]}>
+                    {t('insights.todayCard').toUpperCase()}
+                  </Text>
+                  <LinearGradient
+                    colors={isReversed
+                      ? (isDark ? ['#3A2840', '#2A1E38'] as const : ['#EDE0F5', '#E4D5F0'] as const)
+                      : (isDark ? ['#1E3040', '#182838'] as const : ['#DCF0F5', '#CCE8F0'] as const)}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={s.cardWidgetBadge}
+                  >
+                    <Text style={[s.cardWidgetBadgeText, { color: isReversed ? '#A855F7' : '#0EA5E9' }]}>
+                      {isReversed ? `↻ ${t('insights.reversed')}` : `↑ ${t('insights.upright')}`}
+                    </Text>
+                  </LinearGradient>
+                </View>
+
+                {/* Body: thumbnail + info */}
+                <View style={s.cardWidgetBody}>
+                  {/* Card image */}
+                  {cardImageUri ? (
+                    <View style={s.cardThumbShadow}>
+                      <Image
+                        source={{ uri: cardImageUri }}
+                        style={[s.cardThumb, isReversed && { transform: [{ rotate: '180deg' }] }]}
+                        resizeMode="cover"
+                      />
+                    </View>
+                  ) : (
+                    <View style={[s.cardThumbPlaceholder, { backgroundColor: isDark ? 'rgba(164,158,224,0.10)' : 'rgba(132,121,200,0.08)' }]}>
+                      <Text style={{ fontSize: 28 }}>🃏</Text>
+                    </View>
+                  )}
+
+                  {/* Info column */}
+                  <View style={s.cardWidgetInfo}>
+                    <LoraText weight="600" style={[s.cardWidgetName, { color: textPrimary }]}>
+                      {cardName}
+                    </LoraText>
+                    {isVi && card.name !== cardName ? (
+                      <Text style={[s.cardWidgetNameEn, { color: textMuted }]}>{card.name}</Text>
+                    ) : null}
+
+                    {keywords.length > 0 ? (
+                      <View style={s.cardWidgetKeywords}>
+                        {keywords.map((kw, i) => (
+                          <View
+                            key={i}
+                            style={[s.cardWidgetKeywordChip, {
+                              backgroundColor: isDark ? 'rgba(164,158,224,0.12)' : 'rgba(132,121,200,0.08)',
+                              borderColor: isDark ? 'rgba(164,158,224,0.22)' : 'rgba(132,121,200,0.16)',
+                            }]}
+                          >
+                            <Text style={[s.cardWidgetKeywordText, { color: colors.textSecondary }]}>
+                              {translateKeyword(kw, i18n.language)}
+                            </Text>
+                          </View>
+                        ))}
+                      </View>
+                    ) : null}
+
+                    <View style={s.cardWidgetCta}>
+                      <Text style={[s.cardWidgetCtaText, { color: accent }]}>
+                        {t('dailyCard.viewInsight')} →
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+              </LinearGradient>
+            </Pressable>
+          );
+        })() : null}
 
         <View style={s.sectionRow}>
           <LoraText weight="500" style={[s.sectionTitle, { color: textPrimary }]}>
@@ -277,40 +370,6 @@ export default function HomeScreen() {
         </View>
 
         <HealingArticlesStrip onPress={(id) => router.push(`/articles/${id}`)} />
-
-        {/* Completion banner */}
-        {showCompletionBanner ? (
-          <Animated.View
-            style={[s.completionBanner, {
-              backgroundColor: accentSubtle,
-              opacity: bannerAnim,
-              transform: [{ scale: bannerAnim }],
-            }]}
-          >
-            <Text style={[s.bannerTitle, { color: textPrimary }]}>{t('insights.unlockedTitle')}</Text>
-            <Text style={[s.bannerBody, { color: textMuted }]}>{t('insights.unlockedBody')}</Text>
-            {newlyEarnedBadges.length > 0 && (
-              <View style={s.badgeRow}>
-                {newlyEarnedBadges.map((b) => (
-                  <Text
-                    key={b.badge_type}
-                    style={[s.badgeChip, { backgroundColor: isDark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.06)', color: accent }]}
-                  >
-                    {isVi ? b.label_vi : b.label_en}
-                  </Text>
-                ))}
-              </View>
-            )}
-            <Pressable
-              onPress={() => router.push('/insights')}
-              style={[s.bannerCta, { backgroundColor: accent }]}
-              accessibilityRole="button"
-            >
-              <Text style={s.bannerCtaText}>{t('insights.generateDaily')}</Text>
-            </Pressable>
-          </Animated.View>
-        ) : null}
-
       </ScrollView>
     </GradientScreen>
   );
@@ -440,12 +499,106 @@ const s = StyleSheet.create({
   streakRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, alignSelf: 'flex-start' },
   streakEmoji: { fontSize: 16 },
   streakText: { fontSize: 13, fontWeight: '600' },
-  // Daily card mini
-  dailyCardMini: { borderRadius: 16, borderWidth: 1, padding: 14, gap: 4 },
-  dailyCardLabel: { fontSize: 10, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 },
-  dailyCardName: { fontSize: 16, fontWeight: '600' },
-  dailyCardOrientation: { fontSize: 12 },
-  dailyCardCta: { fontSize: 13, fontWeight: '600', marginTop: 4 },
+  // ── Card of Day widget (redesigned) ────────────────────────────────────
+  cardWidget: {
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    padding: 16,
+    gap: 12,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  cardWidgetGlow: {
+    position: 'absolute',
+    top: -40,
+    right: -40,
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+  },
+  cardWidgetTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  cardWidgetLabel: {
+    fontSize: FontSizes.caption,
+    fontWeight: '700',
+    letterSpacing: 1,
+  },
+  cardWidgetBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: Radius.pill,
+  },
+  cardWidgetBadgeText: {
+    fontSize: FontSizes.caption,
+    fontWeight: '700',
+    letterSpacing: 0.3,
+  },
+  cardWidgetBody: {
+    flexDirection: 'row',
+    gap: 14,
+    alignItems: 'flex-start',
+  },
+  cardThumbShadow: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.16,
+    shadowRadius: 12,
+    elevation: 7,
+    borderRadius: 10,
+    alignSelf: 'flex-start',
+  },
+  cardThumb: {
+    width: 74,
+    height: 126,
+    borderRadius: 10,
+  },
+  cardThumbPlaceholder: {
+    width: 74,
+    height: 126,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cardWidgetInfo: {
+    flex: 1,
+    gap: 5,
+    paddingTop: 2,
+  },
+  cardWidgetName: {
+    fontSize: FontSizes.titleSm,
+    lineHeight: 24,
+  },
+  cardWidgetNameEn: {
+    fontSize: FontSizes.bodySm,
+    fontStyle: 'italic',
+    marginTop: -2,
+  },
+  cardWidgetKeywords: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 5,
+    marginTop: 4,
+  },
+  cardWidgetKeywordChip: {
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: Radius.pill,
+    borderWidth: 1,
+  },
+  cardWidgetKeywordText: {
+    fontSize: FontSizes.caption,
+    fontWeight: '500',
+  },
+  cardWidgetCta: {
+    marginTop: 8,
+  },
+  cardWidgetCtaText: {
+    fontSize: FontSizes.bodySm,
+    fontWeight: '700',
+  },
   // Completion banner
   completionBanner: { borderRadius: 20, padding: 20, gap: 10 },
   bannerTitle: { fontSize: 17, fontWeight: '700' },

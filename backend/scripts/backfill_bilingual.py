@@ -51,6 +51,7 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
 
+from app.core.config import settings
 from app.models.article import Article
 
 
@@ -84,7 +85,7 @@ Rules:
 - Tone: warm, compassionate, natural English — not a literal word-for-word translation.
 """
 
-    api_key = os.getenv("OPENAI_API_KEY") or os.getenv("ANTHROPIC_API_KEY") or ""
+    api_key = settings.OPENAI_API_KEY or settings.ANTHROPIC_API_KEY or ""
 
     if api_key.startswith("sk-ant-"):
         async with httpx.AsyncClient(timeout=60) as client:
@@ -155,9 +156,9 @@ async def backfill(
     batch_size: int = 5,
     sleep_between: float = 2.0,
 ):
-    database_url = os.getenv("DATABASE_URL")
+    database_url = settings.DATABASE_URL
     if not database_url:
-        print("ERROR: DATABASE_URL environment variable is not set.")
+        print("ERROR: DATABASE_URL is not configured.")
         sys.exit(1)
 
     engine = create_async_engine(database_url, echo=False)

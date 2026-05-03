@@ -1,13 +1,19 @@
 import asyncio
 import json
-import os
 import re
+import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Iterable
 
+# Ensure backend package root is on sys.path when run as a script.
+_BACKEND_ROOT = Path(__file__).resolve().parents[1]
+if str(_BACKEND_ROOT) not in sys.path:
+    sys.path.insert(0, str(_BACKEND_ROOT))
+
 from sqlalchemy import select
 
+from app.core.config import settings
 from app.db.models import async_session
 from app.models.article import Article
 from app.models.user import User
@@ -32,7 +38,7 @@ def resolve_articles_source_file() -> Path:
     candidates = []
 
     source_from_env = None
-    env_value = os.getenv("ARTICLES_SOURCE_FILE")
+    env_value = settings.ARTICLES_SOURCE_FILE
     if env_value:
         source_from_env = Path(env_value).expanduser()
 
@@ -41,8 +47,12 @@ def resolve_articles_source_file() -> Path:
 
     # Local repo execution: .../tarot-ai/backend/scripts/seed_articles.py -> repo root is parents[2].
     local_repo_root = Path(__file__).resolve().parents[2]
-    candidates.append(local_repo_root / "frontend" / "src" / "components" / "ArticleDetailScreen.tsx")
-    candidates.append(local_repo_root / "frontend" / "src" / "components" / "ArticlesScreen.tsx")
+    candidates.append(
+        local_repo_root / "frontend" / "src" / "components" / "ArticleDetailScreen.tsx"
+    )
+    candidates.append(
+        local_repo_root / "frontend" / "src" / "components" / "ArticlesScreen.tsx"
+    )
     candidates.append(Path.home() / "Downloads" / "ArticleDetailScreen.tsx")
 
     # Docker backend container usually mounts backend at /app and frontend at /workspace/frontend.
@@ -70,7 +80,9 @@ def extract_fallback_articles() -> list[dict]:
         if SNAPSHOT_FILE.exists():
             snapshot_records = json.loads(SNAPSHOT_FILE.read_text(encoding="utf-8"))
             if not isinstance(snapshot_records, list) or not snapshot_records:
-                raise RuntimeError("Snapshot file exists but does not contain valid article records")
+                raise RuntimeError(
+                    "Snapshot file exists but does not contain valid article records"
+                )
             return snapshot_records
         raise
 
@@ -439,7 +451,10 @@ def _article_markdown(article_object: str, title: str, excerpt: str) -> str:
             quote_text = _field_str(block, "text")
             author = _field_str(block, "author")
             if quote_text:
-                quote_lines = [f"> {line}" if line.strip() else ">" for line in quote_text.split("\n")]
+                quote_lines = [
+                    f"> {line}" if line.strip() else ">"
+                    for line in quote_text.split("\n")
+                ]
                 if author:
                     quote_lines.extend([">", f"> - {author}"])
                 chunks.append("\n".join(quote_lines))
@@ -489,7 +504,9 @@ async def seed_articles() -> None:
     records = extract_fallback_articles()
 
     async with async_session() as session:
-        admin_result = await session.execute(select(User).where(User.is_admin.is_(True)).limit(1))
+        admin_result = await session.execute(
+            select(User).where(User.is_admin.is_(True)).limit(1)
+        )
         admin_user = admin_result.scalar_one_or_none()
         admin_user_id = admin_user.id if admin_user else None
 
@@ -497,7 +514,9 @@ async def seed_articles() -> None:
         updated = 0
 
         for record in records:
-            result = await session.execute(select(Article).where(Article.slug == record["slug"]))
+            result = await session.execute(
+                select(Article).where(Article.slug == record["slug"])
+            )
             existing = result.scalar_one_or_none()
 
             if existing:
@@ -540,7 +559,9 @@ async def seed_articles() -> None:
 
         await session.commit()
 
-    print(f"Seed completed. inserted={inserted}, updated={updated}, total={len(records)}")
+    print(
+        f"Seed completed. inserted={inserted}, updated={updated}, total={len(records)}"
+    )
 
 
 if __name__ == "__main__":

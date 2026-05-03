@@ -589,7 +589,7 @@ export const feedbackApi = {
 export const notificationsApi = {
   registerToken: async (data: {
     device_id: string;
-    expo_push_token: string;
+    device_token: string;  // raw APNs hex (iOS) or FCM registration token (Android)
     platform?: string;
   }) => {
     const response = await api.post(`${API_PREFIX}/notifications/register`, data);

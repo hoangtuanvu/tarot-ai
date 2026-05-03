@@ -8,6 +8,7 @@ import {
   Pressable,
   ActivityIndicator,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -19,6 +20,8 @@ import { ScreenHeader } from '../components/ScreenHeader';
 import { useTheme } from '../constants/ThemeContext';
 import { FontSizes, Radius, Spacing } from '../constants/theme';
 import { API_BASE_URL, insightsApi, DailyInsight } from '../services/api';
+import { getCardName } from '../utils/cardNames';
+import { translateKeyword } from '../utils/cardKeywords';
 
 const INSIGHTS_TODAY_KEY = ['insights', 'today'];
 
@@ -104,6 +107,7 @@ export default function InsightsScreen() {
   const card = insight?.card_of_day ?? null;
   const cardImageUri = resolveImageUrl(card?.image_url);
   const isReversed = insight?.card_of_day_reversed ?? false;
+  const cardDisplayName = card ? getCardName(card.name, i18n.language) : null;
   const morningPrompt = insight ? (isVi ? insight.morning_prompt_vi : insight.morning_prompt_en) : null;
   const content = insight ? (isVi ? insight.content_vi : insight.content_en) : null;
   const actions: string[] = insight
@@ -123,40 +127,68 @@ export default function InsightsScreen() {
         contentContainerStyle={s.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* ── Card of Day ─────────────────────────────────────────────── */}
-        <View style={[s.section, { backgroundColor: colors.cardBg, borderColor: colors.border }]}>
+        {/* ── Card of Day Hero ────────────────────────────────────────── */}
+        <View style={[s.cardHero, { backgroundColor: isDark ? 'rgba(28,28,28,0.90)' : 'rgba(255,255,255,0.88)', borderColor: colors.border }]}>
+          {/* Ambient glow blob */}
+          <View style={[s.glowBlob, { backgroundColor: isDark ? 'rgba(164,158,224,0.12)' : 'rgba(132,121,200,0.08)' }]} />
+
           <LoraText weight="600" style={[s.sectionLabel, { color: colors.textMuted }]}>
             {t('insights.todayCard').toUpperCase()}
           </LoraText>
 
           {card ? (
             <>
+              {/* Card image with shadow */}
               <View style={s.cardImageContainer}>
                 {cardImageUri ? (
-                  <Image
-                    source={{ uri: cardImageUri }}
-                    style={[s.cardImage, isReversed && s.cardImageReversed]}
-                    resizeMode="contain"
-                  />
+                  <View style={s.cardShadowWrap}>
+                    <Image
+                      source={{ uri: cardImageUri }}
+                      style={[s.cardImage, isReversed && s.cardImageReversed]}
+                      resizeMode="contain"
+                    />
+                  </View>
                 ) : (
                   <View style={[s.cardImagePlaceholder, { backgroundColor: colors.accentSubtle }]} />
                 )}
               </View>
 
+              {/* Card name — localised */}
               <LoraText weight="600" style={[s.cardName, { color: colors.textPrimary }]}>
-                {card.name}
+                {cardDisplayName}
               </LoraText>
+              {/* Show original English name as subtitle when in VI mode */}
+              {isVi && card.name !== cardDisplayName ? (
+                <Text style={[s.cardNameEn, { color: colors.textMuted }]}>{card.name}</Text>
+              ) : null}
 
-              <View style={[s.orientationBadge, { backgroundColor: colors.accentLight }]}>
-                <Text style={[s.orientationText, { color: colors.accent }]}>
-                  {isReversed ? t('insights.reversed') : t('insights.upright')}
-                </Text>
+              {/* Orientation badge */}
+              <View style={s.orientationRow}>
+                <LinearGradient
+                  colors={isReversed
+                    ? (isDark ? ['#3A2840', '#2A1E38'] : ['#EDE0F5', '#E4D5F0'])
+                    : (isDark ? ['#1E3040', '#182838'] : ['#DCF0F5', '#CCE8F0'])}
+                  start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+                  style={s.orientationBadge}
+                >
+                  <Text style={[s.orientationDot, { color: isReversed ? '#C084FC' : '#38BDF8' }]}>
+                    {isReversed ? '↻' : '↑'}
+                  </Text>
+                  <Text style={[s.orientationText, { color: isReversed ? '#A855F7' : '#0EA5E9' }]}>
+                    {isReversed ? t('insights.reversed') : t('insights.upright')}
+                  </Text>
+                </LinearGradient>
               </View>
 
+              {/* Keywords as subtle chips — translated to current language */}
               {card.keywords && card.keywords.length > 0 ? (
-                <Text style={[s.keywords, { color: colors.textMuted }]}>
-                  {card.keywords.join(' · ')}
-                </Text>
+                <View style={s.keywordsRow}>
+                  {card.keywords.map((kw, i) => (
+                    <View key={i} style={[s.keywordChip, { backgroundColor: isDark ? 'rgba(164,158,224,0.12)' : 'rgba(132,121,200,0.08)', borderColor: isDark ? 'rgba(164,158,224,0.20)' : 'rgba(132,121,200,0.15)' }]}>
+                      <Text style={[s.keywordChipText, { color: colors.textSecondary }]}>{translateKeyword(kw, i18n.language)}</Text>
+                    </View>
+                  ))}
+                </View>
               ) : null}
             </>
           ) : (
@@ -166,33 +198,40 @@ export default function InsightsScreen() {
           )}
         </View>
 
-        {/* ── Morning Prompt ──────────────────────────────────────────── */}
+        {/* ── Morning Reflection ──────────────────────────────────────── */}
         {morningPrompt ? (
-          <View style={[s.section, { backgroundColor: colors.cardBg, borderColor: colors.border }]}>
-            <LoraText weight="600" style={[s.sectionLabel, { color: colors.textMuted }]}>
-              {t('insights.morningPrompt').toUpperCase()}
-            </LoraText>
-            <View style={[s.divider, { backgroundColor: colors.border }]} />
-            <LoraText weight="400" style={[s.promptText, { color: colors.textPrimary }]}>
-              {morningPrompt}
-            </LoraText>
+          <View style={[s.quoteCard, { backgroundColor: isDark ? 'rgba(28,28,28,0.90)' : 'rgba(255,255,255,0.88)', borderColor: isDark ? 'rgba(164,158,224,0.18)' : 'rgba(132,121,200,0.14)' }]}>
+            <View style={[s.quoteBorder, { backgroundColor: colors.accent }]} />
+            <View style={s.quoteInner}>
+              <Text style={[s.quoteIcon, { color: colors.accent }]}>"</Text>
+              <LoraText weight="400" style={[s.promptText, { color: colors.textPrimary }]}>
+                {morningPrompt}
+              </LoraText>
+              <LoraText weight="600" style={[s.quoteSectionLabel, { color: colors.textMuted }]}>
+                — {t('insights.morningPrompt')}
+              </LoraText>
+            </View>
           </View>
         ) : null}
 
         {/* ── Daily Brief + Action Chips ──────────────────────────────── */}
         {content ? (
-          <View style={[s.section, { backgroundColor: colors.cardBg, borderColor: colors.border }]}>
-            <LoraText weight="600" style={[s.sectionLabel, { color: colors.textMuted }]}>
-              {t('insights.dailyBrief').toUpperCase()}
-            </LoraText>
+          <View style={[s.section, { backgroundColor: isDark ? 'rgba(28,28,28,0.90)' : 'rgba(255,255,255,0.88)', borderColor: colors.border }]}>
+            <View style={s.sectionHeaderRow}>
+              <Text style={s.sectionIcon}>✨</Text>
+              <LoraText weight="600" style={[s.sectionLabel, { color: colors.textMuted }]}>
+                {t('insights.dailyBrief').toUpperCase()}
+              </LoraText>
+            </View>
             <Text style={[s.briefText, { color: colors.textPrimary }]}>{content}</Text>
 
             {actions.length > 0 ? (
               <>
+                <View style={[s.actionsDivider, { backgroundColor: colors.border }]} />
                 <LoraText weight="600" style={[s.actionsLabel, { color: colors.textMuted }]}>
                   {t('insights.actionSuggestions').toUpperCase()}
                 </LoraText>
-                <View style={s.chipsRow}>
+                <View style={s.chipsColumn}>
                   {actions.map((action, index) => {
                     const tapped = tappedChips.has(index);
                     return (
@@ -201,7 +240,9 @@ export default function InsightsScreen() {
                         style={[
                           s.chip,
                           {
-                            backgroundColor: tapped ? colors.accentLight : colors.accentSubtle,
+                            backgroundColor: tapped
+                              ? (isDark ? 'rgba(164,158,224,0.22)' : 'rgba(132,121,200,0.12)')
+                              : (isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.025)'),
                             borderColor: tapped ? colors.accent : colors.border,
                           },
                         ]}
@@ -209,8 +250,13 @@ export default function InsightsScreen() {
                         accessibilityLabel={action}
                         accessibilityRole="button"
                       >
-                        <Text style={[s.chipText, { color: tapped ? colors.accent : colors.textSecondary }]}>
-                          {tapped ? '✓ ' : ''}{action}
+                        <View style={s.chipNumberWrap}>
+                          <Text style={[s.chipNumber, { color: tapped ? colors.accent : colors.textMuted }]}>
+                            {tapped ? '✓' : `${index + 1}`}
+                          </Text>
+                        </View>
+                        <Text style={[s.chipText, { color: tapped ? colors.accent : colors.textPrimary }]}>
+                          {action}
                         </Text>
                       </Pressable>
                     );
@@ -232,7 +278,7 @@ export default function InsightsScreen() {
           <HealingButton
             title={t('insights.markRead')}
             variant="primary"
-            size="lg"
+            size="md"
             loading={markReadMutation.isPending}
             onPress={handleMarkRead}
           />
@@ -253,95 +299,204 @@ const s = StyleSheet.create({
     fontSize: FontSizes.body,
     marginTop: Spacing.sm,
   },
-  scroll: {
-    flex: 1,
-  },
+  scroll: { flex: 1 },
   scrollContent: {
     padding: Spacing.lg,
     paddingBottom: Spacing.xxxl * 2,
     gap: Spacing.md,
   },
-  section: {
-    borderRadius: Radius.md,
+
+  // ── Card hero ────────────────────────────────────────────────────────────
+  cardHero: {
+    borderRadius: Radius.lg,
     padding: Spacing.xl,
     borderWidth: 1,
     gap: Spacing.sm,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  glowBlob: {
+    position: 'absolute',
+    top: -40,
+    right: -40,
+    width: 160,
+    height: 160,
+    borderRadius: 80,
   },
   sectionLabel: {
     fontSize: FontSizes.overline,
-    letterSpacing: 0.8,
+    letterSpacing: 1,
   },
-  divider: {
-    height: 1,
-    marginVertical: Spacing.xs,
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
+  sectionIcon: { fontSize: 14 },
   cardImageContainer: {
     alignItems: 'center',
-    marginVertical: Spacing.md,
+    marginVertical: Spacing.lg,
+  },
+  cardShadowWrap: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.18,
+    shadowRadius: 16,
+    elevation: 10,
+    borderRadius: Radius.md,
   },
   cardImage: {
-    width: 140,
-    height: 240,
-    borderRadius: Radius.sm,
+    width: 160,
+    height: 275,
+    borderRadius: Radius.md,
   },
   cardImageReversed: {
     transform: [{ rotate: '180deg' }],
   },
   cardImagePlaceholder: {
-    width: 140,
-    height: 240,
-    borderRadius: Radius.sm,
+    width: 160,
+    height: 275,
+    borderRadius: Radius.md,
     alignSelf: 'center',
-    marginVertical: Spacing.md,
   },
   cardName: {
-    fontSize: FontSizes.titleSm,
+    fontSize: FontSizes.titleLg,
     textAlign: 'center',
+    lineHeight: 30,
+  },
+  cardNameEn: {
+    fontSize: FontSizes.bodySm,
+    textAlign: 'center',
+    fontStyle: 'italic',
+    marginTop: -4,
+  },
+  orientationRow: {
+    alignItems: 'center',
+    marginTop: Spacing.xs,
   },
   orientationBadge: {
-    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xxs,
+    paddingVertical: Spacing.xxs + 2,
     borderRadius: Radius.pill,
+  },
+  orientationDot: {
+    fontSize: 14,
+    fontWeight: '700',
   },
   orientationText: {
     fontSize: FontSizes.bodySm,
-    fontWeight: '600',
+    fontWeight: '700',
+    letterSpacing: 0.4,
   },
-  keywords: {
-    fontSize: FontSizes.bodySm,
-    textAlign: 'center',
-    lineHeight: 20,
+  keywordsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: Spacing.xs,
+    marginTop: Spacing.sm,
+  },
+  keywordChip: {
+    paddingHorizontal: Spacing.sm + 2,
+    paddingVertical: 4,
+    borderRadius: Radius.pill,
+    borderWidth: 1,
+  },
+  keywordChipText: {
+    fontSize: 11,
+    fontWeight: '500',
+    letterSpacing: 0.3,
+  },
+
+  // ── Quote card (morning reflection) ──────────────────────────────────────
+  quoteCard: {
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    flexDirection: 'row',
+    overflow: 'hidden',
+  },
+  quoteBorder: {
+    width: 3,
+    borderRadius: 3,
+    marginVertical: Spacing.lg,
+    marginLeft: Spacing.md,
+  },
+  quoteInner: {
+    flex: 1,
+    padding: Spacing.xl,
+    gap: Spacing.sm,
+  },
+  quoteIcon: {
+    fontSize: 36,
+    lineHeight: 36,
+    fontWeight: '700',
+    marginBottom: -8,
+    opacity: 0.5,
+  },
+  quoteSectionLabel: {
+    fontSize: FontSizes.overline,
+    letterSpacing: 0.6,
     marginTop: Spacing.xs,
   },
   promptText: {
     fontSize: FontSizes.bodyLg,
     fontStyle: 'italic',
-    lineHeight: 26,
+    lineHeight: 28,
+  },
+
+  // ── Section card (daily brief) ────────────────────────────────────────────
+  section: {
+    borderRadius: Radius.lg,
+    padding: Spacing.xl,
+    borderWidth: 1,
+    gap: Spacing.sm,
+  },
+  actionsDivider: {
+    height: 1,
+    marginVertical: Spacing.xs,
   },
   briefText: {
     fontSize: FontSizes.body,
-    lineHeight: 22,
+    lineHeight: 24,
   },
   actionsLabel: {
     fontSize: FontSizes.overline,
-    letterSpacing: 0.8,
-    marginTop: Spacing.sm,
+    letterSpacing: 1,
+    marginTop: Spacing.xs,
   },
-  chipsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+
+  // ── Action chips (column layout) ─────────────────────────────────────────
+  chipsColumn: {
     gap: Spacing.sm,
     marginTop: Spacing.xs,
   },
   chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.pill,
+    paddingVertical: Spacing.sm + 2,
+    borderRadius: Radius.md,
     borderWidth: 1,
   },
+  chipNumberWrap: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(132,121,200,0.12)',
+  },
+  chipNumber: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
   chipText: {
-    fontSize: FontSizes.bodySm,
+    fontSize: FontSizes.body,
+    flex: 1,
+    lineHeight: 20,
   },
   emptyText: {
     fontSize: FontSizes.body,
@@ -352,4 +507,6 @@ const s = StyleSheet.create({
   ctaContainer: {
     marginTop: Spacing.sm,
   },
+  // legacy divider kept for reference
+  divider: { height: 1, marginVertical: Spacing.xs },
 });

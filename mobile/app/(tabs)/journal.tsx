@@ -28,6 +28,19 @@ import { useTheme } from '../../constants/ThemeContext';
 import { journalApi } from '../../services/api';
 import { useJourneyStore } from '../../store/journeyStore';
 
+/**
+ * Sanitize journal notes that were saved when the i18n keys for section labels
+ * were missing. Such notes have the raw key path embedded as a prefix
+ * (e.g. "journal.sections.situation: text").  We replace those prefixes with
+ * the current language's translated labels so older entries display correctly.
+ */
+function sanitizeNoteDisplay(note: string, t: (k: string) => string): string {
+  return note
+    .replace(/journal\.sections?\.situation:\s*/g, `${t('journal.sections.situation')}: `)
+    .replace(/journal\.sections?\.reflection:\s*/g, `${t('journal.sections.reflection')}: `)
+    .replace(/journal\.sections?\.intention:\s*/g, `${t('journal.sections.intention')}: `);
+}
+
 type JournalEntry = {
   id: number;
   emoji: string;
@@ -531,7 +544,7 @@ export default function JournalScreen() {
                           {entry.note ? (
                             <>
                               <Text numberOfLines={3} style={[s.entryNote, { color: colors.textMuted }]}>
-                                {entry.note}
+                                {sanitizeNoteDisplay(entry.note, t)}
                               </Text>
                               {isLongNote(entry.note) ? (
                                 <Pressable onPress={() => setExpandedEntry(entry)}>
@@ -711,7 +724,7 @@ export default function JournalScreen() {
             </Pressable>
           </View>
           <ScrollView style={s.fullEntryScroll} contentContainerStyle={{ padding: 20 }}>
-            <Text style={[s.entryNote, { color: colors.textMuted }]}>{expandedEntry?.note ?? ''}</Text>
+            <Text style={[s.entryNote, { color: colors.textMuted }]}>{expandedEntry?.note ? sanitizeNoteDisplay(expandedEntry.note, t) : ''}</Text>
           </ScrollView>
           <View style={[s.modalFooter, { borderTopColor: colors.borderSubtle }]}>
             <HealingButton

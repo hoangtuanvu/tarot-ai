@@ -173,7 +173,8 @@ export default {
       serene: 'Bạn có thể giữ sự bình an này xuyên suốt hôm nay bằng cách nào?',
     },
     sections: {
-      reflection: 'Phản tư',
+      situation: 'Tình huống',
+      reflection: 'Suy ngẫm',
       intention: 'Ý định nhỏ',
     },
     discardTitle: 'Bỏ vòng phản tư này?',
@@ -674,6 +675,7 @@ export default {
     reversed: 'Ngược',
     upright: 'Xuôi',
     generateDaily: 'Tạo thông điệp mới',
+    viewPersonalized: 'Xem thông điệp cá nhân hóa',
     unlockedTitle: '✨ Insights sâu đã mở khóa!',
     unlockedBody: 'Bạn đã hoàn thành cả 3 bước hôm nay — thông điệp đầy đủ đang chờ bạn.',
   },

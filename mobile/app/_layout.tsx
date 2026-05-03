@@ -49,20 +49,14 @@ async function registerForPushNotifications(): Promise<void> {
   if (finalStatus !== 'granted') return;
 
   try {
-    const extra = Constants.expoConfig?.extra as Record<string, unknown> | undefined;
-    const easExtra = extra?.eas as { projectId?: string } | undefined;
-    const easConfig = Constants.easConfig as { projectId?: string } | undefined;
-    const projectId = easExtra?.projectId || easConfig?.projectId;
-    if (!projectId) {
-      console.warn('[Push] No projectId found — push token registration skipped. Set EXPO_EAS_PROJECT_ID in your environment.');
-      return;
-    }
-    const tokenData = await Notifications.getExpoPushTokenAsync({ projectId });
+    // getDevicePushTokenAsync returns the native APNs token (iOS) or FCM token (Android)
+    // — no EAS project ID required, works in any standalone build.
+    const tokenData = await Notifications.getDevicePushTokenAsync();
     const deviceId = Constants.installationId || 'unknown';
     await notificationsApi.registerToken({
       device_id: deviceId,
-      expo_push_token: tokenData.data,
-      platform: Platform.OS,
+      device_token: tokenData.data,
+      platform: tokenData.type, // 'ios' | 'android'
     });
   } catch (e) {
     console.warn('Push token registration failed:', e);

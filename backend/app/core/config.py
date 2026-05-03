@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     OPENAI_API_KEY: str
     OPENAI_MODEL: str = "gpt-4o-mini"
+    ANTHROPIC_API_KEY: str = ""
     # Optional: set to enable Unsplash image search for fresh article cover suggestions
     UNSPLASH_ACCESS_KEY: str = ""
 
@@ -65,6 +66,9 @@ class Settings(BaseSettings):
     # Upload directory
     UPLOAD_DIR: str = "uploads/community"
 
+    # Scripts
+    ARTICLES_SOURCE_FILE: str = ""
+
     # SMTP / Email
     SMTP_HOST: str = ""
     SMTP_PORT: int = 587
@@ -72,6 +76,19 @@ class Settings(BaseSettings):
     SMTP_PASSWORD: str = ""
     SMTP_FROM: str = "Healing Tarot <no-reply@healinglinh.life>"
     SMTP_USE_TLS: bool = True
+
+    # ── Native Push Notifications (no Expo required) ──────────────────────
+    # iOS APNs — token-based auth (p8 key, no expiry)
+    # Get these from developer.apple.com → Keys → "Apple Push Notifications service"
+    APNS_KEY_P8: str = ""  # Full content of the .p8 file (multi-line OK)
+    APNS_KEY_ID: str = ""  # 10-char Key ID (e.g. ABCDE12345)
+    APNS_TEAM_ID: str = ""  # 10-char Apple Developer Team ID
+    APNS_BUNDLE_ID: str = "com.healinglinh.tarot"
+    APNS_USE_SANDBOX: bool = False  # True = sandbox/dev, False = production
+
+    # Android FCM — Firebase service-account JSON (as a single-line JSON string)
+    # Get from: Firebase Console → Project Settings → Service accounts → Generate new private key
+    FIREBASE_CREDENTIALS_JSON: str = ""  # Set to the raw JSON content of the .json file
 
 
 settings = Settings()

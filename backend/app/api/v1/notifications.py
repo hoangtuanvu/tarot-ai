@@ -15,7 +15,7 @@ router = APIRouter()
 
 class RegisterTokenRequest(BaseModel):
     device_id: str
-    expo_push_token: str
+    device_token: str  # raw APNs hex token (iOS) or FCM registration token (Android)
     platform: str = "ios"
 
 
@@ -25,24 +25,30 @@ async def register_push_token(
     db: AsyncSession = Depends(get_db),
     user_id: int = Depends(get_current_user_id),
 ):
-    """Register or update a push notification token for a device."""
+    """Register or update a native push notification token for a device."""
     if not user_id:
         raise HTTPException(status_code=401, detail="Not authenticated")
 
-    logger.info(f"Registering push token for user {user_id}, device {data.device_id}")
+    logger.info(
+        f"Registering push token for user {user_id}, device {data.device_id}, platform {data.platform}"
+    )
 
     # Upsert: update token if device_id already exists for this user
-    stmt = pg_insert(PushNotificationToken).values(
-        user_id=user_id,
-        device_id=data.device_id,
-        expo_push_token=data.expo_push_token,
-        platform=data.platform,
-    ).on_conflict_do_update(
-        constraint="uq_user_device",
-        set_={
-            "expo_push_token": data.expo_push_token,
-            "platform": data.platform,
-        },
+    stmt = (
+        pg_insert(PushNotificationToken)
+        .values(
+            user_id=user_id,
+            device_id=data.device_id,
+            device_token=data.device_token,
+            platform=data.platform,
+        )
+        .on_conflict_do_update(
+            constraint="uq_user_device",
+            set_={
+                "device_token": data.device_token,
+                "platform": data.platform,
+            },
+        )
     )
     await db.execute(stmt)
     await db.commit()

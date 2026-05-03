@@ -11,10 +11,17 @@ Run from repo root with:
 or simply:
     cd backend && DATABASE_URL=... python scripts/fix_card_image_urls.py
 """
+
 import asyncio
-import os
 import sys
 from pathlib import Path
+
+# Ensure backend package root is on sys.path when run as a script.
+_BACKEND_ROOT = Path(__file__).resolve().parents[1]
+if str(_BACKEND_ROOT) not in sys.path:
+    sys.path.insert(0, str(_BACKEND_ROOT))
+
+from app.core.config import settings
 
 # ---------------------------------------------------------------------------
 # Code → correct filename mapping
@@ -51,9 +58,19 @@ SUIT_MAP = {"C": "Cups", "S": "Swords", "P": "Pents", "W": "Wands"}
 
 RANK_MAP = {
     "Ace": "01",
-    "02": "02", "03": "03", "04": "04", "05": "05",
-    "06": "06", "07": "07", "08": "08", "09": "09", "10": "10",
-    "Page": "11", "Knight": "12", "Queen": "13", "King": "14",
+    "02": "02",
+    "03": "03",
+    "04": "04",
+    "05": "05",
+    "06": "06",
+    "07": "07",
+    "08": "08",
+    "09": "09",
+    "10": "10",
+    "Page": "11",
+    "Knight": "12",
+    "Queen": "13",
+    "King": "14",
 }
 
 
@@ -75,11 +92,26 @@ def code_to_image_url(code: str) -> str | None:
 # Verify all 78 expected cards have a mapping
 # ---------------------------------------------------------------------------
 
+
 def _build_all_expected_codes() -> list[str]:
     codes = list(MAJOR_ARCANA.keys())
     for suit in ("C", "S", "P", "W"):
-        for rank in ("Ace", "02", "03", "04", "05", "06", "07", "08", "09", "10",
-                     "Page", "Knight", "Queen", "King"):
+        for rank in (
+            "Ace",
+            "02",
+            "03",
+            "04",
+            "05",
+            "06",
+            "07",
+            "08",
+            "09",
+            "10",
+            "Page",
+            "Knight",
+            "Queen",
+            "King",
+        ):
             codes.append(f"{suit}-{rank}")
     return codes  # 22 major + 56 minor = 78
 
@@ -88,8 +120,9 @@ def _build_all_expected_codes() -> list[str]:
 # DB update
 # ---------------------------------------------------------------------------
 
+
 async def run() -> None:
-    database_url = os.getenv("DATABASE_URL", "postgresql+asyncpg://tarot:tarot@localhost:5432/tarot_db")
+    database_url = settings.DATABASE_URL
 
     from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
     from sqlalchemy.orm import sessionmaker
@@ -99,7 +132,9 @@ async def run() -> None:
     async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
     async with async_session() as session:
-        result = await session.execute(text("SELECT id, code, image_url FROM cards ORDER BY id"))
+        result = await session.execute(
+            text("SELECT id, code, image_url FROM cards ORDER BY id")
+        )
         rows = result.fetchall()
 
         updated = 0

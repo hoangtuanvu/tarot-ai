@@ -8,7 +8,7 @@ from app.core.security import get_current_user_id
 from app.db.models import get_db
 from app.schemas.insight import DailyInsightResponse
 from app.models.daily_insight import DailyInsight
-from app.services.insights_service import get_or_create_daily_insight
+from app.services.insights_service import get_or_create_daily_insight, _looks_indonesian
 
 router = APIRouter()
 
@@ -18,10 +18,29 @@ async def get_today_insight(
     user_id: int = Depends(get_current_user_id),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get or create today's daily insight for the current user."""
+    """Get or create today's daily insight for the current user.
+
+    Auto-regenerates if the stored content is detected as the wrong language
+    (e.g. Indonesian instead of Vietnamese — a known LLM hallucination issue).
+    """
     if not user_id:
         raise HTTPException(status_code=401, detail="Authentication required")
-    return await get_or_create_daily_insight(user_id, date.today(), "daily", db)
+    insight = await get_or_create_daily_insight(user_id, date.today(), "daily", db)
+
+    # Auto-heal: if morning prompt or content looks Indonesian, force-regenerate
+    needs_regen = (
+        insight.morning_prompt_vi and _looks_indonesian(insight.morning_prompt_vi)
+    ) or (insight.content_vi and _looks_indonesian(insight.content_vi))
+    if needs_regen:
+        logger.warning(
+            f"Detected wrong-language content for user {user_id} insight {insight.id}. "
+            "Auto-regenerating."
+        )
+        insight = await get_or_create_daily_insight(
+            user_id, date.today(), "daily", db, force_regenerate=True
+        )
+
+    return insight
 
 
 @router.get("/weekly", response_model=DailyInsightResponse)
@@ -67,13 +86,19 @@ async def generate_daily(
     user_id: int = Depends(get_current_user_id),
     db: AsyncSession = Depends(get_db),
 ):
-    """Trigger daily insight generation (called when user completes all 3 features)."""
+    """Trigger daily insight generation (called when user completes all 3 features).
+
+    Always force-regenerates so the content reflects the user's real journal /
+    gratitude / tarot data captured during today's journey.
+    """
     if not user_id:
         raise HTTPException(status_code=401, detail="Authentication required")
 
     async def _gen() -> None:
         try:
-            await get_or_create_daily_insight(user_id, date.today(), "daily", db)
+            await get_or_create_daily_insight(
+                user_id, date.today(), "daily", db, force_regenerate=True
+            )
         except Exception as e:  # pragma: no cover
             logger.error(f"Background insight generation failed: {e}")
 

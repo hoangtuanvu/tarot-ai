@@ -3,6 +3,7 @@
 Generates daily cards, morning prompts, daily briefs, and weekly deep-dives
 by combining journal, gratitude, and tarot reading data through GPT-4.
 """
+
 import json
 import asyncio
 from collections import Counter
@@ -57,13 +58,21 @@ FALLBACK_BRIEF = {
 MORNING_PROMPT_SYSTEM = """You are a compassionate mindfulness coach.
 Generate a single reflective morning prompt for a user based on their recent emotional patterns.
 Respond ONLY with valid JSON: {"vi": "...", "en": "..."}
-The prompt should be a question (1 sentence each). Warm and introspective."""
+Rules:
+- "vi" field: write the question in Vietnamese (tiếng Việt)
+- "en" field: write the question in English
+- Each should be exactly 1 warm, introspective sentence (a question)
+- Do NOT use Indonesian, Malay, or any other language"""
 
 DAILY_BRIEF_SYSTEM = """You are a compassionate wellness AI that helps users reflect on their day.
 Respond ONLY with valid JSON in this exact format:
 {"content_vi": "...", "content_en": "...", "action_suggestions_vi": ["...", "...", "..."], "action_suggestions_en": ["...", "...", "..."]}
-The content should be 2-3 sentences. Action suggestions must be exactly 3 items each.
-Be warm, specific, and actionable. Connect the data points meaningfully."""
+Rules:
+- "content_vi" and "action_suggestions_vi": write in Vietnamese (tiếng Việt)
+- "content_en" and "action_suggestions_en": write in English
+- content: 2-3 sentences, warm and specific
+- action_suggestions: exactly 3 short actionable items per language
+- Do NOT use Indonesian, Malay, or any other language"""
 
 DAILY_BRIEF_USER = """Today's wellness data for a user:
 
@@ -76,7 +85,12 @@ Based on these patterns, provide a daily insight with 3 specific action suggesti
 WEEKLY_DEEP_DIVE_SYSTEM = """You are a compassionate wellness AI providing weekly pattern analysis.
 Respond ONLY with valid JSON in this exact format:
 {"content_vi": "...", "content_en": "...", "action_suggestions_vi": ["...", "...", "..."], "action_suggestions_en": ["...", "...", "..."]}
-Content should be 2-3 sentences summarizing 30-day patterns. Action suggestions must be exactly 3 items each."""
+Rules:
+- "content_vi" and "action_suggestions_vi": write in Vietnamese (tiếng Việt)
+- "content_en" and "action_suggestions_en": write in English
+- content: 2-3 sentences summarising 30-day patterns
+- action_suggestions: exactly 3 items per language
+- Do NOT use Indonesian, Malay, or any other language"""
 
 WEEKLY_DEEP_DIVE_USER = """30-day wellness patterns for a user (ending {week_start}):
 
@@ -88,8 +102,32 @@ Provide a meaningful weekly deep-dive insight with 3 actionable suggestions in b
 
 
 # ---------------------------------------------------------------------------
-# InsightsService
+# Language validation helpers
 # ---------------------------------------------------------------------------
+
+# Common Indonesian/Malay words that should never appear in Vietnamese content.
+# This guards against the LLM confusing Vietnamese with Indonesian/Malay.
+_INDONESIAN_MARKERS = (
+    "hari ini",
+    "apakah",
+    "bagaimana",
+    "yang ",
+    "untuk ",
+    "dengan ",
+    "anda ",
+    "diri ",
+    "kita ",
+    "dalam ",
+    "perasaan",
+    "sekarang",
+)
+
+
+def _looks_indonesian(text: str) -> bool:
+    """Return True if *text* looks like Indonesian/Malay rather than Vietnamese."""
+    lower = text.lower()
+    hits = sum(1 for marker in _INDONESIAN_MARKERS if marker in lower)
+    return hits >= 2  # two or more markers → almost certainly wrong language
 
 
 class InsightsService:
@@ -195,9 +233,15 @@ class InsightsService:
             and isinstance(llm_result.get("en"), str)
             and llm_result["vi"]
             and llm_result["en"]
+            and not _looks_indonesian(llm_result["vi"])
         ):
             return llm_result
 
+        if llm_result:
+            logger.warning(
+                "Morning prompt vi field looks wrong-language, using fallback. "
+                f"Got: {llm_result.get('vi', '')!r}"
+            )
         return dict(FALLBACK_PROMPT)
 
     # -----------------------------------------------------------------------
@@ -251,7 +295,9 @@ class InsightsService:
             )
 
             emotions_str = ", ".join(emotions) if emotions else "no emotions logged"
-            gratitude_str = ", ".join(gratitude) if gratitude else "no gratitude entries"
+            gratitude_str = (
+                ", ".join(gratitude) if gratitude else "no gratitude entries"
+            )
             tarot_str = (
                 ", ".join(q for q in readings if q) if readings else "no tarot readings"
             )
@@ -274,6 +320,7 @@ class InsightsService:
                 and len(llm_result["action_suggestions_vi"]) == 3
                 and isinstance(llm_result.get("action_suggestions_en"), list)
                 and len(llm_result["action_suggestions_en"]) == 3
+                and not _looks_indonesian(llm_result["content_vi"])
             ):
                 return llm_result
 
@@ -291,7 +338,9 @@ class InsightsService:
         try:
             window_start = week_start - timedelta(days=29)  # inclusive 30-day window
             start_dt = datetime(window_start.year, window_start.month, window_start.day)
-            end_dt = datetime(week_start.year, week_start.month, week_start.day) + timedelta(days=1)
+            end_dt = datetime(
+                week_start.year, week_start.month, week_start.day
+            ) + timedelta(days=1)
 
             r1 = await self.db.execute(
                 select(JournalEntry.emotion_label).where(
@@ -350,6 +399,7 @@ class InsightsService:
                 and len(llm_result["action_suggestions_vi"]) == 3
                 and isinstance(llm_result.get("action_suggestions_en"), list)
                 and len(llm_result["action_suggestions_en"]) == 3
+                and not _looks_indonesian(llm_result["content_vi"])
             ):
                 return llm_result
 
@@ -369,8 +419,14 @@ async def get_or_create_daily_insight(
     date_obj: date,
     insight_type: str,
     db: AsyncSession,
+    force_regenerate: bool = False,
 ) -> DailyInsight:
-    """Fetch existing DailyInsight or generate and persist a new one."""
+    """Fetch existing DailyInsight or generate and persist a new one.
+
+    When ``force_regenerate=True`` (e.g. after the user completes all 3 journey
+    steps) the AI content is re-generated with fresh data and the existing row
+    is updated in-place so the primary key / relationships stay stable.
+    """
     result = await db.execute(
         select(DailyInsight).where(
             DailyInsight.user_id == user_id,
@@ -379,7 +435,7 @@ async def get_or_create_daily_insight(
         )
     )
     existing = result.scalar_one_or_none()
-    if existing:
+    if existing and not force_regenerate:
         return existing
 
     service = InsightsService(db)
@@ -389,6 +445,19 @@ async def get_or_create_daily_insight(
         service.generate_morning_prompt(user_id, date_obj),
         service.generate_daily_brief(user_id, date_obj),
     )
+
+    if existing:
+        # Update in-place so the row id and relationships are preserved
+        existing.content_vi = daily_brief.get("content_vi")
+        existing.content_en = daily_brief.get("content_en")
+        existing.action_suggestions_vi = daily_brief.get("action_suggestions_vi")
+        existing.action_suggestions_en = daily_brief.get("action_suggestions_en")
+        existing.morning_prompt_vi = morning_prompt.get("vi")
+        existing.morning_prompt_en = morning_prompt.get("en")
+        existing.card_of_day_id = card.id if card else None
+        await db.commit()
+        await db.refresh(existing)
+        return existing
 
     new_insight = DailyInsight(
         user_id=user_id,

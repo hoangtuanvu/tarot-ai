@@ -176,6 +176,7 @@ export default {
       serene: 'How can you protect this inner peace through your day?',
     },
     sections: {
+      situation: 'Situation',
       reflection: 'Reflection',
       intention: 'Tiny intention',
     },
@@ -681,6 +682,7 @@ export default {
     reversed: 'Reversed',
     upright: 'Upright',
     generateDaily: 'Generate New Message',
+    viewPersonalized: 'View Your Personalized Message',
     unlockedTitle: '✨ Deep Insights Unlocked!',
     unlockedBody: "You've completed all 3 steps today — your full message awaits.",
   },

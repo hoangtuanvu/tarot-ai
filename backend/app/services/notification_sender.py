@@ -1,5 +1,18 @@
-import httpx
+"""
+notification_sender.py — Native push notifications (no Expo required).
+
+iOS  → Apple APNs HTTP/2 via aioapns (token-based auth, p8 key)
+Android → Firebase Cloud Messaging via firebase-admin
+
+Required env vars:
+  iOS:     APNS_KEY_P8, APNS_KEY_ID, APNS_TEAM_ID, APNS_BUNDLE_ID, APNS_USE_SANDBOX
+  Android: FIREBASE_CREDENTIALS_JSON
+"""
+
+import asyncio
+import json
 from datetime import date, datetime
+from functools import lru_cache
 from loguru import logger
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, func
@@ -9,71 +22,157 @@ from app.models.user_settings import UserSettings
 from app.models.journal import JournalEntry
 from app.models.gratitude import GratitudeEntry
 from app.models.reading import Reading
+from app.core.config import settings
 
-EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send"
 BATCH_SIZE = 100
 
 
-def _build_morning_message(token: str, card_name: str, card_reversed: bool) -> dict:
-    """Build a single morning push message payload."""
-    orientation = "Ngược" if card_reversed else "Xuôi"
-    return {
-        "to": token,
-        "title": "🌅 Lá bài hôm nay của bạn",
-        "body": f"{card_name} ({orientation}) — Hãy mở app để xem thông điệp cho ngày hôm nay",
-        "sound": "default",
-        "badge": 1,
-        "data": {"screen": "insights"},
-    }
+# ── APNs sender (iOS) ─────────────────────────────────────────────────────────
 
 
-def _build_evening_message(token: str, missing_features: list[str]) -> dict:
-    """Build an evening reminder push message."""
-    missing_count = len(missing_features)
-    if missing_count >= 3:
-        body = "Hôm nay bạn chưa bắt đầu hành trình chữa lành. Chỉ cần 5 phút thôi!"
+@lru_cache(maxsize=1)
+def _get_apns_client():
+    """Lazy-init APNs client. Cached to reuse the HTTP/2 connection."""
+    try:
+        from aioapns import APNs  # type: ignore[import]
+
+        if (
+            not settings.APNS_KEY_P8
+            or not settings.APNS_KEY_ID
+            or not settings.APNS_TEAM_ID
+        ):
+            logger.warning(
+                "APNs credentials not configured — iOS push will be skipped."
+            )
+            return None
+        return APNs(
+            key=settings.APNS_KEY_P8,
+            key_id=settings.APNS_KEY_ID,
+            team_id=settings.APNS_TEAM_ID,
+            topic=settings.APNS_BUNDLE_ID,
+            use_sandbox=settings.APNS_USE_SANDBOX,
+        )
+    except ImportError:
+        logger.warning(
+            "aioapns not installed — iOS push disabled. Run: pip install aioapns"
+        )
+        return None
+
+
+async def _send_apns(token: str, title: str, body: str, data: dict) -> bool:
+    """Send one iOS push via APNs. Returns True on success."""
+    try:
+        from aioapns import NotificationRequest  # type: ignore[import]
+
+        client = _get_apns_client()
+        if client is None:
+            return False
+        request = NotificationRequest(
+            device_token=token,
+            message={
+                "aps": {
+                    "alert": {"title": title, "body": body},
+                    "sound": "default",
+                    "badge": 1,
+                },
+                **{k: str(v) for k, v in data.items()},
+            },
+        )
+        result = await client.send_notification(request)
+        if result.is_successful:
+            return True
+        logger.warning(f"APNs error for token ...{token[-6:]}: {result.description}")
+        return False
+    except Exception as e:
+        logger.error(f"APNs send failed: {e}")
+        return False
+
+
+# ── FCM sender (Android) ──────────────────────────────────────────────────────
+
+
+@lru_cache(maxsize=1)
+def _get_firebase_app():
+    """Lazy-init Firebase Admin. Cached so we only initialize once."""
+    try:
+        import firebase_admin  # type: ignore[import]
+        from firebase_admin import credentials  # type: ignore[import]
+
+        if not settings.FIREBASE_CREDENTIALS_JSON:
+            logger.warning(
+                "FIREBASE_CREDENTIALS_JSON not configured — Android push will be skipped."
+            )
+            return None
+        if firebase_admin._apps:
+            return firebase_admin.get_app()
+        cred_dict = json.loads(settings.FIREBASE_CREDENTIALS_JSON)
+        cred = credentials.Certificate(cred_dict)
+        return firebase_admin.initialize_app(cred)
+    except ImportError:
+        logger.warning(
+            "firebase-admin not installed — Android push disabled. Run: pip install firebase-admin"
+        )
+        return None
+    except Exception as e:
+        logger.error(f"Firebase init failed: {e}")
+        return None
+
+
+async def _send_fcm(token: str, title: str, body: str, data: dict) -> bool:
+    """Send one Android push via Firebase FCM. Returns True on success."""
+    try:
+        from firebase_admin import messaging  # type: ignore[import]
+
+        app = _get_firebase_app()
+        if app is None:
+            return False
+        message = messaging.Message(
+            token=token,
+            notification=messaging.Notification(title=title, body=body),
+            data={k: str(v) for k, v in data.items()},
+            android=messaging.AndroidConfig(priority="high"),
+        )
+        # firebase-admin send() is synchronous — offload to thread pool
+        loop = asyncio.get_event_loop()
+        await loop.run_in_executor(None, messaging.send, message)
+        return True
+    except Exception as e:
+        logger.error(f"FCM send failed: {e}")
+        return False
+
+
+# ── Dispatch ──────────────────────────────────────────────────────────────────
+
+
+async def _dispatch(
+    token: str, platform: str, title: str, body: str, data: dict
+) -> None:
+    """Route a notification to the correct native sender based on platform."""
+    if platform == "ios":
+        await _send_apns(token, title, body, data)
+    elif platform == "android":
+        await _send_fcm(token, title, body, data)
     else:
-        body = f"Còn {missing_count} bước nữa để hoàn thành hành trình hôm nay ✨"
-    return {
-        "to": token,
-        "title": "🌙 Nhắc nhở buổi tối",
-        "body": body,
-        "sound": "default",
-        "badge": 1,
-        "data": {"screen": "home"},
-    }
+        logger.warning(
+            f"Unknown platform '{platform}' — skipping token ...{token[-6:]}"
+        )
+
+
+# ── Public API ────────────────────────────────────────────────────────────────
 
 
 async def send_push_notification(
-    tokens: list[str], title: str, body: str, data: dict = {}
+    tokens: list[str],
+    title: str,
+    body: str,
+    data: dict = {},
+    platform: str = "ios",
 ) -> None:
-    """Send push notifications to a list of tokens, batching at BATCH_SIZE."""
+    """Send push to a list of native device tokens (all same platform)."""
     if not tokens:
         return
-
-    batches = [tokens[i : i + BATCH_SIZE] for i in range(0, len(tokens), BATCH_SIZE)]
-
-    async with httpx.AsyncClient(timeout=10.0) as client:
-        for batch in batches:
-            messages = [
-                {
-                    "to": token,
-                    "title": title,
-                    "body": body,
-                    "data": data,
-                    "sound": "default",
-                    "badge": 1,
-                }
-                for token in batch
-            ]
-            try:
-                resp = await client.post(EXPO_PUSH_URL, json=messages)
-                resp_data = resp.json()
-                for item in resp_data.get("data", []):
-                    if item.get("status") == "error":
-                        logger.warning(f"Expo push error: {item.get('message')}")
-            except Exception as e:
-                logger.error(f"Failed to send push batch: {e}")
+    tasks = [_dispatch(t, platform, title, body, data) for t in tokens]
+    await asyncio.gather(*tasks, return_exceptions=True)
 
 
 async def send_morning_notifications(db: AsyncSession) -> None:
@@ -90,26 +189,21 @@ async def send_morning_notifications(db: AsyncSession) -> None:
                     PushNotificationToken.user_id == user_setting.user_id
                 )
             )
-            tokens = [t.expo_push_token for t in token_result.scalars().all()]
-
-            if not tokens:
+            rows = token_result.scalars().all()
+            if not rows:
                 continue
 
-            messages = [
-                _build_morning_message(token, "Lá bài hôm nay", False)
-                for token in tokens
+            tasks = [
+                _dispatch(
+                    row.device_token,
+                    row.platform,
+                    "🌅 Lá bài hôm nay của bạn",
+                    "Hãy mở app để xem thông điệp cho ngày hôm nay",
+                    {"screen": "insights"},
+                )
+                for row in rows
             ]
-
-            async with httpx.AsyncClient(timeout=10.0) as client:
-                batches = [
-                    messages[i : i + BATCH_SIZE]
-                    for i in range(0, len(messages), BATCH_SIZE)
-                ]
-                for batch in batches:
-                    try:
-                        await client.post(EXPO_PUSH_URL, json=batch)
-                    except Exception as e:
-                        logger.error(f"Morning notification batch failed: {e}")
+            await asyncio.gather(*tasks, return_exceptions=True)
         except Exception as e:
             logger.error(
                 f"Morning notification failed for user {user_setting.user_id}: {e}"
@@ -136,66 +230,78 @@ async def send_evening_reminders(db: AsyncSession) -> None:
         try:
             missing = []
 
-            j_result = await db.execute(
-                select(func.count(JournalEntry.id)).where(
-                    and_(
-                        JournalEntry.user_id == user_setting.user_id,
-                        JournalEntry.timestamp >= today_start,
-                        JournalEntry.timestamp <= today_end,
+            j_count = (
+                await db.execute(
+                    select(func.count(JournalEntry.id)).where(
+                        and_(
+                            JournalEntry.user_id == user_setting.user_id,
+                            JournalEntry.timestamp >= today_start,
+                            JournalEntry.timestamp <= today_end,
+                        )
                     )
                 )
-            )
-            if (j_result.scalar() or 0) == 0:
+            ).scalar() or 0
+            if j_count == 0:
                 missing.append("journal")
 
-            g_result = await db.execute(
-                select(func.count(GratitudeEntry.id)).where(
-                    and_(
-                        GratitudeEntry.user_id == user_setting.user_id,
-                        GratitudeEntry.timestamp >= today_start,
-                        GratitudeEntry.timestamp <= today_end,
+            g_count = (
+                await db.execute(
+                    select(func.count(GratitudeEntry.id)).where(
+                        and_(
+                            GratitudeEntry.user_id == user_setting.user_id,
+                            GratitudeEntry.timestamp >= today_start,
+                            GratitudeEntry.timestamp <= today_end,
+                        )
                     )
                 )
-            )
-            if (g_result.scalar() or 0) == 0:
+            ).scalar() or 0
+            if g_count == 0:
                 missing.append("gratitude")
 
-            r_result = await db.execute(
-                select(func.count(Reading.id)).where(
-                    and_(
-                        Reading.user_id == user_setting.user_id,
-                        Reading.created_at >= today_start,
-                        Reading.created_at <= today_end,
+            r_count = (
+                await db.execute(
+                    select(func.count(Reading.id)).where(
+                        and_(
+                            Reading.user_id == user_setting.user_id,
+                            Reading.created_at >= today_start,
+                            Reading.created_at <= today_end,
+                        )
                     )
                 )
-            )
-            if (r_result.scalar() or 0) == 0:
+            ).scalar() or 0
+            if r_count == 0:
                 missing.append("tarot")
 
             if not missing:
                 continue
+
+            missing_count = len(missing)
+            body = (
+                "Hôm nay bạn chưa bắt đầu hành trình chữa lành. Chỉ cần 5 phút thôi!"
+                if missing_count >= 3
+                else f"Còn {missing_count} bước nữa để hoàn thành hành trình hôm nay ✨"
+            )
 
             token_result = await db.execute(
                 select(PushNotificationToken).where(
                     PushNotificationToken.user_id == user_setting.user_id
                 )
             )
-            tokens = [t.expo_push_token for t in token_result.scalars().all()]
-
-            if not tokens:
+            rows = token_result.scalars().all()
+            if not rows:
                 continue
 
-            messages = [_build_evening_message(token, missing) for token in tokens]
-            async with httpx.AsyncClient(timeout=10.0) as client:
-                batches = [
-                    messages[i : i + BATCH_SIZE]
-                    for i in range(0, len(messages), BATCH_SIZE)
-                ]
-                for batch in batches:
-                    try:
-                        await client.post(EXPO_PUSH_URL, json=batch)
-                    except Exception as e:
-                        logger.error(f"Evening reminder batch failed: {e}")
+            tasks = [
+                _dispatch(
+                    row.device_token,
+                    row.platform,
+                    "🌙 Nhắc nhở buổi tối",
+                    body,
+                    {"screen": "home"},
+                )
+                for row in rows
+            ]
+            await asyncio.gather(*tasks, return_exceptions=True)
         except Exception as e:
             logger.error(
                 f"Evening reminder failed for user {user_setting.user_id}: {e}"
@@ -216,17 +322,21 @@ async def send_weekly_insights_notification(db: AsyncSession) -> None:
                     PushNotificationToken.user_id == user_setting.user_id
                 )
             )
-            tokens = [t.expo_push_token for t in token_result.scalars().all()]
-
-            if not tokens:
+            rows = token_result.scalars().all()
+            if not rows:
                 continue
 
-            await send_push_notification(
-                tokens,
-                "🌟 Tổng kết tuần của bạn đã sẵn sàng",
-                "Xem lại hành trình chữa lành của bạn trong tuần qua",
-                {"screen": "insights"},
-            )
+            tasks = [
+                _dispatch(
+                    row.device_token,
+                    row.platform,
+                    "🌟 Tổng kết tuần của bạn đã sẵn sàng",
+                    "Xem lại hành trình chữa lành của bạn trong tuần qua",
+                    {"screen": "insights"},
+                )
+                for row in rows
+            ]
+            await asyncio.gather(*tasks, return_exceptions=True)
         except Exception as e:
             logger.error(
                 f"Weekly notification failed for user {user_setting.user_id}: {e}"
