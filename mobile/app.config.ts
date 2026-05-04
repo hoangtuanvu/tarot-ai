@@ -38,6 +38,10 @@ const config: ExpoConfig = {
     supportsTablet: true,
     bundleIdentifier: 'com.healinglinh.tarot',
     usesAppleSignIn: true,
+    buildNumber: '1',
+    infoPlist: {
+      ITSAppUsesNonExemptEncryption: false,
+    },
   },
   android: {
     adaptiveIcon: {

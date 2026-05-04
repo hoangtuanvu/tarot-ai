@@ -1,0 +1,38 @@
+{
+  "vi": {
+    "screenshots": [
+      ["Nhật ký cảm xúc mỗi ngày", "Nhẹ nhàng, nhanh, riêng tư"],
+      ["Rút Tarot theo câu hỏi của bạn", "Gợi mở rõ ràng, dễ hiểu"],
+      ["Nhận thông điệp sâu sắc", "Dựa trên trải bài hiện tại"],
+      ["Thần số học cho từng ngày", "Gợi ý phù hợp nhịp sống"],
+      ["Duy trì thói quen biết ơn", "Theo dõi tiến trình của bạn"],
+      ["Đăng nhập an toàn", "Quản lý tài khoản dễ dàng"]
+    ],
+    "preview": [
+      ["Chữa lành mỗi ngày", "Chỉ trong vài phút"],
+      ["Viết nhật ký cảm xúc", "Nhận diện điều bạn đang thấy"],
+      ["Rút Tarot theo câu hỏi", "Nhận diễn giải dễ hiểu"],
+      ["Thần số học hằng ngày", "Gợi ý theo nhịp sống của bạn"],
+      ["Giữ thói quen tích cực", "Theo dõi hành trình của bạn"],
+      ["Healing Tarot", "Nhật ký, Tarot, Thần số học"]
+    ]
+  },
+  "en": {
+    "screenshots": [
+      ["Daily emotional journaling", "Gentle, fast, and private"],
+      ["Tarot for your question", "Clear guidance, easy to follow"],
+      ["Receive deeper insights", "Based on your current spread"],
+      ["Daily numerology guidance", "Aligned with your rhythm"],
+      ["Build a gratitude habit", "Track your personal progress"],
+      ["Secure sign-in", "Manage your account easily"]
+    ],
+    "preview": [
+      ["Daily emotional healing", "In just a few minutes"],
+      ["Capture your emotions", "Understand what you feel"],
+      ["Tarot for your question", "Clear and practical guidance"],
+      ["Daily numerology insights", "Aligned with your rhythm"],
+      ["Build positive habits", "Track your journey"],
+      ["Healing Tarot", "Journal, Tarot, Numerology"]
+    ]
+  }
+}

@@ -39,9 +39,12 @@ export function AccountMenu({
 
   const handleLogout = async () => {
     setIsLoggingOut(true);
-    await onLogout();
-    setIsLoggingOut(false);
-    setShowAccountMenu(false);
+    try {
+      await onLogout();
+    } finally {
+      setIsLoggingOut(false);
+      setShowAccountMenu(false);
+    }
   };
 
   // Close menu when clicking outside

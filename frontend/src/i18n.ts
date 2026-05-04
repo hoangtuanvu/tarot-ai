@@ -18,6 +18,7 @@ import savedPostsEn from './locales/en/savedposts.json';
 import numerologyEn from './locales/en/numerology.json';
 import tarotEn from './locales/en/tarot.json';
 import landingPageEn from './locales/en/landingpage.json';
+import legalEn from './locales/en/legal.json';
 import adminArticlesEn from './locales/en/adminArticles.json';
 
 import commonVi from './locales/vi/common.json';
@@ -34,6 +35,7 @@ import savedPostsVi from './locales/vi/savedposts.json';
 import numerologyVi from './locales/vi/numerology.json';
 import tarotVi from './locales/vi/tarot.json';
 import landingPageVi from './locales/vi/landingpage.json';
+import legalVi from './locales/vi/legal.json';
 import adminArticlesVi from './locales/vi/adminArticles.json';
 
 const resources = {
@@ -51,6 +53,7 @@ const resources = {
     savedposts: savedPostsEn,
     numerology: numerologyEn,
     landingpage: landingPageEn,
+    legal: legalEn,
     tarot: tarotEn,
     adminArticles: adminArticlesEn,
   },
@@ -68,6 +71,7 @@ const resources = {
     savedposts: savedPostsVi,
     numerology: numerologyVi,
     landingpage: landingPageVi,
+    legal: legalVi,
     tarot: tarotVi,
     adminArticles: adminArticlesVi,
   },

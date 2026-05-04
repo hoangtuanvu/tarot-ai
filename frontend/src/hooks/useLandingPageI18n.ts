@@ -179,6 +179,11 @@ export function useLandingPageI18n() {
       copyright: t('footer.copyright'),
       madeWith: t('footer.madeWith'),
       vietnam: t('footer.vietnam'),
+      legal: {
+        privacy: t('footer.legal.privacy'),
+        terms: t('footer.legal.terms'),
+        support: t('footer.legal.support'),
+      },
     },
   };
 }

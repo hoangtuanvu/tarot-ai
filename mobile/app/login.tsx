@@ -62,7 +62,9 @@ type Step =
   | 'login-password'
   | 'signup-email'
   | 'signup-password'
-  | 'signup-otp';
+  | 'signup-otp'
+  | 'forgot-password-otp'
+  | 'forgot-password-new';
 
 // ── FloatingInput ─────────────────────────────────────────────────────────────
 interface FloatingInputProps {
@@ -215,6 +217,7 @@ export default function LoginScreen() {
     registerWithEmail,
     verifyOtp,
     resendOtp,
+    resetPassword,
     isLoading,
   } = useAuthStore();
 
@@ -240,6 +243,21 @@ export default function LoginScreen() {
   const [resendCountdown, setResendCountdown] = useState(0);
   const otpRefs = useRef<Array<TextInput | null>>(Array(OTP_LENGTH).fill(null));
   const shakeAnim = useRef(new Animated.Value(0)).current;
+
+  // ── Forgot-password / reset state ────────────────────────────────────────
+  const [resetOtpDigits, setResetOtpDigits] = useState<string[]>(() =>
+    Array(OTP_LENGTH).fill(''),
+  );
+  const [resetOtpError, setResetOtpError] = useState('');
+  const [resetOtpCode, setResetOtpCode] = useState(''); // confirmed code carried into new-password step
+  const resetOtpRefs = useRef<Array<TextInput | null>>(Array(OTP_LENGTH).fill(null));
+  const shakeResetAnim = useRef(new Animated.Value(0)).current;
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [resetError, setResetError] = useState('');
+  const [resetLoading, setResetLoading] = useState(false);
 
   // ── Resend timer ─────────────────────────────────────────────────────────
   useEffect(() => {
@@ -288,6 +306,8 @@ export default function LoginScreen() {
       'signup-email': 'welcome',
       'signup-password': 'signup-email',
       'signup-otp': 'signup-password',
+      'forgot-password-otp': 'login-password',
+      'forgot-password-new': 'forgot-password-otp',
     };
     const target = previous[step];
     if (!target) return;
@@ -295,6 +315,11 @@ export default function LoginScreen() {
     setShowPassword(false);
     setOtpDigits(Array(OTP_LENGTH).fill(''));
     setOtpError('');
+    setResetOtpDigits(Array(OTP_LENGTH).fill(''));
+    setResetOtpError('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setResetError('');
     transitionTo(target);
   }
 
@@ -512,9 +537,104 @@ export default function LoginScreen() {
     try {
       await authApi.forgotPassword(email.trim());
     } catch {
-      // silent — never leak which addresses are registered
+      // Always transition regardless — never leak registered addresses.
     }
-    Alert.alert(t('login.forgotPassword'), t('login.forgotPasswordSent'));
+    setResetOtpDigits(Array(OTP_LENGTH).fill(''));
+    setResetOtpError('');
+    setResetOtpCode('');
+    transitionTo('forgot-password-otp');
+  };
+
+  function shakeReset() {
+    shakeResetAnim.setValue(0);
+    Animated.sequence([
+      Animated.timing(shakeResetAnim, { toValue: 9, duration: 55, useNativeDriver: true }),
+      Animated.timing(shakeResetAnim, { toValue: -9, duration: 55, useNativeDriver: true }),
+      Animated.timing(shakeResetAnim, { toValue: 6, duration: 45, useNativeDriver: true }),
+      Animated.timing(shakeResetAnim, { toValue: -6, duration: 45, useNativeDriver: true }),
+      Animated.timing(shakeResetAnim, { toValue: 0, duration: 35, useNativeDriver: true }),
+    ]).start();
+  }
+
+  const handleResetOtpChange = (index: number, raw: string) => {
+    const digits = raw.replace(/[^0-9]/g, '');
+    if (digits.length > 1) {
+      const next = digits.slice(0, OTP_LENGTH).split('');
+      while (next.length < OTP_LENGTH) next.push('');
+      setResetOtpDigits(next);
+      const focusIndex = Math.min(digits.length, OTP_LENGTH - 1);
+      resetOtpRefs.current[focusIndex]?.focus();
+      if (next.every(Boolean)) handleResetOtpContinue(next.join(''));
+      return;
+    }
+    const next = [...resetOtpDigits];
+    next[index] = digits;
+    setResetOtpDigits(next);
+    setResetOtpError('');
+    if (digits && index < OTP_LENGTH - 1) resetOtpRefs.current[index + 1]?.focus();
+    if (digits && index === OTP_LENGTH - 1 && next.every(Boolean)) {
+      handleResetOtpContinue(next.join(''));
+    }
+  };
+
+  const handleResetOtpKeyPress = (index: number, key: string) => {
+    if (key === 'Backspace' && !resetOtpDigits[index] && index > 0) {
+      const next = [...resetOtpDigits];
+      next[index - 1] = '';
+      setResetOtpDigits(next);
+      resetOtpRefs.current[index - 1]?.focus();
+    }
+  };
+
+  const handleResetOtpContinue = (codeOverride?: string) => {
+    const code = codeOverride ?? resetOtpDigits.join('');
+    if (code.length < OTP_LENGTH) {
+      setResetOtpError(t('login.otpIncomplete'));
+      return;
+    }
+    setResetOtpCode(code);
+    setNewPassword('');
+    setConfirmPassword('');
+    setResetError('');
+    transitionTo('forgot-password-new');
+  };
+
+  const handleResendResetOtp = async () => {
+    if (resendCountdown > 0) return;
+    try {
+      await authApi.forgotPassword(email.trim());
+    } catch {
+      // silent
+    }
+    setResetOtpDigits(Array(OTP_LENGTH).fill(''));
+    setResetOtpError('');
+    setResendCountdown(RESEND_COOLDOWN_SECONDS);
+  };
+
+  const handleResetPassword = async () => {
+    if (newPassword.length < 8) {
+      setResetError(t('login.passwordMinLength'));
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setResetError(t('login.passwordsDoNotMatch'));
+      return;
+    }
+    setResetError('');
+    setResetLoading(true);
+    try {
+      await resetPassword(email.trim(), resetOtpCode, newPassword);
+      router.replace('/(tabs)/home');
+    } catch (err: any) {
+      shakeReset();
+      if (err instanceof EmailLoginError && err.reason === 'reset_invalid') {
+        setResetError(t('login.resetInvalidCode'));
+      } else {
+        setResetError(t('login.genericError'));
+      }
+    } finally {
+      setResetLoading(false);
+    }
   };
 
   // ── Derived values ────────────────────────────────────────────────────────
@@ -840,11 +960,16 @@ export default function LoginScreen() {
                     ? t('login.welcomeBackTitle')
                     : step === 'signup-otp'
                       ? t('login.verifyTitle')
-                      : t('login.createAccountTitle')}
+                      : step === 'forgot-password-otp'
+                        ? t('login.forgotPassword')
+                        : step === 'forgot-password-new'
+                          ? t('login.forgotPasswordNewTitle')
+                          : t('login.createAccountTitle')}
                 </Text>
 
                 {/* Email chip (shown on password steps) */}
-                {step === 'signup-password' || step === 'login-password' ? (
+                {step === 'signup-password' || step === 'login-password' ||
+                 step === 'forgot-password-otp' || step === 'forgot-password-new' ? (
                   <View
                     style={[
                       s.emailChip,
@@ -1236,6 +1361,155 @@ export default function LoginScreen() {
                           : t('login.resendCode')}
                       </Text>
                     </Pressable>
+                  </>
+                ) : null}
+
+                {/* ── forgot-password-otp ──────────────────────── */}
+                {step === 'forgot-password-otp' ? (
+                  <>
+                    <Text style={[s.otpSubtitle, { color: colors.textSecondary }]}>
+                      {t('login.forgotPasswordOtpSubtitle', { email: email.trim() })}
+                    </Text>
+
+                    <Animated.View
+                      style={[
+                        s.otpRow,
+                        { transform: [{ translateX: shakeResetAnim }] },
+                      ]}
+                    >
+                      {resetOtpDigits.map((digit, i) => (
+                        <TextInput
+                          key={i}
+                          ref={(r) => { resetOtpRefs.current[i] = r; }}
+                          style={[
+                            s.otpBox,
+                            {
+                              backgroundColor: digit
+                                ? isDark ? 'rgba(132,121,200,0.22)' : 'rgba(132,121,200,0.12)'
+                                : isDark ? 'rgba(255,255,255,0.06)' : 'rgba(132,121,200,0.06)',
+                              color: colors.textPrimary,
+                              borderColor: digit
+                                ? colors.accent
+                                : isDark ? 'rgba(255,255,255,0.16)' : 'rgba(132,121,200,0.24)',
+                            },
+                          ]}
+                          value={digit}
+                          onChangeText={(v) => handleResetOtpChange(i, v)}
+                          onKeyPress={({ nativeEvent }) => handleResetOtpKeyPress(i, nativeEvent.key)}
+                          keyboardType="number-pad"
+                          maxLength={OTP_LENGTH}
+                          textAlign="center"
+                          selectTextOnFocus
+                          autoFocus={i === 0}
+                        />
+                      ))}
+                    </Animated.View>
+
+                    {resetOtpError ? (
+                      <Text style={[s.errorTxt, { color: colors.error, textAlign: 'center' }]}>
+                        {resetOtpError}
+                      </Text>
+                    ) : null}
+
+                    <HealingButton
+                      title={t('login.continueBtn')}
+                      variant="primary"
+                      size="md"
+                      onPress={() => handleResetOtpContinue()}
+                      disabled={resetOtpDigits.join('').length < OTP_LENGTH}
+                    />
+
+                    <Pressable
+                      onPress={handleResendResetOtp}
+                      disabled={resendCountdown > 0}
+                      style={[s.resendBtn, resendCountdown > 0 && { opacity: 0.45 }]}
+                      hitSlop={8}
+                    >
+                      <Text
+                        style={[
+                          s.resendTxt,
+                          { color: resendCountdown > 0 ? colors.textMuted : colors.accent },
+                        ]}
+                      >
+                        {resendCountdown > 0
+                          ? t('login.resendIn', { seconds: resendCountdown })
+                          : t('login.resendCode')}
+                      </Text>
+                    </Pressable>
+                  </>
+                ) : null}
+
+                {/* ── forgot-password-new ──────────────────────── */}
+                {step === 'forgot-password-new' ? (
+                  <>
+                    <Text style={[s.otpSubtitle, { color: colors.textSecondary }]}>
+                      {t('login.forgotPasswordNewSubtitle')}
+                    </Text>
+
+                    <FloatingInput
+                      label={t('login.newPasswordPlaceholder')}
+                      value={newPassword}
+                      onChangeText={(v) => { setNewPassword(v); setResetError(''); }}
+                      secureTextEntry={!showNewPassword}
+                      autoComplete="new-password"
+                      autoFocus
+                      returnKeyType="next"
+                      colors={colors}
+                      isDark={isDark}
+                      rightSlot={
+                        <Pressable
+                          onPress={() => setShowNewPassword((v) => !v)}
+                          hitSlop={8}
+                          accessibilityLabel={showNewPassword ? t('login.hidePassword') : t('login.showPassword')}
+                        >
+                          {showNewPassword ? (
+                            <EyeOff size={19} color={colors.textMuted} />
+                          ) : (
+                            <Eye size={19} color={colors.textMuted} />
+                          )}
+                        </Pressable>
+                      }
+                    />
+
+                    <FloatingInput
+                      label={t('login.confirmPasswordPlaceholder')}
+                      value={confirmPassword}
+                      onChangeText={(v) => { setConfirmPassword(v); setResetError(''); }}
+                      secureTextEntry={!showConfirmPassword}
+                      autoComplete="new-password"
+                      returnKeyType="done"
+                      onSubmitEditing={handleResetPassword}
+                      colors={colors}
+                      isDark={isDark}
+                      rightSlot={
+                        <Pressable
+                          onPress={() => setShowConfirmPassword((v) => !v)}
+                          hitSlop={8}
+                          accessibilityLabel={showConfirmPassword ? t('login.hidePassword') : t('login.showPassword')}
+                        >
+                          {showConfirmPassword ? (
+                            <EyeOff size={19} color={colors.textMuted} />
+                          ) : (
+                            <Eye size={19} color={colors.textMuted} />
+                          )}
+                        </Pressable>
+                      }
+                    />
+
+                    {resetError ? (
+                      <Text style={[s.errorTxt, { color: colors.error }]}>
+                        {resetError}
+                      </Text>
+                    ) : null}
+
+                    <HealingButton
+                      title={t('login.resetPasswordBtn')}
+                      variant="primary"
+                      size="md"
+                      onPress={handleResetPassword}
+                      loading={resetLoading || isLoading}
+                      disabled={newPassword.length < 8 || !confirmPassword}
+                    />
                   </>
                 ) : null}
               </View>

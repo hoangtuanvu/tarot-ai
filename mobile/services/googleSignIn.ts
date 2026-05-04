@@ -26,7 +26,7 @@ export function configureGoogleSignIn(iosClientId?: string) {
 export async function runGoogleNativeSignIn(): Promise<{
   email: string;
   name: string;
-  idToken: string | null;
+  idToken: string;
 }> {
   if (!GoogleSignin) {
     const error: any = new Error('Google Sign-In requires a development build (not available in Expo Go)');
@@ -40,9 +40,14 @@ export async function runGoogleNativeSignIn(): Promise<{
   if (!user?.email) {
     throw new Error('Google Sign-In did not return an email');
   }
+  const idToken = userInfo.data?.idToken ?? null;
+  if (!idToken) {
+    // This should not happen when iosClientId is configured, but guard defensively.
+    throw new Error('Google Sign-In did not return an ID token. Ensure iosClientId is configured correctly.');
+  }
   return {
     email: user.email,
     name: user.name || user.email.split('@')[0],
-    idToken: userInfo.data?.idToken ?? null,
+    idToken,
   };
 }

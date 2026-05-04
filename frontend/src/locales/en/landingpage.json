@@ -143,13 +143,48 @@
       "tarot": "Common Tarot app"
     },
     "rows": [
-      ["Soul journal", "With mood-based writing prompts", "Yes", "No"],
-      ["Tarot reading", "Personalized by mood", "No", "Yes but scattered"],
-      ["Mood tracker", "Directly connected to journal & tarot", "No", "No"],
-      ["Numerology", "Easy to understand, Gen Z voice", "No", "No"],
-      ["100% free", "Completely free", "Yes", "Many apps charge"],
-      ["Mobile-friendly", "Optimized light & smooth", "Yes", "Yes"],
-      ["Security & privacy", "No account needed", "Login required", "Collects user data"]
+      [
+        "Soul journal",
+        "With mood-based writing prompts",
+        "Yes",
+        "No"
+      ],
+      [
+        "Tarot reading",
+        "Personalized by mood",
+        "No",
+        "Yes but scattered"
+      ],
+      [
+        "Mood tracker",
+        "Directly connected to journal & tarot",
+        "No",
+        "No"
+      ],
+      [
+        "Numerology",
+        "Easy to understand, Gen Z voice",
+        "No",
+        "No"
+      ],
+      [
+        "100% free",
+        "Completely free",
+        "Yes",
+        "Many apps charge"
+      ],
+      [
+        "Mobile-friendly",
+        "Optimized light & smooth",
+        "Yes",
+        "Yes"
+      ],
+      [
+        "Security & privacy",
+        "No account needed",
+        "Login required",
+        "Collects user data"
+      ]
     ],
     "cta": "Experience now - Free forever"
   },
@@ -273,6 +308,11 @@
     },
     "copyright": "© 2026 Healinglinh.life. All rights reserved.",
     "madeWith": "Made with",
-    "vietnam": "in Vietnam"
+    "vietnam": "in Vietnam",
+    "legal": {
+      "privacy": "Privacy",
+      "terms": "Terms",
+      "support": "Support"
+    }
   }
 }

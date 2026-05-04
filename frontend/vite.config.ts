@@ -85,13 +85,15 @@ export default defineConfig({
       'X-XSS-Protection': '1; mode=block'
     },
     // Forward /uploads and /images to the backend so uploaded images load in dev
+    // BACKEND_URL is used for server-side proxy (Docker internal network: http://backend:8080)
+    // VITE_API_URL is used as fallback for non-Docker local dev
     proxy: {
       '/uploads': {
-        target: process.env.VITE_API_URL || 'http://localhost:6868',
+        target: process.env.BACKEND_URL || process.env.VITE_API_URL || 'http://localhost:6868',
         changeOrigin: true,
       },
       '/images': {
-        target: process.env.VITE_API_URL || 'http://localhost:6868',
+        target: process.env.BACKEND_URL || process.env.VITE_API_URL || 'http://localhost:6868',
         changeOrigin: true,
       },
     },

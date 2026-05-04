@@ -60,54 +60,54 @@ export default function App() {
 
         {/* Top Banner - Mobile-Optimized */}
         <div className="bg-gradient-to-r from-[#9D4EDD] via-[#7B2CBF] to-[#9D4EDD] text-white py-3 px-4 text-center">
-    {/* Mobile: Stack vertically */}
-    <div className="sm:hidden py-3 space-y-2 relative">
-      {/* Make switcher absolutely positioned top-right so it's not pushed off/squished */}
-      <div className="absolute top-3 right-4 z-50">
-        {/* try variant="light" or pass className to force white text if supported */}
-        <LanguageSwitcher variant="dark" className="!text-white" />
-      </div>
+          {/* Mobile: Stack vertically */}
+          <div className="sm:hidden py-3 space-y-2 relative">
+            {/* Make switcher absolutely positioned top-right so it's not pushed off/squished */}
+            <div className="absolute top-3 right-4 z-50">
+              {/* try variant="light" or pass className to force white text if supported */}
+              <LanguageSwitcher variant="dark" className="!text-white" />
+            </div>
 
-      {/* Banner message */}
-      <div className="text-center text-sm font-semibold">
-        <p
-          dangerouslySetInnerHTML={renderHTML(
-            i18n.banner.announcement
-              .replace("<highlight>", '<span class="text-[#5FFBF1]">')
-              .replace("</highlight>", "</span>")
-          )}
-        />
-        <button
-          onClick={handleGoogleLoginStart}
-          className="underline hover:text-[#5FFBF1] transition-colors cursor-pointer mt-1"
-        >
-          {i18n.banner.cta}
-        </button>
-      </div>
-    </div>
+            {/* Banner message */}
+            <div className="text-center text-sm font-semibold">
+              <p
+                dangerouslySetInnerHTML={renderHTML(
+                  i18n.banner.announcement
+                    .replace("<highlight>", '<span class="text-[#5FFBF1]">')
+                    .replace("</highlight>", "</span>")
+                )}
+              />
+              <button
+                onClick={handleGoogleLoginStart}
+                className="underline hover:text-[#5FFBF1] transition-colors cursor-pointer mt-1"
+              >
+                {i18n.banner.cta}
+              </button>
+            </div>
+          </div>
 
-    {/* Desktop: Horizontal layout */}
-    <div className="hidden sm:flex items-center justify-between py-3">
-      <div className="flex items-center text-sm md:text-base font-semibold flex-1">
-        <p
-          dangerouslySetInnerHTML={renderHTML(
-            i18n.banner.announcement
-              .replace("<highlight>", '<span class="text-[#5FFBF1]">')
-              .replace("</highlight>", "</span>")
-          )}
-        />
-        <button
-          onClick={handleGoogleLoginStart}
-          className="ml-2 underline hover:text-[#5FFBF1] transition-colors cursor-pointer"
-        >
-          {i18n.banner.cta}
-        </button>
-      </div>
-      <div className="ml-4 flex-shrink-0">
-        <LanguageSwitcher variant="dark" />
-      </div>
-  </div>
-</div>
+          {/* Desktop: Horizontal layout */}
+          <div className="hidden sm:flex items-center justify-between py-3">
+            <div className="flex items-center text-sm md:text-base font-semibold flex-1">
+              <p
+                dangerouslySetInnerHTML={renderHTML(
+                  i18n.banner.announcement
+                    .replace("<highlight>", '<span class="text-[#5FFBF1]">')
+                    .replace("</highlight>", "</span>")
+                )}
+              />
+              <button
+                onClick={handleGoogleLoginStart}
+                className="ml-2 underline hover:text-[#5FFBF1] transition-colors cursor-pointer"
+              >
+                {i18n.banner.cta}
+              </button>
+            </div>
+            <div className="ml-4 flex-shrink-0">
+              <LanguageSwitcher variant="dark" />
+            </div>
+          </div>
+        </div>
 
 
         {/* Hero Section - Optimized for Conversion */}
@@ -832,7 +832,7 @@ export default function App() {
                   'https://images.unsplash.com/photo-1603086360919-8b8eacad64bc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxBc2lhbiUyIG1hbiUyIGVudHJlcHJlbmV1cnxlbnwxfHx8fDE3NjMzOTM0MjZ8MA&ixlib=rb-4.1.0&q=80&w=1080',
                   'https://images.unsplash.com/photo-1647010828568-53b035ba81e1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxBc2lhbiUyMHdvbWFuJTIweW9nYXxlbnwxfHx8fDE3NjMzOTM0Mjd8MA&ixlib=rb-4.1.0&q=80&w=1080'
                 ];
-                
+
                 return (
                   <article
                     key={i}
@@ -977,6 +977,11 @@ export default function App() {
             <div className="pt-8 border-t-2 border-[#E8E4F3] flex flex-col md:flex-row items-center justify-between gap-4">
               <p className="text-sm text-[#64748B]">{i18n.footer.copyright}</p>
               <div className="flex items-center gap-6 text-sm text-[#64748B]">
+                <div className="flex items-center gap-4">
+                  <a href="/privacy" className="hover:text-[#9D4EDD] transition-colors">{i18n.footer.legal.privacy}</a>
+                  <a href="/terms" className="hover:text-[#9D4EDD] transition-colors">{i18n.footer.legal.terms}</a>
+                  <a href="/support" className="hover:text-[#9D4EDD] transition-colors">{i18n.footer.legal.support}</a>
+                </div>
                 <div className="flex items-center gap-4">
                   <span>{i18n.footer.madeWith}</span>
                   <Heart className="w-4 h-4 fill-[#FF6B9D] text-[#FF6B9D]" />

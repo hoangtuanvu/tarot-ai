@@ -1,14 +1,19 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { authApi, setApiAccessToken, type AuthSession } from '../services/api';
+import { useJourneyStore } from './journeyStore';
+
+// Must match STORAGE_KEY in journeyStore.ts
+const JOURNEY_STORAGE_KEY = 'journey_progress_v1';
 
 interface User {
   id: number;
   email: string;
   name?: string;
+  auth_provider?: 'email' | 'google' | 'apple';
 }
 
-export type EmailLoginErrorReason = 'unverified' | 'invalid' | 'email_taken' | 'email_send_failed' | 'otp_invalid' | 'unknown';
+export type EmailLoginErrorReason = 'unverified' | 'invalid' | 'email_taken' | 'email_send_failed' | 'otp_invalid' | 'reset_invalid' | 'unknown';
 
 export class EmailLoginError extends Error {
   reason: EmailLoginErrorReason;
@@ -35,12 +40,33 @@ interface AuthState {
   ) => Promise<{ verificationRequired: true; email: string }>;
   verifyOtp: (email: string, code: string) => Promise<void>;
   resendOtp: (email: string) => Promise<void>;
+  resetPassword: (email: string, code: string, newPassword: string) => Promise<void>;
   logout: () => Promise<void>;
+  deleteAccount: (password?: string) => Promise<void>;
   loadStoredAuth: () => Promise<void>;
 }
 
 async function persistSession(session: AuthSession) {
-  const userPayload = { id: session.id, email: session.email, name: session.name };
+  // If a different user is logging in on this device, clear their journey cache
+  try {
+    const storedUserStr = await AsyncStorage.getItem('user');
+    if (storedUserStr) {
+      const storedUser = JSON.parse(storedUserStr) as { id: number };
+      if (storedUser.id !== session.id) {
+        await AsyncStorage.removeItem(JOURNEY_STORAGE_KEY);
+        useJourneyStore.getState().reset();
+      }
+    }
+  } catch {
+    // ignore — continue with login
+  }
+
+  const userPayload = {
+    id: session.id,
+    email: session.email,
+    name: session.name,
+    auth_provider: session.auth_provider ?? 'email',
+  };
   await AsyncStorage.multiSet([
     ['accessToken', session.access_token],
     ['user', JSON.stringify(userPayload)],
@@ -143,12 +169,38 @@ export const useAuthStore = create<AuthState>((set) => ({
     await authApi.resendOtp(email);
   },
 
+  resetPassword: async (email, code, newPassword) => {
+    set({ isLoading: true });
+    try {
+      const response = await authApi.resetPassword(email, code, newPassword);
+      const user = await persistSession(response);
+      set({
+        user,
+        accessToken: response.access_token,
+        isAuthenticated: true,
+        isLoading: false,
+      });
+    } catch (error: any) {
+      set({ isLoading: false });
+      const status = error?.response?.status;
+      const detail: string = error?.response?.data?.detail ?? '';
+      if (
+        status === 400 &&
+        (detail.toLowerCase().includes('incorrect') || detail.toLowerCase().includes('expired'))
+      ) {
+        throw new EmailLoginError('reset_invalid', email, detail);
+      }
+      throw error;
+    }
+  },
+
   logout: async () => {
     try {
       await authApi.signOut();
     } catch {
       // ignore — sign out locally regardless
     } finally {
+      // Keep journey data so same user can see their progress if they log back in today
       await AsyncStorage.multiRemove(['accessToken', 'user']);
       setApiAccessToken(null);
       set({
@@ -157,6 +209,18 @@ export const useAuthStore = create<AuthState>((set) => ({
         isAuthenticated: false,
       });
     }
+  },
+
+  deleteAccount: async (password?: string) => {
+    await authApi.deleteAccount(password);
+    await AsyncStorage.multiRemove(['accessToken', 'user', JOURNEY_STORAGE_KEY]);
+    setApiAccessToken(null);
+    useJourneyStore.getState().reset();
+    set({
+      user: null,
+      accessToken: null,
+      isAuthenticated: false,
+    });
   },
 
   loadStoredAuth: async () => {

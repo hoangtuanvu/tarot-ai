@@ -102,12 +102,13 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
 
             console.log('Google user data:', googleUserData);
 
-            // Call backend
+            // Call backend — send the raw credential (ID token) so the server
+            // can verify it cryptographically. Never trust client-decoded claims.
             const backendRes = await fetch(`${API_BASE}/api/v1/tarot-ai/auth/signin-google`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    email: googleUserData.email,
+                    id_token: response.credential,
                     name: googleUserData.name,
                 }),
             });

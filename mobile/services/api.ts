@@ -166,7 +166,7 @@ export interface AuthUser {
   name?: string;
   is_admin?: boolean;
   email_verified?: boolean;
-  auth_provider?: 'local' | 'google' | 'apple';
+  auth_provider?: 'email' | 'google' | 'apple';
 }
 
 export interface AuthSession extends AuthUser {
@@ -184,7 +184,8 @@ export const authApi = {
   signInGoogle: async (): Promise<AuthSession> => {
     const googleUser = await runGoogleNativeSignIn();
     const response = await api.post(`${API_PREFIX}/auth/signin-google`, {
-      email: googleUser.email,
+      id_token: googleUser.idToken,
+      // name is used as fallback in case the token claim is missing
       name: googleUser.name,
     });
     return response.data;
@@ -235,8 +236,23 @@ export const authApi = {
     return response.data;
   },
 
+  resetPassword: async (email: string, code: string, newPassword: string): Promise<AuthSession> => {
+    const response = await api.post(`${API_PREFIX}/auth/reset-password`, {
+      email,
+      code,
+      new_password: newPassword,
+    });
+    return response.data;
+  },
+
+  deleteAccount: async (password?: string): Promise<void> => {
+    await api.delete(`${API_PREFIX}/auth/delete-account`, {
+      data: { password: password ?? null },
+    });
+  },
+
   signInDev: async () => {
-    const response = await api.post(`${API_PREFIX}/auth/signin-google`, {
+    const response = await api.post(`${API_PREFIX}/auth/signin-dev`, {
       email: 'dev@test.local',
       name: 'Dev User',
     });

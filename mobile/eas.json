@@ -10,14 +10,16 @@
         "simulator": true
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://localhost:6868"
+        "EXPO_PUBLIC_API_URL": "http://localhost:6868",
+        "GOOGLE_IOS_CLIENT_ID": "422586422691-h2mqm0mhfdkqejcuq27d2hkel2o7djm8.apps.googleusercontent.com"
       }
     },
     "preview": {
       "distribution": "internal",
       "channel": "preview",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api-staging.healingtarot.app"
+        "EXPO_PUBLIC_API_URL": "https://api.healingtarot.app",
+        "GOOGLE_IOS_CLIENT_ID": "422586422691-h2mqm0mhfdkqejcuq27d2hkel2o7djm8.apps.googleusercontent.com"
       }
     },
     "production": {
@@ -30,16 +32,17 @@
       },
       "channel": "production",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api.healingtarot.app"
+        "EXPO_PUBLIC_API_URL": "https://api.healingtarot.app",
+        "GOOGLE_IOS_CLIENT_ID": "422586422691-h2mqm0mhfdkqejcuq27d2hkel2o7djm8.apps.googleusercontent.com"
       }
     }
   },
   "submit": {
     "production": {
       "ios": {
-        "appleId": "YOUR_APPLE_ID",
-        "ascAppId": "YOUR_ASC_APP_ID",
-        "appleTeamId": "YOUR_TEAM_ID"
+        "appleId": "briannrin@icloud.com",
+        "ascAppId": "6766048466",
+        "appleTeamId": "8U8QGH4S2W"
       }
     }
   }

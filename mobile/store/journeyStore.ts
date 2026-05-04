@@ -20,6 +20,7 @@ interface JourneyState {
   markComplete: (step: JourneyKey) => Promise<void>;
   triggerAllCompleteIfNeeded: () => Promise<void>;
   loadJourney: () => Promise<void>;
+  reset: () => Promise<void>;
 }
 
 const STORAGE_KEY = 'journey_progress_v1';
@@ -81,18 +82,28 @@ export const useJourneyStore = create<JourneyState>((set, get) => ({
 
   loadJourney: async () => {
     const today = todayString();
+    const blank = { completedSteps: { feel: false, heal: false, reflect: false } as Record<JourneyKey, boolean>, lastResetDate: today, allCompleteTriggeredDate: null, newlyEarnedBadges: [] };
     try {
       const raw = await AsyncStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
+      if (!raw) {
+        // No stored data — ensure in-memory state is clean (covers fresh install or post-delete/logout)
+        set(blank);
+        return;
+      }
       const saved = JSON.parse(raw) as PersistedJourney;
       if (saved.lastResetDate !== today) {
         await AsyncStorage.removeItem(STORAGE_KEY);
-        set({ completedSteps: { feel: false, heal: false, reflect: false }, lastResetDate: today, allCompleteTriggeredDate: null, newlyEarnedBadges: [] });
+        set(blank);
       } else {
         set({ completedSteps: saved.completedSteps, lastResetDate: today, allCompleteTriggeredDate: saved.allCompleteTriggeredDate ?? null });
       }
     } catch {
       // ignore — use defaults
     }
+  },
+
+  reset: async () => {
+    await AsyncStorage.removeItem(STORAGE_KEY);
+    set({ completedSteps: { feel: false, heal: false, reflect: false }, lastResetDate: todayString(), allCompleteTriggeredDate: null, newlyEarnedBadges: [] });
   },
 }));

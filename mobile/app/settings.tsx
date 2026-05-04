@@ -10,11 +10,15 @@ import {
   Platform,
   Linking,
   TextInput,
+  Modal,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  ScrollView,
 } from 'react-native';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
-import { Globe, Palette, Bell, MessageSquare, Shield, LogOut, ChevronRight, Clock, Moon } from 'lucide-react-native';
+import { Globe, Palette, Bell, MessageSquare, Shield, LogOut, ChevronRight, Clock, Moon, Trash2 } from 'lucide-react-native';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import { GradientScreen } from '../components/GradientScreen';
@@ -144,7 +148,8 @@ function SettingsRow({
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const { colors, gradients, mode } = useTheme();
-  const { logout } = useAuthStore();
+  const { logout, deleteAccount, user } = useAuthStore();
+  const isLocalAccount = !user?.auth_provider || user.auth_provider === 'email';
   const { language, setLanguage } = useSettingsStore();
   const isDark = mode === 'dark';
   const queryClient = useQueryClient();
@@ -152,6 +157,9 @@ export default function SettingsScreen() {
   const [notificationsEnabled, setNotificationsEnabled] = useState<boolean | null>(null);
   const [appearanceVisible, setAppearanceVisible] = useState(false);
   const [feedbackVisible, setFeedbackVisible] = useState(false);
+  const [deleteAccountVisible, setDeleteAccountVisible] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   // API-backed notification settings
   const [morningTime, setMorningTime] = useState('08:00');
@@ -188,15 +196,15 @@ export default function SettingsScreen() {
     mode === 'light'
       ? t('profile.themeLight')
       : mode === 'dark'
-      ? t('profile.themeDark')
-      : t('profile.themeAuto');
+        ? t('profile.themeDark')
+        : t('profile.themeAuto');
 
   const notificationsValue =
     notificationsEnabled === null
       ? t('profile.notificationsStatusUnknown')
       : notificationsEnabled
-      ? t('profile.notificationsStatusOn')
-      : t('profile.notificationsStatusOff');
+        ? t('profile.notificationsStatusOn')
+        : t('profile.notificationsStatusOff');
 
   const handleLanguageToggle = () => {
     const next: SupportedLanguage = language === 'en' ? 'vi' : 'en';
@@ -269,7 +277,46 @@ export default function SettingsScreen() {
   };
 
   const handlePrivacyPolicy = () => {
-    Linking.openURL('https://healinglinh.life/privacy').catch(() => {});
+    Linking.openURL('https://healinglinh.life/privacy').catch(() => { });
+  };
+
+  const handleDeleteAccountPress = () => {
+    Alert.alert(
+      t('profile.deleteAccountConfirmTitle'),
+      t('profile.deleteAccountConfirmMessage'),
+      [
+        { text: t('profile.cancel'), style: 'cancel' },
+        {
+          text: t('profile.deleteAccount'),
+          style: 'destructive',
+          onPress: () => {
+            setDeletePassword('');
+            setDeleteAccountVisible(true);
+          },
+        },
+      ],
+    );
+  };
+
+  const handleDeleteAccountConfirm = async () => {
+    setDeleteLoading(true);
+    try {
+      await deleteAccount(isLocalAccount ? (deletePassword || undefined) : undefined);
+      setDeleteAccountVisible(false);
+      Alert.alert('', t('profile.deleteAccountSuccess'), [
+        { text: t('common.ok'), onPress: () => router.replace('/login') },
+      ]);
+    } catch (err: any) {
+      const status = err?.response?.status;
+      const detail: string = err?.response?.data?.detail ?? '';
+      if (status === 401 || detail.toLowerCase().includes('incorrect')) {
+        Alert.alert(t('profile.deleteAccountConfirmTitle'), t('profile.deleteAccountWrongPassword'));
+      } else {
+        Alert.alert(t('profile.deleteAccountConfirmTitle'), t('profile.deleteAccountError'));
+      }
+    } finally {
+      setDeleteLoading(false);
+    }
   };
 
   const handleNotificationsEnabledToggle = () => {
@@ -304,7 +351,12 @@ export default function SettingsScreen() {
         iconColor={colors.accent}
       />
 
-      <View style={s.content}>
+      <ScrollView
+        style={s.scrollView}
+        contentContainerStyle={s.content}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
         {/* Personalization */}
         <Text style={[s.groupLabel, { color: colors.textMuted }]}>
           {t('profile.settingGroups.personalization')}
@@ -483,10 +535,104 @@ export default function SettingsScreen() {
             isDark={isDark}
             onPress={handleSignOut}
             destructive
+          />
+          <SettingsRow
+            icon={Trash2}
+            label={t('profile.deleteAccount')}
+            description={t('profile.settingDescriptions.deleteAccount')}
+            themeColors={colors}
+            isDark={isDark}
+            onPress={handleDeleteAccountPress}
+            destructive
             isLast
           />
         </View>
-      </View>
+      </ScrollView>
+
+      {/* Delete Account Password Modal */}
+      <Modal
+        visible={deleteAccountVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => !deleteLoading && setDeleteAccountVisible(false)}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={s.modalOverlay}
+        >
+          <View
+            style={[
+              s.modalCard,
+              {
+                backgroundColor: isDark ? '#1A1A1E' : '#FFFFFF',
+                borderColor: isDark ? 'rgba(239,68,68,0.4)' : 'rgba(239,68,68,0.2)',
+              },
+            ]}
+          >
+            <View style={s.modalIconRow}>
+              <View style={[s.modalIconBadge, { backgroundColor: 'rgba(239,68,68,0.15)' }]}>
+                <Trash2 size={22} color="#EF4444" strokeWidth={1.8} />
+              </View>
+            </View>
+            <Text style={[s.modalTitle, { color: colors.textPrimary }]}>
+              {t('profile.deleteAccountConfirmTitle')}
+            </Text>
+            <Text style={[s.modalBody, { color: colors.textMuted }]}>
+              {isLocalAccount
+                ? t('profile.deleteAccountPasswordPlaceholder')
+                : t('profile.deleteAccountOAuthBody')}
+            </Text>
+            {isLocalAccount ? (
+              <TextInput
+                value={deletePassword}
+                onChangeText={setDeletePassword}
+                placeholder={t('profile.deleteAccountPasswordPlaceholder')}
+                placeholderTextColor={isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.3)'}
+                secureTextEntry
+                autoCapitalize="none"
+                editable={!deleteLoading}
+                style={[
+                  s.modalInput,
+                  {
+                    color: colors.textPrimary,
+                    borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.15)',
+                    backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+                  },
+                ]}
+              />
+            ) : null}
+            <View style={s.modalButtons}>
+              <Pressable
+                onPress={() => !deleteLoading && setDeleteAccountVisible(false)}
+                style={[
+                  s.modalBtn,
+                  s.modalBtnCancel,
+                  {
+                    backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)',
+                  },
+                ]}
+              >
+                <Text style={[s.modalBtnText, { color: colors.textPrimary }]}>
+                  {t('profile.cancel')}
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={handleDeleteAccountConfirm}
+                disabled={deleteLoading}
+                style={[s.modalBtn, s.modalBtnDanger, { opacity: deleteLoading ? 0.6 : 1 }]}
+              >
+                {deleteLoading ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Text style={[s.modalBtnText, { color: '#FFFFFF' }]}>
+                    {t('profile.deleteAccountConfirmButton')}
+                  </Text>
+                )}
+              </Pressable>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
 
       <AppearanceSheet visible={appearanceVisible} onClose={() => setAppearanceVisible(false)} />
       <FeedbackModal visible={feedbackVisible} onClose={() => setFeedbackVisible(false)} />
@@ -495,11 +641,13 @@ export default function SettingsScreen() {
 }
 
 const s = StyleSheet.create({
-  content: {
+  scrollView: {
     flex: 1,
+  },
+  content: {
     paddingHorizontal: 20,
     paddingTop: 8,
-    paddingBottom: 40,
+    paddingBottom: 48,
     gap: 8,
   },
   groupLabel: {
@@ -555,5 +703,71 @@ const s = StyleSheet.create({
   divider: {
     height: 1,
     marginLeft: 66,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  modalCard: {
+    width: '100%',
+    maxWidth: 380,
+    borderRadius: 20,
+    borderWidth: 1,
+    padding: 24,
+    gap: 12,
+  },
+  modalIconRow: {
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  modalIconBadge: {
+    width: 52,
+    height: 52,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalTitle: {
+    fontSize: 17,
+    fontFamily: 'PlusJakartaSans_700Bold',
+    textAlign: 'center',
+  },
+  modalBody: {
+    fontSize: 13,
+    fontFamily: 'PlusJakartaSans_400Regular',
+    textAlign: 'center',
+    lineHeight: 19,
+  },
+  modalInput: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    fontSize: 15,
+    fontFamily: 'PlusJakartaSans_400Regular',
+    marginTop: 4,
+  },
+  modalButtons: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 4,
+  },
+  modalBtn: {
+    flex: 1,
+    paddingVertical: 13,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalBtnCancel: {},
+  modalBtnDanger: {
+    backgroundColor: '#EF4444',
+  },
+  modalBtnText: {
+    fontSize: 14,
+    fontFamily: 'PlusJakartaSans_600SemiBold',
   },
 });
