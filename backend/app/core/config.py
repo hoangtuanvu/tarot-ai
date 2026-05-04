@@ -53,6 +53,10 @@ class Settings(BaseSettings):
 
     # Authentication
     GOOGLE_CLIENT_ID: str
+    # iOS native SDK produces tokens with aud = GOOGLE_IOS_CLIENT_ID, which is
+    # different from the web OAuth client ID. Set this to the value from
+    # Google Cloud Console → Credentials → iOS client.
+    GOOGLE_IOS_CLIENT_ID: str = ""
     SECRET_KEY: str
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 30
