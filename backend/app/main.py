@@ -24,6 +24,7 @@ from app.api.v1.articles import router as articles_router
 from app.api.v1.insights import router as insights_router
 from app.api.v1.streaks import router as streaks_router
 from app.api.v1.user_settings import router as user_settings_router
+from app.api.v1.intelligence import router as intelligence_router
 # from app.api.v1.community import router as community_router  # Disabled - replaced by Numerology
 from app.core.config import settings
 from app.core.logger import configure_logging
@@ -156,6 +157,7 @@ app.include_router(articles_router, prefix=f"{settings.API_V1_STR}", tags=["arti
 app.include_router(insights_router, prefix=f"{settings.API_V1_STR}/insights", tags=["insights"])
 app.include_router(streaks_router, prefix=f"{settings.API_V1_STR}/streaks", tags=["streaks"])
 app.include_router(user_settings_router, prefix=f"{settings.API_V1_STR}/settings", tags=["settings"])
+app.include_router(intelligence_router, prefix=f"{settings.API_V1_STR}/intelligence", tags=["intelligence"])
 # Community router disabled - replaced by Numerology feature
 # app.include_router(
 #     community_router, prefix=f"{settings.API_V1_STR}/community", tags=["community"]
