@@ -415,6 +415,11 @@ export const readingsApi = {
     const response = await api.post(`${API_PREFIX}/readings/${readingId}/share`);
     return response.data;
   },
+
+  delete: async (readingId: number): Promise<{ message: string }> => {
+    const response = await api.delete(`${API_PREFIX}/readings/entries/${readingId}`);
+    return response.data;
+  },
 };
 
 // ── Agent API (AI) ────────────────────────────────────────────────────────────
@@ -582,6 +587,11 @@ export const journalApi = {
     const response = await api.get(`${API_PREFIX}/journal/entries`);
     return response.data;
   },
+
+  delete: async (entryId: number): Promise<{ message: string }> => {
+    const response = await api.delete(`${API_PREFIX}/journal/entries/${entryId}`);
+    return response.data;
+  },
 };
 
 // ── Gratitude API ─────────────────────────────────────────────────────────────
@@ -605,6 +615,11 @@ export const gratitudeApi = {
 
   list: async () => {
     const response = await api.get(`${API_PREFIX}/gratitude/entries`);
+    return response.data;
+  },
+
+  delete: async (entryId: number): Promise<{ message: string }> => {
+    const response = await api.delete(`${API_PREFIX}/gratitude/entries/${entryId}`);
     return response.data;
   },
 

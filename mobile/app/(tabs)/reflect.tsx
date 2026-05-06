@@ -256,6 +256,53 @@ export default function ReflectScreen() {
     return trimmed.length > 0 ? trimmed : undefined;
   };
 
+  const deleteMutation = useMutation({
+    mutationFn: (entryId: number) => journalApi.delete(entryId),
+    onMutate: async (entryId: number) => {
+      await queryClient.cancelQueries({ queryKey: JOURNAL_QUERY_KEY });
+      const previous = queryClient.getQueryData<JournalListResponse>(JOURNAL_QUERY_KEY);
+      queryClient.setQueryData<JournalListResponse>(JOURNAL_QUERY_KEY, (current) => {
+        if (!current) return current;
+        const filtered = current.entries.filter((e) => e.id !== entryId);
+        const removedIsToday = current.entries.some(
+          (e) => e.id === entryId && toDateKey(e.timestamp) === toDateKey(new Date().toISOString()),
+        );
+        return {
+          ...current,
+          entries: filtered,
+          total: Math.max(0, current.total - 1),
+          today_count: removedIsToday ? Math.max(0, current.today_count - 1) : current.today_count,
+        };
+      });
+      return { previous };
+    },
+    onError: (_error, _entryId, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(JOURNAL_QUERY_KEY, context.previous);
+      }
+      Alert.alert(t('common.error'), t('journal.deleteError'));
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: JOURNAL_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ['profileDashboard'] });
+    },
+  });
+
+  const handleDeleteEntry = (entry: JournalEntry) => {
+    Alert.alert(
+      t('journal.deleteConfirmTitle'),
+      t('journal.deleteConfirmMessage'),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('common.delete'),
+          style: 'destructive',
+          onPress: () => deleteMutation.mutate(entry.id),
+        },
+      ],
+    );
+  };
+
   const createMutation = useMutation({
     mutationFn: (payload: { emoji: string; emotion_label: string; note?: string }) => journalApi.create(payload),
     onMutate: async (payload: { emoji: string; emotion_label: string; note?: string }) => {
@@ -495,7 +542,14 @@ export default function ReflectScreen() {
 
                     <View style={s.entriesList}>
                       {group.entries.map((entry) => (
-                        <View key={entry.id} style={[s.entryCard, { backgroundColor: colors.cardBg, borderColor: colors.border, borderLeftWidth: 4, borderLeftColor: emotionColor(entry.emotion_label) }]}>
+                        <Pressable
+                          key={entry.id}
+                          onLongPress={() => handleDeleteEntry(entry)}
+                          delayLongPress={500}
+                          style={[s.entryCard, { backgroundColor: colors.cardBg, borderColor: colors.border, borderLeftWidth: 4, borderLeftColor: emotionColor(entry.emotion_label) }]}
+                          accessibilityLabel={`${t(`journal.emotions.${entry.emotion_label}`)} — ${t('journal.deleteEntry')}`}
+                          accessibilityHint={t('journal.deleteEntry')}
+                        >
                           <View style={s.entryHeader}>
                             <Text style={[s.entryLabel, { color: colors.textSecondary }]}>
                               {entry.emoji} {t(`journal.emotions.${entry.emotion_label}`)}
@@ -516,7 +570,7 @@ export default function ReflectScreen() {
                           ) : (
                             <Text style={[s.entryNote, { color: colors.textMuted }]}></Text>
                           )}
-                        </View>
+                        </Pressable>
                       ))}
                     </View>
                   </View>

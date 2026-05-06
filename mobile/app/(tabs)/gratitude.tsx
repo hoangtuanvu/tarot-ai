@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   Animated,
   KeyboardAvoidingView,
   Modal,
@@ -213,6 +214,55 @@ export default function GratitudeScreen() {
       }, 1600);
     },
   });
+
+  const deleteMutation = useMutation({
+    mutationFn: (entryId: number) => gratitudeApi.delete(entryId),
+    onMutate: async (entryId: number) => {
+      await queryClient.cancelQueries({ queryKey: GRATITUDE_QUERY_KEY });
+      const previous = queryClient.getQueryData<GratitudeListResponse>(GRATITUDE_QUERY_KEY);
+      queryClient.setQueryData<GratitudeListResponse>(GRATITUDE_QUERY_KEY, (current) => {
+        if (!current) return current;
+        const filtered = current.entries.filter((e) => e.id !== entryId);
+        const removedIsToday = current.entries.some(
+          (e) => e.id === entryId && getDateKey(e.timestamp) === getDateKey(new Date().toISOString()),
+        );
+        return {
+          ...current,
+          entries: filtered,
+          total: Math.max(0, current.total - 1),
+          today_count: removedIsToday ? Math.max(0, current.today_count - 1) : current.today_count,
+        };
+      });
+      setDetailEntry(null);
+      return { previous };
+    },
+    onError: (_error, _entryId, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(GRATITUDE_QUERY_KEY, context.previous);
+      }
+      Alert.alert(t('common.error'), t('gratitude.deleteError'));
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: GRATITUDE_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: GRATITUDE_STREAK_KEY });
+      queryClient.invalidateQueries({ queryKey: ['profileDashboard'] });
+    },
+  });
+
+  const handleDeleteEntry = (entry: GratitudeEntry) => {
+    Alert.alert(
+      t('gratitude.deleteConfirmTitle'),
+      t('gratitude.deleteConfirmMessage'),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('common.delete'),
+          style: 'destructive',
+          onPress: () => deleteMutation.mutate(entry.id),
+        },
+      ],
+    );
+  };
 
   const openWritingSpace = () => {
     setShowPauseMoment(false);
@@ -812,6 +862,19 @@ export default function GratitudeScreen() {
             <Text style={[s.detailTime, { color: colors.textMuted }]}>
               {detailEntry ? formatTime(detailEntry.timestamp, locale) : ''}
             </Text>
+            {detailEntry ? (
+              <Pressable
+                style={[s.detailDeleteBtn, { borderColor: colors.error + '55' }]}
+                onPress={() => handleDeleteEntry(detailEntry)}
+                disabled={deleteMutation.isPending}
+                accessibilityRole="button"
+                accessibilityLabel={t('gratitude.deleteEntry')}
+              >
+                <Text style={[s.detailDeleteText, { color: colors.error }]}>
+                  {deleteMutation.isPending ? '...' : t('gratitude.deleteEntry')}
+                </Text>
+              </Pressable>
+            ) : null}
           </Pressable>
         </Pressable>
       </Modal>
@@ -1051,4 +1114,13 @@ const s = StyleSheet.create({
   detailMoodPill: { borderRadius: 12, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 6 },
   detailMoodText: { fontSize: 14, fontFamily: 'PlusJakartaSans_500Medium' },
   detailTime: { fontSize: 12 },
+  detailDeleteBtn: {
+    marginTop: 16,
+    paddingVertical: 10,
+    paddingHorizontal: 28,
+    borderRadius: 20,
+    borderWidth: 1,
+    alignSelf: 'center',
+  },
+  detailDeleteText: { fontSize: 14, fontFamily: 'PlusJakartaSans_500Medium' },
 });

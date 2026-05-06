@@ -330,6 +330,60 @@ export default function ProfileScreen() {
     openReadingMutation.mutate(entry, { onSettled: () => setOpeningTarotEntryId(null) });
   };
 
+  // ── Timeline delete entry ──────────────────────────────────────────────────
+  const deleteEntryMutation = useMutation({
+    mutationFn: async (entry: TimelineEntry) => {
+      if (entry.type === 'tarot' && entry.readingId != null) {
+        return readingsApi.delete(entry.readingId);
+      }
+      const numericId = parseInt(entry.id.split('-').slice(1).join('-'), 10);
+      if (entry.type === 'emotion') {
+        return journalApi.delete(numericId);
+      }
+      return gratitudeApi.delete(numericId);
+    },
+    onMutate: async (entry: TimelineEntry) => {
+      await queryClient.cancelQueries({ queryKey: ['profileDashboard'] });
+      const previous = queryClient.getQueryData<DashboardData>(['profileDashboard']);
+      queryClient.setQueryData<DashboardData>(['profileDashboard'], (current) => {
+        if (!current) return current;
+        const filtered = current.timeline.filter((e) => e.id !== entry.id);
+        const stats = { ...current.stats };
+        if (entry.type === 'emotion') stats.emotion = Math.max(0, stats.emotion - 1);
+        else if (entry.type === 'tarot') stats.tarot = Math.max(0, stats.tarot - 1);
+        else if (entry.type === 'gratitude') stats.gratitude = Math.max(0, stats.gratitude - 1);
+        stats.total = stats.emotion + stats.tarot + stats.gratitude;
+        return { timeline: filtered, stats };
+      });
+      return { previous };
+    },
+    onError: (_error, _entry, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(['profileDashboard'], context.previous);
+      }
+      Alert.alert(t('common.error'), t('profile.dashboard.timeline.deleteError'));
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['profileDashboard'] });
+    },
+  });
+
+  const handleDeleteTimelineEntry = (entry: TimelineEntry) => {
+    if (deleteEntryMutation.isPending) return;
+    Alert.alert(
+      t('profile.dashboard.timeline.deleteConfirmTitle'),
+      t('profile.dashboard.timeline.deleteConfirmMessage'),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('common.delete'),
+          style: 'destructive',
+          onPress: () => deleteEntryMutation.mutate(entry),
+        },
+      ],
+    );
+  };
+
   // ── Derived data ───────────────────────────────────────────────────────────
   const groupedTimelineCache = useMemo<TimelineCache>(() => {
     const now = Date.now();
@@ -664,9 +718,13 @@ export default function ProfileScreen() {
                           return (
                             <TouchableOpacity
                               key={entry.id}
-                              activeOpacity={entry.type === 'tarot' ? 0.8 : 1}
+                              activeOpacity={0.8}
                               onPress={entry.type === 'tarot' ? () => handleOpenTarotEntry(entry) : undefined}
+                              onLongPress={() => handleDeleteTimelineEntry(entry)}
+                              delayLongPress={500}
                               style={[s.timelineCard, { backgroundColor: bgColor }]}
+                              accessibilityLabel={entry.summary}
+                              accessibilityHint={t('profile.dashboard.timeline.deleteEntry')}
                             >
                               <View style={s.timelineCardInner}>
                                 <View style={s.timelineCardLeft}>

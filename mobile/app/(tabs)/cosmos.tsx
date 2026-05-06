@@ -14,6 +14,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
 import { useFocusEffect, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ChevronDown,
@@ -289,7 +290,7 @@ interface CosmosMainProps {
 
 function CosmosMain({ profile, reading, language, gradient, onRecalculate }: CosmosMainProps) {
   const { t, i18n } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const router = useRouter();
   const [cosmosTab, setCosmosTab] = useState<'reading' | 'compatibility'>('reading');
   const [monthOpen, setMonthOpen] = useState(false);
@@ -352,38 +353,54 @@ function CosmosMain({ profile, reading, language, gradient, onRecalculate }: Cos
         </Pressable>
       </View>
 
-      {/* Inner tab bar */}
-      <View style={[styles.innerTabBar, { borderBottomColor: colors.border, backgroundColor: colors.cardBg }]}>
-        <Pressable
-          onPress={() => setCosmosTab('reading')}
-          style={[
-            styles.innerTab,
-            cosmosTab === 'reading' && { borderBottomColor: colors.goldAccent, borderBottomWidth: 2 },
-          ]}
-          accessibilityRole="tab"
-        >
-          <Text style={[
-            styles.innerTabText,
-            { color: cosmosTab === 'reading' ? colors.goldAccent : colors.textMuted },
-          ]}>
-            🌟 {t('cosmos.tabs.reading')}
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => setCosmosTab('compatibility')}
-          style={[
-            styles.innerTab,
-            cosmosTab === 'compatibility' && { borderBottomColor: colors.goldAccent, borderBottomWidth: 2 },
-          ]}
-          accessibilityRole="tab"
-        >
-          <Text style={[
-            styles.innerTabText,
-            { color: cosmosTab === 'compatibility' ? colors.goldAccent : colors.textMuted },
-          ]}>
-            💘 {t('cosmos.tabs.compatibility')}
-          </Text>
-        </Pressable>
+      {/* Inner tab bar — pill segmented control */}
+      <View style={styles.innerTabBar}>
+        <View style={[styles.innerTabTrack, { backgroundColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)' }]}>
+          <Pressable
+            onPress={() => setCosmosTab('reading')}
+            style={[
+              styles.innerTab,
+              cosmosTab === 'reading' && [
+                styles.innerTabActive,
+                {
+                  backgroundColor: isDark ? 'rgba(212,184,106,0.18)' : 'rgba(184,134,11,0.10)',
+                  borderWidth: 1,
+                  borderColor: isDark ? 'rgba(212,184,106,0.40)' : 'rgba(184,134,11,0.28)',
+                },
+              ],
+            ]}
+            accessibilityRole="tab"
+          >
+            <Text style={[
+              styles.innerTabText,
+              { color: cosmosTab === 'reading' ? colors.goldAccent : colors.textMuted },
+            ]}>
+              🌟 {t('cosmos.tabs.reading')}
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => setCosmosTab('compatibility')}
+            style={[
+              styles.innerTab,
+              cosmosTab === 'compatibility' && [
+                styles.innerTabActive,
+                {
+                  backgroundColor: isDark ? 'rgba(212,184,106,0.18)' : 'rgba(184,134,11,0.10)',
+                  borderWidth: 1,
+                  borderColor: isDark ? 'rgba(212,184,106,0.40)' : 'rgba(184,134,11,0.28)',
+                },
+              ],
+            ]}
+            accessibilityRole="tab"
+          >
+            <Text style={[
+              styles.innerTabText,
+              { color: cosmosTab === 'compatibility' ? colors.goldAccent : colors.textMuted },
+            ]}>
+              💘 {t('cosmos.tabs.compatibility')}
+            </Text>
+          </Pressable>
+        </View>
       </View>
 
       {cosmosTab === 'reading' ? (
@@ -1170,6 +1187,7 @@ interface NumberDetailSheetProps {
 function NumberDetailSheet({ number, language, onClose }: NumberDetailSheetProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const { bottom: safeBottom } = useSafeAreaInsets();
   const visible = number !== null;
   const content: NumerologyNumberContent | null =
     number !== null ? getNumberContent(number, language) : null;
@@ -1181,9 +1199,11 @@ function NumberDetailSheet({ number, language, onClose }: NumberDetailSheetProps
       transparent
       onRequestClose={onClose}
     >
-      <Pressable style={styles.modalBackdrop} onPress={onClose}>
-        <Pressable
-          onPress={(e) => e.stopPropagation()}
+      <View style={styles.modalBackdrop}>
+        {/* Tap-to-dismiss backdrop sits behind the sheet */}
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
+        {/* Sheet is a plain View — Pressable wrapper blocks scroll gestures */}
+        <View
           style={[
             styles.detailSheet,
             { backgroundColor: colors.modalBg, borderColor: colors.border },
@@ -1193,8 +1213,8 @@ function NumberDetailSheet({ number, language, onClose }: NumberDetailSheetProps
           {content ? (
             <ScrollView
               style={{ flex: 1 }}
-              contentContainerStyle={styles.detailScroll}
-              showsVerticalScrollIndicator={false}
+              contentContainerStyle={[styles.detailScroll, { paddingBottom: Spacing.xxl + safeBottom + 16 }]}
+              showsVerticalScrollIndicator={true}
             >
               <View style={styles.detailHeader}>
                 <View style={{ flex: 1 }}>
@@ -1257,8 +1277,8 @@ function NumberDetailSheet({ number, language, onClose }: NumberDetailSheetProps
               />
             </ScrollView>
           ) : null}
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 }
@@ -1851,17 +1871,28 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     marginTop: Spacing.xs,
   },
-  // Inner tab bar
+  // Inner tab bar — pill segmented control
   innerTabBar: {
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
+  },
+  innerTabTrack: {
     flexDirection: 'row',
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderRadius: Radius.pill,
+    padding: 4,
   },
   innerTab: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: Spacing.md,
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
+    paddingVertical: 10,
+    borderRadius: Radius.pill,
+  },
+  innerTabActive: {
+    shadowColor: '#C8A84B',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.18,
+    shadowRadius: 4,
+    elevation: 2,
   },
   innerTabText: {
     fontSize: FontSizes.bodySm,
