@@ -813,6 +813,7 @@ export default {
     markRead: 'Đã đọc',
     loading: 'Đang tải thông điệp...',
     empty: 'Chưa có thông điệp. Hãy hoàn thành hành trình hôm nay!',
+    weeklyLink: 'Xem tuần của bạn →',
     reversed: 'Ngược',
     upright: 'Xuôi',
     generateDaily: 'Tạo thông điệp mới',

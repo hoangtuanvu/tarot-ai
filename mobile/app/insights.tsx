@@ -273,6 +273,22 @@ export default function InsightsScreen() {
           </View>
         ) : null}
 
+        {/* ── Weekly Synthesis Link ────────────────────────────────────── */}
+        <Pressable
+          onPress={() => router.push('/insights/weekly' as any)}
+          style={({ pressed }) => [
+            s.weeklyLinkRow,
+            { borderColor: colors.border, opacity: pressed ? 0.7 : 1 },
+          ]}
+          accessibilityRole="button"
+          accessibilityLabel={t('insights.weeklyLink')}
+        >
+          <Text style={[s.weeklyLinkIcon, { color: colors.accent }]}>🗓</Text>
+          <Text style={[s.weeklyLinkText, { color: colors.accent }]}>
+            {t('insights.weeklyLink')}
+          </Text>
+        </Pressable>
+
         {/* ── Mark as Read CTA ────────────────────────────────────────── */}
         <View style={s.ctaContainer}>
           <HealingButton
@@ -506,6 +522,23 @@ const s = StyleSheet.create({
   },
   ctaContainer: {
     marginTop: Spacing.sm,
+  },
+  weeklyLinkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    borderWidth: 1,
+    borderRadius: Radius.md,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm + 2,
+    marginTop: Spacing.sm,
+  },
+  weeklyLinkIcon: {
+    fontSize: 16,
+  },
+  weeklyLinkText: {
+    fontSize: FontSizes.body,
+    fontWeight: '600',
   },
   // legacy divider kept for reference
   divider: { height: 1, marginVertical: Spacing.xs },

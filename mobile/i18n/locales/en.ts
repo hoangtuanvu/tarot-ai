@@ -851,6 +851,7 @@ export default {
     markRead: 'Mark as Read',
     loading: 'Loading your message...',
     empty: "No message yet. Complete today's journey!",
+    weeklyLink: 'See your week →',
     reversed: 'Reversed',
     upright: 'Upright',
     generateDaily: 'Generate New Message',
