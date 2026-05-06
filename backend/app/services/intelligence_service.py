@@ -1,0 +1,458 @@
+"""Intelligence service — cross-feature synthesis for the /intelligence endpoints."""
+
+import asyncio
+import json
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta
+from typing import Optional, List
+
+from loguru import logger
+from sqlalchemy import select, func
+from sqlalchemy.ext.asyncio import AsyncSession
+
+try:
+    from openai import OpenAI
+except Exception:  # pragma: no cover
+    OpenAI = None
+
+from app.core.config import settings
+from app.schemas.intelligence import (
+    CardOfDayContext,
+    DailyContextResponse,
+    GreetingContext,
+    PatternsResponse,
+    TopEmotion,
+    WeeklySynthesisResponse,
+)
+
+from app.models.card import Card
+from app.models.journal import JournalEntry
+from app.models.gratitude import GratitudeEntry
+from app.models.reading import Reading
+from app.models.user_streak import UserStreak
+from app.models.numerology import DailyNumerologyReading
+
+# ---------------------------------------------------------------------------
+# Language guard (same logic as InsightsService)
+# ---------------------------------------------------------------------------
+
+_INDONESIAN_MARKERS = (
+    "hari ini", "apakah", "bagaimana", "yang ", "untuk ", "dengan ",
+    "anda ", "diri ", "kita ", "dalam ", "perasaan", "sekarang",
+)
+
+
+def _looks_indonesian(text: str) -> bool:
+    lower = text.lower()
+    return sum(1 for m in _INDONESIAN_MARKERS if m in lower) >= 2
+
+
+# ---------------------------------------------------------------------------
+# Prompt templates
+# ---------------------------------------------------------------------------
+
+_ENERGY_SYSTEM = """You are a compassionate wellness AI.
+Generate a brief (1-2 sentence) daily energy message combining numerology and tarot.
+Respond ONLY with valid JSON: {"vi": "...", "en": "..."}
+Rules:
+- "vi": write in Vietnamese (tiếng Việt)
+- "en": write in English
+- Warm, encouraging, specific to the number and card
+- Do NOT use Indonesian, Malay, or any other language"""
+
+_ENERGY_CARD_ONLY_SYSTEM = """You are a compassionate wellness AI.
+Generate a brief (1-2 sentence) daily energy message based on a tarot card.
+Respond ONLY with valid JSON: {"vi": "...", "en": "..."}
+Rules:
+- "vi": write in Vietnamese (tiếng Việt)
+- "en": write in English
+- Warm, encouraging, specific to the card name
+- Do NOT use Indonesian, Malay, or any other language"""
+
+_WEEKLY_SYSTEM = """You are a compassionate wellness AI providing weekly pattern analysis.
+Respond ONLY with valid JSON:
+{"content_vi": "...", "content_en": "...", "action_suggestions_vi": ["...", "...", "..."], "action_suggestions_en": ["...", "...", "..."]}
+Rules:
+- content_vi and action_suggestions_vi: Vietnamese (tiếng Việt)
+- content_en and action_suggestions_en: English
+- content: 2-3 sentences summarising patterns
+- action_suggestions: exactly 3 short items per language
+- Do NOT use Indonesian, Malay, or any other language"""
+
+
+class IntelligenceService:
+    """Cross-feature intelligence engine."""
+
+    def __init__(self, db: AsyncSession):
+        self.db = db
+        self._model = settings.OPENAI_MODEL
+        self._executor = ThreadPoolExecutor(max_workers=2)
+        self._client = None
+        if settings.OPENAI_API_KEY and OpenAI is not None:
+            try:
+                self._client = OpenAI(api_key=settings.OPENAI_API_KEY)
+            except Exception:
+                logger.warning("IntelligenceService: failed to init OpenAI client")
+
+    # -----------------------------------------------------------------------
+    # LLM helpers
+    # -----------------------------------------------------------------------
+
+    def _call_llm_json_sync(self, system: str, user: str, max_tokens: int = 250) -> Optional[dict]:
+        if not self._client:
+            return None
+        try:
+            resp = self._client.chat.completions.create(
+                model=self._model,
+                temperature=0.4,
+                messages=[
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": user},
+                ],
+                max_tokens=max_tokens,
+            )
+            return json.loads((resp.choices[0].message.content or "").strip())
+        except Exception as e:
+            logger.warning(f"IntelligenceService LLM call failed: {e}")
+            return None
+
+    async def _call_llm_json(self, system: str, user: str, max_tokens: int = 250) -> Optional[dict]:
+        loop = asyncio.get_event_loop()
+        return await loop.run_in_executor(
+            self._executor, self._call_llm_json_sync, system, user, max_tokens
+        )
+
+    # -----------------------------------------------------------------------
+    # Card of day (deterministic by user_id + date)
+    # -----------------------------------------------------------------------
+
+    async def _get_card_of_day(self, user_id: int, today: date) -> Optional[Card]:
+        result = await self.db.execute(select(Card).order_by(Card.id))
+        cards = result.scalars().all()
+        if not cards:
+            return None
+        date_int = int(today.isoformat().replace("-", ""))
+        return cards[(user_id * 31337 + date_int) % len(cards)]
+
+    # -----------------------------------------------------------------------
+    # Today's activity checks
+    # -----------------------------------------------------------------------
+
+    async def _last_emotion_today(self, user_id: int, today: date) -> Optional[str]:
+        start = datetime(today.year, today.month, today.day)
+        end = start + timedelta(days=1)
+        result = await self.db.execute(
+            select(JournalEntry.emotion_label)
+            .where(JournalEntry.user_id == user_id,
+                   JournalEntry.timestamp >= start,
+                   JournalEntry.timestamp < end)
+            .order_by(JournalEntry.timestamp.desc())
+            .limit(1)
+        )
+        return result.scalar_one_or_none()
+
+    async def _has_reading_today(self, user_id: int, today: date) -> bool:
+        start = datetime(today.year, today.month, today.day)
+        end = start + timedelta(days=1)
+        result = await self.db.execute(
+            select(func.count()).select_from(Reading).where(
+                Reading.user_id == user_id,
+                Reading.created_at >= start,
+                Reading.created_at < end,
+            )
+        )
+        return (result.scalar() or 0) > 0
+
+    async def _has_gratitude_today(self, user_id: int, today: date) -> bool:
+        result = await self.db.execute(
+            select(func.count()).select_from(GratitudeEntry).where(
+                GratitudeEntry.user_id == user_id,
+                GratitudeEntry.date == today,
+            )
+        )
+        return (result.scalar() or 0) > 0
+
+    # -----------------------------------------------------------------------
+    # Streak
+    # -----------------------------------------------------------------------
+
+    async def _get_streak(self, user_id: int) -> int:
+        result = await self.db.execute(
+            select(UserStreak.current_streak).where(UserStreak.user_id == user_id)
+        )
+        return result.scalar_one_or_none() or 0
+
+    # -----------------------------------------------------------------------
+    # Numerology daily reading
+    # -----------------------------------------------------------------------
+
+    async def _get_numerology_today(self, user_id: int, today: date):
+        result = await self.db.execute(
+            select(DailyNumerologyReading).where(
+                DailyNumerologyReading.user_id == user_id,
+                DailyNumerologyReading.reading_date == today,
+            )
+        )
+        return result.scalar_one_or_none()
+
+    # -----------------------------------------------------------------------
+    # Energy message generation
+    # -----------------------------------------------------------------------
+
+    async def _generate_energy_message(
+        self, card_name: str, keywords: list, personal_day_number: Optional[int]
+    ) -> dict:
+        if personal_day_number:
+            user_prompt = (
+                f"Personal day number: {personal_day_number}\n"
+                f"Tarot card of the day: {card_name}\n"
+                f"Card keywords: {', '.join(keywords or [])}"
+            )
+            system = _ENERGY_SYSTEM
+        else:
+            user_prompt = f"Tarot card of the day: {card_name}\nCard keywords: {', '.join(keywords or [])}"
+            system = _ENERGY_CARD_ONLY_SYSTEM
+
+        result = await self._call_llm_json(system, user_prompt, 300)
+
+        if (
+            result
+            and isinstance(result.get("vi"), str)
+            and isinstance(result.get("en"), str)
+            and result["vi"]
+            and not _looks_indonesian(result["vi"])
+        ):
+            return result
+        return {}
+
+    # -----------------------------------------------------------------------
+    # Public: get_daily_context
+    # -----------------------------------------------------------------------
+
+    async def get_daily_context(self, user_id: int, today: date) -> DailyContextResponse:
+        card, last_emotion, has_reading, has_gratitude, streak, numerology = await asyncio.gather(
+            self._get_card_of_day(user_id, today),
+            self._last_emotion_today(user_id, today),
+            self._has_reading_today(user_id, today),
+            self._has_gratitude_today(user_id, today),
+            self._get_streak(user_id),
+            self._get_numerology_today(user_id, today),
+        )
+
+        # Recommended next step
+        if not last_emotion:
+            recommended = "feel"
+        elif not has_reading:
+            recommended = "heal"
+        elif not has_gratitude:
+            recommended = "reflect"
+        else:
+            recommended = "all_done"
+
+        # Greeting context from numerology
+        greeting = GreetingContext()
+        if numerology:
+            greeting.personal_day_number = getattr(numerology, 'personal_day_number', None)
+            greeting.personal_day_insight_vi = getattr(numerology, 'day_insight', None)
+            greeting.personal_day_insight_en = getattr(numerology, 'day_insight', None)
+
+        # Card of day
+        card_ctx: Optional[CardOfDayContext] = None
+        energy_vi: Optional[str] = None
+        energy_en: Optional[str] = None
+
+        if card:
+            kw = getattr(card, 'keywords', []) or []
+            if isinstance(kw, str):
+                try:
+                    kw = json.loads(kw)
+                except Exception:
+                    kw = []
+            card_ctx = CardOfDayContext(
+                name=card.name,
+                image_url=getattr(card, 'image_url', None),
+                keywords=kw[:5],
+            )
+            energy = await self._generate_energy_message(
+                card.name, kw[:5],
+                getattr(numerology, 'personal_day_number', None) if numerology else None,
+            )
+            energy_vi = energy.get("vi")
+            energy_en = energy.get("en")
+
+        return DailyContextResponse(
+            greeting_context=greeting,
+            card_of_day=card_ctx,
+            today_energy_message_vi=energy_vi,
+            today_energy_message_en=energy_en,
+            last_emotion_today=last_emotion,
+            streak_current=streak,
+            recommended_next_step=recommended,
+        )
+
+    # -----------------------------------------------------------------------
+    # Public: get_weekly_synthesis
+    # -----------------------------------------------------------------------
+
+    async def get_weekly_synthesis(self, user_id: int, week_start: date) -> WeeklySynthesisResponse:
+        week_end = week_start + timedelta(days=6)
+        start_dt = datetime(week_start.year, week_start.month, week_start.day)
+        end_dt = datetime(week_end.year, week_end.month, week_end.day) + timedelta(days=1)
+
+        # Fetch all data
+        r1 = await self.db.execute(
+            select(JournalEntry.emotion_label).where(
+                JournalEntry.user_id == user_id,
+                JournalEntry.timestamp >= start_dt,
+                JournalEntry.timestamp < end_dt,
+            )
+        )
+        emotions = r1.scalars().all()
+        top_emotions = [
+            TopEmotion(emotion=e, count=c)
+            for e, c in Counter(emotions).most_common(5)
+        ]
+        top_3_str = ", ".join(e.emotion for e in top_emotions[:3]) or "none"
+
+        r2 = await self.db.execute(
+            select(GratitudeEntry.mood_tag).where(
+                GratitudeEntry.user_id == user_id,
+                GratitudeEntry.date >= week_start,
+                GratitudeEntry.date <= week_end,
+            )
+        )
+        mood_tags = [m for m in r2.scalars().all() if m]
+        mood_str = ", ".join(m for m, _ in Counter(mood_tags).most_common(3)) or "none"
+
+        r3 = await self.db.execute(
+            select(Reading.question).where(
+                Reading.user_id == user_id,
+                Reading.created_at >= start_dt,
+                Reading.created_at < end_dt,
+            )
+        )
+        readings = [q for q in r3.scalars().all() if q]
+        tarot_str = ", ".join(readings[:3]) or "none"
+
+        user_prompt = (
+            f"Weekly period: {week_start.isoformat()} to {week_end.isoformat()}\n"
+            f"Top emotions: {top_3_str}\n"
+            f"Gratitude themes: {mood_str}\n"
+            f"Tarot questions: {tarot_str}"
+        )
+
+        result = await self._call_llm_json(_WEEKLY_SYSTEM, user_prompt, max_tokens=700)
+
+        # Fallback content
+        content_vi = "Hãy tiếp tục hành trình chữa lành của bạn. Mỗi ngày bạn chọn hiểu mình là một bước tiến đáng trân trọng."
+        content_en = "Continue your healing journey. Every day you choose self-awareness is a meaningful step forward."
+        suggestions_vi = ["Dành 5 phút thở sâu", "Ghi lại một điều biết ơn", "Rút một lá Tarot"]
+        suggestions_en = ["Take 5 minutes to breathe", "Write one gratitude note", "Draw one Tarot card"]
+
+        if (
+            result
+            and isinstance(result.get("content_vi"), str)
+            and isinstance(result.get("content_en"), str)
+            and isinstance(result.get("action_suggestions_vi"), list)
+            and len(result["action_suggestions_vi"]) == 3
+            and isinstance(result.get("action_suggestions_en"), list)
+            and len(result["action_suggestions_en"]) == 3
+            and not _looks_indonesian(result["content_vi"])
+        ):
+            content_vi = result["content_vi"]
+            content_en = result["content_en"]
+            suggestions_vi = result["action_suggestions_vi"]
+            suggestions_en = result["action_suggestions_en"]
+
+        return WeeklySynthesisResponse(
+            week_start=week_start,
+            week_end=week_end,
+            top_emotions=top_emotions,
+            content_vi=content_vi,
+            content_en=content_en,
+            action_suggestions_vi=suggestions_vi,
+            action_suggestions_en=suggestions_en,
+        )
+
+    # -----------------------------------------------------------------------
+    # Public: get_patterns
+    # -----------------------------------------------------------------------
+
+    async def get_patterns(self, user_id: int, today: date) -> PatternsResponse:
+        window_start = today - timedelta(days=29)
+        start_dt = datetime(window_start.year, window_start.month, window_start.day)
+        end_dt = datetime(today.year, today.month, today.day) + timedelta(days=1)
+
+        # Emotions
+        r1 = await self.db.execute(
+            select(JournalEntry.emotion_label).where(
+                JournalEntry.user_id == user_id,
+                JournalEntry.timestamp >= start_dt,
+                JournalEntry.timestamp < end_dt,
+            )
+        )
+        emotions = r1.scalars().all()
+        emotion_trend = [
+            TopEmotion(emotion=e, count=c)
+            for e, c in Counter(emotions).most_common(5)
+        ]
+
+        # Peak activity hour
+        r2 = await self.db.execute(
+            select(JournalEntry.timestamp).where(
+                JournalEntry.user_id == user_id,
+                JournalEntry.timestamp >= start_dt,
+                JournalEntry.timestamp < end_dt,
+            )
+        )
+        timestamps = r2.scalars().all()
+        peak_hour: Optional[int] = None
+        if timestamps:
+            hours = [ts.hour for ts in timestamps if ts]
+            if hours:
+                peak_hour = Counter(hours).most_common(1)[0][0]
+
+        # Most used spread
+        r3 = await self.db.execute(
+            select(Reading.spread).where(
+                Reading.user_id == user_id,
+                Reading.created_at >= start_dt,
+                Reading.created_at < end_dt,
+            )
+        )
+        spreads = [s for s in r3.scalars().all() if s]
+        most_used_spread: Optional[str] = None
+        if spreads:
+            most_used_spread = Counter(spreads).most_common(1)[0][0]
+
+        total_readings = len(spreads)
+        total_journals = len(emotions)
+
+        # Consistency score (active days across journals + readings)
+        active_days: set = set()
+        for ts in timestamps:
+            if ts:
+                active_days.add(ts.date() if hasattr(ts, 'date') else ts)
+        r4 = await self.db.execute(
+            select(Reading.created_at).where(
+                Reading.user_id == user_id,
+                Reading.created_at >= start_dt,
+                Reading.created_at < end_dt,
+            )
+        )
+        for ts in r4.scalars().all():
+            if ts:
+                d = ts.date() if hasattr(ts, 'date') else ts
+                active_days.add(d)
+
+        consistency = round(len(active_days) / 30, 2)
+
+        return PatternsResponse(
+            emotion_trend=emotion_trend,
+            peak_activity_hour=peak_hour,
+            most_used_spread=most_used_spread,
+            total_readings_30d=total_readings,
+            total_journals_30d=total_journals,
+            consistency_score=consistency,
+        )
