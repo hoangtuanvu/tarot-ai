@@ -15,7 +15,7 @@ import {
   View,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -74,6 +74,36 @@ const JOURNAL_EMOTIONS = [
 ] as const;
 
 type JournalEmotion = (typeof JOURNAL_EMOTIONS)[number];
+
+const EMOTION_TO_QUESTION: Record<string, string> = {
+  anxious:     "What is causing my anxiety and what can I release?",
+  angry:       "What boundary or need is unheard right now?",
+  overwhelmed: "What one step will lighten my load most today?",
+  stressed:    "What energy do I need to ease this stress?",
+  confused:    "What clarity is trying to emerge right now?",
+  sad:         "What do I need to grieve, and what wants to heal?",
+  fragile:     "What would help me feel more grounded and safe?",
+  peaceful:    "How can I carry this peace through the rest of my day?",
+  happy:       "How can I share or deepen this joy?",
+  reflective:  "What insight is my soul trying to surface?",
+  strong:      "How can I use this strength for what matters most?",
+  serene:      "What is this stillness inviting me to notice?",
+};
+
+const EMOTION_TO_SPREAD: Record<string, string> = {
+  anxious:     'clarity_three',
+  angry:       'clarity_three',
+  overwhelmed: 'action_three',
+  stressed:    'action_three',
+  confused:    'clarity_three',
+  sad:         'single',
+  fragile:     'single',
+  peaceful:    'single',
+  happy:       'single',
+  reflective:  'three_card',
+  strong:      'action_three',
+  serene:      'single',
+};
 
 const EMOTION_COLORS: Record<string, string> = {
   peaceful:    '#8FB9BE',
@@ -149,6 +179,12 @@ export default function ReflectScreen() {
   const { colors, gradients, isDark } = useTheme();
   const queryClient = useQueryClient();
   const insets = useSafeAreaInsets();
+  const router = useRouter();
+
+  const { prefillContext, sourceReadingId } = useLocalSearchParams<{
+    prefillContext?: string;
+    sourceReadingId?: string;
+  }>();
 
   const [selectedEmotion, setSelectedEmotion] = useState<JournalEmotion | null>(null);
   const [isReflectionVisible, setIsReflectionVisible] = useState(false);
@@ -158,6 +194,8 @@ export default function ReflectScreen() {
   const [completedEmotion, setCompletedEmotion] = useState<JournalEmotion | null>(null);
   const [completedNote, setCompletedNote] = useState<string | undefined>(undefined);
   const [expandedEntry, setExpandedEntry] = useState<JournalEntry | null>(null);
+  const [showTarotBridge, setShowTarotBridge] = useState(false);
+  const [bridgeEmotion, setBridgeEmotion] = useState<string | null>(null);
   const animatedApi = (Animated as unknown as {
     Value?: new (value: number) => Animated.Value;
     View?: typeof View;
@@ -337,6 +375,8 @@ export default function ReflectScreen() {
       resetReflectionInputs();
       setSelectedEmotion(null);
       useJourneyStore.getState().markComplete('feel');
+      setBridgeEmotion(savedEmotion?.key ?? null);
+      setShowTarotBridge(true);
 
       setCompletedEmotion(savedEmotion);
       setCompletedNote(savedNote);
@@ -642,6 +682,21 @@ export default function ReflectScreen() {
               </View>
 
               <View style={s.stepSection}>
+                {!!prefillContext && (
+                  <View style={{
+                    backgroundColor: colors.accentSubtle,
+                    borderRadius: 10,
+                    padding: 12,
+                    marginBottom: 12,
+                  }}>
+                    <Text style={{ fontSize: 11, fontWeight: '600', letterSpacing: 1, textTransform: 'uppercase', color: colors.accent, marginBottom: 4 }}>
+                      {t('bridge.tarotToJournal.eyebrow')}
+                    </Text>
+                    <Text style={{ fontSize: 13, color: colors.textMuted, lineHeight: 18 }} numberOfLines={3}>
+                      {prefillContext}
+                    </Text>
+                  </View>
+                )}
                 <View style={[s.modalInputWrap, { backgroundColor: colors.inputBg, borderColor: colors.borderSubtle }]}>
                   <TextInput
                     style={[s.modalInput, s.modalInputNote, { color: colors.textPrimary }]}
@@ -711,6 +766,64 @@ export default function ReflectScreen() {
               variant="outline"
               onPress={() => setExpandedEntry(null)}
             />
+          </View>
+        </View>
+      </Modal>
+
+      {/* Journal→Tarot bridge modal */}
+      <Modal
+        visible={showTarotBridge}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowTarotBridge(false)}
+      >
+        <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)' }}>
+          <View style={{
+            backgroundColor: colors.cardBg,
+            borderTopLeftRadius: 24,
+            borderTopRightRadius: 24,
+            padding: 24,
+            paddingBottom: 40,
+          }}>
+            <Text style={{ fontSize: 18, fontWeight: '700', color: colors.textPrimary, marginBottom: 8 }}>
+              {t('bridge.journalToTarot.title')}
+            </Text>
+            <Text style={{ fontSize: 14, color: colors.textMuted, marginBottom: 24, lineHeight: 20 }}>
+              {t('bridge.journalToTarot.subtitle')}
+            </Text>
+            <Pressable
+              onPress={() => {
+                setShowTarotBridge(false);
+                const question = bridgeEmotion ? (EMOTION_TO_QUESTION[bridgeEmotion] ?? '') : '';
+                const spread = bridgeEmotion ? (EMOTION_TO_SPREAD[bridgeEmotion] ?? 'single') : 'single';
+                router.push({
+                  pathname: '/(tabs)/tarot' as const,
+                  params: {
+                    prefillQuestion: question,
+                    suggestedSpread: spread,
+                  },
+                });
+              }}
+              style={{
+                backgroundColor: colors.accent,
+                borderRadius: 12,
+                padding: 16,
+                alignItems: 'center',
+                marginBottom: 12,
+              }}
+            >
+              <Text style={{ fontSize: 16, fontWeight: '700', color: '#fff' }}>
+                {t('bridge.journalToTarot.cta')}
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={() => setShowTarotBridge(false)}
+              style={{ alignItems: 'center', padding: 12 }}
+            >
+              <Text style={{ fontSize: 14, color: colors.textMuted }}>
+                {t('bridge.journalToTarot.dismiss')}
+              </Text>
+            </Pressable>
           </View>
         </View>
       </Modal>
