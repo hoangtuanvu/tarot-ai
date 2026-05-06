@@ -7,7 +7,7 @@ import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../../constants/ThemeContext';
 import { AccentGradient } from '../../constants/theme';
-import { BookOpen, Heart, Home, Sparkles, User, type LucideIcon } from 'lucide-react-native';
+import { Home, Moon, Sparkle, Sparkles, User, type LucideIcon } from 'lucide-react-native';
 
 function TabIcon({ Icon, focused }: { Icon: LucideIcon; focused: boolean }) {
   const { colors } = useTheme();
@@ -173,10 +173,10 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="journal"
+        name="reflect"
         options={{
-          title: t('tabs.journal'),
-          tabBarIcon: ({ focused }) => <TabIcon Icon={BookOpen} focused={focused} />,
+          title: t('tabs.reflect'),
+          tabBarIcon: ({ focused }) => <TabIcon Icon={Moon} focused={focused} />,
           tabBarButton: (props) => <EnhancedTabButton {...props} />,
         }}
       />
@@ -189,10 +189,10 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="gratitude"
+        name="cosmos"
         options={{
-          title: t('tabs.gratitude'),
-          tabBarIcon: ({ focused }) => <TabIcon Icon={Heart} focused={focused} />,
+          title: t('tabs.cosmos'),
+          tabBarIcon: ({ focused }) => <TabIcon Icon={Sparkle} focused={focused} />,
           tabBarButton: (props) => <EnhancedTabButton {...props} />,
         }}
       />
@@ -204,7 +204,8 @@ export default function TabsLayout() {
           tabBarButton: (props) => <EnhancedTabButton {...props} />,
         }}
       />
-      <Tabs.Screen name="reflect" options={{ href: null }} />
+      <Tabs.Screen name="journal" options={{ href: null }} />
+      <Tabs.Screen name="gratitude" options={{ href: null }} />
     </Tabs>
   );
 }

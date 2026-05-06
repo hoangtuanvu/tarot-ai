@@ -199,6 +199,7 @@ async def get_profile(
 
 @router.get("/reading/today", response_model=DailyReadingResponse)
 async def get_today_reading(
+    language: Optional[str] = "vi",
     user_id: Optional[int] = Depends(get_current_user_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -233,13 +234,14 @@ async def get_today_reading(
             profile.birth_date, today
         )
 
-        # Generate AI insights
+        # Generate AI insights with language
         insights = await ai_service.generate_daily_insights(
             user_id=user_id,
             life_path_number=profile.life_path_number,
             personal_day=personal_day,
             personal_month=personal_month,
             personal_year=personal_year,
+            language=language or "vi",
         )
 
         # Save reading
@@ -257,6 +259,7 @@ async def get_today_reading(
 
 @router.get("/full", response_model=FullNumerologyResponse)
 async def get_full_numerology(
+    language: Optional[str] = "vi",
     user_id: Optional[int] = Depends(get_current_user_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -271,7 +274,7 @@ async def get_full_numerology(
         )
 
     # Get today's reading (will trigger AI generation if needed)
-    reading = await get_today_reading(user_id, db)
+    reading = await get_today_reading(language=language, user_id=user_id, db=db)
 
     return {"profile": profile, "today_reading": reading}
 

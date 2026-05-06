@@ -33,7 +33,7 @@ export function AppearanceSheet({ visible, onClose }: AppearanceSheetProps) {
       presentationStyle="pageSheet"
       onRequestClose={onClose}
     >
-      <View style={[s.root, { backgroundColor: colors.bg }]}>
+      <View style={[s.root, { backgroundColor: colors.modalBg }]}>
         <View style={[s.header, { borderBottomColor: colors.borderSubtle }]}>
           <Text style={[s.title, { color: colors.textPrimary }]}>{t('profile.themeSheetTitle')}</Text>
           <TouchableOpacity style={[s.closeBtn, { backgroundColor: colors.cardBg }]} onPress={onClose} hitSlop={12}>

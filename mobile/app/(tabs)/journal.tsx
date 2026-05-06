@@ -152,9 +152,7 @@ export default function JournalScreen() {
   const [selectedEmotion, setSelectedEmotion] = useState<JournalEmotion | null>(null);
   const [isReflectionVisible, setIsReflectionVisible] = useState(false);
   const [bouncingEmotionKey, setBouncingEmotionKey] = useState<JournalEmotion['key'] | null>(null);
-  const [stepOneText, setStepOneText] = useState('');
-  const [stepTwoText, setStepTwoText] = useState('');
-  const [tinyIntentionText, setTinyIntentionText] = useState('');
+  const [noteText, setNoteText] = useState('');
   const [showCompletion, setShowCompletion] = useState(false);
   const [completedEmotion, setCompletedEmotion] = useState<JournalEmotion | null>(null);
   const [completedNote, setCompletedNote] = useState<string | undefined>(undefined);
@@ -182,9 +180,7 @@ export default function JournalScreen() {
   });
 
   const resetReflectionInputs = () => {
-    setStepOneText('');
-    setStepTwoText('');
-    setTinyIntentionText('');
+    setNoteText('');
   };
 
   const openReflectionForEmotion = (emotion: JournalEmotion) => {
@@ -227,8 +223,7 @@ export default function JournalScreen() {
       return;
     }
 
-    const hasDraft =
-      stepOneText.trim().length > 0 || stepTwoText.trim().length > 0 || tinyIntentionText.trim().length > 0;
+    const hasDraft = noteText.trim().length > 0;
 
     if (!forceClose && hasDraft) {
       Alert.alert(t('journal.discardTitle'), t('journal.discardMessage'), [
@@ -250,25 +245,8 @@ export default function JournalScreen() {
   };
 
   const composeStructuredNote = (): string | undefined => {
-    const chunks: string[] = [];
-
-    if (stepOneText.trim().length > 0) {
-      chunks.push(`${t('journal.sections.situation')}: ${stepOneText.trim()}`);
-    }
-
-    if (stepTwoText.trim().length > 0) {
-      chunks.push(`${t('journal.sections.reflection')}: ${stepTwoText.trim()}`);
-    }
-
-    if (tinyIntentionText.trim().length > 0) {
-      chunks.push(`${t('journal.sections.intention')}: ${tinyIntentionText.trim()}`);
-    }
-
-    if (chunks.length === 0) {
-      return undefined;
-    }
-
-    return chunks.join('\n\n');
+    const trimmed = noteText.trim();
+    return trimmed.length > 0 ? trimmed : undefined;
   };
 
   const createMutation = useMutation({
@@ -397,7 +375,7 @@ export default function JournalScreen() {
             <Text style={[s.headerPrompt, { color: colors.textMuted }]}>{t('journal.prompt')}</Text>
           </View>
 
-          {/* Today snapshot */}
+          Today snapshot
           <View style={[s.snapshotCard, { backgroundColor: colors.cardBg, borderColor: colors.borderSubtle }]}>
             {todayEntries.length === 0 ? (
               <Text style={[s.snapshotEmpty, { color: colors.textMuted }]}>
@@ -627,55 +605,19 @@ export default function JournalScreen() {
               </View>
 
               <View style={s.stepSection}>
-                <Text style={[s.modalPrompt, { color: colors.textSecondary }]}>{t('journal.stepOnePrompt')}</Text>
-                <View style={s.fieldGroup}>
-                  <View style={[s.modalInputWrap, { backgroundColor: colors.inputBg, borderColor: colors.borderSubtle }]}>
-                    <TextInput
-                      style={[s.modalInput, { color: colors.textPrimary }]}
-                      value={stepOneText}
-                      onChangeText={setStepOneText}
-                      multiline
-                      numberOfLines={4}
-                      textAlignVertical="top"
-                      placeholder={t('journal.stepOnePlaceholder')}
-                      placeholderTextColor={colors.textPlaceholder}
-                      editable={!createMutation.isPending}
-                    />
-                  </View>
-                </View>
-
-                <Text style={[s.modalPrompt, s.stepPromptSpaced, { color: colors.textSecondary }]}>{t('journal.stepTwoPrompt')}</Text>
-                <View style={s.fieldGroup}>
-                  <View style={[s.modalInputWrap, { backgroundColor: colors.inputBg, borderColor: colors.borderSubtle }]}>
-                    <TextInput
-                      style={[s.modalInput, { color: colors.textPrimary }]}
-                      value={stepTwoText}
-                      onChangeText={setStepTwoText}
-                      multiline
-                      numberOfLines={3}
-                      textAlignVertical="top"
-                      placeholder={t('journal.stepTwoPrompt')}
-                      placeholderTextColor={colors.textPlaceholder}
-                      editable={!createMutation.isPending}
-                    />
-                  </View>
-                </View>
-
-                <Text style={[s.modalPrompt, s.stepPromptSpaced, { color: colors.textSecondary }]}>{t('journal.intentionPrompt')}</Text>
-                <View style={s.fieldGroup}>
-                  <View style={[s.modalInputWrap, { backgroundColor: colors.inputBg, borderColor: colors.borderSubtle }]}>
-                    <TextInput
-                      style={[s.modalInput, { color: colors.textPrimary }]}
-                      value={tinyIntentionText}
-                      onChangeText={setTinyIntentionText}
-                      multiline
-                      numberOfLines={2}
-                      textAlignVertical="top"
-                      placeholder={t('journal.intentionPrompt')}
-                      placeholderTextColor={colors.textPlaceholder}
-                      editable={!createMutation.isPending}
-                    />
-                  </View>
+                <View style={[s.modalInputWrap, { backgroundColor: colors.inputBg, borderColor: colors.borderSubtle }]}>
+                  <TextInput
+                    style={[s.modalInput, s.modalInputNote, { color: colors.textPrimary }]}
+                    value={noteText}
+                    onChangeText={setNoteText}
+                    multiline
+                    numberOfLines={6}
+                    textAlignVertical="top"
+                    placeholder={t('journal.notePlaceholder')}
+                    placeholderTextColor={colors.textPlaceholder}
+                    editable={!createMutation.isPending}
+                    autoFocus
+                  />
                 </View>
 
                 {createMutation.isError ? (
@@ -1019,6 +961,9 @@ const s = StyleSheet.create({
     minHeight: 96,
     fontSize: 14,
     lineHeight: 22,
+  },
+  modalInputNote: {
+    minHeight: 140,
   },
   modalInputSmall: {
     minHeight: 64,

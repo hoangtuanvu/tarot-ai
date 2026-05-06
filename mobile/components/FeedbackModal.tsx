@@ -139,7 +139,7 @@ export function FeedbackModal({ visible, onClose }: FeedbackModalProps) {
       onRequestClose={handleClose}
     >
       <KeyboardAvoidingView
-        style={[s.root, { backgroundColor: isDark ? colors.bg : '#FAFAFA' }]}
+        style={[s.root, { backgroundColor: colors.modalBg }]}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         {/* Close button */}

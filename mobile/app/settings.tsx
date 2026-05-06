@@ -557,7 +557,7 @@ export default function SettingsScreen() {
             style={[
               s.modalCard,
               {
-                backgroundColor: isDark ? '#1A1A1E' : '#FFFFFF',
+                backgroundColor: colors.modalBg,
                 borderColor: isDark ? 'rgba(239,68,68,0.4)' : 'rgba(239,68,68,0.2)',
               },
             ]}

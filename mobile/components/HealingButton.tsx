@@ -14,9 +14,9 @@ import {
 } from 'react-native';
 
 import { useTheme } from '../constants/ThemeContext';
-import { AccentGradient, FontSizes, Radius, Spacing } from '../constants/theme';
+import { AccentGradient, GoldGradient, FontSizes, Radius, Spacing } from '../constants/theme';
 
-type HealingButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
+type HealingButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'cosmos';
 type HealingButtonSize = 'sm' | 'md' | 'lg';
 
 interface HealingButtonProps {
@@ -55,21 +55,31 @@ export function HealingButton({
       backgroundColor: colors.accent,
       borderColor: colors.accent,
       textColor: colors.cardBg,
+      gradient: AccentGradient,
+    },
+    cosmos: {
+      backgroundColor: colors.goldAccent,
+      borderColor: colors.goldAccent,
+      textColor: '#FFFFFF',
+      gradient: GoldGradient,
     },
     secondary: {
       backgroundColor: colors.accentLight,
       borderColor: 'rgba(15,15,15,0.10)',
       textColor: colors.accentDark,
+      gradient: null,
     },
     outline: {
       backgroundColor: 'transparent',
       borderColor: colors.accent,
       textColor: colors.accent,
+      gradient: null,
     },
     ghost: {
       backgroundColor: 'transparent',
       borderColor: 'transparent',
       textColor: colors.textSecondary,
+      gradient: null,
     },
   }[variant];
 
@@ -117,9 +127,9 @@ export function HealingButton({
       ]}
       {...pressableProps}
     >
-      {variant === 'primary' ? (
+      {variant === 'primary' || variant === 'cosmos' ? (
         <LinearGradient
-          colors={AccentGradient}
+          colors={palette.gradient ?? AccentGradient}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[

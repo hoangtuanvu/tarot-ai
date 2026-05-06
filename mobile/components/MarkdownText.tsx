@@ -123,7 +123,7 @@ export function MarkdownText({ content, textColor, headingColor, borderColor }: 
 
   const renderInline = (text: string, keyPrefix: string) => {
     const nodes: React.ReactNode[] = [];
-    const pattern = /(\*\*[^*]+\*\*|\[[^\]]+\]\([^\)]+\))/g;
+    const pattern = /(\*\*[^*]+\*\*|\*[^*]+\*|_[^_]+_|\[[^\]]+\]\([^\)]+\))/g;
     let lastIndex = 0;
     let match = pattern.exec(text);
 
@@ -142,6 +142,15 @@ export function MarkdownText({ content, textColor, headingColor, borderColor }: 
         nodes.push(
           <Text key={`${keyPrefix}-bold-${tokenStart}`} style={s.bold}>
             {token.slice(2, -2)}
+          </Text>,
+        );
+      } else if (
+        (token.startsWith('*') && token.endsWith('*') && !token.startsWith('**')) ||
+        (token.startsWith('_') && token.endsWith('_'))
+      ) {
+        nodes.push(
+          <Text key={`${keyPrefix}-italic-${tokenStart}`} style={s.italic}>
+            {token.slice(1, -1)}
           </Text>,
         );
       } else {
@@ -273,6 +282,9 @@ const s = StyleSheet.create({
   },
   bold: {
     fontWeight: '700',
+  },
+  italic: {
+    fontStyle: 'italic',
   },
   link: {
     textDecorationLine: 'underline',

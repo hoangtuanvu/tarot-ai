@@ -573,35 +573,6 @@ export default function ProfileScreen() {
         {/* ─── Timeline tab ─────────────────────────────────────────────── */}
         {selectedTab === 'timeline' ? (
           <Animated.View style={[s.tabContent, fadeRise(contentAnim)]}>
-            {/* Type filter chips */}
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={s.typeFilterRow}
-            >
-              {(['emotion', 'tarot', 'gratitude'] as const).map((type) => {
-                const isActive = selectedTimelineType === type;
-                const typeEmoji = type === 'emotion' ? '💭' : type === 'tarot' ? '🔮' : '🌸';
-                return (
-                  <TouchableOpacity
-                    key={type}
-                    activeOpacity={0.8}
-                    style={[
-                      s.typeChip,
-                      { backgroundColor: ui.rangeBg, borderColor: ui.rangeBorder },
-                      isActive ? { backgroundColor: ui.rangeActiveBg, borderColor: ui.rangeActiveBorder } : undefined,
-                    ]}
-                    onPress={() => setSelectedTimelineType(isActive ? null : type)}
-                  >
-                    <Text style={s.typeChipEmoji}>{typeEmoji}</Text>
-                    <Text style={[s.typeChipText, { color: isActive ? ui.rangeActiveText : ui.statTextSecondary }]}>
-                      {t(`profile.dashboard.timeline.types.${type}`)}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-
             {/* Range filter */}
             <View style={s.rangeRow}>
               {TIMELINE_RANGE_OPTIONS.map((range) => {
@@ -975,10 +946,12 @@ const s = StyleSheet.create({
   headerText: {
     flex: 1,
     gap: 2,
+    alignItems: 'center',
   },
   headerName: {
-    fontSize: 17,
-    lineHeight: 22,
+    fontSize: 28,
+    lineHeight: 34,
+    textAlign: 'center',
   },
   headerStreak: {
     fontSize: 12,

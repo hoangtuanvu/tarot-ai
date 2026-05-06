@@ -106,13 +106,15 @@ class AINumerologyService:
         personal_day: int,
         personal_month: int,
         personal_year: int,
+        language: str = "vi",
     ) -> Dict:
         """Generate all insights for a day using AI - calls all LLMs concurrently."""
+        lang_instruction = get_language_instruction(language)
 
         # Call all three LLM functions concurrently
-        day_task = self._generate_day_insights(life_path_number, personal_day)
-        month_task = self._generate_month_insights(life_path_number, personal_month)
-        year_task = self._generate_year_insights(life_path_number, personal_year)
+        day_task = self._generate_day_insights(life_path_number, personal_day, lang_instruction)
+        month_task = self._generate_month_insights(life_path_number, personal_month, lang_instruction)
+        year_task = self._generate_year_insights(life_path_number, personal_year, lang_instruction)
 
         # Wait for all to complete in parallel
         day_insights, month_insights, year_insights = await asyncio.gather(
@@ -121,10 +123,10 @@ class AINumerologyService:
 
         return {**day_insights, **month_insights, **year_insights}
 
-    async def _generate_day_insights(self, life_path: int, personal_day: int) -> Dict:
+    async def _generate_day_insights(self, life_path: int, personal_day: int, language_instruction: str = "Trả lời bằng tiếng Việt.") -> Dict:
         """Generate insights for Personal Day."""
         user_prompt = PERSONAL_DAY_PROMPT.format(
-            life_path=life_path, personal_day=personal_day
+            life_path=life_path, personal_day=personal_day, language_instruction=language_instruction
         )
 
         response = await self._call_llm_json(self.system_prompt, user_prompt)
@@ -147,11 +149,11 @@ class AINumerologyService:
             }
 
     async def _generate_month_insights(
-        self, life_path: int, personal_month: int
+        self, life_path: int, personal_month: int, language_instruction: str = "Trả lời bằng tiếng Việt."
     ) -> Dict:
         """Generate insights for Personal Month."""
         user_prompt = PERSONAL_MONTH_PROMPT.format(
-            life_path=life_path, personal_month=personal_month
+            life_path=life_path, personal_month=personal_month, language_instruction=language_instruction
         )
 
         response = await self._call_llm_json(self.system_prompt, user_prompt)
@@ -169,11 +171,11 @@ class AINumerologyService:
                 "month_journal_prompts": [],
             }
 
-    async def _generate_year_insights(self, life_path: int, personal_year: int) -> Dict:
+    async def _generate_year_insights(self, life_path: int, personal_year: int, language_instruction: str = "Trả lời bằng tiếng Việt.") -> Dict:
         """Generate insights for Personal Year."""
 
         user_prompt = PERSONAL_YEAR_PROMPT.format(
-            life_path=life_path, personal_year=personal_year
+            life_path=life_path, personal_year=personal_year, language_instruction=language_instruction
         )
 
         response = await self._call_llm_json(self.system_prompt, user_prompt)

@@ -54,7 +54,7 @@ interface JourneyAction {
   id: JourneyActionId;
   title: string;
   label: string;
-  route: '/(tabs)/journal' | '/(tabs)/tarot' | '/(tabs)/gratitude';
+  route: '/(tabs)/reflect' | '/(tabs)/tarot' | '/(tabs)/gratitude';
   gradient: readonly [string, string, ...string[]];
   emoji?: string;
   icon?: LucideIcon;
@@ -130,7 +130,7 @@ export default function HomeScreen() {
       id: 'feel',
       title: t('home.journeyActions.feel.title'),
       label: t('home.journeyActions.feel.label'),
-      route: '/(tabs)/journal',
+      route: '/(tabs)/reflect',
       gradient: (isDark ? ['#1C1814', '#1A1710', '#181512'] : ['#F9F5F1', '#EDE8E3', '#E8E3E0']) as readonly [string, string, ...string[]],
       emoji: '💭',
     },
@@ -202,7 +202,7 @@ export default function HomeScreen() {
         ) : null}
 
         <View style={s.headerBlock}>
-          <LoraText weight="600" style={[s.sectionTitle, { color: textPrimary }]}>
+          <LoraText weight="600" style={[s.headerTitle, { color: textPrimary }]}>
             {t('home.todayJourneyTitle')}
           </LoraText>
           <Text style={[s.sectionSubtitle, { color: textMuted }]}>
@@ -377,7 +377,7 @@ export default function HomeScreen() {
 
 const s = StyleSheet.create({
   scroll: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 112, gap: 16 },
-  greeting: { fontSize: 14, marginBottom: 4 },
+  greeting: { fontSize: 14, marginBottom: 4, textAlign: 'center' },
   heroCard: { gap: 14, padding: 18 },
   trustBadgePill: {
     flexDirection: 'row',
@@ -464,9 +464,10 @@ const s = StyleSheet.create({
     gap: 6,
   },
   metaText: { fontSize: 12, fontWeight: '500' },
-  headerBlock: { gap: 4 },
+  headerBlock: { gap: 6, alignItems: 'center' },
+  headerTitle: { fontSize: 28, lineHeight: 34, textAlign: 'center' },
   sectionTitle: { fontSize: 19, lineHeight: 26 },
-  sectionSubtitle: { fontSize: 14, lineHeight: 22 },
+  sectionSubtitle: { fontSize: 14, lineHeight: 20, textAlign: 'center' },
   actionsWrap: { gap: 12 },
   actionCard: {
     borderRadius: 20,
@@ -494,9 +495,9 @@ const s = StyleSheet.create({
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   seeAll: { fontSize: 13, fontWeight: '600' },
   // Morning prompt
-  morningPrompt: { fontSize: 13, lineHeight: 20, fontStyle: 'italic' },
+  morningPrompt: { fontSize: 13, lineHeight: 20, fontStyle: 'italic', textAlign: 'center' },
   // Streak row
-  streakRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, alignSelf: 'flex-start' },
+  streakRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, alignSelf: 'center' },
   streakEmoji: { fontSize: 16 },
   streakText: { fontSize: 13, fontWeight: '600' },
   // ── Card of Day widget (redesigned) ────────────────────────────────────

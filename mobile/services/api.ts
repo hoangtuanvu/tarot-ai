@@ -517,8 +517,10 @@ export const numerologyApi = {
     return response.data;
   },
 
-  getFullAnalysis: async () => {
-    const response = await api.get(`${API_PREFIX}/numerology/full`);
+  getFullAnalysis: async (language?: string) => {
+    const response = await api.get(`${API_PREFIX}/numerology/full`, {
+      params: { language: language ?? 'vi' },
+    });
     return response.data;
   },
 };
@@ -529,8 +531,26 @@ export const compatibilityApi = {
   calculate: async (data: {
     their_birth_date: string;
     relationship_type: string;
+    language?: string;
   }) => {
     const response = await api.post(`${API_PREFIX}/numerology/compatibility`, data);
+    return response.data;
+  },
+
+  getHistory: async (limit = 20, offset = 0) => {
+    const response = await api.get(`${API_PREFIX}/numerology/compatibility/history`, {
+      params: { limit, offset },
+    });
+    return response.data as { total: number; results: CompatibilityHistoryItem[] };
+  },
+
+  getReading: async (readingId: number) => {
+    const response = await api.get(`${API_PREFIX}/numerology/compatibility/${readingId}`);
+    return response.data;
+  },
+
+  deleteReading: async (readingId: number) => {
+    const response = await api.delete(`${API_PREFIX}/numerology/compatibility/${readingId}`);
     return response.data;
   },
 
@@ -541,6 +561,14 @@ export const compatibilityApi = {
     return response.data;
   },
 };
+
+export interface CompatibilityHistoryItem {
+  id: number;
+  relationship_type: string;
+  their_life_path_number: number;
+  compatibility_score: number;
+  created_at: string;
+}
 
 // ── Journal API ───────────────────────────────────────────────────────────────
 

@@ -25,9 +25,9 @@ export const Colors = {
   roseGlow:      'rgba(236,140,174,0.30)',
 
   // Text — unchanged
-  textPrimary:   '#4A4A4A',
-  textSecondary: '#7A7A7A',
-  textMuted:     '#999999',
+  textPrimary:   '#2D2D2D',
+  textSecondary: '#555555',
+  textMuted:     '#7A7A7A',
 
   // Borders — unchanged
   border:        'rgba(74,74,74,0.08)',
@@ -41,6 +41,15 @@ export const Colors = {
   white:         '#FFFFFF',
   error:         '#EF4444',
   success:       '#06D6A0',
+
+  // Gold — Numerology feature accent (matches web #B8860B)
+  goldAccent:    '#B8860B',
+  goldLight:     'rgba(184,134,11,0.13)',
+  goldGlow:      'rgba(212,175,55,0.22)',
+  goldBorder:    'rgba(184,134,11,0.28)',
+
+  // Solid modal background (fully opaque for readability)
+  modalBg:       '#FFFFFF',
 
   // Compatibility tokens — inputBg updated to match new accentSubtle; others unchanged
   inputBg:           'rgba(162,152,210,0.10)',
@@ -76,8 +85,8 @@ export const DarkColors: typeof Colors = {
 
   // Text — unchanged
   textPrimary:   '#F5F5F5',
-  textSecondary: '#A0A0A0',
-  textMuted:     '#6B6B6B',
+  textSecondary: '#C0C0C0',
+  textMuted:     '#8E8E8E',
 
   // Borders — unchanged
   border:        'rgba(255,255,255,0.12)',
@@ -92,6 +101,15 @@ export const DarkColors: typeof Colors = {
   error:         '#F87171',
   success:       '#34D399',
 
+  // Gold — Numerology feature accent (lighter for dark mode)
+  goldAccent:    '#D4B86A',
+  goldLight:     'rgba(212,184,106,0.13)',
+  goldGlow:      'rgba(212,184,106,0.22)',
+  goldBorder:    'rgba(212,184,106,0.30)',
+
+  // Solid modal background (fully opaque for readability)
+  modalBg:       '#1C1C1E',
+
   // Compatibility tokens — unchanged
   inputBg:           'rgba(255,255,255,0.08)',
   textPlaceholder:   '#6B6B6B',
@@ -102,6 +120,7 @@ export const DarkColors: typeof Colors = {
 
 export const AccentGradient = ['#8479C8', '#6AC4C4'] as const;
 export const RoseGradient   = ['#EC8CAE', '#D06A90'] as const;
+export const GoldGradient   = ['#C9960C', '#D4AF37'] as const;
 
 export const Gradients = {
   home:      ['#F9F5F1', '#FBE7D5'] as const,
