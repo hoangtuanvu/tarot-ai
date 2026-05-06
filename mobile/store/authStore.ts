@@ -112,11 +112,14 @@ export const useAuthStore = create<AuthState>((set) => ({
     } catch (error: any) {
       set({ isLoading: false });
       const status = error?.response?.status;
-      const detail = error?.response?.data?.detail;
-      if (status === 403 && detail === 'email_not_verified') {
+      const detail: string = error?.response?.data?.detail ?? error?.response?.data?.message ?? '';
+      if (status === 403 && (detail === 'email_not_verified' || detail.includes('email_not_verified'))) {
         throw new EmailLoginError('unverified', email);
       }
       if (status === 401) {
+        throw new EmailLoginError('invalid', email, detail);
+      }
+      if (status === 400 && detail.toLowerCase().includes('social sign-in')) {
         throw new EmailLoginError('invalid', email, detail);
       }
       throw error;
@@ -132,11 +135,11 @@ export const useAuthStore = create<AuthState>((set) => ({
     } catch (error: any) {
       set({ isLoading: false });
       const status = error?.response?.status;
-      const detail: string = error?.response?.data?.detail ?? '';
+      const detail: string = error?.response?.data?.detail ?? error?.response?.data?.message ?? '';
       if (status === 400 && detail.toLowerCase().includes('already exists')) {
         throw new EmailLoginError('email_taken', email, detail);
       }
-      if (status === 400 && detail.toLowerCase().includes('could not send')) {
+      if ((status === 400 || status === 503) && detail.toLowerCase().includes('could not send')) {
         throw new EmailLoginError('email_send_failed', email, detail);
       }
       throw error;
@@ -157,7 +160,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     } catch (error: any) {
       set({ isLoading: false });
       const status = error?.response?.status;
-      const detail: string = error?.response?.data?.detail ?? '';
+      const detail: string = error?.response?.data?.detail ?? error?.response?.data?.message ?? '';
       if (status === 400 && (detail.toLowerCase().includes('incorrect') || detail.toLowerCase().includes('expired'))) {
         throw new EmailLoginError('otp_invalid', email, detail);
       }
@@ -183,7 +186,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     } catch (error: any) {
       set({ isLoading: false });
       const status = error?.response?.status;
-      const detail: string = error?.response?.data?.detail ?? '';
+      const detail: string = error?.response?.data?.detail ?? error?.response?.data?.message ?? '';
       if (
         status === 400 &&
         (detail.toLowerCase().includes('incorrect') || detail.toLowerCase().includes('expired'))
