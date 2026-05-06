@@ -75,21 +75,6 @@ const JOURNAL_EMOTIONS = [
 
 type JournalEmotion = (typeof JOURNAL_EMOTIONS)[number];
 
-const EMOTION_TO_QUESTION: Record<string, string> = {
-  anxious:     "What is causing my anxiety and what can I release?",
-  angry:       "What boundary or need is unheard right now?",
-  overwhelmed: "What one step will lighten my load most today?",
-  stressed:    "What energy do I need to ease this stress?",
-  confused:    "What clarity is trying to emerge right now?",
-  sad:         "What do I need to grieve, and what wants to heal?",
-  fragile:     "What would help me feel more grounded and safe?",
-  peaceful:    "How can I carry this peace through the rest of my day?",
-  happy:       "How can I share or deepen this joy?",
-  reflective:  "What insight is my soul trying to surface?",
-  strong:      "How can I use this strength for what matters most?",
-  serene:      "What is this stillness inviting me to notice?",
-};
-
 const EMOTION_TO_SPREAD: Record<string, string> = {
   anxious:     'clarity_three',
   angry:       'clarity_three',
@@ -789,7 +774,9 @@ export default function ReflectScreen() {
             <Pressable
               onPress={() => {
                 setShowTarotBridge(false);
-                const question = bridgeEmotion ? (EMOTION_TO_QUESTION[bridgeEmotion] ?? '') : '';
+                const question = bridgeEmotion
+                  ? t(`bridge.emotionQuestions.${bridgeEmotion}`, { defaultValue: '' })
+                  : '';
                 const spread = bridgeEmotion ? (EMOTION_TO_SPREAD[bridgeEmotion] ?? 'single') : 'single';
                 router.push({
                   pathname: '/(tabs)/tarot' as const,

@@ -912,6 +912,20 @@ export default {
       cta: 'Explore articles',
       dismiss: 'Dismiss',
     },
+    emotionQuestions: {
+      anxious:     'What is causing my anxiety and what can I release?',
+      angry:       'What boundary or need is unheard right now?',
+      overwhelmed: 'What one step will lighten my load most today?',
+      stressed:    'What energy do I need to ease this stress?',
+      confused:    'What clarity is trying to emerge right now?',
+      sad:         'What do I need to grieve, and what wants to heal?',
+      fragile:     'What would help me feel more grounded and safe?',
+      peaceful:    'How can I carry this peace through the rest of my day?',
+      happy:       'How can I share or deepen this joy?',
+      reflective:  'What insight is my soul trying to surface?',
+      strong:      'How can I use this strength for what matters most?',
+      serene:      'What is this stillness inviting me to notice?',
+    },
   },
 
   weeklySynthesis: {

@@ -874,6 +874,20 @@ export default {
       cta: 'Khám phá bài viết',
       dismiss: 'Bỏ qua',
     },
+    emotionQuestions: {
+      anxious:     'Điều gì đang gây ra lo âu và tôi có thể buông bỏ gì?',
+      angry:       'Ranh giới hay nhu cầu nào đang không được lắng nghe?',
+      overwhelmed: 'Một bước nhỏ nào sẽ giúp tôi nhẹ lòng nhất hôm nay?',
+      stressed:    'Tôi cần năng lượng gì để xoa dịu căng thẳng này?',
+      confused:    'Sự rõ ràng nào đang cố nổi lên trong tôi lúc này?',
+      sad:         'Tôi cần buông bỏ điều gì, và điều gì muốn được chữa lành?',
+      fragile:     'Điều gì sẽ giúp tôi cảm thấy vững chắc và an toàn hơn?',
+      peaceful:    'Làm sao tôi mang sự bình yên này đi suốt phần còn lại của ngày?',
+      happy:       'Tôi có thể chia sẻ hay nuôi dưỡng niềm vui này như thế nào?',
+      reflective:  'Tâm hồn tôi đang cố đưa ra hiểu biết gì?',
+      strong:      'Tôi có thể dùng sức mạnh này cho điều quan trọng nhất như thế nào?',
+      serene:      'Sự tĩnh lặng này đang mời tôi chú ý đến điều gì?',
+    },
   },
 
   weeklySynthesis: {
