@@ -367,7 +367,6 @@ export default function SettingsScreen() {
             iconBg={isDark ? 'rgba(59,130,246,0.18)' : '#EFF6FF'}
             iconColor="#3B82F6"
             label={t('profile.language')}
-            description={t('profile.settingDescriptions.language')}
             value={language.toUpperCase()}
             themeColors={colors}
             isDark={isDark}
@@ -378,7 +377,6 @@ export default function SettingsScreen() {
             iconBg={isDark ? 'rgba(139,92,246,0.18)' : '#F5F3FF'}
             iconColor="#8B5CF6"
             label={t('profile.theme')}
-            description={t('profile.settingDescriptions.theme')}
             value={themeLabel}
             themeColors={colors}
             isDark={isDark}
@@ -397,7 +395,6 @@ export default function SettingsScreen() {
             iconBg={isDark ? 'rgba(239,68,68,0.18)' : '#FEF2F2'}
             iconColor="#EF4444"
             label={t('profile.notifications')}
-            description={t('profile.settingDescriptions.notifications')}
             value={notificationsValue}
             themeColors={colors}
             isDark={isDark}
@@ -499,7 +496,6 @@ export default function SettingsScreen() {
             iconBg={isDark ? 'rgba(16,185,129,0.18)' : '#ECFDF5'}
             iconColor="#10B981"
             label={t('profile.feedback')}
-            description={t('profile.settingDescriptions.feedback')}
             themeColors={colors}
             isDark={isDark}
             onPress={() => setFeedbackVisible(true)}
@@ -509,7 +505,6 @@ export default function SettingsScreen() {
             iconBg={isDark ? 'rgba(100,116,139,0.18)' : '#F8FAFC'}
             iconColor="#64748B"
             label={t('profile.privacyPolicy')}
-            description={t('profile.settingDescriptions.privacyPolicy')}
             themeColors={colors}
             isDark={isDark}
             onPress={handlePrivacyPolicy}
@@ -530,7 +525,6 @@ export default function SettingsScreen() {
           <SettingsRow
             icon={LogOut}
             label={t('profile.signOut')}
-            description={t('profile.settingDescriptions.signOut')}
             themeColors={colors}
             isDark={isDark}
             onPress={handleSignOut}
@@ -539,7 +533,6 @@ export default function SettingsScreen() {
           <SettingsRow
             icon={Trash2}
             label={t('profile.deleteAccount')}
-            description={t('profile.settingDescriptions.deleteAccount')}
             themeColors={colors}
             isDark={isDark}
             onPress={handleDeleteAccountPress}
@@ -667,9 +660,9 @@ const s = StyleSheet.create({
   rowInner: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 60,
+    minHeight: 52,
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingVertical: 9,
     gap: 14,
   },
   iconBadge: {

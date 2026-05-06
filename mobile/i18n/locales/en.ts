@@ -539,6 +539,10 @@ export default {
         dayStreak: '{{count}}-day streak',
         last7Days: '{{count}}/7 days',
       },
+      tabs: {
+        timeline: 'Timeline',
+        insights: 'Insights',
+      },
       wellnessPulse: {
         strong: 'Beautiful consistency. Your inner rhythm feels steady and clear.',
         steady: 'You are building a gentle and meaningful healing cadence.',

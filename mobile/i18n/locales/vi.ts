@@ -535,6 +535,10 @@ export default {
         dayStreak: '{{count}} ngày liên tiếp',
         last7Days: '{{count}}/7 ngày',
       },
+      tabs: {
+        timeline: 'Nhật ký',
+        insights: 'Thống kê',
+      },
       wellnessPulse: {
         strong: 'Bạn đang duy trì rất đẹp. Nhịp chữa lành đang ổn định và rõ ràng.',
         steady: 'Bạn đang xây được nhịp chữa lành nhẹ nhàng nhưng bền vững.',

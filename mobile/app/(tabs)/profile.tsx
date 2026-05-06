@@ -15,9 +15,9 @@ import {
 import { useTranslation } from 'react-i18next';
 import { router, useFocusEffect } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Settings } from 'lucide-react-native';
+import { Calendar, ChevronRight, Settings } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { GradientScreen } from '../../components/GradientScreen';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { LoraText } from '../../components/LoraText';
 import { useTheme } from '../../constants/ThemeContext';
 import { useAuthStore } from '../../store/authStore';
@@ -174,6 +174,7 @@ export default function ProfileScreen() {
   const [selectedAchievementGuide, setSelectedAchievementGuide] = useState<AchievementType | null>(null);
   const [openingTarotEntryId, setOpeningTarotEntryId] = useState<string | null>(null);
   const [reduceMotionEnabled, setReduceMotionEnabled] = useState(false);
+  const [selectedTab, setSelectedTab] = useState<'timeline' | 'insights'>('timeline');
 
   const heroAnim = useRef(new Animated.Value(0)).current;
   const statsAnim = useRef(new Animated.Value(0)).current;
@@ -419,26 +420,20 @@ export default function ProfileScreen() {
     () => getCurrentStreak(dashboard.timeline.map((e) => e.dateKey)),
     [dashboard.timeline],
   );
-  const wellnessPulse = useMemo(() => {
-    if (currentStreak >= 7 || dashboard.stats.total >= 80) return t('profile.dashboard.wellnessPulse.strong');
-    if (dashboard.stats.total >= 20 || uniqueActiveDays >= 5) return t('profile.dashboard.wellnessPulse.steady');
-    return t('profile.dashboard.wellnessPulse.start');
-  }, [currentStreak, dashboard.stats.total, uniqueActiveDays, t]);
+  const achievementsUnlocked = useMemo(
+    () => ACHIEVEMENTS.filter((a) => achievements[a.type]).length,
+    [achievements],
+  );
 
   // ── Theme tokens ───────────────────────────────────────────────────────────
   const ui = useMemo(() => ({
-    heroBgA: isDark ? '#1A1A24' : colors.accent + '28',
-    heroBgB: isDark ? '#232336' : colors.accent + '10',
-    heroOverlay: isDark ? 'rgba(0,0,0,0.25)' : 'rgba(255,255,255,0.18)',
-    avatarRingA: colors.accent,
-    avatarRingB: isDark ? '#4A3A8A' : '#B9C8F8',
     avatarBg: isDark ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.85)',
-    avatarText: colors.accent,
-    streakBadgeBg: isDark ? 'rgba(255,107,107,0.20)' : 'rgba(255,107,107,0.12)',
-    streakBadgeText: isDark ? '#FF8A8A' : '#D94F4F',
-    pulseBg: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.70)',
-    pulseText: isDark ? colors.textSecondary : '#6B6674',
-    pulseDot: colors.accent,
+    avatarBorder: isDark ? colors.accent + '55' : colors.accent + '66',
+    streakText: isDark ? '#FF8A8A' : '#D94F4F',
+    tabBarBg: isDark ? 'rgba(255,255,255,0.10)' : '#E9DFD2',
+    tabActiveBg: isDark ? 'rgba(255,255,255,0.18)' : '#FFFFFF',
+    tabActiveText: isDark ? colors.textPrimary : '#4A4A4A',
+    tabInactiveText: colors.textMuted,
     statGradientEmotionA: isDark ? 'rgba(40,26,40,0.92)' : '#F9F5FF',
     statGradientEmotionB: isDark ? 'rgba(30,18,30,0.90)' : '#EFE8FF',
     statGradientTarotA: isDark ? 'rgba(20,38,50,0.92)' : '#EBF6FA',
@@ -470,7 +465,6 @@ export default function ProfileScreen() {
     chipBorder: isDark ? 'rgba(255,255,255,0.10)' : 'rgba(200,190,215,0.35)',
     dateDotBg: isDark ? colors.surfaceStrong : '#FFFFFF',
     dateDotBorder: isDark ? 'rgba(255,255,255,0.15)' : '#E0D9D0',
-    sectionLabel: colors.textMuted,
     guideCardBg: isDark ? '#1E1E28' : '#FFFFFF',
     guideCardBorder: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(230,223,239,0.5)',
   }), [colors, isDark]);
@@ -480,380 +474,357 @@ export default function ProfileScreen() {
 
   // ─── Render ─────────────────────────────────────────────────────────────────
   return (
-    <GradientScreen colors={gradients.profile}>
+    <SafeAreaView style={[s.safeArea, { backgroundColor: colors.bg }]}>
       <ScrollView
         contentContainerStyle={s.scroll}
         showsVerticalScrollIndicator={false}
       >
-        {/* ─── Hero ─────────────────────────────────────────────────────── */}
-        <Animated.View style={[s.heroWrap, fadeRise(heroAnim)]}>
-          <LinearGradient
-            colors={[ui.heroBgA, ui.heroBgB]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={s.heroGradient}
-          >
-            {/* Decorative blobs */}
-            <View style={[s.blob, s.blobTL, { backgroundColor: colors.accent + '22' }]} pointerEvents="none" />
-            <View style={[s.blob, s.blobBR, { backgroundColor: colors.accent + '14' }]} pointerEvents="none" />
-
-            {/* Settings button */}
-            <TouchableOpacity
-              style={[s.settingsBtn, { backgroundColor: ui.heroOverlay }]}
-              onPress={() => router.push('/settings')}
-              accessibilityLabel={t('profile.settings')}
-              hitSlop={12}
-              activeOpacity={0.8}
-            >
-              <Settings size={18} color={colors.accent} strokeWidth={1.8} />
-            </TouchableOpacity>
-
-            {/* Avatar */}
-            <LinearGradient
-              colors={[ui.avatarRingA, ui.avatarRingB]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={s.avatarRing}
-            >
-              <View style={[s.avatarInner, { backgroundColor: ui.avatarBg }]}>
-                <LoraText weight="600" style={[s.avatarInitial, { color: ui.avatarText }]}>
-                  {initials}
-                </LoraText>
-              </View>
-            </LinearGradient>
-
-            {/* Name + email */}
-            <LoraText weight="600" style={[s.heroName, { color: colors.textPrimary }]}>
-              {displayName}
+        {/* ─── Header strip ─────────────────────────────────────────────── */}
+        <Animated.View style={[s.headerStrip, fadeRise(heroAnim)]}>
+          {/* Avatar */}
+          <View style={[s.avatarCircle, { backgroundColor: ui.avatarBg, borderColor: ui.avatarBorder }]}>
+            <LoraText weight="600" style={[s.avatarInitial, { color: colors.accent }]}>
+              {initials}
             </LoraText>
-            <Text style={[s.heroEmail, { color: colors.textMuted }]}>{user?.email}</Text>
-
-            {/* Streak badge */}
-            {currentStreak > 0 ? (
-              <View style={[s.streakBadge, { backgroundColor: ui.streakBadgeBg }]}>
-                <Text style={[s.streakBadgeText, { color: ui.streakBadgeText }]}>
-                  🔥 {t('profile.dashboard.statistics.dayStreak', { count: currentStreak })}
-                </Text>
-              </View>
-            ) : null}
-
-            {/* Wellness pulse */}
-            <View style={[s.pulseRow, { backgroundColor: ui.pulseBg }]}>
-              <Text style={[s.pulseDot, { color: ui.pulseDot }]}>✦</Text>
-              <Text style={[s.pulseText, { color: ui.pulseText }]}>{wellnessPulse}</Text>
-            </View>
-          </LinearGradient>
-        </Animated.View>
-
-        {/* ─── Bento stats ──────────────────────────────────────────────── */}
-        <Animated.View style={[s.section, fadeRise(statsAnim)]}>
-          <View style={[s.sectionDivider, { borderTopColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)' }]} />
-          <View style={s.sectionHeaderRow}>
-            <View style={[s.sectionAccent, { backgroundColor: colors.accent }]} />
-            <Text style={[s.sectionLabelLg, { color: colors.textPrimary }]}>
-              {t('profile.dashboard.statistics.title')}
-            </Text>
           </View>
 
-          {/* Row 1 — 3 columns */}
-          <View style={s.bentoRow3}>
-            {([
-              { key: 'emotion',   emoji: '😌', count: dashboard.stats.emotion,   label: t('profile.dashboard.statistics.emotionJournal'),  gradA: ui.statGradientEmotionA,   gradB: ui.statGradientEmotionB,   type: 'emotion'   as const },
-              { key: 'tarot',     emoji: '🔮', count: dashboard.stats.tarot,     label: t('profile.dashboard.statistics.tarotReadings'),   gradA: ui.statGradientTarotA,     gradB: ui.statGradientTarotB,     type: 'tarot'     as const },
-              { key: 'gratitude', emoji: '🙏', count: dashboard.stats.gratitude, label: t('profile.dashboard.statistics.gratitudeNotes'),  gradA: ui.statGradientGratitudeA, gradB: ui.statGradientGratitudeB, type: 'gratitude' as const },
-            ] as const).map((item) => (
+          {/* Name + streak */}
+          <View style={s.headerText}>
+            <LoraText weight="600" style={[s.headerName, { color: colors.textPrimary }]}>
+              {displayName}
+            </LoraText>
+            {currentStreak > 0 ? (
+              <Text style={[s.headerStreak, { color: ui.streakText }]}>
+                🔥 {t('profile.dashboard.statistics.dayStreak', { count: currentStreak })}
+              </Text>
+            ) : (
+              <Text style={[s.headerEmail, { color: colors.textMuted }]} numberOfLines={1}>
+                {user?.email}
+              </Text>
+            )}
+          </View>
+
+          {/* Settings button */}
+          <TouchableOpacity
+            style={[s.settingsBtn, { backgroundColor: isDark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.05)' }]}
+            onPress={() => router.push('/settings')}
+
+            accessibilityLabel={t('profile.settings')}
+            hitSlop={12}
+            activeOpacity={0.8}
+          >
+            <Settings size={18} color={colors.accent} strokeWidth={1.8} />
+          </TouchableOpacity>
+        </Animated.View>
+
+        {/* ─── 3-col stat cards ─────────────────────────────────────────── */}
+        <Animated.View style={[s.statRow, fadeRise(statsAnim)]}>
+          {([
+            { key: 'emotion',   emoji: '💭', count: dashboard.stats.emotion,   label: t('profile.dashboard.statistics.emotionJournal'),  gradA: ui.statGradientEmotionA,   gradB: ui.statGradientEmotionB,   type: 'emotion'   as const },
+            { key: 'gratitude', emoji: '🌸', count: dashboard.stats.gratitude, label: t('profile.dashboard.statistics.gratitudeNotes'),  gradA: ui.statGradientGratitudeA, gradB: ui.statGradientGratitudeB, type: 'gratitude' as const },
+            { key: 'tarot',     emoji: '🔮', count: dashboard.stats.tarot,     label: t('profile.dashboard.statistics.tarotReadings'),   gradA: ui.statGradientTarotA,     gradB: ui.statGradientTarotB,     type: 'tarot'     as const },
+          ] as const).map((item) => {
+            const isActive = selectedTimelineType === item.type;
+            return (
               <TouchableOpacity
                 key={item.key}
                 activeOpacity={0.86}
-                style={s.bentoCell3}
-                onPress={() => setSelectedTimelineType(item.type)}
+                style={[s.statCard, isActive && { borderColor: colors.accent, borderWidth: 1.5 }]}
+                onPress={() => {
+                  setSelectedTimelineType(isActive ? null : item.type);
+                  setSelectedTab('timeline');
+                }}
               >
-                <LinearGradient colors={[item.gradA, item.gradB]} style={s.bentoCellInner}>
-                  <Text style={s.bentoEmoji}>{item.emoji}</Text>
-                  <LoraText weight="600" style={[s.bentoCount, { color: ui.statTextPrimary }]}>
+                <LinearGradient colors={[item.gradA, item.gradB]} style={s.statCardInner}>
+                  <Text style={s.statCardEmoji}>{item.emoji}</Text>
+                  <LoraText weight="600" style={[s.statCardCount, { color: ui.statTextPrimary }]}>
                     {item.count}
                   </LoraText>
-                  <Text numberOfLines={2} style={[s.bentoLabel, { color: ui.statTextSecondary }]}>
+                  <Text numberOfLines={2} style={[s.statCardLabel, { color: ui.statTextSecondary }]}>
                     {item.label}
                   </Text>
                 </LinearGradient>
               </TouchableOpacity>
-            ))}
-          </View>
-
-          {/* Row 2 — 2 columns */}
-          <View style={s.bentoRow2}>
-            <TouchableOpacity
-              activeOpacity={0.86}
-              style={s.bentoCell2}
-              onPress={() => setSelectedTimelineType(null)}
-            >
-              <LinearGradient colors={[ui.statGradientStreakA, ui.statGradientStreakB]} style={s.bentoCellInner}>
-                <Text style={s.bentoEmoji}>🔥</Text>
-                <LoraText weight="600" style={[s.bentoCount, { color: ui.statTextPrimary }]}>
-                  {currentStreak}
-                </LoraText>
-                <Text style={[s.bentoLabel, { color: ui.statTextSecondary }]}>
-                  {t('profile.dashboard.statistics.currentStreak')}
-                </Text>
-              </LinearGradient>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              activeOpacity={0.86}
-              style={s.bentoCell2}
-              onPress={() => setSelectedTimelineType(null)}
-            >
-              <LinearGradient colors={[ui.statGradientTotalA, ui.statGradientTotalB]} style={s.bentoCellInner}>
-                <Text style={s.bentoEmoji}>✨</Text>
-                <LoraText weight="600" style={[s.bentoCount, { color: ui.statTextPrimary }]}>
-                  {dashboard.stats.total}
-                </LoraText>
-                <Text style={[s.bentoLabel, { color: ui.statTextSecondary }]}>
-                  {t('profile.dashboard.statistics.total')}
-                </Text>
-              </LinearGradient>
-            </TouchableOpacity>
-          </View>
+            );
+          })}
         </Animated.View>
 
-        {/* ─── Achievements grid (all visible) ──────────────────────────── */}
-        <Animated.View style={[s.section, fadeRise(contentAnim)]}>
-          <View style={[s.sectionDivider, { borderTopColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)' }]} />
-          <View style={s.sectionHeaderRow}>
-            <View style={[s.sectionAccent, { backgroundColor: '#E6A040' }]} />
-            <Text style={[s.sectionLabelLg, { color: colors.textPrimary }]}>
-              {`🏆 ${t('profile.dashboard.achievements.title')}`}
-            </Text>
-          </View>
-          <View style={s.achievementGrid}>
-            {ACHIEVEMENTS.map((item) => {
-              const unlocked = achievements[item.type];
+        {/* ─── Tab bar ──────────────────────────────────────────────────── */}
+        <Animated.View style={[s.tabBarWrap, fadeRise(contentAnim)]}>
+          <View style={[s.tabBar, { backgroundColor: ui.tabBarBg }]}>
+            {(['timeline', 'insights'] as const).map((tab) => {
+              const isActive = selectedTab === tab;
               return (
                 <TouchableOpacity
-                  key={item.type}
-                  activeOpacity={0.86}
-                  style={s.achievementItem}
-                  onPress={() => setSelectedAchievementGuide(item.type)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${t('profile.dashboard.achievements.viewGuide')}: ${t(`profile.dashboard.achievements.items.${item.type}`)}`}
-                >
-                  <LinearGradient
-                    colors={unlocked ? item.background : [ui.achievementLockedGradA, ui.achievementLockedGradB]}
-                    style={[s.achievementCircle, !unlocked && s.achievementCircleLocked]}
-                  >
-                    <Text style={s.achievementEmoji}>{unlocked ? item.emoji : '🔒'}</Text>
-                    {unlocked ? (
-                      <View style={[s.achievementDot, { backgroundColor: item.color }]} />
-                    ) : null}
-                  </LinearGradient>
-                  <Text
-                    numberOfLines={2}
-                    style={[
-                      s.achievementLabel,
-                      { color: unlocked ? ui.achievementLabel : ui.achievementLabelLocked },
-                    ]}
-                  >
-                    {t(`profile.dashboard.achievements.items.${item.type}`)}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </Animated.View>
-
-        {/* ─── Activity timeline ─────────────────────────────────────────── */}
-        <Animated.View style={[s.section, fadeRise(contentAnim)]}>
-          <View style={[s.sectionDivider, { borderTopColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)' }]} />
-          <View style={s.timelineHeader}>
-            <View style={s.sectionHeaderRow}>
-              <View style={[s.sectionAccent, { backgroundColor: isDark ? '#7AD1CC' : '#4A9B9A' }]} />
-              <Text style={[s.sectionLabelLg, { color: colors.textPrimary }]}>
-                {t('profile.dashboard.timeline.title')}
-              </Text>
-            </View>
-            {selectedTimelineType ? (
-              <TouchableOpacity onPress={() => setSelectedTimelineType(null)} activeOpacity={0.8}>
-                <Text style={[s.clearFilter, { color: ui.clearFilter }]}>
-                  {t('profile.dashboard.timeline.clearFilter')}
-                </Text>
-              </TouchableOpacity>
-            ) : null}
-          </View>
-
-          {/* Type filter chips */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={s.typeFilterRow}
-          >
-            {(['emotion', 'tarot', 'gratitude'] as const).map((type) => {
-              const isActive = selectedTimelineType === type;
-              const typeEmoji = type === 'emotion' ? '😌' : type === 'tarot' ? '🔮' : '🙏';
-              return (
-                <TouchableOpacity
-                  key={type}
-                  activeOpacity={0.8}
-                  style={[
-                    s.typeChip,
-                    { backgroundColor: ui.rangeBg, borderColor: ui.rangeBorder },
-                    isActive ? { backgroundColor: ui.rangeActiveBg, borderColor: ui.rangeActiveBorder } : undefined,
-                  ]}
-                  onPress={() => setSelectedTimelineType(isActive ? null : type)}
-                >
-                  <Text style={s.typeChipEmoji}>{typeEmoji}</Text>
-                  <Text style={[s.typeChipText, { color: isActive ? ui.rangeActiveText : ui.statTextSecondary }]}>
-                    {t(`profile.dashboard.timeline.types.${type}`)}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-
-          {/* Range filter */}
-          <View style={s.rangeRow}>
-            {TIMELINE_RANGE_OPTIONS.map((range) => {
-              const isActive = selectedTimelineRange === range;
-              return (
-                <TouchableOpacity
-                  key={range}
+                  key={tab}
+                  style={[s.tabItem, isActive && [s.tabItemActive, { backgroundColor: ui.tabActiveBg }]]}
+                  onPress={() => setSelectedTab(tab)}
                   activeOpacity={0.85}
-                  style={[
-                    s.rangeChip,
-                    { backgroundColor: ui.rangeBg, borderColor: ui.rangeBorder },
-                    isActive ? { backgroundColor: ui.rangeActiveBg, borderColor: ui.rangeActiveBorder } : undefined,
-                  ]}
-                  onPress={() => setSelectedTimelineRange(range)}
                 >
-                  <Text style={[s.rangeChipText, { color: isActive ? ui.rangeActiveText : ui.statTextSecondary }]}>
-                    {t(`profile.dashboard.timeline.ranges.${range}`)}
+                  <Text style={[s.tabText, { color: isActive ? ui.tabActiveText : ui.tabInactiveText }]}>
+                    {t(tab === 'timeline' ? 'profile.dashboard.tabs.timeline' : 'profile.dashboard.tabs.insights')}
                   </Text>
                 </TouchableOpacity>
               );
             })}
           </View>
+        </Animated.View>
 
-          {/* Loading */}
-          {dashboardQuery.isLoading ? (
-            <View style={s.stateWrap}>
-              <ActivityIndicator size="small" color={colors.textMuted} />
-              <Text style={[s.stateText, { color: colors.textMuted }]}>
-                {t('profile.dashboard.timeline.loading')}
-              </Text>
-            </View>
-          ) : null}
-
-          {/* Hidden older entries hint */}
-          {olderHiddenEntries > 0 ? (
-            <Text style={[s.hiddenHint, { color: colors.textMuted }]}>
-              {t('profile.dashboard.timeline.hiddenOlder', { count: olderHiddenEntries })}
-            </Text>
-          ) : null}
-
-          {/* Empty state */}
-          {!dashboardQuery.isLoading && groupedTimeline.length === 0 ? (
-            <View style={[s.stateWrap, { backgroundColor: ui.chipBg, borderColor: ui.chipBorder, borderWidth: 1 }]}>
-              <Text style={[s.stateText, { color: colors.textMuted }]}>
-                {t('profile.dashboard.timeline.empty')}
-              </Text>
-            </View>
-          ) : null}
-
-          {/* Timeline entries */}
-          {visibleGroupedTimeline.length > 0 ? (
-            <View style={s.timelineList}>
-              {visibleGroupedTimeline.map((group) => {
-                const today = toDateKey(new Date().toISOString());
-                const yesterday = toDateKey(new Date(Date.now() - 86400000).toISOString());
-                const isToday = group.dateKey === today;
-                const isYesterday = group.dateKey === yesterday;
-                const dateLabel = isToday
-                  ? t('profile.dashboard.timeline.today')
-                  : isYesterday
-                  ? t('profile.dashboard.timeline.yesterday')
-                  : new Date(group.dateKey).toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' });
-
+        {/* ─── Timeline tab ─────────────────────────────────────────────── */}
+        {selectedTab === 'timeline' ? (
+          <Animated.View style={[s.tabContent, fadeRise(contentAnim)]}>
+            {/* Type filter chips */}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={s.typeFilterRow}
+            >
+              {(['emotion', 'tarot', 'gratitude'] as const).map((type) => {
+                const isActive = selectedTimelineType === type;
+                const typeEmoji = type === 'emotion' ? '💭' : type === 'tarot' ? '🔮' : '🌸';
                 return (
-                  <View key={group.dateKey} style={s.dateGroup}>
-                    <View style={s.dateRow}>
-                      <View style={[
-                        s.dateDot,
-                        { backgroundColor: ui.dateDotBg, borderColor: ui.dateDotBorder },
-                        isToday ? { backgroundColor: isDark ? 'rgba(122,209,204,0.20)' : '#C9E5E9', borderColor: isDark ? colors.accent : '#7A7A7A' } : undefined,
-                      ]}>
-                        <Text style={{ fontSize: 14, color: isToday ? colors.accent : colors.textMuted }}>◦</Text>
-                      </View>
-                      <Text style={[s.dateLabel, { color: isToday ? colors.textPrimary : colors.textSecondary }]}>
-                        {dateLabel}
-                      </Text>
-                    </View>
-
-                    <View style={s.dateEntries}>
-                      {group.entries.map((entry) => {
-                        const bgColor = entry.type === 'emotion'
-                          ? ui.timelineCardEmotion
-                          : entry.type === 'tarot'
-                          ? ui.timelineCardTarot
-                          : ui.timelineCardGratitude;
-                        const isOpening = openingTarotEntryId === entry.id;
-                        return (
-                          <TouchableOpacity
-                            key={entry.id}
-                            activeOpacity={entry.type === 'tarot' ? 0.8 : 1}
-                            onPress={entry.type === 'tarot' ? () => handleOpenTarotEntry(entry) : undefined}
-                            style={[s.timelineCard, { backgroundColor: bgColor }]}
-                          >
-                            {isOpening ? (
-                              <ActivityIndicator size="small" color={colors.textMuted} style={{ width: 28 }} />
-                            ) : (
-                              <Text style={s.timelineEmoji}>{entry.emoji}</Text>
-                            )}
-                            <View style={s.timelineContent}>
-                              <Text numberOfLines={2} style={[s.timelineSummary, { color: ui.timelineSummary }]}>
-                                {entry.summary}
-                              </Text>
-                              <Text style={[s.timelineMeta, { color: ui.timelineMeta }]}>
-                                {formatTime(entry.timestamp, locale)}
-                                {entry.type === 'tarot' && entry.card_count
-                                  ? `  ·  ${t('profile.dashboard.timeline.cardCount', { count: entry.card_count })}`
-                                  : null}
-                              </Text>
-                            </View>
-                          </TouchableOpacity>
-                        );
-                      })}
-                    </View>
-                  </View>
+                  <TouchableOpacity
+                    key={type}
+                    activeOpacity={0.8}
+                    style={[
+                      s.typeChip,
+                      { backgroundColor: ui.rangeBg, borderColor: ui.rangeBorder },
+                      isActive ? { backgroundColor: ui.rangeActiveBg, borderColor: ui.rangeActiveBorder } : undefined,
+                    ]}
+                    onPress={() => setSelectedTimelineType(isActive ? null : type)}
+                  >
+                    <Text style={s.typeChipEmoji}>{typeEmoji}</Text>
+                    <Text style={[s.typeChipText, { color: isActive ? ui.rangeActiveText : ui.statTextSecondary }]}>
+                      {t(`profile.dashboard.timeline.types.${type}`)}
+                    </Text>
+                  </TouchableOpacity>
                 );
               })}
+            </ScrollView>
 
-              <View style={s.pagerRow}>
-                {hasMoreTimelineGroups ? (
+            {/* Range filter */}
+            <View style={s.rangeRow}>
+              {TIMELINE_RANGE_OPTIONS.map((range) => {
+                const isActive = selectedTimelineRange === range;
+                return (
                   <TouchableOpacity
+                    key={range}
                     activeOpacity={0.85}
-                    style={[s.pagerBtn, { borderColor: ui.chipBorder, backgroundColor: ui.chipBg }]}
-                    onPress={() => setTimelineVisibleGroups((p) => p + TIMELINE_GROUP_BATCH)}
+                    style={[
+                      s.rangeChip,
+                      { backgroundColor: ui.rangeBg, borderColor: ui.rangeBorder },
+                      isActive ? { backgroundColor: ui.rangeActiveBg, borderColor: ui.rangeActiveBorder } : undefined,
+                    ]}
+                    onPress={() => setSelectedTimelineRange(range)}
                   >
-                    <Text style={[s.pagerText, { color: ui.clearFilter }]}>
-                      {t('profile.dashboard.timeline.showOlder')}
+                    <Text style={[s.rangeChipText, { color: isActive ? ui.rangeActiveText : ui.statTextSecondary }]}>
+                      {t(`profile.dashboard.timeline.ranges.${range}`)}
                     </Text>
                   </TouchableOpacity>
-                ) : null}
-                {canCollapseTimeline ? (
-                  <TouchableOpacity
-                    activeOpacity={0.85}
-                    style={[s.pagerBtn, { borderColor: ui.chipBorder, backgroundColor: ui.chipBg }]}
-                    onPress={() => setTimelineVisibleGroups(TIMELINE_GROUP_BATCH)}
-                  >
-                    <Text style={[s.pagerText, { color: ui.clearFilter }]}>
-                      {t('profile.dashboard.timeline.showLess')}
-                    </Text>
-                  </TouchableOpacity>
-                ) : null}
-              </View>
+                );
+              })}
             </View>
-          ) : null}
-        </Animated.View>
+
+            {/* Loading */}
+            {dashboardQuery.isLoading ? (
+              <View style={s.stateWrap}>
+                <ActivityIndicator size="small" color={colors.textMuted} />
+                <Text style={[s.stateText, { color: colors.textMuted }]}>
+                  {t('profile.dashboard.timeline.loading')}
+                </Text>
+              </View>
+            ) : null}
+
+            {/* Hidden older entries hint */}
+            {olderHiddenEntries > 0 ? (
+              <Text style={[s.hiddenHint, { color: colors.textMuted }]}>
+                {t('profile.dashboard.timeline.hiddenOlder', { count: olderHiddenEntries })}
+              </Text>
+            ) : null}
+
+            {/* Empty state */}
+            {!dashboardQuery.isLoading && groupedTimeline.length === 0 ? (
+              <View style={[s.stateWrap, { backgroundColor: ui.chipBg, borderColor: ui.chipBorder, borderWidth: 1 }]}>
+                <Text style={[s.stateText, { color: colors.textMuted }]}>
+                  {t('profile.dashboard.timeline.empty')}
+                </Text>
+              </View>
+            ) : null}
+
+            {/* Timeline entries */}
+            {visibleGroupedTimeline.length > 0 ? (
+              <View style={s.timelineList}>
+                {visibleGroupedTimeline.map((group) => {
+                  const today = toDateKey(new Date().toISOString());
+                  const yesterday = toDateKey(new Date(Date.now() - 86400000).toISOString());
+                  const isToday = group.dateKey === today;
+                  const isYesterday = group.dateKey === yesterday;
+                  const dateLabel = isToday
+                    ? t('profile.dashboard.timeline.today')
+                    : isYesterday
+                    ? t('profile.dashboard.timeline.yesterday')
+                    : new Date(group.dateKey).toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' });
+
+                  return (
+                    <View key={group.dateKey} style={s.dateGroup}>
+                      <View style={s.dateRow}>
+                        <View style={[
+                          s.dateCircle,
+                          {
+                            backgroundColor: isToday ? '#FBE7D5' : (isDark ? colors.surfaceStrong : '#FFFFFF'),
+                            borderColor: isToday ? '#747474' : (isDark ? 'rgba(255,255,255,0.15)' : '#E0D9D0'),
+                          },
+                        ]}>
+                          <Calendar size={15} color={isToday ? '#747474' : colors.textMuted} strokeWidth={2} />
+                        </View>
+                        <Text style={[s.dateLabel, { color: isToday ? colors.textPrimary : colors.textSecondary }]}>
+                          {dateLabel}
+                        </Text>
+                      </View>
+
+                      <View style={s.dateEntries}>
+                        {group.entries.map((entry) => {
+                          const bgColor = entry.type === 'emotion'
+                            ? ui.timelineCardEmotion
+                            : entry.type === 'tarot'
+                            ? ui.timelineCardTarot
+                            : ui.timelineCardGratitude;
+                          const isOpening = openingTarotEntryId === entry.id;
+                          return (
+                            <TouchableOpacity
+                              key={entry.id}
+                              activeOpacity={entry.type === 'tarot' ? 0.8 : 1}
+                              onPress={entry.type === 'tarot' ? () => handleOpenTarotEntry(entry) : undefined}
+                              style={[s.timelineCard, { backgroundColor: bgColor }]}
+                            >
+                              <View style={s.timelineCardInner}>
+                                <View style={s.timelineCardLeft}>
+                                  {isOpening ? (
+                                    <ActivityIndicator size="small" color={colors.textMuted} style={{ width: 28 }} />
+                                  ) : (
+                                    <Text style={s.timelineEmoji}>{entry.emoji}</Text>
+                                  )}
+                                  <View style={s.timelineContent}>
+                                    <Text numberOfLines={2} style={[s.timelineSummary, { color: ui.timelineSummary }]}>
+                                      {entry.summary}
+                                    </Text>
+                                    <Text style={[s.timelineMeta, { color: ui.timelineMeta }]}>
+                                      {formatTime(entry.timestamp, locale)}
+                                      {entry.type === 'tarot' && entry.card_count
+                                        ? `  ·  ${t('profile.dashboard.timeline.cardCount', { count: entry.card_count })}`
+                                        : null}
+                                    </Text>
+                                  </View>
+                                </View>
+                                {entry.type === 'tarot' ? (
+                                  <ChevronRight size={15} color={colors.textMuted} strokeWidth={1.8} />
+                                ) : null}
+                              </View>
+                            </TouchableOpacity>
+                          );
+                        })}
+                      </View>
+                    </View>
+                  );
+                })}
+
+                <View style={s.pagerRow}>
+                  {hasMoreTimelineGroups ? (
+                    <TouchableOpacity
+                      activeOpacity={0.85}
+                      style={[s.pagerBtn, { borderColor: ui.chipBorder, backgroundColor: ui.chipBg }]}
+                      onPress={() => setTimelineVisibleGroups((p) => p + TIMELINE_GROUP_BATCH)}
+                    >
+                      <Text style={[s.pagerText, { color: ui.clearFilter }]}>
+                        {t('profile.dashboard.timeline.showOlder')}
+                      </Text>
+                    </TouchableOpacity>
+                  ) : null}
+                  {canCollapseTimeline ? (
+                    <TouchableOpacity
+                      activeOpacity={0.85}
+                      style={[s.pagerBtn, { borderColor: ui.chipBorder, backgroundColor: ui.chipBg }]}
+                      onPress={() => setTimelineVisibleGroups(TIMELINE_GROUP_BATCH)}
+                    >
+                      <Text style={[s.pagerText, { color: ui.clearFilter }]}>
+                        {t('profile.dashboard.timeline.showLess')}
+                      </Text>
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+              </View>
+            ) : null}
+          </Animated.View>
+        ) : null}
+
+        {/* ─── Insights tab ─────────────────────────────────────────────── */}
+        {selectedTab === 'insights' ? (
+          <Animated.View style={[s.tabContent, fadeRise(contentAnim)]}>
+            {/* 2×2 Activity summary — data NOT duplicated from top stat cards */}
+            <View style={s.insightStatsGrid}>
+              {([
+                { emoji: '🔥', gradA: ui.statGradientStreakA,    gradB: ui.statGradientStreakB,    value: String(currentStreak),   label: t('profile.dashboard.statistics.currentStreak') },
+                { emoji: '📅', gradA: ui.statGradientTarotA,    gradB: ui.statGradientTarotB,    value: String(uniqueActiveDays), label: t('profile.dashboard.statistics.activeDays') },
+                { emoji: '✨', gradA: ui.statGradientTotalA,    gradB: ui.statGradientTotalB,    value: String(dashboard.stats.total), label: t('profile.dashboard.statistics.total') },
+                { emoji: '🏆', gradA: ui.statGradientEmotionA,  gradB: ui.statGradientEmotionB,  value: `${achievementsUnlocked}/${ACHIEVEMENTS.length}`, label: t('profile.dashboard.achievements.title') },
+              ] as const).map((item, idx) => (
+                <View key={idx} style={s.insightStatCell}>
+                  <LinearGradient colors={[item.gradA, item.gradB]} style={s.insightStatInner}>
+                    <Text style={s.statCardEmoji}>{item.emoji}</Text>
+                    <LoraText weight="600" style={[s.insightStatCount, { color: ui.statTextPrimary }]}>
+                      {item.value}
+                    </LoraText>
+                    <Text style={[s.insightStatLabel, { color: ui.statTextSecondary }]}>
+                      {item.label}
+                    </Text>
+                  </LinearGradient>
+                </View>
+              ))}
+            </View>
+
+            {/* Achievements */}
+            <View style={s.sectionHeaderRow}>
+              <View style={[s.sectionAccent, { backgroundColor: '#E6A040' }]} />
+              <Text style={[s.sectionLabelLg, { color: colors.textPrimary }]}>
+                {`🏆 ${t('profile.dashboard.achievements.title')}`}
+              </Text>
+            </View>
+            <View style={s.achievementGrid}>
+              {ACHIEVEMENTS.map((item) => {
+                const unlocked = achievements[item.type];
+                return (
+                  <TouchableOpacity
+                    key={item.type}
+                    activeOpacity={0.86}
+                    style={s.achievementItem}
+                    onPress={() => setSelectedAchievementGuide(item.type)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${t('profile.dashboard.achievements.viewGuide')}: ${t(`profile.dashboard.achievements.items.${item.type}`)}`}
+                  >
+                    <LinearGradient
+                      colors={unlocked ? item.background : [ui.achievementLockedGradA, ui.achievementLockedGradB]}
+                      style={[s.achievementCircle, !unlocked && s.achievementCircleLocked]}
+                    >
+                      <Text style={s.achievementEmoji}>{unlocked ? item.emoji : '🔒'}</Text>
+                      {unlocked ? (
+                        <View style={[s.achievementDot, { backgroundColor: item.color }]} />
+                      ) : null}
+                    </LinearGradient>
+                    <Text
+                      numberOfLines={2}
+                      style={[
+                        s.achievementLabel,
+                        { color: unlocked ? ui.achievementLabel : ui.achievementLabelLocked },
+                      ]}
+                    >
+                      {t(`profile.dashboard.achievements.items.${item.type}`)}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </Animated.View>
+        ) : null}
       </ScrollView>
 
       {/* ─── Achievement detail bottom sheet ─────────────────────────────── */}
@@ -961,33 +932,143 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </TouchableOpacity>
       </Modal>
-    </GradientScreen>
+    </SafeAreaView>
   );
 }
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
 const s = StyleSheet.create({
+  // Root
+  safeArea: {
+    flex: 1,
+  },
+
   // Layout
   scroll: {
     paddingBottom: 104,
-    gap: 20,
+    paddingTop: 8,
+    gap: 16,
   },
-  section: {
+
+  // Header strip
+  headerStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 20,
-    gap: 10,
+    paddingVertical: 14,
+    gap: 12,
   },
-  sectionLabel: {
-    fontSize: 11,
+  avatarCircle: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  avatarInitial: {
+    fontSize: 20,
+    lineHeight: 24,
+  },
+  headerText: {
+    flex: 1,
+    gap: 2,
+  },
+  headerName: {
+    fontSize: 17,
+    lineHeight: 22,
+  },
+  headerStreak: {
+    fontSize: 12,
     fontFamily: 'PlusJakartaSans_600SemiBold',
-    letterSpacing: 0.9,
-    textTransform: 'uppercase',
+  },
+  headerEmail: {
+    fontSize: 12,
+    fontFamily: 'PlusJakartaSans_400Regular',
+  },
+  settingsBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+
+  // 3-col stat cards
+  statRow: {
+    flexDirection: 'row',
+    gap: 8,
+    paddingHorizontal: 20,
+  },
+  statCard: {
+    flex: 1,
+    borderRadius: 16,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  statCardInner: {
+    paddingVertical: 14,
+    paddingHorizontal: 6,
+    alignItems: 'center',
+    gap: 3,
+    minHeight: 90,
+    justifyContent: 'center',
+  },
+  statCardEmoji: {
+    fontSize: 20,
     marginBottom: 2,
   },
-  sectionDivider: {
-    borderTopWidth: 1,
-    marginBottom: 4,
+  statCardCount: {
+    fontSize: 26,
+    lineHeight: 30,
   },
+  statCardLabel: {
+    fontSize: 10,
+    textAlign: 'center',
+    fontFamily: 'PlusJakartaSans_600SemiBold',
+    letterSpacing: 0.2,
+  },
+
+  // Tab bar
+  tabBarWrap: {
+    paddingHorizontal: 20,
+  },
+  tabBar: {
+    flexDirection: 'row',
+    borderRadius: 14,
+    padding: 4,
+    gap: 4,
+  },
+  tabItem: {
+    flex: 1,
+    borderRadius: 10,
+    paddingVertical: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tabItemActive: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  tabText: {
+    fontSize: 14,
+    fontFamily: 'PlusJakartaSans_600SemiBold',
+  },
+
+  // Tab content wrapper
+  tabContent: {
+    paddingHorizontal: 20,
+    gap: 12,
+  },
+
+  // Section headers (used in Insights tab)
   sectionHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1004,142 +1085,34 @@ const s = StyleSheet.create({
     letterSpacing: 0.1,
   },
 
-  // Hero
-  heroWrap: {
-    marginBottom: 4,
+  // Insights tab — 2×2 stats grid
+  insightStatsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
   },
-  heroGradient: {
-    alignItems: 'center',
-    paddingTop: 28,
-    paddingBottom: 24,
-    paddingHorizontal: 24,
-    position: 'relative',
+  insightStatCell: {
+    width: '48%' as any,
+    borderRadius: 18,
     overflow: 'hidden',
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
   },
-  blob: {
-    position: 'absolute',
-    borderRadius: 999,
-  },
-  blobTL: {
-    top: -30,
-    left: -30,
-    width: 140,
-    height: 140,
-  },
-  blobBR: {
-    bottom: -20,
-    right: -20,
-    width: 100,
-    height: 100,
-  },
-  settingsBtn: {
-    position: 'absolute',
-    top: 16,
-    right: 16,
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+  insightStatInner: {
+    paddingVertical: 18,
+    paddingHorizontal: 14,
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 4,
   },
-  avatarRing: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 12,
-    padding: 3,
-  },
-  avatarInner: {
-    width: 74,
-    height: 74,
-    borderRadius: 37,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarInitial: {
+  insightStatCount: {
     fontSize: 30,
     lineHeight: 36,
   },
-  heroName: {
-    fontSize: 20,
-    lineHeight: 26,
-    textAlign: 'center',
-    marginBottom: 2,
-  },
-  heroEmail: {
-    fontSize: 13,
-    textAlign: 'center',
-    marginBottom: 14,
-  },
-  streakBadge: {
-    borderRadius: 20,
-    paddingVertical: 5,
-    paddingHorizontal: 14,
-    marginBottom: 10,
-  },
-  streakBadgeText: {
-    fontSize: 13,
-    fontFamily: 'PlusJakartaSans_600SemiBold',
-  },
-  pulseRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 7,
-    paddingHorizontal: 12,
-    borderRadius: 12,
-  },
-  pulseDot: {
+  insightStatLabel: {
     fontSize: 11,
-  },
-  pulseText: {
-    fontSize: 12,
-    fontFamily: 'PlusJakartaSans_500Medium',
-  },
-
-  // Bento stats
-  bentoRow3: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  bentoCell3: {
-    flex: 1,
-  },
-  bentoRow2: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  bentoCell2: {
-    flex: 1,
-  },
-  bentoCellInner: {
-    borderRadius: 18,
-    paddingVertical: 14,
-    paddingHorizontal: 8,
-    alignItems: 'center',
-    minHeight: 100,
-    justifyContent: 'center',
-    gap: 2,
-  },
-  bentoEmoji: {
-    fontSize: 22,
-    marginBottom: 4,
-  },
-  bentoCount: {
-    fontSize: 26,
-    lineHeight: 30,
-  },
-  bentoLabel: {
-    fontSize: 10,
     textAlign: 'center',
     fontFamily: 'PlusJakartaSans_600SemiBold',
     letterSpacing: 0.2,
-    marginTop: 2,
   },
+
 
   // Achievements grid
   achievementGrid: {
@@ -1188,15 +1161,6 @@ const s = StyleSheet.create({
   },
 
   // Timeline
-  timelineHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  clearFilter: {
-    fontSize: 12,
-    fontFamily: 'PlusJakartaSans_600SemiBold',
-  },
   typeFilterRow: {
     gap: 8,
     paddingRight: 20,
@@ -1246,11 +1210,11 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-  dateDot: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    borderWidth: 1,
+  dateCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1259,25 +1223,33 @@ const s = StyleSheet.create({
     fontFamily: 'PlusJakartaSans_600SemiBold',
   },
   dateEntries: {
-    marginLeft: 42,
+    marginLeft: 48,
     gap: 8,
   },
   timelineCard: {
-    borderRadius: 14,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
+    borderRadius: 16,
+    paddingVertical: 11,
+    paddingHorizontal: 13,
+  },
+  timelineCardInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  timelineCardLeft: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
   },
   timelineEmoji: {
-    fontSize: 20,
+    fontSize: 22,
     width: 28,
     textAlign: 'center',
   },
   timelineContent: {
     flex: 1,
-    gap: 2,
+    gap: 3,
   },
   timelineSummary: {
     fontSize: 14,
