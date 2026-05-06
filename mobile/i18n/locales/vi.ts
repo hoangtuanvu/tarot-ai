@@ -49,6 +49,12 @@ export default {
     introBody: 'Một lần rút bài ngắn có thể giúp bạn chậm lại, nhận ra điều quan trọng và bước vào phần còn lại của ngày với ý định rõ ràng hơn.',
     previewTitle: 'Hành trình chữa lành hôm nay',
     heroCta: 'Bắt đầu với Tarot',
+    todayEnergy: {
+      eyebrow: 'Năng lượng hôm nay',
+      combinedLabel: 'Số {{n}} · {{card}}',
+      cardOnly: 'Lá bài: {{card}}',
+      recommendedNext: 'Gợi ý bước tiếp theo',
+    },
   },
 
   tarot: {
@@ -842,5 +848,50 @@ export default {
   dailyCard: {
     title: 'Lá bài ngày {{date}}',
     viewInsight: 'Xem thông điệp',
+  },
+
+  bridge: {
+    tarotToJournal: {
+      eyebrow: 'Chiêm nghiệm',
+      title: 'Ghi lại cảm nhận này',
+      subtitle: 'Viết lại insight trước khi cảm xúc trôi qua.',
+      cta: 'Viết nhật ký',
+    },
+    journalToTarot: {
+      title: 'Lá bài có thể có câu trả lời',
+      subtitle: 'Hãy để Tarot soi rõ hơn điều bạn đang cảm.',
+      cta: 'Hỏi Tarot ngay',
+      dismiss: 'Để sau',
+    },
+    numerologyToTarot: {
+      eyebrow: 'Câu hỏi Tarot hôm nay',
+      cta: 'Rút bài với câu hỏi này',
+    },
+    streakMilestone: {
+      title: '{{count}} ngày liên tiếp! 🔥',
+      subtitle: 'Bạn đang kiên trì. Đây là bài đọc để nuôi dưỡng hành trình.',
+      cta: 'Khám phá bài viết',
+      dismiss: 'Bỏ qua',
+    },
+  },
+
+  weeklySynthesis: {
+    title: 'Tuần của bạn',
+    dateRange: '{{from}} — {{to}}',
+    topEmotions: 'Cảm xúc nổi bật tuần này',
+    narrative: 'Nhìn lại tuần',
+    suggestions: 'Gợi ý cho tuần tới',
+    loading: 'Đang tổng hợp tuần của bạn...',
+    error: 'Chưa thể tải nhìn lại tuần. Vui lòng thử lại.',
+    empty: 'Hãy hoàn thành thêm vài ngày để xem nhìn lại tuần.',
+    viewThisWeek: 'Xem tuần này',
+  },
+
+  patterns: {
+    title: 'Khuôn mẫu của bạn',
+    emotionTrend: 'Xu hướng cảm xúc (30 ngày)',
+    peakHour: 'Bạn thường chiêm nghiệm lúc {{hour}} giờ',
+    favoriteSpread: 'Trải bài hay dùng: {{spread}}',
+    consistencyScore: '{{score}}% kiên trì tháng này',
   },
 } as const;

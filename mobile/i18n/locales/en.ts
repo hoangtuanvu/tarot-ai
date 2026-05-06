@@ -51,6 +51,12 @@ export default {
     introBody: 'A single reading can help you slow down, notice what matters, and carry a clearer intention into the rest of your day.',
     previewTitle: 'Today on your healing journey',
     heroCta: 'Start with Tarot now',
+    todayEnergy: {
+      eyebrow: 'Today\'s Energy',
+      combinedLabel: 'Number {{n}} · {{card}}',
+      cardOnly: 'Your card: {{card}}',
+      recommendedNext: 'Suggested next step',
+    },
   },
 
   // Tarot
@@ -880,5 +886,50 @@ export default {
   dailyCard: {
     title: 'Card of {{date}}',
     viewInsight: 'View Message',
+  },
+
+  bridge: {
+    tarotToJournal: {
+      eyebrow: 'Reflect',
+      title: 'Capture this insight',
+      subtitle: 'Write about your reading before the feeling fades.',
+      cta: 'Write in journal',
+    },
+    journalToTarot: {
+      title: 'The cards may have answers',
+      subtitle: 'Let Tarot illuminate what you\'re feeling right now.',
+      cta: 'Ask Tarot now',
+      dismiss: 'Maybe later',
+    },
+    numerologyToTarot: {
+      eyebrow: 'Today\'s Tarot question',
+      cta: 'Draw cards for this question',
+    },
+    streakMilestone: {
+      title: '{{count}}-day streak! 🔥',
+      subtitle: 'You have been showing up. Here is a read to deepen your practice.',
+      cta: 'Explore articles',
+      dismiss: 'Dismiss',
+    },
+  },
+
+  weeklySynthesis: {
+    title: 'Your Week',
+    dateRange: '{{from}} — {{to}}',
+    topEmotions: 'Key emotions this week',
+    narrative: 'Weekly insight',
+    suggestions: 'Suggestions for next week',
+    loading: 'Gathering your week...',
+    error: 'Could not load your weekly insight right now.',
+    empty: 'Complete a few more days to see your weekly pattern.',
+    viewThisWeek: 'View this week',
+  },
+
+  patterns: {
+    title: 'Your Patterns',
+    emotionTrend: 'Emotion trends (30 days)',
+    peakHour: 'You usually reflect around {{hour}}',
+    favoriteSpread: 'Favourite spread: {{spread}}',
+    consistencyScore: '{{score}}% consistency this month',
   },
 } as const;
