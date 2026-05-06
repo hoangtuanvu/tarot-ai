@@ -452,18 +452,34 @@ function CosmosMain({ profile, reading, language, gradient, onRecalculate }: Cos
             ) : null}
             {reading.day_tarot_question ? (
               <Pressable
-                onPress={goTarot}
+                onPress={() =>
+                  router.push({
+                    pathname: '/(tabs)/tarot',
+                    params: {
+                      prefillQuestion: reading.day_tarot_question!,
+                      suggestedSpread: 'three_card',
+                    },
+                  })
+                }
+                accessibilityRole="button"
+                accessibilityLabel={t('bridge.numerologyToTarot.cta')}
                 style={({ pressed }) => [
-                  styles.chip,
+                  styles.actionBox,
                   {
                     backgroundColor: colors.goldLight,
                     borderColor: colors.goldBorder,
-                    opacity: pressed ? 0.75 : 1,
+                    opacity: pressed ? 0.7 : 1,
                   },
                 ]}
               >
-                <Text style={[styles.chipText, { color: colors.goldAccent }]}>
-                  {t('cosmos.chips.tarotQuestion')}
+                <Text style={[styles.actionLabel, { color: colors.goldAccent }]}>
+                  {t('bridge.numerologyToTarot.eyebrow')}
+                </Text>
+                <Text style={[styles.body, { color: colors.textPrimary }]}>
+                  {reading.day_tarot_question}
+                </Text>
+                <Text style={[styles.chipText, { color: colors.goldAccent, marginTop: 4 }]}>
+                  {t('bridge.numerologyToTarot.cta')} →
                 </Text>
               </Pressable>
             ) : null}
