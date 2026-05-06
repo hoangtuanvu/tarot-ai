@@ -758,6 +758,54 @@ export interface StreakPingData extends StreakData {
   newly_earned_badges: Badge[];
 }
 
+// ── Intelligence ──────────────────────────────────────────────────────────────
+
+export interface GreetingContext {
+  personal_day_number: number | null;
+  personal_day_insight_vi: string | null;
+  personal_day_insight_en: string | null;
+}
+
+export interface CardOfDayContext {
+  name: string;
+  image_url: string | null;
+  keywords: string[] | null;
+}
+
+export interface DailyContextData {
+  greeting_context: GreetingContext;
+  card_of_day: CardOfDayContext | null;
+  today_energy_message_vi: string | null;
+  today_energy_message_en: string | null;
+  last_emotion_today: string | null;
+  streak_current: number;
+  recommended_next_step: 'feel' | 'heal' | 'reflect' | 'all_done';
+}
+
+export interface TopEmotion {
+  emotion: string;
+  count: number;
+}
+
+export interface WeeklySynthesisData {
+  week_start: string;
+  week_end: string;
+  top_emotions: TopEmotion[];
+  content_vi: string;
+  content_en: string;
+  action_suggestions_vi: string[];
+  action_suggestions_en: string[];
+}
+
+export interface PatternsData {
+  emotion_trend: TopEmotion[];
+  peak_activity_hour: number | null;
+  most_used_spread: string | null;
+  total_readings_30d: number;
+  total_journals_30d: number;
+  consistency_score: number;
+}
+
 // ── User Settings ─────────────────────────────────────────────────────────────
 
 export interface UserSettings {
@@ -823,6 +871,25 @@ export const userSettingsApi = {
 
   update: async (data: UserSettingsUpdate): Promise<UserSettings> => {
     const response = await api.patch(`${API_PREFIX}/settings/`, data);
+    return response.data;
+  },
+};
+
+// ── Intelligence API ──────────────────────────────────────────────────────────
+
+export const intelligenceApi = {
+  getDailyContext: async (): Promise<DailyContextData> => {
+    const response = await api.get(`${API_PREFIX}/intelligence/daily-context`);
+    return response.data;
+  },
+
+  getWeeklySynthesis: async (): Promise<WeeklySynthesisData> => {
+    const response = await api.get(`${API_PREFIX}/intelligence/weekly-synthesis`);
+    return response.data;
+  },
+
+  getPatterns: async (): Promise<PatternsData> => {
+    const response = await api.get(`${API_PREFIX}/intelligence/patterns`);
     return response.data;
   },
 };
