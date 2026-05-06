@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { GradientScreen } from '../../components/GradientScreen';
 import { HealingCard } from '../../components/HealingCard';
 import { HealingButton } from '../../components/HealingButton';
@@ -57,6 +57,18 @@ export default function TarotScreen() {
       setIsRoutingSuggestion(false);
     }, []),
   );
+
+  const { prefillQuestion, suggestedSpread } = useLocalSearchParams<{
+    prefillQuestion?: string;
+    suggestedSpread?: string;
+  }>();
+
+  // Pre-fill question from bridge navigation
+  React.useEffect(() => {
+    if (prefillQuestion && prefillQuestion.trim()) {
+      setQuestion(decodeURIComponent(prefillQuestion.trim()));
+    }
+  }, [prefillQuestion]);
 
   const handleSpreadPress = (spreadId: string) => {
     const params = question.trim()
@@ -147,19 +159,30 @@ export default function TarotScreen() {
         {/* Spreads list */}
         <Text style={[s.orLabel, { color: colors.accentDark }]}>{t('tarot.orChooseSpread')}</Text>
         <View style={s.spreadList}>
-          {SPREADS.map((spread) => (
-            <SpreadListCard
-              key={spread.id}
-              spread={{
-                ...spread,
-                name: t(spread.name),
-                description: t(spread.description),
-                badge: spread.badge ? t(spread.badge) : undefined,
-              }}
-              onPress={() => handleSpreadPress(spread.id)}
-              darkVariant={false}
-            />
-          ))}
+          {SPREADS.map((spread) => {
+            const isSuggested = suggestedSpread === spread.id;
+            return (
+              <View
+                key={spread.id}
+                style={isSuggested ? {
+                  borderRadius: 16,
+                  borderWidth: 2,
+                  borderColor: colors.accent,
+                } : undefined}
+              >
+                <SpreadListCard
+                  spread={{
+                    ...spread,
+                    name: t(spread.name),
+                    description: t(spread.description),
+                    badge: spread.badge ? t(spread.badge) : undefined,
+                  }}
+                  onPress={() => handleSpreadPress(spread.id)}
+                  darkVariant={false}
+                />
+              </View>
+            );
+          })}
         </View>
       </ScrollView>
     </GradientScreen>
