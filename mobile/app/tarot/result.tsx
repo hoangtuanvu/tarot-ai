@@ -819,6 +819,43 @@ export default function ResultScreen() {
                             </HealingCard>
                         ) : null} */}
 
+                        {hasFinalGuidance ? (
+                            <HealingCard style={[s.detailCard, { backgroundColor: colors.cardBg, borderColor: colors.border }]}>
+                                <LinearGradient
+                                    colors={isDark ? ['#1A1228', '#0E1018'] : ['#F0EBF8', '#E8F5F5']}
+                                    start={{ x: 0, y: 0 }}
+                                    end={{ x: 1, y: 1 }}
+                                    style={s.detailCardHero}
+                                >
+                                    <Text style={[s.detailCardSubtitle, { color: isDark ? colors.accent : '#6458A0' }]}>
+                                        {t('bridge.tarotToJournal.eyebrow')}
+                                    </Text>
+                                    <Text style={[s.detailCardTitle, { color: colors.textPrimary }]}>
+                                        {t('bridge.tarotToJournal.title')}
+                                    </Text>
+                                    <Text style={[s.detailCardSubtitle, { color: colors.textMuted }]}>
+                                        {t('bridge.tarotToJournal.subtitle')}
+                                    </Text>
+                                </LinearGradient>
+                                <HealingButton
+                                    title={t('bridge.tarotToJournal.cta')}
+                                    variant="primary"
+                                    onPress={() => {
+                                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                                        router.push({
+                                            pathname: '/(tabs)/reflect',
+                                            params: {
+                                                prefillContext: guidance?.energy_alignment ?? '',
+                                                sourceReadingId: String(guidance?.reading_id ?? ''),
+                                            },
+                                        });
+                                    }}
+                                    style={s.clarifyPrimaryBtn}
+                                    textStyle={s.clarifyPrimaryBtnText}
+                                />
+                            </HealingCard>
+                        ) : null}
+
                         <View style={s.actionsRow}>
                             <HealingButton
                                 title={t('tarot.share')}
