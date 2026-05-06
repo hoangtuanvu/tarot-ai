@@ -70,7 +70,7 @@ export default function HomeScreen() {
   const accentSubtle = colors.accentSubtle;
   const borderSoft = colors.border;
   const user = useAuthStore((s) => s.user);
-  const { completedSteps, markComplete, loadJourney, allCompleteTriggeredDate, newlyEarnedBadges } = useJourneyStore();
+  const { completedSteps, markComplete, loadJourney, allCompleteTriggeredDate, newlyEarnedBadges, pendingStreakMilestone, clearStreakMilestone } = useJourneyStore();
 
   const isVi = i18n.language.startsWith('vi');
   const today = new Date().toISOString().split('T')[0];
@@ -253,6 +253,46 @@ export default function HomeScreen() {
             );
           })}
         </View>
+
+        {/* ── Streak Milestone Banner ─────────────────────────────── */}
+        {pendingStreakMilestone !== null && (
+          <View>
+            <LinearGradient
+              colors={isDark ? ['#1C2030', '#151A28'] as const : ['rgba(255,255,255,0.95)', 'rgba(240,245,255,0.90)'] as const}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[s.milestoneCard, { borderColor: isDark ? 'rgba(162,152,210,0.22)' : 'rgba(132,121,200,0.18)' }]}
+            >
+              <Text style={{ fontSize: 18, fontWeight: '700', color: textPrimary, marginBottom: 6 }}>
+                {t('bridge.streakMilestone.title', { count: pendingStreakMilestone })}
+              </Text>
+              <Text style={{ fontSize: 14, color: textMuted, marginBottom: 16, lineHeight: 20 }}>
+                {t('bridge.streakMilestone.subtitle')}
+              </Text>
+              <Pressable
+                onPress={() => {
+                  clearStreakMilestone();
+                  router.push('/articles');
+                }}
+                style={{ backgroundColor: accent, borderRadius: 12, padding: 14, alignItems: 'center', marginBottom: 10 }}
+                accessibilityRole="button"
+              >
+                <Text style={{ fontSize: 15, fontWeight: '700', color: '#fff' }}>
+                  {t('bridge.streakMilestone.cta')}
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={clearStreakMilestone}
+                style={{ alignItems: 'center', padding: 8 }}
+                accessibilityRole="button"
+              >
+                <Text style={{ fontSize: 13, color: textMuted }}>
+                  {t('bridge.streakMilestone.dismiss')}
+                </Text>
+              </Pressable>
+            </LinearGradient>
+          </View>
+        )}
 
         {/* ── Card of Day Widget ─────────────────────────────────── */}
         {insightQuery.data?.card_of_day ? (() => {
@@ -497,6 +537,12 @@ const s = StyleSheet.create({
   // Morning prompt
   morningPrompt: { fontSize: 13, lineHeight: 20, fontStyle: 'italic', textAlign: 'center' },
   // Streak row
+  milestoneCard: {
+    borderRadius: 20,
+    borderWidth: 1,
+    padding: 20,
+    overflow: 'hidden',
+  },
   streakRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, alignSelf: 'center' },
   streakEmoji: { fontSize: 16 },
   streakText: { fontSize: 13, fontWeight: '600' },
