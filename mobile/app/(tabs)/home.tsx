@@ -20,8 +20,8 @@ import { useTheme } from '../../constants/ThemeContext';
 import { useAuthStore } from '../../store/authStore';
 import { useJourneyStore } from '../../store/journeyStore';
 import { useQuery } from '@tanstack/react-query';
-import { API_BASE_URL, insightsApi, streakApi } from '../../services/api';
-import type { DailyInsight, StreakData } from '../../services/api';
+import { API_BASE_URL, insightsApi, streakApi, intelligenceApi } from '../../services/api';
+import type { DailyInsight, StreakData, DailyContextData } from '../../services/api';
 import { getCardName } from '../../utils/cardNames';
 import { translateKeyword } from '../../utils/cardKeywords';
 import { FontSizes, Radius } from '../../constants/theme';
@@ -76,6 +76,8 @@ export default function HomeScreen() {
   const today = new Date().toISOString().split('T')[0];
   const allDone = completedSteps.feel && completedSteps.heal && completedSteps.reflect;
   const showCompletionBanner = allDone && allCompleteTriggeredDate === today;
+  const dayOfWeek = new Date().getDay();
+  const showWeekly = dayOfWeek === 0 || dayOfWeek === 5 || dayOfWeek === 6;
 
   const streakQuery = useQuery<StreakData>({
     queryKey: ['streak'],
@@ -87,6 +89,13 @@ export default function HomeScreen() {
     queryKey: ['insights', 'today'],
     queryFn: insightsApi.getToday,
     staleTime: 300_000,
+  });
+
+  const dailyContextQuery = useQuery<DailyContextData>({
+    queryKey: ['intelligence', 'daily-context'],
+    queryFn: intelligenceApi.getDailyContext,
+    staleTime: 300_000,
+    retry: 1,
   });
 
   useEffect(() => {
@@ -200,6 +209,64 @@ export default function HomeScreen() {
             </Text>
           </Pressable>
         ) : null}
+
+        {/* ── Today's Energy ─────────────────────────────────────── */}
+        {dailyContextQuery.data ? (() => {
+          const dc = dailyContextQuery.data;
+          const personalDayNum = dc.greeting_context?.personal_day_number;
+          const cardName = dc.card_of_day?.name;
+          const energyMsg = isVi ? dc.today_energy_message_vi : dc.today_energy_message_en;
+          const label = personalDayNum && cardName
+            ? t('home.todayEnergy.combinedLabel', { n: personalDayNum, card: cardName })
+            : cardName
+            ? t('home.todayEnergy.cardOnly', { card: cardName })
+            : null;
+          const nextStepAction = dc.recommended_next_step !== 'all_done'
+            ? journeyActions.find(a => a.id === dc.recommended_next_step)
+            : null;
+
+          return (
+            <LinearGradient
+              colors={isDark
+                ? ['#1A1830', '#0F1220'] as const
+                : ['rgba(255,255,255,0.95)', 'rgba(240,245,255,0.90)'] as const}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[s.todayEnergyCard, { borderColor: isDark ? 'rgba(162,152,210,0.22)' : 'rgba(132,121,200,0.18)' }]}
+            >
+              <Text style={[s.todayEnergyEyebrow, { color: accent }]}>
+                {t('home.todayEnergy.eyebrow').toUpperCase()}
+              </Text>
+              {label ? (
+                <Text style={[s.todayEnergyLabel, { color: textPrimary }]}>{label}</Text>
+              ) : null}
+              {energyMsg ? (
+                <Text style={[s.todayEnergyMessage, { color: textMuted }]}>{energyMsg}</Text>
+              ) : null}
+              {nextStepAction ? (
+                <View style={[s.nextStepPill, {
+                  backgroundColor: isDark ? 'rgba(162,152,210,0.15)' : 'rgba(132,121,200,0.10)',
+                  borderColor: isDark ? 'rgba(162,152,210,0.30)' : 'rgba(132,121,200,0.22)',
+                }]}>
+                  <Text style={[s.nextStepPillText, { color: accent }]}>
+                    {nextStepAction.title}
+                  </Text>
+                </View>
+              ) : null}
+              {showWeekly ? (
+                <Pressable
+                  onPress={() => router.push('/insights/weekly' as any)}
+                  style={s.viewWeeklyLink}
+                  accessibilityRole="button"
+                >
+                  <Text style={[s.viewWeeklyLinkText, { color: accent }]}>
+                    {t('weeklySynthesis.viewThisWeek')}
+                  </Text>
+                </Pressable>
+              ) : null}
+            </LinearGradient>
+          );
+        })() : null}
 
         <View style={s.headerBlock}>
           <LoraText weight="600" style={[s.headerTitle, { color: textPrimary }]}>
@@ -654,4 +721,46 @@ const s = StyleSheet.create({
   badgeChip: { fontSize: 12, fontWeight: '600', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
   bannerCta: { borderRadius: 12, paddingVertical: 12, alignItems: 'center', marginTop: 4 },
   bannerCtaText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  // ── Today's Energy ────────────────────────────────────────────────────
+  todayEnergyCard: {
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    padding: 16,
+    gap: 10,
+    overflow: 'hidden',
+  },
+  todayEnergyEyebrow: {
+    fontSize: FontSizes.caption,
+    fontWeight: '700',
+    letterSpacing: 1,
+  },
+  todayEnergyLabel: {
+    fontSize: FontSizes.titleSm,
+    fontWeight: '600',
+    lineHeight: 22,
+  },
+  todayEnergyMessage: {
+    fontSize: FontSizes.bodySm,
+    lineHeight: 20,
+  },
+  nextStepPill: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: Radius.pill,
+    borderWidth: 1,
+    marginTop: 2,
+  },
+  nextStepPillText: {
+    fontSize: FontSizes.caption,
+    fontWeight: '600',
+  },
+  viewWeeklyLink: {
+    marginTop: 4,
+    alignSelf: 'flex-start',
+  },
+  viewWeeklyLinkText: {
+    fontSize: FontSizes.bodySm,
+    fontWeight: '700',
+  },
 });
