@@ -17,8 +17,10 @@ interface JourneyState {
   lastResetDate: string;
   allCompleteTriggeredDate: string | null;
   newlyEarnedBadges: Badge[];
+  pendingStreakMilestone: number | null;
   markComplete: (step: JourneyKey) => Promise<void>;
   triggerAllCompleteIfNeeded: () => Promise<void>;
+  clearStreakMilestone: () => void;
   loadJourney: () => Promise<void>;
   reset: () => Promise<void>;
 }
@@ -38,6 +40,7 @@ export const useJourneyStore = create<JourneyState>((set, get) => ({
   lastResetDate: todayString(),
   allCompleteTriggeredDate: null,
   newlyEarnedBadges: [],
+  pendingStreakMilestone: null,
 
   markComplete: async (step: JourneyKey) => {
     const today = todayString();
@@ -68,8 +71,22 @@ export const useJourneyStore = create<JourneyState>((set, get) => ({
       // Insight is now generated — invalidate cache so home + insights screens refresh
       await queryClient.invalidateQueries({ queryKey: ['insights', 'today'] });
 
-      if (pingResult.newly_earned_badges.length > 0) {
-        set({ newlyEarnedBadges: pingResult.newly_earned_badges });
+      const STREAK_MILESTONE_BADGES: Record<string, number> = {
+        streak_7: 7,
+        streak_30: 30,
+        streak_100: 100,
+      };
+
+      const earnedBadges = pingResult.newly_earned_badges ?? [];
+      const milestoneBadge = earnedBadges.find(
+        (b: Badge) => b.badge_type in STREAK_MILESTONE_BADGES
+      );
+
+      if (earnedBadges.length > 0) {
+        set({
+          newlyEarnedBadges: earnedBadges,
+          ...(milestoneBadge ? { pendingStreakMilestone: STREAK_MILESTONE_BADGES[milestoneBadge.badge_type] } : {}),
+        });
       }
     } catch (e) {
       // Revert gate so it can retry on next call
@@ -78,6 +95,10 @@ export const useJourneyStore = create<JourneyState>((set, get) => ({
       await persist({ completedSteps: s.completedSteps, lastResetDate: s.lastResetDate, allCompleteTriggeredDate: null });
       console.error('Failed to trigger all-complete actions:', e);
     }
+  },
+
+  clearStreakMilestone: () => {
+    set({ pendingStreakMilestone: null });
   },
 
   loadJourney: async () => {
