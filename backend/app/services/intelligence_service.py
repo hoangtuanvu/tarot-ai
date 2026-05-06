@@ -254,8 +254,10 @@ class IntelligenceService:
         greeting = GreetingContext()
         if numerology:
             greeting.personal_day_number = getattr(numerology, 'personal_day_number', None)
+            # day_insight is generated in Vietnamese; keep _vi, leave _en as None
+            # rather than silently serving Vietnamese text to English users.
             greeting.personal_day_insight_vi = getattr(numerology, 'day_insight', None)
-            greeting.personal_day_insight_en = getattr(numerology, 'day_insight', None)
+            greeting.personal_day_insight_en = None
 
         # Card of day
         card_ctx: Optional[CardOfDayContext] = None

@@ -415,11 +415,6 @@ export default function ReflectScreen() {
   const locale = useMemo(() => (i18n.language === 'vi' ? 'vi-VN' : 'en-US'), [i18n.language]);
   const todayKey = toDateKey(new Date().toISOString());
 
-  const todayEntries = useMemo(
-    () => entries.filter((e) => toDateKey(e.timestamp) === todayKey),
-    [entries, todayKey],
-  );
-
   const groupedByDate = useMemo(() => {
     const groups: Record<string, JournalEntry[]> = {};
 

@@ -117,6 +117,14 @@ def test_weekly_synthesis_returns_200():
     assert data["content_en"] == "Good week"
 
 
+def test_weekly_synthesis_requires_auth():
+    """GET /weekly-synthesis without auth returns 401."""
+    app = build_app(user_id=None)
+    client = TestClient(app)
+    r = client.get("/intelligence/weekly-synthesis")
+    assert r.status_code == 401
+
+
 def test_patterns_returns_200():
     """GET /patterns returns 200 with correct shape."""
     app = build_app(user_id=42)

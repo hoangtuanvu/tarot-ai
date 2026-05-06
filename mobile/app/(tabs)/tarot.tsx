@@ -66,7 +66,13 @@ export default function TarotScreen() {
   // Pre-fill question from bridge navigation
   React.useEffect(() => {
     if (prefillQuestion && prefillQuestion.trim()) {
-      setQuestion(decodeURIComponent(prefillQuestion.trim()));
+      // Params arrive as raw strings (not URL-encoded) from router.push({params:...}).
+      // decodeURIComponent is a no-op for plain text but throws on bare `%` from LLM output.
+      try {
+        setQuestion(decodeURIComponent(prefillQuestion.trim()));
+      } catch {
+        setQuestion(prefillQuestion.trim());
+      }
     }
   }, [prefillQuestion]);
 
