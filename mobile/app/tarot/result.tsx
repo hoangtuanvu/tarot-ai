@@ -33,6 +33,7 @@ import {
 import { isRequestTimeoutError, withTimeout } from '../../utils/requestTimeout';
 import { useJourneyStore } from '../../store/journeyStore';
 import { analytics } from '../../services/analytics';
+import { useInterstitialAd } from '../../hooks/useInterstitialAd';
 
 interface ResultCard {
     id?: string;
@@ -114,6 +115,7 @@ function isJestRuntime(): boolean {
 export default function ResultScreen() {
     const { t } = useTranslation();
     const { colors, gradients, isDark } = useTheme();
+    const { show: showInterstitial } = useInterstitialAd();
     const markJourneyComplete = useJourneyStore((s) => s.markComplete);
     const queryClient = useQueryClient();
     const { data: dataStr } = useLocalSearchParams<{ data: string }>();
@@ -895,7 +897,7 @@ export default function ResultScreen() {
                             <HealingButton
                                 title={t('tarot.newReading')}
                                 variant="secondary"
-                                onPress={() => router.dismissAll()}
+                                onPress={async () => { await showInterstitial(); router.dismissAll(); }}
                                 leftSlot={<RotateCcw size={15} color={colors.textPrimary} />}
                                 style={[s.actionBtn, s.ghostActionBtn, { backgroundColor: isDark ? 'rgba(164,158,224,0.12)' : 'rgba(244,239,250,0.9)' }]}
                                 textStyle={[s.ghostActionText, { color: colors.textPrimary }]}
@@ -921,7 +923,7 @@ export default function ResultScreen() {
                             <HealingButton
                                 title={t('tarot.newReading')}
                                 variant="secondary"
-                                onPress={() => router.dismissAll()}
+                                onPress={async () => { await showInterstitial(); router.dismissAll(); }}
                                 leftSlot={<RotateCcw size={15} color={colors.textPrimary} />}
                                 style={[s.actionBtn, s.ghostActionBtn, { backgroundColor: isDark ? 'rgba(164,158,224,0.12)' : 'rgba(244,239,250,0.9)' }]}
                                 textStyle={[s.ghostActionText, { color: colors.textPrimary }]}
