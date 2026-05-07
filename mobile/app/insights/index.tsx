@@ -289,6 +289,22 @@ export default function InsightsScreen() {
           </Text>
         </Pressable>
 
+        {/* ── Patterns Link ────────────────────────────────────────────── */}
+        <Pressable
+          onPress={() => router.push('/insights/patterns' as any)}
+          style={({ pressed }) => [
+            s.weeklyLinkRow,
+            { borderColor: colors.border, opacity: pressed ? 0.7 : 1 },
+          ]}
+          accessibilityRole="button"
+          accessibilityLabel={t('insights.patternsLink')}
+        >
+          <Text style={[s.weeklyLinkIcon, { color: colors.accent }]}>📊</Text>
+          <Text style={[s.weeklyLinkText, { color: colors.accent }]}>
+            {t('insights.patternsLink')}
+          </Text>
+        </Pressable>
+
         {/* ── Mark as Read CTA ────────────────────────────────────────── */}
         <View style={s.ctaContainer}>
           <HealingButton

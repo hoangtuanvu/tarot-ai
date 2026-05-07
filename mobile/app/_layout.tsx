@@ -160,6 +160,7 @@ function ThemedStack() {
       <Stack.Screen name="numerology/index" options={{ headerShown: false }} />
       <Stack.Screen name="insights/index" options={{ headerShown: false }} />
       <Stack.Screen name="insights/weekly" options={{ headerShown: false }} />
+      <Stack.Screen name="insights/patterns" options={{ headerShown: false }} />
       <Stack.Screen name="articles/index" options={{ headerShown: false }} />
       <Stack.Screen name="articles/[id]" options={{ headerShown: false }} />
       <Stack.Screen
