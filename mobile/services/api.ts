@@ -354,6 +354,11 @@ export interface SuggestClarifySpreadsResponse {
   spreads: SuggestedSpread[];
 }
 
+export interface SuggestedQuestionsData {
+  questions: string[];
+  is_personalized: boolean;
+}
+
 export interface Card {
   id: number;
   deck_id: number;
@@ -487,6 +492,13 @@ export const agentApi = {
       buildClarificationPayload(data),
     );
     return response.data;
+  },
+
+  getSuggestedQuestions: async (lang: string = 'en'): Promise<SuggestedQuestionsData> => {
+    const response = await api.get(`${API_PREFIX}/agent/suggested-questions`, {
+      params: { lang },
+    });
+    return response.data as SuggestedQuestionsData;
   },
 };
 

@@ -26,6 +26,7 @@ from app.schemas.agent import (
     ClarificationThreadResponse,
     ClarificationSynthesisRequest,
     ClarificationSynthesisResponse,
+    SuggestedQuestionsResponse,
 )
 from app.models.reading import Reading
 from app.services.agent_service import agent_service
@@ -147,6 +148,46 @@ async def suggest_spreads(
     except Exception as e:
         logger.error(f"Unexpected error in suggest_spreads: {e}", exc_info=True)
         raise HTTPException(status_code=500, detail="Failed to suggest spreads")
+
+
+@router.get("/suggested-questions", response_model=SuggestedQuestionsResponse)
+async def get_suggested_questions(
+    lang: str = "en",
+    db: AsyncSession = Depends(get_db),
+    user_id: Optional[int] = Depends(get_current_user_id),
+) -> SuggestedQuestionsResponse:
+    """
+    Return 3 personalized tarot question suggestions for the landing screen.
+    Requires authentication — uses reading + journal history for personalization.
+    Unauthenticated users receive generic fallback questions.
+    """
+    if user_id is None:
+        # Anonymous user — return generic questions without hitting LLM
+        generic_vi = [
+            "Năng lượng của tôi hôm nay như thế nào?",
+            "Tôi cần học điều gì vào lúc này?",
+            "Tôi nên hòa mình với năng lượng nào?",
+        ]
+        generic_en = [
+            "How is my energy flowing today?",
+            "What do I need to learn right now?",
+            "What energy should I align with?",
+        ]
+        return SuggestedQuestionsResponse(
+            questions=generic_vi if lang == "vi" else generic_en,
+            is_personalized=False,
+        )
+
+    try:
+        result = await agent_service.suggest_personalized_questions(
+            db=db,
+            user_id=user_id,
+            lang=lang,
+        )
+        return SuggestedQuestionsResponse(**result)
+    except Exception as e:
+        logger.error(f"Unexpected error in get_suggested_questions: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail="Failed to suggest questions")
 
 
 @router.post("/query", response_model=CardsResponse)

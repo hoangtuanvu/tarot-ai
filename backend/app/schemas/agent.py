@@ -112,3 +112,9 @@ class ClarificationSynthesisResponse(BaseModel):
     mini_message: str
     key_actions: List[str]
     next_steps: str
+
+
+class SuggestedQuestionsResponse(BaseModel):
+    """Three personalized tarot question suggestions for the landing screen."""
+    questions: List[str]
+    is_personalized: bool = False  # False when falling back to generic questions

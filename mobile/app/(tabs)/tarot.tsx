@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  ActivityIndicator,
   Animated,
   Pressable,
   ScrollView,
@@ -8,6 +9,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { GradientScreen } from '../../components/GradientScreen';
@@ -16,6 +18,7 @@ import { HealingButton } from '../../components/HealingButton';
 import { LoraText } from '../../components/LoraText';
 import { SpreadListCard, type Spread } from '../../components/SpreadListCard';
 import { useTheme } from '../../constants/ThemeContext';
+import { agentApi } from '../../services/api';
 
 function isJestRuntime(): boolean {
   const env = (process as unknown as { env?: Record<string, string | undefined> }).env;
@@ -32,8 +35,43 @@ const SPREADS: Spread[] = [
 ];
 
 export default function TarotScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { colors, gradients } = useTheme();
+
+  // ── Personalized question chips ──────────────────────────────────────────
+  const lang = i18n.language.startsWith('vi') ? 'vi' : 'en';
+  const todayKey = `tarot_suggestions_${new Date().toISOString().slice(0, 10)}_${lang}`;
+  const [suggestedChips, setSuggestedChips] = React.useState<string[] | null>(null);
+  const [chipsLoading, setChipsLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    async function loadChips() {
+      try {
+        const cached = await AsyncStorage.getItem(todayKey);
+        if (cached) {
+          const parsed: string[] = JSON.parse(cached);
+          if (!cancelled && Array.isArray(parsed) && parsed.length === 3) {
+            setSuggestedChips(parsed);
+            setChipsLoading(false);
+            return;
+          }
+        }
+        const data = await agentApi.getSuggestedQuestions(lang);
+        if (!cancelled && data?.questions?.length === 3) {
+          await AsyncStorage.setItem(todayKey, JSON.stringify(data.questions));
+          setSuggestedChips(data.questions);
+        }
+      } catch {
+        // Silently fall back to hardcoded i18n chips
+      } finally {
+        if (!cancelled) setChipsLoading(false);
+      }
+    }
+    loadChips();
+    return () => { cancelled = true; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [todayKey]);
   const breatheAnim = React.useRef(new Animated.Value(1)).current;
   React.useEffect(() => {
     if (isJestRuntime()) {
@@ -128,27 +166,31 @@ export default function TarotScreen() {
               {t('tarot.questionSuggestions')}
             </Text>
             <View style={s.chipRow}>
-              {([
-                t('tarot.questionExample1'),
-                t('tarot.questionExample2'),
-                t('tarot.questionExample3'),
-              ] as string[]).map((example) => (
-                <Pressable
-                  key={example}
-                  style={({ pressed }) => [
-                    s.chip,
-                    {
-                      backgroundColor: pressed
-                        ? 'rgba(164,158,224,0.25)'
-                        : 'rgba(230,223,239,0.30)',
-                      borderColor: 'rgba(168,155,185,0.25)',
-                    },
-                  ]}
-                  onPress={() => setQuestion(example)}
-                >
-                  <Text style={[s.chipText, { color: colors.textSecondary }]}>{example}</Text>
-                </Pressable>
-              ))}
+              {chipsLoading ? (
+                <ActivityIndicator size="small" color={colors.textSecondary} />
+              ) : (
+                (suggestedChips ?? [
+                  t('tarot.questionExample1'),
+                  t('tarot.questionExample2'),
+                  t('tarot.questionExample3'),
+                ]).map((example) => (
+                  <Pressable
+                    key={example}
+                    style={({ pressed }) => [
+                      s.chip,
+                      {
+                        backgroundColor: pressed
+                          ? 'rgba(164,158,224,0.25)'
+                          : 'rgba(230,223,239,0.30)',
+                        borderColor: 'rgba(168,155,185,0.25)',
+                      },
+                    ]}
+                    onPress={() => setQuestion(example)}
+                  >
+                    <Text style={[s.chipText, { color: colors.textSecondary }]}>{example}</Text>
+                  </Pressable>
+                ))
+              )}
             </View>
           </View>
 
