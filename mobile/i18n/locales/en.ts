@@ -940,6 +940,10 @@ export default {
     error: 'Could not load your weekly insight right now.',
     empty: 'Complete a few more days to see your weekly pattern.',
     viewThisWeek: 'View this week',
+    cardsThisWeek: 'Cards drawn this week',
+    upright: '↑',
+    reversed: '↓',
+    noCardsThisWeek: 'No tarot readings this week yet.',
   },
 
   patterns: {
@@ -973,5 +977,9 @@ export default {
       clarity_three: 'Clarity',
       action_three:  'Action',
     },
+    topCards: 'Cards you often draw',
+    topCardDrawn: 'drawn {{count}}×',
+    topCardReversed: '({{count}} reversed)',
+    activeDays: 'Active days',
   },
 } as const;

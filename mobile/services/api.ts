@@ -787,6 +787,18 @@ export interface TopEmotion {
   count: number;
 }
 
+export interface ReadingCardSummary {
+  card_name: string;
+  reversed: boolean;
+  reading_date: string; // ISO date string
+}
+
+export interface TopCard {
+  card_name: string;
+  times_drawn: number;
+  reversed_count: number;
+}
+
 export interface WeeklySynthesisData {
   week_start: string;
   week_end: string;
@@ -795,6 +807,7 @@ export interface WeeklySynthesisData {
   content_en: string;
   action_suggestions_vi: string[];
   action_suggestions_en: string[];
+  reading_cards_week: ReadingCardSummary[];
 }
 
 export interface PatternsData {
@@ -810,6 +823,7 @@ export interface PatternsData {
   key_insights_vi: string[];
   key_insights_en: string[];
   is_new_user: boolean;
+  top_cards_30d: TopCard[];
 }
 
 // ── User Settings ─────────────────────────────────────────────────────────────

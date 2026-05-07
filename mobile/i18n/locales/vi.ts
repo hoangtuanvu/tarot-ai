@@ -902,6 +902,10 @@ export default {
     error: 'Chưa thể tải nhìn lại tuần. Vui lòng thử lại.',
     empty: 'Hãy hoàn thành thêm vài ngày để xem nhìn lại tuần.',
     viewThisWeek: 'Xem tuần này',
+    cardsThisWeek: 'Lá bài tuần này',
+    upright: '↑',
+    reversed: '↓',
+    noCardsThisWeek: 'Chưa rút bài lần nào trong tuần này.',
   },
 
   patterns: {
@@ -935,5 +939,9 @@ export default {
       clarity_three: 'Sáng tỏ',
       action_three:  'Hành động',
     },
+    topCards: 'Lá bài thường gặp',
+    topCardDrawn: 'rút {{count}}×',
+    topCardReversed: '({{count}} lần ngược)',
+    activeDays: 'Ngày hoạt động',
   },
 } as const;

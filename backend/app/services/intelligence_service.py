@@ -22,6 +22,8 @@ from app.schemas.intelligence import (
     DailyContextResponse,
     GreetingContext,
     PatternsResponse,
+    ReadingCardSummary,
+    TopCard,
     TopEmotion,
     WeeklySynthesisResponse,
 )
@@ -30,6 +32,7 @@ from app.models.card import Card
 from app.models.journal import JournalEntry
 from app.models.gratitude import GratitudeEntry
 from app.models.reading import Reading
+from app.models.reading_card import ReadingCard
 from app.models.user_streak import UserStreak
 from app.models.numerology import DailyNumerologyReading
 
@@ -76,7 +79,7 @@ Respond ONLY with valid JSON:
 Rules:
 - content_vi and action_suggestions_vi: Vietnamese (tiếng Việt)
 - content_en and action_suggestions_en: English
-- content: 2-3 sentences summarising patterns
+- content: 2-3 sentences summarising patterns; if tarot cards were drawn, weave them naturally into the story
 - action_suggestions: exactly 3 short items per language
 - Do NOT use Indonesian, Malay, or any other language"""
 
@@ -90,12 +93,12 @@ Respond ONLY with valid JSON:
   "key_insights_en": ["...", "...", "..."]
 }
 Rules:
-- narrative_vi: Vietnamese (tiếng Việt), 2-3 sentences that weave together emotion patterns, peak hour, and spread preference into a meaningful story about the user's inner life
+- narrative_vi: Vietnamese (tiếng Việt), 2-3 sentences that weave together emotion patterns, peak hour, spread preference, and — if provided — the tarot cards that keep appearing, into a meaningful story about the user's inner life
 - narrative_en: English, same depth and warmth
 - key_insights_vi: exactly 3 short, specific, actionable observations in Vietnamese
 - key_insights_en: exactly 3 short, specific, actionable observations in English
 - Be warm, specific, and avoid generic wellness clichés
-- Reference the actual data (emotions, hour, spread) to make it feel personal
+- Reference the actual data (emotions, hour, spread, recurring cards) to make it feel personal
 - Do NOT use Indonesian, Malay, or any other language"""
 
 
@@ -355,11 +358,48 @@ class IntelligenceService:
         readings = [q for q in r3.scalars().all() if q]
         tarot_str = ", ".join(readings[:3]) or "none"
 
+        # Reading cards drawn this week
+        r4 = await self.db.execute(
+            select(ReadingCard.reversed, ReadingCard.reading_id, Card.name, Reading.created_at)
+            .join(Card, ReadingCard.card_id == Card.id)
+            .join(Reading, ReadingCard.reading_id == Reading.id)
+            .where(
+                Reading.user_id == user_id,
+                Reading.created_at >= start_dt,
+                Reading.created_at < end_dt,
+            )
+            .order_by(Reading.created_at)
+        )
+        raw_cards = r4.all()
+        # Build ReadingCardSummary list (deduplicate by reading_id+card_name, cap at 10)
+        seen: set = set()
+        reading_cards_week: list = []
+        for row in raw_cards:
+            key = (row.reading_id, row.name)
+            if key not in seen:
+                seen.add(key)
+                reading_cards_week.append(
+                    ReadingCardSummary(
+                        card_name=row.name,
+                        reversed=bool(row.reversed),
+                        reading_date=row.created_at.date() if hasattr(row.created_at, 'date') else row.created_at,
+                    )
+                )
+        reading_cards_week = reading_cards_week[:10]
+
+        cards_str = (
+            ", ".join(
+                f"{rc.card_name} ({'reversed' if rc.reversed else 'upright'})"
+                for rc in reading_cards_week
+            )
+        ) or "none"
+
         user_prompt = (
             f"Weekly period: {week_start.isoformat()} to {week_end.isoformat()}\n"
             f"Top emotions: {top_3_str}\n"
             f"Gratitude themes: {mood_str}\n"
-            f"Tarot questions: {tarot_str}"
+            f"Tarot questions: {tarot_str}\n"
+            f"Cards drawn this week: {cards_str}"
         )
 
         result = await self._call_llm_json(_WEEKLY_SYSTEM, user_prompt, max_tokens=700)
@@ -393,6 +433,7 @@ class IntelligenceService:
             content_en=content_en,
             action_suggestions_vi=suggestions_vi,
             action_suggestions_en=suggestions_en,
+            reading_cards_week=reading_cards_week,
         )
 
     # -----------------------------------------------------------------------
@@ -435,19 +476,42 @@ class IntelligenceService:
 
         # Most used spread
         r3 = await self.db.execute(
-            select(Reading.spread).where(
+            select(Reading.spread, Reading.id).where(
                 Reading.user_id == user_id,
                 Reading.created_at >= start_dt,
                 Reading.created_at < end_dt,
             )
         )
-        spreads = [s for s in r3.scalars().all() if s]
+        spread_rows = r3.all()
+        spreads = [row.spread for row in spread_rows if row.spread]
         most_used_spread: Optional[str] = None
         if spreads:
             most_used_spread = Counter(spreads).most_common(1)[0][0]
 
+        # Reading IDs for this window (for reading_cards query)
+        reading_ids = [row.id for row in spread_rows]
         total_readings = len(spreads)
         total_journals = len(emotions)
+
+        # Top cards drawn over 30 days (from reading_cards)
+        top_cards_30d: list = []
+        if reading_ids:
+            r_cards = await self.db.execute(
+                select(Card.name, ReadingCard.reversed)
+                .join(Card, ReadingCard.card_id == Card.id)
+                .where(ReadingCard.reading_id.in_(reading_ids))
+            )
+            card_rows = r_cards.all()
+            name_counter: Counter = Counter(row.name for row in card_rows)
+            reversed_counter: Counter = Counter(row.name for row in card_rows if row.reversed)
+            for card_name, count in name_counter.most_common(5):
+                top_cards_30d.append(
+                    TopCard(
+                        card_name=card_name,
+                        times_drawn=count,
+                        reversed_count=reversed_counter.get(card_name, 0),
+                    )
+                )
 
         # Consistency score (active days across journals + readings)
         active_days: set = set()
@@ -503,9 +567,16 @@ class IntelligenceService:
             f"- Most used tarot spread: {spread_display}\n"
             f"- Total tarot readings: {total_readings}\n"
             f"- Total journal entries: {total_journals}\n"
-            f"- Consistency (active days/30): {consistency_pct}%\n\n"
-            f"Connect these data points into a warm, personalised narrative."
+            f"- Consistency (active days/30): {consistency_pct}%\n"
         )
+        if top_cards_30d:
+            cards_summary = ", ".join(
+                f"{tc.card_name} ×{tc.times_drawn}"
+                + (f" ({tc.reversed_count} reversed)" if tc.reversed_count else "")
+                for tc in top_cards_30d[:3]
+            )
+            user_prompt += f"- Most drawn cards: {cards_summary}\n"
+        user_prompt += "\nConnect these data points into a warm, personalised narrative."
 
         llm_result = await self._call_llm_json(_PATTERNS_SYSTEM, user_prompt, max_tokens=500)
 
@@ -543,4 +614,5 @@ class IntelligenceService:
             key_insights_vi=key_insights_vi,
             key_insights_en=key_insights_en,
             is_new_user=False,
+            top_cards_30d=top_cards_30d,
         )

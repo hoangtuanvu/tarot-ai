@@ -4,6 +4,20 @@ from typing import Optional, List
 from pydantic import BaseModel
 
 
+class ReadingCardSummary(BaseModel):
+    """A single card drawn in a reading — used in weekly synthesis."""
+    card_name: str
+    reversed: bool
+    reading_date: date
+
+
+class TopCard(BaseModel):
+    """A card that recurs frequently — used in patterns (30-day)."""
+    card_name: str
+    times_drawn: int
+    reversed_count: int
+
+
 class GreetingContext(BaseModel):
     personal_day_number: Optional[int] = None
     personal_day_insight_vi: Optional[str] = None
@@ -39,6 +53,7 @@ class WeeklySynthesisResponse(BaseModel):
     content_en: str
     action_suggestions_vi: List[str]
     action_suggestions_en: List[str]
+    reading_cards_week: List[ReadingCardSummary] = []
 
 
 class PatternsResponse(BaseModel):
@@ -54,3 +69,4 @@ class PatternsResponse(BaseModel):
     key_insights_vi: List[str] = []
     key_insights_en: List[str] = []
     is_new_user: bool = False
+    top_cards_30d: List[TopCard] = []
