@@ -216,6 +216,7 @@ export default function PatternsScreen() {
         >
           {/* ── 2×2 Metric tiles — analytics dashboard feel ───────────── */}
           <View style={styles.metricsGrid}>
+            <View style={styles.metricsRow}>
             {/* Readings */}
             <View style={[styles.metricTile, { backgroundColor: colors.cardBg, borderColor: colors.borderSubtle }]}>
               <LinearGradient
@@ -243,7 +244,9 @@ export default function PatternsScreen() {
                 {t('patterns.journals', { count: data.total_journals_30d })}
               </Text>
             </View>
+            </View>
 
+            <View style={styles.metricsRow}>
             {/* Consistency % */}
             <View style={[styles.metricTile, { backgroundColor: colors.cardBg, borderColor: colors.borderSubtle }]}>
               <LinearGradient
@@ -270,6 +273,7 @@ export default function PatternsScreen() {
               <Text style={[styles.metricLabel, { color: colors.textMuted }]}>
                 {t('patterns.activeDays')}
               </Text>
+            </View>
             </View>
           </View>
 
@@ -598,14 +602,15 @@ function makeStyles(
 
     // ── 2×2 Metric tiles (dashboard feel)
     metricsGrid: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
       gap: 12,
       marginBottom: 28,
     },
+    metricsRow: {
+      flexDirection: 'row',
+      gap: 12,
+    },
     metricTile: {
       flex: 1,
-      minWidth: '45%',
       borderRadius: 16,
       borderWidth: 1,
       paddingVertical: 20,
@@ -613,6 +618,7 @@ function makeStyles(
       alignItems: 'center',
       justifyContent: 'center',
       overflow: 'hidden',
+      minHeight: 110,
     },
     metricNumber: {
       fontSize: 32,
