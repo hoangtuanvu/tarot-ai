@@ -690,7 +690,7 @@ export default function JournalScreen() {
           </Pressable>
         </Pressable>
       </Modal>
-      <AdBanner />
+      <AdBanner insideTabBar />
     </GradientScreen>
   );
 }

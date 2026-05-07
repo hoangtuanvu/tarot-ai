@@ -966,7 +966,7 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </TouchableOpacity>
       </Modal>
-      <AdBanner />
+      <AdBanner insideTabBar />
     </SafeAreaView>
   );
 }

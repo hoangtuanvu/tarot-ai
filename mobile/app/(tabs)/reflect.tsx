@@ -845,7 +845,7 @@ export default function ReflectScreen() {
           </Pressable>
         </Pressable>
       </Modal>
-      <AdBanner />
+      <AdBanner insideTabBar />
     </GradientScreen>
   );
 }

@@ -881,7 +881,7 @@ export default function GratitudeScreen() {
           </Pressable>
         </Pressable>
       </Modal>
-      <AdBanner />
+      <AdBanner insideTabBar />
     </GradientScreen>
   );
 }

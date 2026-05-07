@@ -483,7 +483,7 @@ export default function HomeScreen() {
 
         <HealingArticlesStrip onPress={(id) => { router.push(`/articles/${id}`); analytics.homeArticleOpened(id); }} />
       </ScrollView>
-      <AdBanner />
+      <AdBanner insideTabBar />
     </GradientScreen>
   );
 }

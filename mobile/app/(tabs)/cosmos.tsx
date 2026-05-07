@@ -636,7 +636,7 @@ function CosmosMain({ profile, reading, language, gradient, onRecalculate }: Cos
         onClose={() => setIsEditing(false)}
         onRecalculate={onRecalculate}
       />
-      <AdBanner />
+      <AdBanner insideTabBar />
     </GradientScreen>
   );
 }
