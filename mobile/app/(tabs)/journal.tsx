@@ -375,7 +375,7 @@ export default function JournalScreen() {
             <Text style={[s.headerPrompt, { color: colors.textMuted }]}>{t('journal.prompt')}</Text>
           </View>
 
-          Today snapshot
+          {/* Today snapshot */}
           <View style={[s.snapshotCard, { backgroundColor: colors.cardBg, borderColor: colors.borderSubtle }]}>
             {todayEntries.length === 0 ? (
               <Text style={[s.snapshotEmpty, { color: colors.textMuted }]}>
