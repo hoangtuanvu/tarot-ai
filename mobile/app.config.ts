@@ -61,7 +61,7 @@ const config: ExpoConfig = {
     'expo-localization',
     'expo-apple-authentication',
     [
-      'react-native-google-mobile-ads',
+      './plugins/withAdmob',
       {
         // Google's official test App IDs — safe for development builds.
         // Replace with real IDs from https://admob.google.com before production.
