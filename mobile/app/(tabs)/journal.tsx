@@ -376,29 +376,6 @@ export default function JournalScreen() {
           </View>
 
           {/* Today snapshot */}
-          <View style={[s.snapshotCard, { backgroundColor: colors.cardBg, borderColor: colors.borderSubtle }]}>
-            {todayEntries.length === 0 ? (
-              <Text style={[s.snapshotEmpty, { color: colors.textMuted }]}>
-                {t('journal.todaySnapshotEmpty')}
-              </Text>
-            ) : (
-              <View style={s.snapshotRow}>
-                {todayEntries.slice(0, 5).map((entry) => {
-                  const ec = emotionColor(entry.emotion_label);
-                  return (
-                    <View key={entry.id} style={[s.snapshotPill, { backgroundColor: `${ec}18`, borderColor: `${ec}40` }]}>
-                      <Text style={s.snapshotPillEmoji}>{entry.emoji}</Text>
-                      <Text style={[s.snapshotPillLabel, { color: ec }]}>{t(`journal.emotions.${entry.emotion_label}`)}</Text>
-                    </View>
-                  );
-                })}
-                {todayEntries.length > 5 ? (
-                  <Text style={[s.snapshotMore, { color: colors.textMuted }]}>+{todayEntries.length - 5}</Text>
-                ) : null}
-              </View>
-            )}
-          </View>
-
           <HealingCard variant="elevated" style={s.emotionCard}>
             <View style={s.grid}>
               {JOURNAL_EMOTIONS.map((emotion) => {
