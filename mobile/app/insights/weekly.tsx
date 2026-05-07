@@ -11,22 +11,62 @@ import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import { useTheme } from '../../constants/ThemeContext';
+import { GradientScreen } from '../../components/GradientScreen';
+import { LoraText } from '../../components/LoraText';
 import { intelligenceApi, WeeklySynthesisData, TopEmotion } from '../../services/api';
 
-function formatDateShort(iso: string): string {
+// Emotion key → emoji (mirrors JOURNAL_EMOTIONS in journal/reflect screens)
+const EMOTION_EMOJI: Record<string, string> = {
+  peaceful:    '😇',
+  happy:       '😍',
+  sad:         '😔',
+  anxious:     '😰',
+  angry:       '😠',
+  fragile:     '🥺',
+  overwhelmed: '🤯',
+  stressed:    '😖',
+  reflective:  '💭',
+  confused:    '🤔',
+  strong:      '💪',
+  serene:      '🌸',
+};
+
+// Soft colors for emotion chips
+const EMOTION_COLOR: Record<string, string> = {
+  peaceful:    '#8FB9BE',
+  happy:       '#E8BE6A',
+  sad:         '#8499C8',
+  anxious:     '#E8A66A',
+  angry:       '#E87A6A',
+  fragile:     '#C4A0D8',
+  overwhelmed: '#9479C8',
+  stressed:    '#D48090',
+  reflective:  '#8479C8',
+  confused:    '#B0A080',
+  strong:      '#6AC4C4',
+  serene:      '#EC8CAE',
+};
+
+function emotionColor(key: string): string {
+  return EMOTION_COLOR[key] ?? '#8479C8';
+}
+
+function formatDateShort(iso: string, locale: string): string {
   const d = new Date(iso);
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return d.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
 }
 
 export default function WeeklySynthesisScreen() {
   const { t, i18n } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, gradients, isDark } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
   const isVi = i18n.language.startsWith('vi');
+  const locale = isVi ? 'vi-VN' : 'en-US';
 
   const { data, isLoading, isError } = useQuery<WeeklySynthesisData>({
     queryKey: ['intelligence', 'weekly-synthesis'],
@@ -35,55 +75,76 @@ export default function WeeklySynthesisScreen() {
     retry: 1,
   });
 
-  const styles = makeStyles(colors, insets.top);
+  const styles = makeStyles(colors, isDark);
+
+  // Shared header component
+  const Header = () => (
+    <View style={styles.header}>
+      <Pressable
+        onPress={() => router.back()}
+        style={styles.backButton}
+        hitSlop={12}
+        accessibilityRole="button"
+        accessibilityLabel={t('common.back', { defaultValue: 'Back' })}
+      >
+        <Text style={[styles.backIcon, { color: colors.accent }]}>‹</Text>
+      </Pressable>
+      <LoraText weight="500" style={[styles.title, { color: colors.accent }]}>
+        {t('weeklySynthesis.title')}
+      </LoraText>
+      <View style={styles.backButton} />
+    </View>
+  );
 
   // ── Loading ────────────────────────────────────────────────────────────────
   if (isLoading) {
     return (
-      <View style={[styles.container, styles.centered]}>
-        <ActivityIndicator size="large" color={colors.accent} />
-        <Text style={styles.loadingText}>{t('weeklySynthesis.loading')}</Text>
-      </View>
+      <GradientScreen colors={gradients.journal}>
+        <View style={[styles.fullCentered, { paddingTop: insets.top }]}>
+          <Text style={styles.loadingEmoji}>🔮</Text>
+          <ActivityIndicator size="large" color={colors.accent} style={{ marginTop: 16 }} />
+          <Text style={[styles.loadingText, { color: colors.textMuted }]}>
+            {t('weeklySynthesis.loading')}
+          </Text>
+        </View>
+      </GradientScreen>
     );
   }
 
   // ── Error ──────────────────────────────────────────────────────────────────
   if (isError) {
     return (
-      <View style={styles.container}>
-        <View style={styles.header}>
-          <Pressable onPress={() => router.back()} style={styles.backButton} hitSlop={8}>
-            <Text style={styles.backIcon}>‹</Text>
-          </Pressable>
-          <Text style={styles.title}>{t('weeklySynthesis.title')}</Text>
-          <View style={styles.backButton} />
-        </View>
-        <View style={[styles.centered, { flex: 1 }]}>
-          <View style={styles.card}>
-            <Text style={styles.errorText}>{t('weeklySynthesis.error')}</Text>
+      <GradientScreen colors={gradients.journal}>
+        <View style={{ paddingTop: insets.top, flex: 1 }}>
+          <Header />
+          <View style={[styles.fullCentered, { flex: 1 }]}>
+            <Text style={styles.stateEmoji}>🌙</Text>
+            <Text style={[styles.stateText, { color: colors.textMuted }]}>
+              {t('weeklySynthesis.error')}
+            </Text>
           </View>
         </View>
-      </View>
+      </GradientScreen>
     );
   }
 
   // ── Empty ──────────────────────────────────────────────────────────────────
   if (!data) {
     return (
-      <View style={styles.container}>
-        <View style={styles.header}>
-          <Pressable onPress={() => router.back()} style={styles.backButton} hitSlop={8}>
-            <Text style={styles.backIcon}>‹</Text>
-          </Pressable>
-          <Text style={styles.title}>{t('weeklySynthesis.title')}</Text>
-          <View style={styles.backButton} />
-        </View>
-        <View style={[styles.centered, { flex: 1 }]}>
-          <View style={styles.card}>
-            <Text style={styles.emptyText}>{t('weeklySynthesis.empty')}</Text>
+      <GradientScreen colors={gradients.journal}>
+        <View style={{ paddingTop: insets.top, flex: 1 }}>
+          <Header />
+          <View style={[styles.fullCentered, { flex: 1, paddingHorizontal: 32 }]}>
+            <Text style={styles.stateEmoji}>✨</Text>
+            <LoraText weight="500" style={[styles.emptyTitle, { color: colors.textSecondary }]}>
+              {isVi ? 'Hành trình đang bắt đầu' : 'Your journey is just beginning'}
+            </LoraText>
+            <Text style={[styles.emptySubtitle, { color: colors.textMuted }]}>
+              {t('weeklySynthesis.empty')}
+            </Text>
           </View>
         </View>
-      </View>
+      </GradientScreen>
     );
   }
 
@@ -92,85 +153,135 @@ export default function WeeklySynthesisScreen() {
 
   // ── Main content ───────────────────────────────────────────────────────────
   return (
-    <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} style={styles.backButton} hitSlop={8}>
-          <Text style={styles.backIcon}>‹</Text>
-        </Pressable>
-        <Text style={styles.title}>{t('weeklySynthesis.title')}</Text>
-        <View style={styles.backButton} />
+    <GradientScreen colors={gradients.journal}>
+      <View style={{ paddingTop: insets.top, flex: 1 }}>
+        <Header />
+
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 40 }]}
+        >
+          {/* ── Hero date badge ── */}
+          <View style={styles.heroBadge}>
+            <Text style={styles.heroBadgeIcon}>🗓</Text>
+            <Text style={[styles.heroBadgeText, { color: colors.textSecondary }]}>
+              {formatDateShort(data.week_start, locale)}
+              {' — '}
+              {formatDateShort(data.week_end, locale)}
+            </Text>
+          </View>
+
+          {/* ── Top emotions ── */}
+          {data.top_emotions.length > 0 && (
+            <View style={styles.section}>
+              <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>
+                {t('weeklySynthesis.topEmotions')}
+              </Text>
+              <View style={styles.chipsRow}>
+                {data.top_emotions.map((item: TopEmotion) => {
+                  const ec = emotionColor(item.emotion);
+                  const emoji = EMOTION_EMOJI[item.emotion] ?? '💫';
+                  const label = t(`journal.emotions.${item.emotion}`, { defaultValue: item.emotion });
+                  return (
+                    <View
+                      key={item.emotion}
+                      style={[
+                        styles.emotionChip,
+                        {
+                          backgroundColor: `${ec}18`,
+                          borderColor: `${ec}40`,
+                        },
+                      ]}
+                    >
+                      <Text style={styles.chipEmoji}>{emoji}</Text>
+                      <Text style={[styles.chipLabel, { color: ec }]}>{label}</Text>
+                      {item.count > 1 && (
+                        <View style={[styles.chipCount, { backgroundColor: `${ec}30` }]}>
+                          <Text style={[styles.chipCountText, { color: ec }]}>{item.count}</Text>
+                        </View>
+                      )}
+                    </View>
+                  );
+                })}
+              </View>
+            </View>
+          )}
+
+          {/* ── Narrative ── */}
+          {narrative ? (
+            <View style={styles.section}>
+              <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>
+                {t('weeklySynthesis.narrative')}
+              </Text>
+              <View style={[styles.narrativeCard, { backgroundColor: colors.cardBg, borderColor: colors.borderSubtle }]}>
+                {/* Accent top bar */}
+                <LinearGradient
+                  colors={['rgba(132,121,200,0.55)', 'rgba(106,196,196,0.35)']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.narrativeAccentBar}
+                />
+                <Text style={[styles.quoteGlyph, { color: colors.accent }]}>"</Text>
+                <LoraText weight="400" style={[styles.narrativeText, { color: colors.textPrimary }]}>
+                  {narrative}
+                </LoraText>
+              </View>
+            </View>
+          ) : null}
+
+          {/* ── Suggestions ── */}
+          {suggestions && suggestions.length > 0 && (
+            <View style={styles.section}>
+              <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>
+                {t('weeklySynthesis.suggestions')}
+              </Text>
+              <View style={[styles.suggestionsCard, { backgroundColor: colors.cardBg, borderColor: colors.borderSubtle }]}>
+                {suggestions.map((item: string, index: number) => (
+                  <View
+                    key={index}
+                    style={[
+                      styles.suggestionRow,
+                      index < suggestions.length - 1 && {
+                        borderBottomWidth: StyleSheet.hairlineWidth,
+                        borderBottomColor: colors.borderSubtle,
+                      },
+                    ]}
+                  >
+                    <View style={[styles.suggestionOrb, { backgroundColor: `${colors.accent}20` }]}>
+                      <Text style={[styles.suggestionOrbText, { color: colors.accent }]}>
+                        {index + 1}
+                      </Text>
+                    </View>
+                    <Text style={[styles.suggestionText, { color: colors.textPrimary }]}>
+                      {item}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
+        </ScrollView>
       </View>
-
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Date range */}
-        <Text style={styles.dateRange}>
-          {formatDateShort(data.week_start)} — {formatDateShort(data.week_end)}
-        </Text>
-
-        {/* Top emotions */}
-        {data.top_emotions.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionLabel}>{t('weeklySynthesis.topEmotions')}</Text>
-            <View style={styles.chipsRow}>
-              {data.top_emotions.map((item: TopEmotion) => (
-                <View key={item.emotion} style={styles.chip}>
-                  <Text style={styles.chipText}>
-                    {item.emotion}
-                    {item.count > 1 ? ` ×${item.count}` : ''}
-                  </Text>
-                </View>
-              ))}
-            </View>
-          </View>
-        )}
-
-        {/* Narrative */}
-        {narrative ? (
-          <View style={styles.section}>
-            <Text style={styles.sectionLabel}>{t('weeklySynthesis.narrative')}</Text>
-            <View style={styles.card}>
-              <Text style={styles.narrativeText}>{narrative}</Text>
-            </View>
-          </View>
-        ) : null}
-
-        {/* Action suggestions */}
-        {suggestions && suggestions.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionLabel}>{t('weeklySynthesis.suggestions')}</Text>
-            <View style={styles.card}>
-              {suggestions.map((item: string, index: number) => (
-                <View key={index} style={styles.suggestionRow}>
-                  <Text style={styles.suggestionNumber}>{index + 1}.</Text>
-                  <Text style={styles.suggestionText}>{item}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-        )}
-
-        <View style={{ height: insets.bottom + 24 }} />
-      </ScrollView>
-    </View>
+    </GradientScreen>
   );
 }
 
-function makeStyles(colors: ReturnType<typeof import('../../constants/ThemeContext').useTheme>['colors'], topInset: number) {
+function makeStyles(
+  colors: ReturnType<typeof import('../../constants/ThemeContext').useTheme>['colors'],
+  isDark: boolean,
+) {
   return StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: colors.bg,
-      paddingTop: topInset,
-    },
-    centered: {
+    // ── Layout
+    fullCentered: {
       alignItems: 'center',
       justifyContent: 'center',
     },
+    scrollContent: {
+      paddingHorizontal: 20,
+      paddingTop: 4,
+    },
+
+    // ── Header
     header: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -179,104 +290,190 @@ function makeStyles(colors: ReturnType<typeof import('../../constants/ThemeConte
       paddingVertical: 12,
     },
     backButton: {
-      width: 36,
+      width: 44,
+      height: 44,
       alignItems: 'center',
+      justifyContent: 'center',
     },
     backIcon: {
-      fontSize: 28,
-      color: colors.accent,
-      lineHeight: 32,
+      fontSize: 30,
+      lineHeight: 34,
     },
     title: {
-      fontSize: 18,
-      fontWeight: '600',
-      color: colors.accent,
+      fontSize: 20,
       flex: 1,
       textAlign: 'center',
     },
-    scroll: {
-      flex: 1,
+
+    // ── Loading / Empty / Error states
+    loadingEmoji: {
+      fontSize: 48,
+      textAlign: 'center',
     },
-    scrollContent: {
-      paddingHorizontal: 20,
-      paddingBottom: 16,
-    },
-    dateRange: {
+    loadingText: {
+      marginTop: 14,
       fontSize: 14,
-      color: colors.textMuted,
       textAlign: 'center',
-      marginBottom: 20,
+      lineHeight: 22,
     },
+    stateEmoji: {
+      fontSize: 52,
+      textAlign: 'center',
+      marginBottom: 16,
+    },
+    stateText: {
+      fontSize: 14,
+      lineHeight: 22,
+      textAlign: 'center',
+    },
+    emptyTitle: {
+      fontSize: 20,
+      textAlign: 'center',
+      marginBottom: 10,
+    },
+    emptySubtitle: {
+      fontSize: 14,
+      lineHeight: 22,
+      textAlign: 'center',
+    },
+
+    // ── Hero date badge
+    heroBadge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+      paddingHorizontal: 16,
+      paddingVertical: 8,
+      alignSelf: 'center',
+      backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(132,121,200,0.08)',
+      borderRadius: 999,
+      marginBottom: 24,
+    },
+    heroBadgeIcon: {
+      fontSize: 14,
+    },
+    heroBadgeText: {
+      fontSize: 13,
+      fontFamily: 'PlusJakartaSans_500Medium',
+      letterSpacing: 0.2,
+    },
+
+    // ── Sections
     section: {
-      marginBottom: 20,
+      marginBottom: 24,
     },
     sectionLabel: {
-      fontSize: 12,
-      fontWeight: '600',
-      color: colors.textMuted,
+      fontSize: 11,
+      fontFamily: 'PlusJakartaSans_600SemiBold',
       textTransform: 'uppercase',
-      letterSpacing: 0.8,
-      marginBottom: 8,
+      letterSpacing: 1.2,
+      marginBottom: 10,
     },
+
+    // ── Emotion chips
     chipsRow: {
       flexDirection: 'row',
       flexWrap: 'wrap',
       gap: 8,
     },
-    chip: {
-      backgroundColor: colors.accentSubtle,
-      borderRadius: 20,
+    emotionChip: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
       paddingHorizontal: 12,
-      paddingVertical: 5,
+      paddingVertical: 7,
+      borderRadius: 999,
+      borderWidth: 1,
     },
-    chipText: {
+    chipEmoji: {
+      fontSize: 15,
+    },
+    chipLabel: {
       fontSize: 13,
-      color: colors.accent,
-      fontWeight: '500',
+      fontFamily: 'PlusJakartaSans_500Medium',
     },
-    card: {
-      backgroundColor: colors.cardBg,
-      borderRadius: 12,
-      padding: 16,
+    chipCount: {
+      borderRadius: 999,
+      paddingHorizontal: 6,
+      paddingVertical: 1,
+      marginLeft: 2,
+    },
+    chipCountText: {
+      fontSize: 11,
+      fontFamily: 'PlusJakartaSans_600SemiBold',
+    },
+
+    // ── Narrative card
+    narrativeCard: {
+      borderRadius: 20,
+      borderWidth: StyleSheet.hairlineWidth,
+      paddingHorizontal: 20,
+      paddingTop: 20,
+      paddingBottom: 20,
+      overflow: 'hidden',
+      shadowColor: '#000',
+      shadowOpacity: isDark ? 0.25 : 0.06,
+      shadowRadius: 16,
+      shadowOffset: { width: 0, height: 6 },
+      elevation: 3,
+    },
+    narrativeAccentBar: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      height: 4,
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 20,
+    },
+    quoteGlyph: {
+      fontSize: 52,
+      lineHeight: 44,
+      fontFamily: 'Lora_700Bold',
+      marginBottom: 2,
+      marginTop: 4,
     },
     narrativeText: {
-      fontSize: 15,
-      color: colors.textPrimary,
-      lineHeight: 24,
+      fontSize: 16,
+      lineHeight: 28,
+    },
+
+    // ── Suggestions card
+    suggestionsCard: {
+      borderRadius: 20,
+      borderWidth: StyleSheet.hairlineWidth,
+      overflow: 'hidden',
+      shadowColor: '#000',
+      shadowOpacity: isDark ? 0.25 : 0.06,
+      shadowRadius: 16,
+      shadowOffset: { width: 0, height: 6 },
+      elevation: 3,
     },
     suggestionRow: {
       flexDirection: 'row',
-      marginBottom: 12,
+      alignItems: 'flex-start',
+      gap: 12,
+      paddingHorizontal: 16,
+      paddingVertical: 14,
     },
-    suggestionNumber: {
-      fontSize: 15,
-      color: colors.accent,
-      fontWeight: '600',
-      width: 24,
-      lineHeight: 22,
+    suggestionOrb: {
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexShrink: 0,
+      marginTop: 1,
+    },
+    suggestionOrbText: {
+      fontSize: 13,
+      fontFamily: 'PlusJakartaSans_700Bold',
     },
     suggestionText: {
       fontSize: 15,
-      color: colors.textPrimary,
-      lineHeight: 22,
+      lineHeight: 23,
       flex: 1,
-    },
-    loadingText: {
-      marginTop: 12,
-      fontSize: 14,
-      color: colors.textMuted,
-    },
-    errorText: {
-      fontSize: 14,
-      color: colors.textMuted,
-      textAlign: 'center',
-      lineHeight: 22,
-    },
-    emptyText: {
-      fontSize: 14,
-      color: colors.textMuted,
-      textAlign: 'center',
-      lineHeight: 22,
     },
   });
 }
