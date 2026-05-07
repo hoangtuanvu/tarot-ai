@@ -860,6 +860,8 @@ export default {
     viewPersonalized: 'View Your Personalized Message',
     unlockedTitle: '✨ Deep Insights Unlocked!',
     unlockedBody: "You've completed all 3 steps today — your full message awaits.",
+    watchAdForReading: 'Watch a short ad for an extra reading',
+    rewardGranted: 'Extra reading unlocked! ✨',
   },
 
   // Streaks

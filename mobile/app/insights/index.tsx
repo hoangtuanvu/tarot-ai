@@ -24,6 +24,8 @@ import { API_BASE_URL, insightsApi, DailyInsight } from '../../services/api';
 import { analytics } from '../../services/analytics';
 import { getCardName } from '../../utils/cardNames';
 import { translateKeyword } from '../../utils/cardKeywords';
+import { useRewardedAd } from '../../hooks/useRewardedAd';
+import { useAds } from '../../hooks/useAds';
 
 const INSIGHTS_TODAY_KEY = ['insights', 'today'];
 
@@ -41,6 +43,16 @@ export default function InsightsScreen() {
   const isVi = i18n.language.startsWith('vi');
 
   const [tappedChips, setTappedChips] = useState<Set<number>>(new Set());
+
+  const { showRewarded } = useAds();
+  const [rewardGranted, setRewardGranted] = useState(false);
+
+  const { isLoaded: rewardedIsLoaded, show: showRewardedAd } = useRewardedAd({
+    onReward: () => {
+      setRewardGranted(true);
+      // When backend supports it, call an API here to grant +1 daily reading token
+    },
+  });
 
   const insightQuery = useQuery<DailyInsight>({
     queryKey: INSIGHTS_TODAY_KEY,
@@ -274,6 +286,33 @@ export default function InsightsScreen() {
             <Text style={[s.emptyText, { color: colors.textMuted }]}>
               {t('insights.empty')}
             </Text>
+            {/* Rewarded ad — Watch ad for extra reading */}
+            {showRewarded && !rewardGranted && rewardedIsLoaded && (
+              <Pressable
+                onPress={showRewardedAd}
+                accessibilityRole="button"
+                accessibilityLabel={t('insights.watchAdForReading')}
+                style={{
+                  marginTop: 16,
+                  paddingVertical: 12,
+                  paddingHorizontal: 24,
+                  borderRadius: 12,
+                  backgroundColor: colors.accentSubtle,
+                  borderWidth: 1,
+                  borderColor: colors.accent,
+                  alignItems: 'center',
+                }}
+              >
+                <Text style={{ color: colors.accent, fontWeight: '600' as const, fontSize: 14 }}>
+                  {t('insights.watchAdForReading')}
+                </Text>
+              </Pressable>
+            )}
+            {rewardGranted && (
+              <Text style={{ color: colors.accent, marginTop: 12, textAlign: 'center', fontSize: 14 }}>
+                {t('insights.rewardGranted')}
+              </Text>
+            )}
           </View>
         ) : null}
 

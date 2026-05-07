@@ -822,6 +822,8 @@ export default {
     viewPersonalized: 'Xem thông điệp cá nhân hóa',
     unlockedTitle: '✨ Insights sâu đã mở khóa!',
     unlockedBody: 'Bạn đã hoàn thành cả 3 bước hôm nay — thông điệp đầy đủ đang chờ bạn.',
+    watchAdForReading: 'Xem quảng cáo ngắn để nhận thêm 1 lần đọc bài',
+    rewardGranted: 'Đã mở khóa 1 lần đọc bài thêm! ✨',
   },
 
   // Chuỗi ngày
