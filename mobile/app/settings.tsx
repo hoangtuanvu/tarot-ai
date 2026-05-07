@@ -29,6 +29,7 @@ import { useTheme } from '../constants/ThemeContext';
 import { useAuthStore } from '../store/authStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { notificationsApi, userSettingsApi } from '../services/api';
+import { analytics } from '../services/analytics';
 import type { SupportedLanguage } from '../i18n';
 
 type ThemePalette = ReturnType<typeof useTheme>['colors'];
@@ -208,6 +209,7 @@ export default function SettingsScreen() {
 
   const handleLanguageToggle = () => {
     const next: SupportedLanguage = language === 'en' ? 'vi' : 'en';
+    analytics.settingsLanguageChanged(language, next);
     setLanguage(next);
   };
 
@@ -269,6 +271,7 @@ export default function SettingsScreen() {
         text: t('profile.signOut'),
         style: 'destructive',
         onPress: async () => {
+          analytics.settingsSignedOut();
           await logout();
           router.replace('/login');
         },
@@ -302,6 +305,7 @@ export default function SettingsScreen() {
     setDeleteLoading(true);
     try {
       await deleteAccount(isLocalAccount ? (deletePassword || undefined) : undefined);
+      analytics.settingsAccountDeleted();
       setDeleteAccountVisible(false);
       Alert.alert('', t('profile.deleteAccountSuccess'), [
         { text: t('common.ok'), onPress: () => router.replace('/login') },
@@ -321,6 +325,7 @@ export default function SettingsScreen() {
 
   const handleNotificationsEnabledToggle = () => {
     const next = !notificationsEnabledSetting;
+    analytics.settingsNotificationsToggled(next);
     setNotificationsEnabledSetting(next);
     saveMutation.mutate({ notifications_enabled: next });
   };

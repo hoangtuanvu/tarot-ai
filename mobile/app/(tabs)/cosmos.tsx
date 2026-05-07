@@ -35,6 +35,7 @@ import { useTheme } from '../../constants/ThemeContext';
 import { FontSizes, Radius, Spacing } from '../../constants/theme';
 import { compatibilityApi, numerologyApi } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
+import { analytics } from '../../services/analytics';
 import {
   getNumberContent,
   type NumerologyNumberContent,
@@ -213,6 +214,7 @@ function CosmosOnboarding({ gradient }: CosmosOnboardingProps) {
       setError(t('cosmos.onboarding.dateError'));
       return;
     }
+    analytics.cosmosProfileCreated();
     createMutation.mutate({ full_name: trimmedName, birth_date: birthDate });
   };
 
@@ -315,10 +317,12 @@ function CosmosMain({ profile, reading, language, gradient, onRecalculate }: Cos
   const dayContent = getNumberContent(reading.personal_day_number, language);
 
   const goJournal = () => {
+    analytics.cosmosJournalBridgePressed();
     router.push('/(tabs)/journal');
   };
 
   const goTarot = () => {
+    analytics.cosmosTarotBridgePressed();
     router.push('/(tabs)/tarot');
   };
 
@@ -357,7 +361,7 @@ function CosmosMain({ profile, reading, language, gradient, onRecalculate }: Cos
       <View style={styles.innerTabBar}>
         <View style={[styles.innerTabTrack, { backgroundColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)' }]}>
           <Pressable
-            onPress={() => setCosmosTab('reading')}
+            onPress={() => { setCosmosTab('reading'); analytics.cosmosTabViewed('reading'); }}
             style={[
               styles.innerTab,
               cosmosTab === 'reading' && [
@@ -379,7 +383,7 @@ function CosmosMain({ profile, reading, language, gradient, onRecalculate }: Cos
             </Text>
           </Pressable>
           <Pressable
-            onPress={() => setCosmosTab('compatibility')}
+            onPress={() => { setCosmosTab('compatibility'); analytics.cosmosTabViewed('compatibility'); }}
             style={[
               styles.innerTab,
               cosmosTab === 'compatibility' && [

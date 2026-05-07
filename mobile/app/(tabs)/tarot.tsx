@@ -19,6 +19,7 @@ import { LoraText } from '../../components/LoraText';
 import { SpreadListCard, type Spread } from '../../components/SpreadListCard';
 import { useTheme } from '../../constants/ThemeContext';
 import { agentApi } from '../../services/api';
+import { analytics } from '../../services/analytics';
 
 function isJestRuntime(): boolean {
   const env = (process as unknown as { env?: Record<string, string | undefined> }).env;
@@ -115,6 +116,8 @@ export default function TarotScreen() {
   }, [prefillQuestion]);
 
   const handleSpreadPress = (spreadId: string) => {
+    const hasQuestion = Boolean(question.trim());
+    analytics.tarotSpreadSelected(spreadId, hasQuestion);
     const params = question.trim()
       ? `/tarot/reading?spread=${spreadId}&question=${encodeURIComponent(question.trim())}`
       : `/tarot/reading?spread=${spreadId}`;
@@ -123,6 +126,7 @@ export default function TarotScreen() {
 
   const handleSuggestPress = () => {
     if (!question.trim()) return;
+    analytics.tarotAiSuggestPressed(question.trim().length);
     setIsRoutingSuggestion(true);
     router.push(`/tarot/random?question=${encodeURIComponent(question.trim())}` as any);
   };

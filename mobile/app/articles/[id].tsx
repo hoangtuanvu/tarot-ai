@@ -11,6 +11,7 @@ import { ScreenHeader } from '../../components/ScreenHeader';
 import { useTheme } from '../../constants/ThemeContext';
 import { getArticleBySlug, type MobileArticleSummary } from '../../services/articlesPublicApi';
 import { resolveAssetUrl } from '../../utils/resolveAssetUrl';
+import { analytics } from '../../services/analytics';
 
 const DETAIL_TRANSLATION_PREFIX: Record<string, string> = {
   'daily-grounding': 'articles.placeholders.dailyGrounding',
@@ -35,6 +36,9 @@ export default function ArticleDetailScreen() {
     try {
       const data = await getArticleBySlug(articleId, lang);
       setArticle(data);
+      if (data) {
+        analytics.articleViewed(articleId, data.title);
+      }
     } catch {
       setArticle(null);
       setHasError(true);

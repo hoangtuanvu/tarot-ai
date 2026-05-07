@@ -26,6 +26,7 @@ import { HealingCard } from '../../components/HealingCard';
 import { LoraText } from '../../components/LoraText';
 import { useTheme } from '../../constants/ThemeContext';
 import { journalApi } from '../../services/api';
+import { analytics } from '../../services/analytics';
 import { useJourneyStore } from '../../store/journeyStore';
 
 /**
@@ -276,7 +277,8 @@ export default function JournalScreen() {
 
       return { previous, optimisticId };
     },
-    onSuccess: async (createdEntry: JournalEntry, _payload, context) => {
+    onSuccess: async (createdEntry: JournalEntry, payload, context) => {
+      analytics.emotionRecorded(payload.emotion_label, Boolean(payload.note));
       const savedNote = composeStructuredNote();
       const savedEmotion = selectedEmotion;
       setIsReflectionVisible(false);

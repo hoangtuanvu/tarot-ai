@@ -27,6 +27,7 @@ import { HealingCard } from '../../components/HealingCard';
 import { LoraText } from '../../components/LoraText';
 import { useTheme } from '../../constants/ThemeContext';
 import { gratitudeApi, GratitudeStreakResponse, GratitudePromptsResponse } from '../../services/api';
+import { analytics } from '../../services/analytics';
 import { useJourneyStore } from '../../store/journeyStore';
 
 type GratitudeEntry = {
@@ -196,6 +197,7 @@ export default function GratitudeScreen() {
   const createMutation = useMutation({
     mutationFn: (payload: { emoji: string; gratitude_text: string; mood_tag?: string }) => gratitudeApi.create(payload),
     onSuccess: async (_data, variables) => {
+      analytics.gratitudeRecorded(variables.gratitude_text.length, Boolean(variables.mood_tag));
       setSavedEntry({ emoji: variables.emoji, gratitude_text: variables.gratitude_text, mood_tag: variables.mood_tag });
       setGratitudeText('');
       setSelectedMood(null);

@@ -21,6 +21,7 @@ import { useAuthStore } from '../../store/authStore';
 import { useJourneyStore } from '../../store/journeyStore';
 import { useQuery } from '@tanstack/react-query';
 import { API_BASE_URL, insightsApi, streakApi, intelligenceApi } from '../../services/api';
+import { analytics } from '../../services/analytics';
 import type { DailyInsight, StreakData, DailyContextData } from '../../services/api';
 import { getCardName } from '../../utils/cardNames';
 import { translateKeyword } from '../../utils/cardKeywords';
@@ -163,6 +164,7 @@ export default function HomeScreen() {
 
   const handleActionPress = (action: (typeof journeyActions)[number]) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    analytics.homeJourneyActionPressed(action.id, action.route);
     router.push(action.route);
   };
 
@@ -478,7 +480,7 @@ export default function HomeScreen() {
           </Pressable>
         </View>
 
-        <HealingArticlesStrip onPress={(id) => router.push(`/articles/${id}`)} />
+        <HealingArticlesStrip onPress={(id) => { router.push(`/articles/${id}`); analytics.homeArticleOpened(id); }} />
       </ScrollView>
     </GradientScreen>
   );

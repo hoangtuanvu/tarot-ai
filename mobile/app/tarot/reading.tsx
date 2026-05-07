@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { Send, Sparkles } from 'lucide-react-native';
 import { agentApi, SuggestedSpread } from '../../services/api';
+import { analytics } from '../../services/analytics';
 import { GradientScreen } from '../../components/GradientScreen';
 import { HealingButton } from '../../components/HealingButton';
 import { HealingCard } from '../../components/HealingCard';
@@ -207,7 +208,10 @@ export default function ReadingScreen() {
             <HealingButton
               title={t('tarot.drawCardsBtn')}
               variant="primary"
-              onPress={() => mutation.mutate()}
+              onPress={() => {
+                analytics.tarotQuestionSubmitted(trimmedQuestion.length, selectedSpreadId ?? spread ?? 'single');
+                mutation.mutate();
+              }}
               disabled={!trimmedQuestion}
               loading={mutation.isPending}
               leftSlot={<Send size={15} color="#FFFFFF" />}

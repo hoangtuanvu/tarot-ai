@@ -28,6 +28,7 @@ import { LoraText } from '../../components/LoraText';
 import { useTheme } from '../../constants/ThemeContext';
 import { journalApi } from '../../services/api';
 import { useJourneyStore } from '../../store/journeyStore';
+import { analytics } from '../../services/analytics';
 
 /**
  * Sanitize journal notes that were saved when the i18n keys for section labels
@@ -353,7 +354,8 @@ export default function ReflectScreen() {
 
       return { previous, optimisticId };
     },
-    onSuccess: async (createdEntry: JournalEntry, _payload, context) => {
+    onSuccess: async (createdEntry: JournalEntry, payload, context) => {
+      analytics.emotionRecorded(payload.emotion_label, Boolean(payload.note));
       const savedNote = composeStructuredNote();
       const savedEmotion = selectedEmotion;
       setIsReflectionVisible(false);

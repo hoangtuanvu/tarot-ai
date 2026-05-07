@@ -22,6 +22,7 @@ import { LoraText } from '../../components/LoraText';
 import { useTheme } from '../../constants/ThemeContext';
 import { useAuthStore } from '../../store/authStore';
 import { gratitudeApi, journalApi, readingsApi } from '../../services/api';
+import { analytics } from '../../services/analytics';
 import { buildResultPayloadFromSummary } from '../../utils/tarotReadingSummary';
 import { isRequestTimeoutError, withTimeout } from '../../utils/requestTimeout';
 
@@ -314,6 +315,9 @@ export default function ProfileScreen() {
       return buildResultPayloadFromSummary(summary);
     },
     onSuccess: (payload) => {
+      if (payload.reading_id) {
+        analytics.readingOpened(payload.reading_id);
+      }
       router.push({ pathname: '/tarot/result', params: { data: JSON.stringify(payload) } });
     },
     onError: (error: unknown) => {

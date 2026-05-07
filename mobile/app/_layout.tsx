@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, ActivityIndicator, Platform, AppState } from 'react-native';
-import { Stack, router } from 'expo-router';
+import { Stack, router, usePathname } from 'expo-router';
+import { analytics } from '../services/analytics';
 import * as Notifications from 'expo-notifications';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -152,27 +153,32 @@ function ThemedStatusBar() {
   return <StatusBar style={isDark ? 'light' : 'dark'} />;
 }
 
+/** Tracks expo-router screen changes as GA4 screen_view events. */
+function ScreenTracker() {
+  const pathname = usePathname();
+  useEffect(() => {
+    analytics.screenView(pathname);
+  }, [pathname]);
+  return null;
+}
+
 function ThemedStack() {
   const { colors } = useTheme();
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="login" options={{ headerShown: false, animation: 'none' }} />
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="numerology/index" options={{ headerShown: false }} />
-      <Stack.Screen name="insights/index" options={{ headerShown: false }} />
-      <Stack.Screen name="insights/weekly" options={{ headerShown: false }} />
-      <Stack.Screen name="insights/patterns" options={{ headerShown: false }} />
-      <Stack.Screen name="articles/index" options={{ headerShown: false }} />
-      <Stack.Screen name="articles/[id]" options={{ headerShown: false }} />
-      <Stack.Screen
-        name="tarot/reading"
-        options={{ headerShown: false, presentation: 'card', contentStyle: { backgroundColor: colors.bg } }}
-      />
-      <Stack.Screen
-        name="tarot/result"
-        options={{ headerShown: false, presentation: 'card', contentStyle: { backgroundColor: colors.bg } }}
-      />
-    </Stack>
+    <>
+      <ScreenTracker />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="login" options={{ animation: 'none' }} />
+        <Stack.Screen
+          name="tarot/reading"
+          options={{ presentation: 'card', contentStyle: { backgroundColor: colors.bg } }}
+        />
+        <Stack.Screen
+          name="tarot/result"
+          options={{ presentation: 'card', contentStyle: { backgroundColor: colors.bg } }}
+        />
+      </Stack>
+    </>
   );
 }
 

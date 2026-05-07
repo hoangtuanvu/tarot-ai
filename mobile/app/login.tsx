@@ -38,6 +38,7 @@ import { HealingButton } from '../components/HealingButton';
 import { useTheme } from '../constants/ThemeContext';
 import { GOOGLE_SIGNIN_ERROR_CODES } from '../services/googleSignIn';
 import { authApi } from '../services/api';
+import { analytics } from '../services/analytics';
 import { EmailLoginError, useAuthStore } from '../store/authStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { type SupportedLanguage } from '../i18n';
@@ -407,6 +408,7 @@ export default function LoginScreen() {
     setFormLoading(true);
     try {
       await registerWithEmail(email.trim(), password, name.trim() || undefined);
+      analytics.registered('email');
       setOtpDigits(Array(OTP_LENGTH).fill(''));
       setOtpError('');
       setResendCountdown(RESEND_COOLDOWN_SECONDS);
@@ -433,6 +435,7 @@ export default function LoginScreen() {
     setFormLoading(true);
     try {
       await loginWithEmail(email.trim(), password);
+      analytics.loginSuccess('email');
       router.replace('/(tabs)/home');
     } catch (err: any) {
       if (err instanceof EmailLoginError) {
@@ -444,9 +447,11 @@ export default function LoginScreen() {
           transitionTo('signup-otp');
           return;
         }
+        analytics.loginFailed('email', err.reason);
         setFormError(t('login.invalidCredentials'));
         return;
       }
+      analytics.loginFailed('email', 'unknown');
       setFormError(
         t('login.genericError'),
       );
@@ -466,6 +471,7 @@ export default function LoginScreen() {
     setOtpLoading(true);
     try {
       await verifyOtp(email.trim(), code);
+      analytics.loginSuccess('email');
       router.replace('/(tabs)/home');
     } catch (err: any) {
       shakeOtp();

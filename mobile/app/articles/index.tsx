@@ -17,6 +17,7 @@ import { HealingButton } from '../../components/HealingButton';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { useTheme } from '../../constants/ThemeContext';
 import { listArticles, listArticleCategories } from '../../services/articlesPublicApi';
+import { analytics } from '../../services/analytics';
 import { resolveAssetUrl } from '../../utils/resolveAssetUrl';
 
 const PLACEHOLDER_ARTICLES = [
@@ -168,7 +169,7 @@ export default function ArticlesScreen() {
                 borderColor: selectedCategory === null ? colors.accent : colors.accentLight,
               },
             ]}
-            onPress={() => setSelectedCategory(null)}
+            onPress={() => { setSelectedCategory(null); analytics.articleCategoryFiltered(null); }}
             accessibilityRole="button"
             accessibilityState={{ selected: selectedCategory === null }}
           >
@@ -194,7 +195,7 @@ export default function ArticlesScreen() {
                     borderColor: isActive ? colors.accent : colors.accentLight,
                   },
                 ]}
-                onPress={() => setSelectedCategory(isActive ? null : cat)}
+                onPress={() => { setSelectedCategory(isActive ? null : cat); analytics.articleCategoryFiltered(isActive ? null : cat); }}
                 accessibilityRole="button"
                 accessibilityState={{ selected: isActive }}
               >
@@ -279,7 +280,7 @@ export default function ArticlesScreen() {
                 key={article.id}
                 variant="elevated"
                 style={s.card}
-                onPress={() => router.push(`/articles/${article.id}`)}
+                onPress={() => { router.push(`/articles/${article.id}`); analytics.articleViewed(article.id, article.title); }}
                 accessibilityLabel={t('articles.openArticle', { title: article.title })}
               >
                 {article.coverImageUrl ? (

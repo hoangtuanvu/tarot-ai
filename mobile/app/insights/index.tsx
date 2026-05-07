@@ -20,6 +20,7 @@ import { ScreenHeader } from '../../components/ScreenHeader';
 import { useTheme } from '../../constants/ThemeContext';
 import { FontSizes, Radius, Spacing } from '../../constants/theme';
 import { API_BASE_URL, insightsApi, DailyInsight } from '../../services/api';
+import { analytics } from '../../services/analytics';
 import { getCardName } from '../../utils/cardNames';
 import { translateKeyword } from '../../utils/cardKeywords';
 
@@ -64,14 +65,16 @@ export default function InsightsScreen() {
   const handleMarkRead = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (insightQuery.data) {
+      analytics.insightMarkedRead(insightQuery.data.id);
       markReadMutation.mutate(insightQuery.data.id);
     } else {
       router.replace('/(tabs)/home');
     }
   };
 
-  const handleChipTap = (index: number) => {
+  const handleChipTap = (index: number, label: string) => {
     Haptics.selectionAsync();
+    analytics.insightChipTapped(index, label);
     setTappedChips((prev) => {
       const next = new Set(prev);
       next.add(index);
@@ -246,7 +249,7 @@ export default function InsightsScreen() {
                             borderColor: tapped ? colors.accent : colors.border,
                           },
                         ]}
-                        onPress={() => handleChipTap(index)}
+                        onPress={() => handleChipTap(index, action)}
                         accessibilityLabel={action}
                         accessibilityRole="button"
                       >

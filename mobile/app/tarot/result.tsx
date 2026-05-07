@@ -32,6 +32,7 @@ import {
 } from '../../services/api';
 import { isRequestTimeoutError, withTimeout } from '../../utils/requestTimeout';
 import { useJourneyStore } from '../../store/journeyStore';
+import { analytics } from '../../services/analytics';
 
 interface ResultCard {
     id?: string;
@@ -150,6 +151,9 @@ export default function ResultScreen() {
     const [selectedClarifyQuestion, setSelectedClarifyQuestion] = useState<string | null>(null);
     const [selectedClarifySpreadId, setSelectedClarifySpreadId] = useState<string | null>(null);
     const [autoAdvanceNotice, setAutoAdvanceNotice] = useState<string | null>(null);
+
+    // Ensures tarot_reading_completed fires at most once per result screen instance
+    const readingTrackedRef = useRef(false);
 
     const summaryText = useMemo(() => {
         if (readingData?.reading_text) {
@@ -352,6 +356,23 @@ export default function ResultScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [allCardsRevealed]);
 
+    // Track tarot_reading_completed once when AI guidance becomes available
+    useEffect(() => {
+        if (!hasFinalGuidance || readingTrackedRef.current) return;
+        readingTrackedRef.current = true;
+
+        const rd = readingData as (typeof readingData & { selected_spread_name?: string; selected_spread_id?: string }) | null;
+        const spreadType = rd?.selected_spread_name ?? rd?.selected_spread_id ?? 'unknown';
+        const cardCount = (readingData?.cards ?? []).length;
+        const readingId = guidance?.reading_id ?? readingData?.reading_id;
+        // Clarification readings that navigate back to result are follow-ups
+        const isFollowUp = Boolean(readingData?.session_id && readingData?.reading_id);
+
+        analytics.tarotReadingCompleted(spreadType, cardCount, readingId, isFollowUp);
+    // hasFinalGuidance changes at most twice; guidance/readingData are stable
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [hasFinalGuidance]);
+
     useEffect(() => {
         if (isJestRuntime()) {
             return;
@@ -435,6 +456,10 @@ export default function ResultScreen() {
             return withTimeout(readingsApi.createShare(readingId), REQUEST_TIMEOUT_MS);
         },
         onSuccess: async (data) => {
+            const readingId = guidance?.reading_id ?? readingData?.reading_id;
+            if (readingId) {
+                analytics.readingShareLinkCreated(readingId, data.share_url);
+            }
             await Share.share({ message: data.share_url });
         },
         onError: (err: any) => {
