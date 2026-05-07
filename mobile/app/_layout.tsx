@@ -15,6 +15,7 @@ import Constants from 'expo-constants';
 import '../i18n';
 import { notificationsApi } from '../services/api';
 import { configureGoogleSignIn } from '../services/googleSignIn';
+import { initAds } from '../services/ads';
 import { useFonts } from 'expo-font';
 import {
   PlusJakartaSans_400Regular,
@@ -74,9 +75,10 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   const { colors } = useTheme();
 
   useEffect(() => {
-    Promise.all([loadStoredAuth(), loadSettings()]).finally(() =>
-      setChecking(false),
-    );
+    Promise.all([loadStoredAuth(), loadSettings()])
+      .then(() => initAds())
+      .catch(() => {}) // initAds() has its own error handling; this prevents unhandled rejection
+      .finally(() => setChecking(false));
   }, []);
 
   useEffect(() => {
