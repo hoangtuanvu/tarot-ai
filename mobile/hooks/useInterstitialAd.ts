@@ -28,6 +28,8 @@ export function useInterstitialAd() {
   const { showInterstitial } = useAds();
   const adRef = useRef<InterstitialAd | null>(null);
   const isLoadedRef = useRef(false);
+  const unsubRef = useRef<(() => void) | null>(null);
+  const mountedRef = useRef(true);
 
   const loadAd = useCallback(() => {
     if (!showInterstitial) return;
@@ -39,27 +41,38 @@ export function useInterstitialAd() {
     isLoadedRef.current = false;
 
     const unsubLoaded = ad.addAdEventListener(AdEventType.LOADED, () => {
-      isLoadedRef.current = true;
-    });
-    const unsubClosed = ad.addAdEventListener(AdEventType.CLOSED, () => {
-      unsubLoaded();
-      unsubClosed();
-      // Reload for next use
-      loadAd();
+      if (mountedRef.current) isLoadedRef.current = true;
     });
     const unsubError = ad.addAdEventListener(AdEventType.ERROR, () => {
-      unsubLoaded();
-      unsubClosed();
-      unsubError();
+      cleanup();
       isLoadedRef.current = false;
     });
+    const unsubClosed = ad.addAdEventListener(AdEventType.CLOSED, () => {
+      cleanup();
+      // Only reload if still mounted and ads still enabled
+      if (mountedRef.current && showInterstitial) {
+        loadAd();
+      }
+    });
 
+    function cleanup() {
+      unsubLoaded();
+      unsubError();
+      unsubClosed();
+      unsubRef.current = null;
+    }
+
+    unsubRef.current = cleanup;
     ad.load();
   }, [showInterstitial]);
 
   useEffect(() => {
+    mountedRef.current = true;
     loadAd();
     return () => {
+      mountedRef.current = false;
+      unsubRef.current?.();
+      unsubRef.current = null;
       adRef.current = null;
     };
   }, [loadAd]);
@@ -84,9 +97,14 @@ export function useInterstitialAd() {
       return false;
     }
 
-    _lastShownAt = now;
-    adRef.current.show();
-    return true;
+    try {
+      adRef.current.show();
+      _lastShownAt = now;
+      return true;
+    } catch (err) {
+      if (__DEV__) console.warn('[Ads] Interstitial show failed:', err);
+      return false;
+    }
   }, [showInterstitial]);
 
   return { show };

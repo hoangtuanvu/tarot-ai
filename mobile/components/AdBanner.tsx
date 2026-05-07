@@ -31,6 +31,7 @@ export function AdBanner() {
         requestOptions={{
           requestNonPersonalizedAdsOnly: false,
         }}
+        onAdFailedToLoad={__DEV__ ? (err) => console.warn('[Ads] Banner failed:', err) : undefined}
       />
     </View>
   );
