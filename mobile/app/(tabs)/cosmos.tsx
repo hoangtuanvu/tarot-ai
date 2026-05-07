@@ -26,6 +26,7 @@ import {
 } from 'lucide-react-native';
 
 import { GradientScreen } from '../../components/GradientScreen';
+import { AdBanner } from '../../components/AdBanner';
 import { HealingCard } from '../../components/HealingCard';
 import { HealingButton } from '../../components/HealingButton';
 import { LoraText } from '../../components/LoraText';
@@ -635,6 +636,7 @@ function CosmosMain({ profile, reading, language, gradient, onRecalculate }: Cos
         onClose={() => setIsEditing(false)}
         onRecalculate={onRecalculate}
       />
+      <AdBanner />
     </GradientScreen>
   );
 }

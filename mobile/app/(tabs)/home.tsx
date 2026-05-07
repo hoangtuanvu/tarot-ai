@@ -12,6 +12,7 @@ import {
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { GradientScreen } from '../../components/GradientScreen';
+import { AdBanner } from '../../components/AdBanner';
 import { HealingCard } from '../../components/HealingCard';
 import { HealingButton } from '../../components/HealingButton';
 import { LoraText } from '../../components/LoraText';
@@ -482,6 +483,7 @@ export default function HomeScreen() {
 
         <HealingArticlesStrip onPress={(id) => { router.push(`/articles/${id}`); analytics.homeArticleOpened(id); }} />
       </ScrollView>
+      <AdBanner />
     </GradientScreen>
   );
 }

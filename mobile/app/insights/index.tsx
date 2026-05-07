@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import { GradientScreen } from '../../components/GradientScreen';
+import { AdBanner } from '../../components/AdBanner';
 import { LoraText } from '../../components/LoraText';
 import { HealingButton } from '../../components/HealingButton';
 import { ScreenHeader } from '../../components/ScreenHeader';
@@ -319,6 +320,7 @@ export default function InsightsScreen() {
           />
         </View>
       </ScrollView>
+      <AdBanner />
     </GradientScreen>
   );
 }

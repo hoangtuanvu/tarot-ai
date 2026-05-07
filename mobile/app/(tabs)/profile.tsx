@@ -19,6 +19,7 @@ import { Calendar, ChevronRight, Settings } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LoraText } from '../../components/LoraText';
+import { AdBanner } from '../../components/AdBanner';
 import { useTheme } from '../../constants/ThemeContext';
 import { useAuthStore } from '../../store/authStore';
 import { gratitudeApi, journalApi, readingsApi } from '../../services/api';
@@ -965,6 +966,7 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </TouchableOpacity>
       </Modal>
+      <AdBanner />
     </SafeAreaView>
   );
 }

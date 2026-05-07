@@ -21,6 +21,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { EmotionChip } from '../../components/EmotionChip';
 import { GradientScreen } from '../../components/GradientScreen';
+import { AdBanner } from '../../components/AdBanner';
 import { HealingButton } from '../../components/HealingButton';
 import { HealingCard } from '../../components/HealingCard';
 import { LoraText } from '../../components/LoraText';
@@ -689,6 +690,7 @@ export default function JournalScreen() {
           </Pressable>
         </Pressable>
       </Modal>
+      <AdBanner />
     </GradientScreen>
   );
 }
