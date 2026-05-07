@@ -180,7 +180,8 @@ export default function WeeklySynthesisScreen() {
               <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>
                 {t('weeklySynthesis.narrative')}
               </Text>
-              <View style={[styles.narrativeCard, { backgroundColor: colors.cardBg, borderColor: colors.borderSubtle }]}>
+              <View style={[styles.narrativeCardShadow, { backgroundColor: colors.cardBg }]}>
+              <View style={[styles.narrativeCard, { borderColor: colors.borderSubtle }]}>
                 {/* Warm amber accent bar — distinct from patterns' cool purple-teal */}
                 <LinearGradient
                   colors={[WARM_ACCENT_START, WARM_ACCENT_END]}
@@ -192,6 +193,7 @@ export default function WeeklySynthesisScreen() {
                 <LoraText weight="400" style={[styles.narrativeText, { color: colors.textPrimary }]}>
                   {narrative}
                 </LoraText>
+              </View>
               </View>
             </View>
           ) : null}
@@ -271,7 +273,8 @@ export default function WeeklySynthesisScreen() {
               <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>
                 {t('weeklySynthesis.suggestions')}
               </Text>
-              <View style={[styles.suggestionsCard, { backgroundColor: colors.cardBg, borderColor: colors.borderSubtle }]}>
+              <View style={[styles.suggestionsCardShadow, { backgroundColor: colors.cardBg }]}>
+              <View style={[styles.suggestionsCard, { borderColor: colors.borderSubtle }]}>
                 {suggestions.map((item: string, index: number) => (
                   <View
                     key={index}
@@ -293,6 +296,7 @@ export default function WeeklySynthesisScreen() {
                     </Text>
                   </View>
                 ))}
+              </View>
               </View>
             </View>
           )}
@@ -407,7 +411,15 @@ function makeStyles(
       marginBottom: 10,
     },
 
-    // ── Narrative card — warm, dominant (fontSize 17, bigger shadow tint)
+    // ── Narrative card — shadow wrapper (no overflow) + inner clip
+    narrativeCardShadow: {
+      borderRadius: 20,
+      shadowColor: '#E8BE6A',
+      shadowOpacity: isDark ? 0.20 : 0.08,
+      shadowRadius: 16,
+      shadowOffset: { width: 0, height: 6 },
+      elevation: 3,
+    },
     narrativeCard: {
       borderRadius: 20,
       borderWidth: StyleSheet.hairlineWidth,
@@ -415,11 +427,6 @@ function makeStyles(
       paddingTop: 20,
       paddingBottom: 22,
       overflow: 'hidden',
-      shadowColor: '#E8BE6A',
-      shadowOpacity: isDark ? 0.20 : 0.08,
-      shadowRadius: 16,
-      shadowOffset: { width: 0, height: 6 },
-      elevation: 3,
     },
     narrativeAccentBar: {
       position: 'absolute',
@@ -503,16 +510,19 @@ function makeStyles(
       fontFamily: 'PlusJakartaSans_600SemiBold',
     },
 
-    // ── Suggestions — warm amber orbs
-    suggestionsCard: {
+    // ── Suggestions — shadow wrapper (no overflow) + inner clip
+    suggestionsCardShadow: {
       borderRadius: 20,
-      borderWidth: StyleSheet.hairlineWidth,
-      overflow: 'hidden',
       shadowColor: '#000',
       shadowOpacity: isDark ? 0.20 : 0.05,
       shadowRadius: 12,
       shadowOffset: { width: 0, height: 4 },
       elevation: 2,
+    },
+    suggestionsCard: {
+      borderRadius: 20,
+      borderWidth: StyleSheet.hairlineWidth,
+      overflow: 'hidden',
     },
     suggestionRow: {
       flexDirection: 'row',

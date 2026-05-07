@@ -665,6 +665,7 @@ const s = StyleSheet.create({
     elevation: 7,
     borderRadius: 10,
     alignSelf: 'flex-start',
+    backgroundColor: '#000', // required: iOS needs a solid background to compute shadow shape
   },
   cardThumb: {
     width: 74,

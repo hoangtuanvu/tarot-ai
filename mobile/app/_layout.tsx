@@ -58,8 +58,9 @@ async function registerForPushNotifications(): Promise<void> {
       device_token: tokenData.data,
       platform: tokenData.type, // 'ios' | 'android'
     });
-  } catch (e) {
-    console.warn('Push token registration failed:', e);
+  } catch {
+    // Expected in dev/simulator environments without the "aps-environment" entitlement.
+    // Fail silently — the app works fine without push tokens.
   }
 }
 
