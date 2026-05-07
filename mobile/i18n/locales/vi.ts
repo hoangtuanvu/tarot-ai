@@ -51,6 +51,7 @@ export default {
     heroCta: 'Bắt đầu với Tarot',
     todayEnergy: {
       eyebrow: 'Năng lượng hôm nay',
+      firstCardEyebrow: 'Lá bài đầu tiên của bạn',
       combinedLabel: 'Số {{n}} · {{card}}',
       cardOnly: 'Lá bài: {{card}}',
       recommendedNext: 'Gợi ý bước tiếp theo',
@@ -918,6 +919,15 @@ export default {
     peakHourLabel: 'Giờ chiêm nghiệm nhiều nhất',
     am: 'Sáng',
     pm: 'Chiều',
+    narrativeLabel: 'Câu chuyện của bạn qua số liệu',
+    keyInsightsLabel: 'Những phát hiện chính',
+    goJournal: 'Viết nhật ký →',
+    goWeekly: 'Xem tuần này →',
+    newUserTitle: 'Khuôn mẫu sẽ hiện ra ở đây',
+    newUserSubtitle: 'Hãy bắt đầu hành trình để khám phá nhịp điệu cảm xúc và thói quen chiêm nghiệm của mình.',
+    newUserJournal: '📝 Viết nhật ký đầu tiên',
+    newUserReading: '🔮 Rút bài lần đầu tiên',
+    newUserGratitude: '💝 Thêm điều biết ơn',
     spreadNames: {
       single:       'Một lá',
       three_card:   'Ba lá',

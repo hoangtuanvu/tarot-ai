@@ -53,6 +53,7 @@ export default {
     heroCta: 'Start with Tarot now',
     todayEnergy: {
       eyebrow: 'Today\'s Energy',
+      firstCardEyebrow: 'Your First Card',
       combinedLabel: 'Number {{n}} · {{card}}',
       cardOnly: 'Your card: {{card}}',
       recommendedNext: 'Suggested next step',
@@ -956,6 +957,15 @@ export default {
     peakHourLabel: 'Peak reflection time',
     am: 'AM',
     pm: 'PM',
+    narrativeLabel: 'Your story in numbers',
+    keyInsightsLabel: 'Key insights',
+    goJournal: 'Write in journal →',
+    goWeekly: 'View this week →',
+    newUserTitle: 'Your patterns will appear here',
+    newUserSubtitle: 'Start your journey to discover your emotional rhythms and reflection habits.',
+    newUserJournal: '📝 Write your first journal entry',
+    newUserReading: '🔮 Do your first tarot reading',
+    newUserGratitude: '💝 Add something you’re grateful for',
     spreadNames: {
       single:       'Single card',
       three_card:   'Three card',

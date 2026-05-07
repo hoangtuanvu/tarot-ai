@@ -48,3 +48,9 @@ class PatternsResponse(BaseModel):
     total_readings_30d: int = 0
     total_journals_30d: int = 0
     consistency_score: float = 0.0
+    # AI-generated narrative fields (None when no data or LLM unavailable)
+    narrative_vi: Optional[str] = None
+    narrative_en: Optional[str] = None
+    key_insights_vi: List[str] = []
+    key_insights_en: List[str] = []
+    is_new_user: bool = False

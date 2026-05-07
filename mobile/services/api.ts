@@ -804,6 +804,12 @@ export interface PatternsData {
   total_readings_30d: number;
   total_journals_30d: number;
   consistency_score: number;
+  // AI narrative — null when no data or LLM unavailable
+  narrative_vi: string | null;
+  narrative_en: string | null;
+  key_insights_vi: string[];
+  key_insights_en: string[];
+  is_new_user: boolean;
 }
 
 // ── User Settings ─────────────────────────────────────────────────────────────

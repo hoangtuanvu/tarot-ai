@@ -80,6 +80,24 @@ Rules:
 - action_suggestions: exactly 3 short items per language
 - Do NOT use Indonesian, Malay, or any other language"""
 
+_PATTERNS_SYSTEM = """You are a compassionate wellness AI providing 30-day pattern insights.
+Connect the data points into a cohesive, personalised narrative — don't just list facts.
+Respond ONLY with valid JSON:
+{
+  "narrative_vi": "...",
+  "narrative_en": "...",
+  "key_insights_vi": ["...", "...", "..."],
+  "key_insights_en": ["...", "...", "..."]
+}
+Rules:
+- narrative_vi: Vietnamese (tiếng Việt), 2-3 sentences that weave together emotion patterns, peak hour, and spread preference into a meaningful story about the user's inner life
+- narrative_en: English, same depth and warmth
+- key_insights_vi: exactly 3 short, specific, actionable observations in Vietnamese
+- key_insights_en: exactly 3 short, specific, actionable observations in English
+- Be warm, specific, and avoid generic wellness clichés
+- Reference the actual data (emotions, hour, spread) to make it feel personal
+- Do NOT use Indonesian, Malay, or any other language"""
+
 
 class IntelligenceService:
     """Cross-feature intelligence engine."""
@@ -450,6 +468,69 @@ class IntelligenceService:
 
         consistency = round(len(active_days) / 30, 2)
 
+        # ── New user: skip LLM, return early ────────────────────────────────
+        if total_readings == 0 and total_journals == 0:
+            return PatternsResponse(
+                emotion_trend=[],
+                peak_activity_hour=None,
+                most_used_spread=None,
+                total_readings_30d=0,
+                total_journals_30d=0,
+                consistency_score=0.0,
+                is_new_user=True,
+            )
+
+        # ── Build LLM user prompt ────────────────────────────────────────────
+        top_emotions_str = (
+            ", ".join(f"{e.emotion} ({e.count}×)" for e in emotion_trend[:3])
+            if emotion_trend else "none recorded"
+        )
+        spread_names = {
+            "single": "Single card",
+            "three_card": "Three card",
+            "five_card": "Five card",
+            "clarity_three": "Clarity (three card)",
+            "action_three": "Action (three card)",
+        }
+        spread_display = spread_names.get(most_used_spread or "", most_used_spread or "none")
+        peak_display = f"{peak_hour}:00" if peak_hour is not None else "no peak detected"
+        consistency_pct = round(consistency * 100)
+
+        user_prompt = (
+            f"30-day summary:\n"
+            f"- Top emotions: {top_emotions_str}\n"
+            f"- Peak reflection hour: {peak_display}\n"
+            f"- Most used tarot spread: {spread_display}\n"
+            f"- Total tarot readings: {total_readings}\n"
+            f"- Total journal entries: {total_journals}\n"
+            f"- Consistency (active days/30): {consistency_pct}%\n\n"
+            f"Connect these data points into a warm, personalised narrative."
+        )
+
+        llm_result = await self._call_llm_json(_PATTERNS_SYSTEM, user_prompt, max_tokens=500)
+
+        narrative_vi: Optional[str] = None
+        narrative_en: Optional[str] = None
+        key_insights_vi: List[str] = []
+        key_insights_en: List[str] = []
+
+        if llm_result and isinstance(llm_result, dict):
+            raw_vi = llm_result.get("narrative_vi", "")
+            raw_en = llm_result.get("narrative_en", "")
+            # Language guard — reject if Vietnamese narrative looks Indonesian
+            if (
+                raw_vi and isinstance(raw_vi, str)
+                and not _looks_indonesian(raw_vi)
+                and raw_en and isinstance(raw_en, str)
+            ):
+                narrative_vi = raw_vi
+                narrative_en = raw_en
+                ki_vi = llm_result.get("key_insights_vi", [])
+                ki_en = llm_result.get("key_insights_en", [])
+                if isinstance(ki_vi, list) and isinstance(ki_en, list):
+                    key_insights_vi = [s for s in ki_vi if isinstance(s, str)][:3]
+                    key_insights_en = [s for s in ki_en if isinstance(s, str)][:3]
+
         return PatternsResponse(
             emotion_trend=emotion_trend,
             peak_activity_hour=peak_hour,
@@ -457,4 +538,9 @@ class IntelligenceService:
             total_readings_30d=total_readings,
             total_journals_30d=total_journals,
             consistency_score=consistency,
+            narrative_vi=narrative_vi,
+            narrative_en=narrative_en,
+            key_insights_vi=key_insights_vi,
+            key_insights_en=key_insights_en,
+            is_new_user=False,
         )

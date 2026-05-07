@@ -235,7 +235,9 @@ export default function HomeScreen() {
               style={[s.todayEnergyCard, { borderColor: isDark ? 'rgba(162,152,210,0.22)' : 'rgba(132,121,200,0.18)' }]}
             >
               <Text style={[s.todayEnergyEyebrow, { color: accent }]}>
-                {t('home.todayEnergy.eyebrow').toUpperCase()}
+                {(dc.recommended_next_step === 'feel' && dc.streak_current === 0)
+                  ? t('home.todayEnergy.firstCardEyebrow').toUpperCase()
+                  : t('home.todayEnergy.eyebrow').toUpperCase()}
               </Text>
               {label ? (
                 <Text style={[s.todayEnergyLabel, { color: textPrimary }]}>{label}</Text>
