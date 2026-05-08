@@ -8,6 +8,8 @@ import { FontSizes, Spacing } from '../constants/theme';
 interface ScreenHeaderProps {
   title: string;
   showBack?: boolean;
+  /** Override the default router.back() — e.g. to show an ad before navigating */
+  onBack?: () => void;
   titleColor?: string;
   iconColor?: string;
   titleFontFamily?: string;
@@ -16,6 +18,7 @@ interface ScreenHeaderProps {
 export function ScreenHeader({
   title,
   showBack = true,
+  onBack,
   titleColor,
   iconColor,
   titleFontFamily,
@@ -27,7 +30,7 @@ export function ScreenHeader({
     <View style={s.header}>
       {showBack && (
         <TouchableOpacity
-          onPress={() => router.back()}
+          onPress={onBack ?? (() => router.back())}
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           activeOpacity={0.85}
         >

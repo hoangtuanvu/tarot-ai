@@ -499,7 +499,8 @@ export default function ResultScreen() {
                 REQUEST_TIMEOUT_MS,
             );
         },
-        onSuccess: (data) => {
+        onSuccess: async (data) => {
+            await showInterstitial();
             router.push({
                 pathname: '/tarot/result',
                 params: {
@@ -520,7 +521,13 @@ export default function ResultScreen() {
 
     return (
         <GradientScreen colors={gradients.tarot}>
-            <ScreenHeader title={t('tarot.reading')} titleColor={colors.textPrimary} iconColor={colors.accentDark} titleFontFamily="Lora_600SemiBold" />
+            <ScreenHeader
+                title={t('tarot.reading')}
+                titleColor={colors.textPrimary}
+                iconColor={colors.accentDark}
+                titleFontFamily="Lora_600SemiBold"
+                onBack={async () => { await showInterstitial(); router.back(); }}
+            />
             <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
                 {readingData ? (
                     <>
@@ -867,7 +874,8 @@ export default function ResultScreen() {
                                 <HealingButton
                                     title={t('bridge.tarotToJournal.cta')}
                                     variant="primary"
-                                    onPress={() => {
+                                    onPress={async () => {
+                                        await showInterstitial();
                                         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                                         router.push({
                                             pathname: '/(tabs)/reflect',
