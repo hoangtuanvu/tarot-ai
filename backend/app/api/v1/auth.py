@@ -80,6 +80,7 @@ def _user_payload(user: User) -> dict:
         "is_admin": user.is_admin,
         "email_verified": bool(user.email_verified),
         "auth_provider": user.auth_provider or AUTH_PROVIDER_EMAIL,
+        "avatar_url": user.avatar_url,
         "access_token": access_token,
         "token_type": "bearer",
     }
@@ -178,7 +179,9 @@ async def register(
 
 
 @router.post("/login")
-async def login(request: Request, data: LoginRequest, db: AsyncSession = Depends(get_db)):
+async def login(
+    request: Request, data: LoginRequest, db: AsyncSession = Depends(get_db)
+):
     """Authenticate a local (email/password) user and issue a JWT."""
     email = data.email.strip().lower()
 
@@ -340,7 +343,9 @@ class ResetPasswordRequest(BaseModel):
 
 
 @router.post("/reset-password")
-async def reset_password(data: ResetPasswordRequest, db: AsyncSession = Depends(get_db)):
+async def reset_password(
+    data: ResetPasswordRequest, db: AsyncSession = Depends(get_db)
+):
     """Verify the OTP from /forgot-password and apply the new password.
 
     Uses the same email_verification_code / email_verification_expires columns.
@@ -360,7 +365,10 @@ async def reset_password(data: ResetPasswordRequest, db: AsyncSession = Depends(
         or not user.email_verification_expires
         or datetime.utcnow() > user.email_verification_expires
     ):
-        raise HTTPException(status_code=400, detail="Your reset code has expired. Please request a new one.")
+        raise HTTPException(
+            status_code=400,
+            detail="Your reset code has expired. Please request a new one.",
+        )
 
     if not secrets.compare_digest(user.email_verification_code, code):
         raise HTTPException(status_code=400, detail="Incorrect reset code.")
@@ -435,6 +443,7 @@ async def signin_google(data: GoogleSignInRequest, db: AsyncSession = Depends(ge
     # Verified claims take precedence over anything sent by the client.
     email = claims["email"].strip().lower()
     name = claims.get("name") or data.name or email.split("@")[0]
+    picture = claims.get("picture")  # Google profile photo URL
 
     logger.info(f"Google sign-in verified for email: {email}")
 
@@ -445,6 +454,7 @@ async def signin_google(data: GoogleSignInRequest, db: AsyncSession = Depends(ge
         user = User(
             email=email,
             name=name,
+            avatar_url=picture,
             password_hash=None,
             auth_provider=AUTH_PROVIDER_GOOGLE,
             email_verified=True,
@@ -458,6 +468,10 @@ async def signin_google(data: GoogleSignInRequest, db: AsyncSession = Depends(ge
             changed = True
         if user.auth_provider == AUTH_PROVIDER_EMAIL:
             user.auth_provider = AUTH_PROVIDER_GOOGLE
+            changed = True
+        # Always refresh avatar_url from Google (URL can change)
+        if picture and user.avatar_url != picture:
+            user.avatar_url = picture
             changed = True
         if changed:
             await db.commit()

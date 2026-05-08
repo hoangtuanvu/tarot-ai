@@ -25,4 +25,5 @@ PyJWT           # APNs JWT signing
 PyJWT[crypto]
 psycopg2-binary
 python-multipart
+Pillow>=10.0.0
 apscheduler>=3.10

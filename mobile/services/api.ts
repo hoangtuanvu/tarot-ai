@@ -167,6 +167,7 @@ export interface AuthUser {
   is_admin?: boolean;
   email_verified?: boolean;
   auth_provider?: 'email' | 'google' | 'apple';
+  avatar_url?: string | null;
 }
 
 export interface AuthSession extends AuthUser {
@@ -256,6 +257,45 @@ export const authApi = {
       email: 'dev@test.local',
       name: 'Dev User',
     });
+    return response.data;
+  },
+};
+
+// ── User Profile API ──────────────────────────────────────────────────────────
+
+export interface UserProfile {
+  id: number;
+  email: string;
+  name: string | null;
+  avatar_url: string | null;
+  auth_provider: string;
+}
+
+export const userApi = {
+  getProfile: async (): Promise<UserProfile> => {
+    const response = await api.get(`${API_PREFIX}/users/me`);
+    return response.data;
+  },
+
+  updateProfile: async (payload: { name?: string }): Promise<UserProfile> => {
+    const response = await api.put(`${API_PREFIX}/users/me`, payload);
+    return response.data;
+  },
+
+  uploadAvatar: async (localUri: string, mimeType?: string): Promise<UserProfile> => {
+    const formData = new FormData();
+    const filename = localUri.split('/').pop() ?? 'avatar.jpg';
+    const type = mimeType ?? 'image/jpeg';
+    // React Native's FormData accepts plain objects for file parts
+    formData.append('file', { uri: localUri, name: filename, type } as unknown as Blob);
+    const response = await api.post(`${API_PREFIX}/users/me/avatar`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return response.data;
+  },
+
+  deleteAvatar: async (): Promise<UserProfile> => {
+    const response = await api.delete(`${API_PREFIX}/users/me/avatar`);
     return response.data;
   },
 };

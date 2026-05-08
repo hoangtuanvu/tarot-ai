@@ -18,7 +18,7 @@ import {
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
-import { Globe, Palette, Bell, MessageSquare, Shield, LogOut, ChevronRight, Clock, Moon, Trash2 } from 'lucide-react-native';
+import { Globe, Palette, Bell, MessageSquare, Shield, LogOut, ChevronRight, Clock, Moon, Trash2, UserCircle2 } from 'lucide-react-native';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import { GradientScreen } from '../components/GradientScreen';
@@ -362,6 +362,23 @@ export default function SettingsScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
+        {/* Account */}
+        <Text style={[s.groupLabel, { color: colors.textMuted }]}>
+          {t('profile.settingGroups.account')}
+        </Text>
+        <View style={[s.card, { backgroundColor: cardBg, borderColor: cardBorder }]}>
+          <SettingsRow
+            icon={UserCircle2}
+            iconBg={isDark ? colors.accentLight : colors.accentSubtle}
+            iconColor={colors.accent}
+            label={t('profile.editProfileTitle')}
+            themeColors={colors}
+            isDark={isDark}
+            onPress={() => router.push('/profile-edit')}
+            isLast
+          />
+        </View>
+
         {/* Personalization */}
         <Text style={[s.groupLabel, { color: colors.textMuted }]}>
           {t('profile.settingGroups.personalization')}

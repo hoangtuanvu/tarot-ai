@@ -4,7 +4,7 @@ declare const process: {
   env: Record<string, string | undefined>;
 };
 
-const DEFAULT_GOOGLE_IOS_CLIENT_ID = 'YOUR_GOOGLE_IOS_CLIENT_ID.apps.googleusercontent.com';
+const DEFAULT_GOOGLE_IOS_CLIENT_ID = '422586422691-h2mqm0mhfdkqejcuq27d2hkel2o7djm8.apps.googleusercontent.com';
 
 function getIosUrlScheme(clientId: string): string {
   const prefix = '.apps.googleusercontent.com';
@@ -41,6 +41,10 @@ const config: ExpoConfig = {
     buildNumber: '1',
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
+      NSPhotoLibraryUsageDescription:
+        'Allow Healing Tarot to access your photo library to set a profile picture. / Cho phép Healing Tarot truy cập thư viện ảnh để đặt ảnh hồ sơ.',
+      NSCameraUsageDescription:
+        'Allow Healing Tarot to take a photo for your profile picture. / Cho phép Healing Tarot chụp ảnh cho hồ sơ của bạn.',
     },
   },
   android: {
@@ -61,12 +65,21 @@ const config: ExpoConfig = {
     'expo-localization',
     'expo-apple-authentication',
     [
+      'expo-image-picker',
+      {
+        photosPermission:
+          'Allow Healing Tarot to access your photos to set a profile picture. / Cho phép Healing Tarot truy cập ảnh để đặt ảnh hồ sơ.',
+        cameraPermission:
+          'Allow Healing Tarot to use your camera to take a profile photo. / Cho phép Healing Tarot dùng camera để chụp ảnh hồ sơ.',
+      },
+    ],
+    [
       './plugins/withAdmob',
       {
         // Google's official test App IDs — safe for development builds.
         // Replace with real IDs from https://admob.google.com before production.
         androidAppId: process.env.ADMOB_ANDROID_APP_ID ?? 'ca-app-pub-3940256099942544~3347511713',
-        iosAppId: process.env.ADMOB_IOS_APP_ID ?? 'ca-app-pub-3940256099942544~1458002511',
+        iosAppId: process.env.ADMOB_IOS_APP_ID ?? 'ca-app-pub-2697033536882620~2184328710',
         userTrackingUsageDescription:
           'This identifier will be used to deliver personalized ads to you. / Mã định danh này được dùng để hiển thị quảng cáo phù hợp với bạn.',
         skAdNetworkItems: [

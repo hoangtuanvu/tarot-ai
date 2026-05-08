@@ -25,6 +25,7 @@ from app.api.v1.insights import router as insights_router
 from app.api.v1.streaks import router as streaks_router
 from app.api.v1.user_settings import router as user_settings_router
 from app.api.v1.intelligence import router as intelligence_router
+from app.api.v1.users import router as users_router
 # from app.api.v1.community import router as community_router  # Disabled - replaced by Numerology
 from app.core.config import settings
 from app.core.logger import configure_logging
@@ -99,6 +100,23 @@ _uploads_dir.mkdir(parents=True, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=str(_uploads_dir)), name="uploads")
 
 
+class _UploadsAvatarCacheMiddleware(BaseHTTPMiddleware):
+    """Inject long-lived Cache-Control headers for immutable avatar files.
+
+    Avatar filenames are UUID-based, so a new file is created on every upload.
+    The old URL is never reused, making a 1-year immutable cache safe.
+    """
+
+    async def dispatch(self, request, call_next):
+        response = await call_next(request)
+        if request.url.path.startswith("/uploads/avatars/"):
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        return response
+
+
+app.add_middleware(_UploadsAvatarCacheMiddleware)
+
+
 # Create a Limiter instance
 limiter = Limiter(
     key_func=get_remote_address,
@@ -158,6 +176,7 @@ app.include_router(insights_router, prefix=f"{settings.API_V1_STR}/insights", ta
 app.include_router(streaks_router, prefix=f"{settings.API_V1_STR}/streaks", tags=["streaks"])
 app.include_router(user_settings_router, prefix=f"{settings.API_V1_STR}/settings", tags=["settings"])
 app.include_router(intelligence_router, prefix=f"{settings.API_V1_STR}/intelligence", tags=["intelligence"])
+app.include_router(users_router, prefix=f"{settings.API_V1_STR}/users", tags=["users"])
 # Community router disabled - replaced by Numerology feature
 # app.include_router(
 #     community_router, prefix=f"{settings.API_V1_STR}/community", tags=["community"]

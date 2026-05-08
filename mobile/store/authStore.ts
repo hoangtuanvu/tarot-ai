@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { authApi, setApiAccessToken, type AuthSession } from '../services/api';
+import * as ImageManipulator from 'expo-image-manipulator';
+import { authApi, userApi, setApiAccessToken, type AuthSession } from '../services/api';
 import { useJourneyStore } from './journeyStore';
 
 // Must match STORAGE_KEY in journeyStore.ts
@@ -11,6 +12,7 @@ interface User {
   email: string;
   name?: string;
   auth_provider?: 'email' | 'google' | 'apple';
+  avatar_url?: string | null;
 }
 
 export type EmailLoginErrorReason = 'unverified' | 'invalid' | 'email_taken' | 'email_send_failed' | 'otp_invalid' | 'reset_invalid' | 'unknown';
@@ -44,6 +46,9 @@ interface AuthState {
   logout: () => Promise<void>;
   deleteAccount: (password?: string) => Promise<void>;
   loadStoredAuth: () => Promise<void>;
+  uploadAvatar: (localUri: string, mimeType?: string) => Promise<void>;
+  deleteAvatar: () => Promise<void>;
+  updateUser: (patch: Partial<User>) => Promise<void>;
 }
 
 async function persistSession(session: AuthSession) {
@@ -61,11 +66,12 @@ async function persistSession(session: AuthSession) {
     // ignore — continue with login
   }
 
-  const userPayload = {
+  const userPayload: User = {
     id: session.id,
     email: session.email,
     name: session.name,
     auth_provider: session.auth_provider ?? 'email',
+    avatar_url: session.avatar_url ?? null,
   };
   await AsyncStorage.multiSet([
     ['accessToken', session.access_token],
@@ -263,5 +269,41 @@ export const useAuthStore = create<AuthState>((set) => ({
     } catch {
       // silent — user will see login screen
     }
+  },
+
+  uploadAvatar: async (localUri, mimeType) => {
+    // Compress & resize client-side before uploading: max 800px wide, JPEG 82% quality.
+    // The server will further center-crop to 400×400, so we just need to reduce raw size.
+    const compressed = await ImageManipulator.manipulateAsync(
+      localUri,
+      [{ resize: { width: 800 } }],
+      { compress: 0.82, format: ImageManipulator.SaveFormat.JPEG },
+    );
+    const profile = await userApi.uploadAvatar(compressed.uri, 'image/jpeg');
+    set((state) => {
+      if (!state.user) return state;
+      const updated = { ...state.user, avatar_url: profile.avatar_url };
+      AsyncStorage.setItem('user', JSON.stringify(updated)).catch(() => {});
+      return { user: updated };
+    });
+  },
+
+  deleteAvatar: async () => {
+    await userApi.deleteAvatar();
+    set((state) => {
+      if (!state.user) return state;
+      const updated = { ...state.user, avatar_url: null };
+      AsyncStorage.setItem('user', JSON.stringify(updated)).catch(() => {});
+      return { user: updated };
+    });
+  },
+
+  updateUser: async (patch) => {
+    set((state) => {
+      if (!state.user) return state;
+      const updated = { ...state.user, ...patch };
+      AsyncStorage.setItem('user', JSON.stringify(updated)).catch(() => {});
+      return { user: updated };
+    });
   },
 }));

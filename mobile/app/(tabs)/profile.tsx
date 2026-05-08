@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   View,
   Text,
+  Image,
   ScrollView,
   TouchableOpacity,
   StyleSheet,
@@ -11,18 +12,21 @@ import {
   Modal,
   AccessibilityInfo,
   ActivityIndicator,
+  Pressable,
+  Dimensions,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { useTranslation } from 'react-i18next';
 import { router, useFocusEffect } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Calendar, ChevronRight, Settings } from 'lucide-react-native';
+import { Calendar, Camera, ChevronRight, Settings, X } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LoraText } from '../../components/LoraText';
 import { AdBanner } from '../../components/AdBanner';
 import { useTheme } from '../../constants/ThemeContext';
 import { useAuthStore } from '../../store/authStore';
-import { gratitudeApi, journalApi, readingsApi } from '../../services/api';
+import { API_BASE_URL, gratitudeApi, journalApi, readingsApi } from '../../services/api';
 import { analytics } from '../../services/analytics';
 import { buildResultPayloadFromSummary } from '../../utils/tarotReadingSummary';
 import { isRequestTimeoutError, withTimeout } from '../../utils/requestTimeout';
@@ -92,18 +96,18 @@ const TIMELINE_GROUP_BATCH = 5;
 const TIMELINE_RANGE_OPTIONS: TimelineRange[] = ['7d', '30d', 'all'];
 
 const ACHIEVEMENTS: AchievementMeta[] = [
-  { type: 'first_journal',    emoji: '📖', color: '#8B7AA8', background: ['#D4C5E8', '#F9F5F1'] },
-  { type: 'streak_7',         emoji: '🔥', color: '#FF6B6B', background: ['#FFE5E5', '#FFF0F0'] },
-  { type: 'streak_30',        emoji: '🏆', color: '#FFD93D', background: ['#FFF9E5', '#FFFEF0'] },
-  { type: 'streak_100',       emoji: '⚡', color: '#6C5CE7', background: ['#E8DFFF', '#F3EBF8'] },
+  { type: 'first_journal', emoji: '📖', color: '#8B7AA8', background: ['#D4C5E8', '#F9F5F1'] },
+  { type: 'streak_7', emoji: '🔥', color: '#FF6B6B', background: ['#FFE5E5', '#FFF0F0'] },
+  { type: 'streak_30', emoji: '🏆', color: '#FFD93D', background: ['#FFF9E5', '#FFFEF0'] },
+  { type: 'streak_100', emoji: '⚡', color: '#6C5CE7', background: ['#E8DFFF', '#F3EBF8'] },
   { type: 'emotion_explorer', emoji: '🌞', color: '#FFA502', background: ['#FFE8CC', '#FFF4E6'] },
-  { type: 'first_tarot',      emoji: '🔮', color: '#73B7BE', background: ['#C9E5E9', '#DCF0F2'] },
-  { type: 'tarot_50',         emoji: '🌙', color: '#74B9FF', background: ['#D4E8FF', '#E8F4FF'] },
+  { type: 'first_tarot', emoji: '🔮', color: '#73B7BE', background: ['#C9E5E9', '#DCF0F2'] },
+  { type: 'tarot_50', emoji: '🌙', color: '#74B9FF', background: ['#D4E8FF', '#E8F4FF'] },
   { type: 'gratitude_master', emoji: '🎁', color: '#FF7675', background: ['#FFCCCC', '#FFE6E6'] },
-  { type: 'gratitude_100',    emoji: '💝', color: '#F4A896', background: ['#FBE7D5', '#F9F5F1'] },
-  { type: 'week_warrior',     emoji: '⚔️', color: '#00B894', background: ['#CCF0DD', '#E8F9F3'] },
-  { type: 'emotions_all',     emoji: '🌈', color: '#A08FC6', background: ['#E9DFD2', '#F9F5F1'] },
-  { type: 'mindful_soul',     emoji: '🧘', color: '#9B59B6', background: ['#EDD5FF', '#F7EAFF'] },
+  { type: 'gratitude_100', emoji: '💝', color: '#F4A896', background: ['#FBE7D5', '#F9F5F1'] },
+  { type: 'week_warrior', emoji: '⚔️', color: '#00B894', background: ['#CCF0DD', '#E8F9F3'] },
+  { type: 'emotions_all', emoji: '🌈', color: '#A08FC6', background: ['#E9DFD2', '#F9F5F1'] },
+  { type: 'mindful_soul', emoji: '🧘', color: '#9B59B6', background: ['#EDD5FF', '#F7EAFF'] },
 ];
 
 // ─── Utilities ────────────────────────────────────────────────────────────────
@@ -165,7 +169,7 @@ function getInitials(name?: string, email?: string): string {
 export default function ProfileScreen() {
   const { t, i18n } = useTranslation();
   const { colors, gradients, mode } = useTheme();
-  const { user } = useAuthStore();
+  const { user, uploadAvatar } = useAuthStore();
   const queryClient = useQueryClient();
   const isDark = mode === 'dark';
   const locale = useMemo(() => (i18n.language === 'vi' ? 'vi-VN' : 'en-US'), [i18n.language]);
@@ -304,7 +308,7 @@ export default function ProfileScreen() {
   useFocusEffect(
     useCallback(() => {
       dashboardQuery.refetch();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []),
   );
 
@@ -453,21 +457,21 @@ export default function ProfileScreen() {
     const uniqueDates = new Set(dashboard.timeline.map((e) => e.dateKey)).size;
     const { emotion, tarot, gratitude, total } = dashboard.stats;
     return {
-      first_journal:    { current: emotion,   target: 1   },
-      streak_7:         { current: emotion,   target: 7   },
-      streak_30:        { current: emotion,   target: 30  },
-      streak_100:       { current: emotion,   target: 100 },
-      emotion_explorer: { current: emotion,   target: 50  },
-      first_tarot:      { current: tarot,     target: 1   },
-      tarot_50:         { current: tarot,     target: 50  },
-      gratitude_master: { current: gratitude, target: 50  },
-      gratitude_100:    { current: gratitude, target: 100 },
-      week_warrior:     { current: uniqueDates, target: 5 },
-      emotions_all:     {
+      first_journal: { current: emotion, target: 1 },
+      streak_7: { current: emotion, target: 7 },
+      streak_30: { current: emotion, target: 30 },
+      streak_100: { current: emotion, target: 100 },
+      emotion_explorer: { current: emotion, target: 50 },
+      first_tarot: { current: tarot, target: 1 },
+      tarot_50: { current: tarot, target: 50 },
+      gratitude_master: { current: gratitude, target: 50 },
+      gratitude_100: { current: gratitude, target: 100 },
+      week_warrior: { current: uniqueDates, target: 5 },
+      emotions_all: {
         current: (emotion >= 10 ? 1 : 0) + (tarot >= 1 ? 1 : 0) + (gratitude >= 1 ? 1 : 0),
         target: 3,
       },
-      mindful_soul:     { current: total, target: 100 },
+      mindful_soul: { current: total, target: 100 },
     } as Record<AchievementType, { current: number; target: number }>;
   }, [dashboard]);
 
@@ -530,6 +534,91 @@ export default function ProfileScreen() {
 
   const initials = getInitials(user?.name, user?.email);
   const displayName = user?.name || user?.email?.split('@')[0];
+  const avatarUrl = user?.avatar_url ?? null;
+  const isEmailUser = user?.auth_provider === 'email' || !user?.auth_provider;
+
+  // Build full URL for /uploads/... paths (relative to API base)
+  const resolvedAvatarUrl = useMemo(() => {
+    if (!avatarUrl) return null;
+    if (avatarUrl.startsWith('http')) return avatarUrl;
+    return `${API_BASE_URL}${avatarUrl}`;
+  }, [avatarUrl]);
+
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const [lightboxVisible, setLightboxVisible] = useState(false);
+
+  const showAvatarPicker = useCallback(() => {
+    Alert.alert(
+      t('profile.avatar.changeTitle'),
+      t('profile.avatar.changeMessage'),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('profile.avatar.fromLibrary'),
+          onPress: async () => {
+            try {
+              const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+              if (status !== 'granted') {
+                Alert.alert(t('profile.avatar.permissionDenied'));
+                return;
+              }
+              const result = await ImagePicker.launchImageLibraryAsync({
+                mediaTypes: ImagePicker.MediaTypeOptions.Images,
+                allowsEditing: true,
+                aspect: [1, 1],
+                quality: 0.8,
+              });
+              if (!result.canceled && result.assets[0]) {
+                setIsUploadingAvatar(true);
+                try {
+                  await uploadAvatar(result.assets[0].uri, result.assets[0].mimeType ?? 'image/jpeg');
+                } finally {
+                  setIsUploadingAvatar(false);
+                }
+              }
+            } catch {
+              Alert.alert(t('common.error'), t('profile.avatar.uploadFailed'));
+            }
+          },
+        },
+        {
+          text: t('profile.avatar.fromCamera'),
+          onPress: async () => {
+            try {
+              const { status } = await ImagePicker.requestCameraPermissionsAsync();
+              if (status !== 'granted') {
+                Alert.alert(t('profile.avatar.permissionDenied'));
+                return;
+              }
+              const result = await ImagePicker.launchCameraAsync({
+                allowsEditing: true,
+                aspect: [1, 1],
+                quality: 0.8,
+              });
+              if (!result.canceled && result.assets[0]) {
+                setIsUploadingAvatar(true);
+                try {
+                  await uploadAvatar(result.assets[0].uri, result.assets[0].mimeType ?? 'image/jpeg');
+                } finally {
+                  setIsUploadingAvatar(false);
+                }
+              }
+            } catch {
+              Alert.alert(t('common.error'), t('profile.avatar.uploadFailed'));
+            }
+          },
+        },
+      ],
+    );
+  }, [t, uploadAvatar]);
+
+  const handleAvatarPress = useCallback(() => {
+    if (resolvedAvatarUrl) {
+      setLightboxVisible(true);
+    } else if (isEmailUser) {
+      showAvatarPicker();
+    }
+  }, [resolvedAvatarUrl, isEmailUser, showAvatarPicker]);
 
   // ─── Render ─────────────────────────────────────────────────────────────────
   return (
@@ -541,11 +630,36 @@ export default function ProfileScreen() {
         {/* ─── Header strip ─────────────────────────────────────────────── */}
         <Animated.View style={[s.headerStrip, fadeRise(heroAnim)]}>
           {/* Avatar */}
-          <View style={[s.avatarCircle, { backgroundColor: ui.avatarBg, borderColor: ui.avatarBorder }]}>
-            <LoraText weight="600" style={[s.avatarInitial, { color: colors.accent }]}>
-              {initials}
-            </LoraText>
-          </View>
+          <TouchableOpacity
+            onPress={handleAvatarPress}
+            activeOpacity={resolvedAvatarUrl || isEmailUser ? 0.75 : 1}
+            accessibilityLabel={t('profile.viewPhotoTitle')}
+            style={s.avatarWrapper}
+          >
+            <View style={[s.avatarCircle, { backgroundColor: ui.avatarBg, borderColor: ui.avatarBorder }]}>
+              {resolvedAvatarUrl ? (
+                <Image
+                  source={{ uri: resolvedAvatarUrl }}
+                  style={s.avatarImage}
+                  accessibilityIgnoresInvertColors
+                />
+              ) : (
+                <LoraText weight="600" style={[s.avatarInitial, { color: colors.accent }]}>
+                  {initials}
+                </LoraText>
+              )}
+              {isUploadingAvatar ? (
+                <View style={s.avatarUploadOverlay}>
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                </View>
+              ) : null}
+            </View>
+            {isEmailUser ? (
+              <View style={[s.avatarCameraBtn, { backgroundColor: colors.accent }]}>
+                <Camera size={11} color="#FFFFFF" strokeWidth={2} />
+              </View>
+            ) : null}
+          </TouchableOpacity>
 
           {/* Name + streak */}
           <View style={s.headerText}>
@@ -579,9 +693,9 @@ export default function ProfileScreen() {
         {/* ─── 3-col stat cards ─────────────────────────────────────────── */}
         <Animated.View style={[s.statRow, fadeRise(statsAnim)]}>
           {([
-            { key: 'emotion',   emoji: '💭', count: dashboard.stats.emotion,   label: t('profile.dashboard.statistics.emotionJournal'),  gradA: ui.statGradientEmotionA,   gradB: ui.statGradientEmotionB,   type: 'emotion'   as const },
-            { key: 'gratitude', emoji: '🌸', count: dashboard.stats.gratitude, label: t('profile.dashboard.statistics.gratitudeNotes'),  gradA: ui.statGradientGratitudeA, gradB: ui.statGradientGratitudeB, type: 'gratitude' as const },
-            { key: 'tarot',     emoji: '🔮', count: dashboard.stats.tarot,     label: t('profile.dashboard.statistics.tarotReadings'),   gradA: ui.statGradientTarotA,     gradB: ui.statGradientTarotB,     type: 'tarot'     as const },
+            { key: 'emotion', emoji: '💭', count: dashboard.stats.emotion, label: t('profile.dashboard.statistics.emotionJournal'), gradA: ui.statGradientEmotionA, gradB: ui.statGradientEmotionB, type: 'emotion' as const },
+            { key: 'gratitude', emoji: '🌸', count: dashboard.stats.gratitude, label: t('profile.dashboard.statistics.gratitudeNotes'), gradA: ui.statGradientGratitudeA, gradB: ui.statGradientGratitudeB, type: 'gratitude' as const },
+            { key: 'tarot', emoji: '🔮', count: dashboard.stats.tarot, label: t('profile.dashboard.statistics.tarotReadings'), gradA: ui.statGradientTarotA, gradB: ui.statGradientTarotB, type: 'tarot' as const },
           ] as const).map((item) => {
             const isActive = selectedTimelineType === item.type;
             return (
@@ -692,8 +806,8 @@ export default function ProfileScreen() {
                   const dateLabel = isToday
                     ? t('profile.dashboard.timeline.today')
                     : isYesterday
-                    ? t('profile.dashboard.timeline.yesterday')
-                    : new Date(group.dateKey).toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' });
+                      ? t('profile.dashboard.timeline.yesterday')
+                      : new Date(group.dateKey).toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' });
 
                   return (
                     <View key={group.dateKey} style={s.dateGroup}>
@@ -717,8 +831,8 @@ export default function ProfileScreen() {
                           const bgColor = entry.type === 'emotion'
                             ? ui.timelineCardEmotion
                             : entry.type === 'tarot'
-                            ? ui.timelineCardTarot
-                            : ui.timelineCardGratitude;
+                              ? ui.timelineCardTarot
+                              : ui.timelineCardGratitude;
                           const isOpening = openingTarotEntryId === entry.id;
                           return (
                             <TouchableOpacity
@@ -797,10 +911,10 @@ export default function ProfileScreen() {
             {/* 2×2 Activity summary — data NOT duplicated from top stat cards */}
             <View style={s.insightStatsGrid}>
               {([
-                { emoji: '🔥', gradA: ui.statGradientStreakA,    gradB: ui.statGradientStreakB,    value: String(currentStreak),   label: t('profile.dashboard.statistics.currentStreak') },
-                { emoji: '📅', gradA: ui.statGradientTarotA,    gradB: ui.statGradientTarotB,    value: String(uniqueActiveDays), label: t('profile.dashboard.statistics.activeDays') },
-                { emoji: '✨', gradA: ui.statGradientTotalA,    gradB: ui.statGradientTotalB,    value: String(dashboard.stats.total), label: t('profile.dashboard.statistics.total') },
-                { emoji: '🏆', gradA: ui.statGradientEmotionA,  gradB: ui.statGradientEmotionB,  value: `${achievementsUnlocked}/${ACHIEVEMENTS.length}`, label: t('profile.dashboard.achievements.title') },
+                { emoji: '🔥', gradA: ui.statGradientStreakA, gradB: ui.statGradientStreakB, value: String(currentStreak), label: t('profile.dashboard.statistics.currentStreak') },
+                { emoji: '📅', gradA: ui.statGradientTarotA, gradB: ui.statGradientTarotB, value: String(uniqueActiveDays), label: t('profile.dashboard.statistics.activeDays') },
+                { emoji: '✨', gradA: ui.statGradientTotalA, gradB: ui.statGradientTotalB, value: String(dashboard.stats.total), label: t('profile.dashboard.statistics.total') },
+                { emoji: '🏆', gradA: ui.statGradientEmotionA, gradB: ui.statGradientEmotionB, value: `${achievementsUnlocked}/${ACHIEVEMENTS.length}`, label: t('profile.dashboard.achievements.title') },
               ] as const).map((item, idx) => (
                 <View key={idx} style={s.insightStatCell}>
                   <LinearGradient colors={[item.gradA, item.gradB]} style={s.insightStatInner}>
@@ -873,7 +987,7 @@ export default function ProfileScreen() {
           activeOpacity={1}
           onPress={() => setSelectedAchievementGuide(null)}
         >
-          <TouchableOpacity activeOpacity={1} style={[s.guideCard, { backgroundColor: ui.guideCardBg }]} onPress={() => {}}>
+          <TouchableOpacity activeOpacity={1} style={[s.guideCard, { backgroundColor: ui.guideCardBg }]} onPress={() => { }}>
             {/* Drag handle */}
             <View style={[s.guideDragHandle, { backgroundColor: isDark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.12)' }]} />
 
@@ -966,6 +1080,58 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </TouchableOpacity>
       </Modal>
+
+      {/* ─── Avatar Lightbox ───────────────────────────────────────── */}
+      <Modal
+        visible={lightboxVisible}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setLightboxVisible(false)}
+      >
+        <Pressable
+          style={s.lightboxOverlay}
+          onPress={() => setLightboxVisible(false)}
+          accessibilityRole="button"
+          accessibilityLabel={t('common.close')}
+        >
+          <Pressable onPress={(e) => e.stopPropagation()} style={s.lightboxContent}>
+            {resolvedAvatarUrl ? (
+              <Image
+                source={{ uri: resolvedAvatarUrl }}
+                style={s.lightboxImage}
+                resizeMode="cover"
+                accessibilityIgnoresInvertColors
+              />
+            ) : null}
+            {!isEmailUser ? (
+              <View style={s.lightboxBadge}>
+                <Text style={s.lightboxBadgeText}>{t('profile.editProfilePhotoSyncedGoogle')}</Text>
+              </View>
+            ) : null}
+            {isEmailUser ? (
+              <TouchableOpacity
+                style={s.lightboxChangeBtn}
+                activeOpacity={0.85}
+                onPress={() => { setLightboxVisible(false); showAvatarPicker(); }}
+              >
+                <Camera size={15} color="#FFFFFF" strokeWidth={2} />
+                <Text style={s.lightboxChangeBtnText}>{t('profile.avatar.changeTitle')}</Text>
+              </TouchableOpacity>
+            ) : null}
+          </Pressable>
+
+          {/* Close button */}
+          <TouchableOpacity
+            style={s.lightboxClose}
+            onPress={() => setLightboxVisible(false)}
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+          >
+            <X size={22} color="#FFFFFF" strokeWidth={2.5} />
+          </TouchableOpacity>
+        </Pressable>
+      </Modal>
+
       <AdBanner insideTabBar />
     </SafeAreaView>
   );
@@ -994,6 +1160,10 @@ const s = StyleSheet.create({
     paddingVertical: 14,
     gap: 12,
   },
+  avatarWrapper: {
+    position: 'relative',
+    flexShrink: 0,
+  },
   avatarCircle: {
     width: 46,
     height: 46,
@@ -1001,12 +1171,94 @@ const s = StyleSheet.create({
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    flexShrink: 0,
+    overflow: 'hidden',
+  },
+  avatarImage: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+  },
+  avatarUploadOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 23,
+  },
+  avatarCameraBtn: {
+    position: 'absolute',
+    bottom: -2,
+    right: -2,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
   },
   avatarInitial: {
     fontSize: 20,
     lineHeight: 24,
   },
+
+  // ── Lightbox ─────────────────────────────────────────────────────────
+  lightboxOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.88)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  lightboxContent: {
+    alignItems: 'center',
+    gap: 16,
+  },
+  lightboxImage: {
+    width: Dimensions.get('window').width * 0.78,
+    height: Dimensions.get('window').width * 0.78,
+    borderRadius: Dimensions.get('window').width * 0.39,
+    borderWidth: 3,
+    borderColor: 'rgba(255,255,255,0.25)',
+  },
+  lightboxBadge: {
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+  },
+  lightboxBadgeText: {
+    color: 'rgba(255,255,255,0.80)',
+    fontSize: 13,
+    fontFamily: 'PlusJakartaSans_500Medium',
+  },
+  lightboxChangeBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    borderRadius: 24,
+    paddingHorizontal: 20,
+    paddingVertical: 11,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.22)',
+  },
+  lightboxChangeBtnText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontFamily: 'PlusJakartaSans_600SemiBold',
+  },
+  lightboxClose: {
+    position: 'absolute',
+    top: 56,
+    right: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
   headerText: {
     flex: 1,
     gap: 2,
