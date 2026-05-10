@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -115,14 +115,17 @@ export default function TarotScreen() {
     }
   }, [prefillQuestion]);
 
-  const handleSpreadPress = (spreadId: string) => {
-    const hasQuestion = Boolean(question.trim());
-    analytics.tarotSpreadSelected(spreadId, hasQuestion);
-    const params = question.trim()
-      ? `/tarot/reading?spread=${spreadId}&question=${encodeURIComponent(question.trim())}`
-      : `/tarot/reading?spread=${spreadId}`;
-    router.push(params as any);
-  };
+  const handleSpreadPress = useCallback(
+    (spreadId: string) => {
+      const hasQuestion = Boolean(question.trim());
+      analytics.tarotSpreadSelected(spreadId, hasQuestion);
+      const params = question.trim()
+        ? `/tarot/reading?spread=${spreadId}&question=${encodeURIComponent(question.trim())}`
+        : `/tarot/reading?spread=${spreadId}`;
+      router.push(params as any);
+    },
+    [question],
+  );
 
   const handleSuggestPress = () => {
     if (!question.trim()) return;
@@ -130,6 +133,19 @@ export default function TarotScreen() {
     setIsRoutingSuggestion(true);
     router.push(`/tarot/random?question=${encodeURIComponent(question.trim())}` as any);
   };
+
+  // Translated spreads are stable across re-renders caused by question typing.
+  // Only re-computed when language changes (very rare during a session).
+  const translatedSpreads = useMemo(
+    () =>
+      SPREADS.map((spread) => ({
+        ...spread,
+        name: t(spread.name),
+        description: t(spread.description),
+        badge: spread.badge ? t(spread.badge) : undefined,
+      })),
+    [t],
+  );
 
   return (
     <GradientScreen colors={gradients.tarot}>
@@ -211,7 +227,7 @@ export default function TarotScreen() {
         {/* Spreads list */}
         <Text style={[s.orLabel, { color: colors.accentDark }]}>{t('tarot.orChooseSpread')}</Text>
         <View style={s.spreadList}>
-          {SPREADS.map((spread) => {
+          {translatedSpreads.map((spread) => {
             const isSuggested = suggestedSpread === spread.id;
             return (
               <View
@@ -223,12 +239,7 @@ export default function TarotScreen() {
                 } : undefined}
               >
                 <SpreadListCard
-                  spread={{
-                    ...spread,
-                    name: t(spread.name),
-                    description: t(spread.description),
-                    badge: spread.badge ? t(spread.badge) : undefined,
-                  }}
+                  spread={spread}
                   onPress={() => handleSpreadPress(spread.id)}
                   darkVariant={false}
                 />

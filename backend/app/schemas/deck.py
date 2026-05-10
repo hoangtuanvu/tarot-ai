@@ -1,5 +1,4 @@
 from pydantic import BaseModel
-from uuid import UUID
 
 
 class DeckBase(BaseModel):
@@ -14,7 +13,7 @@ class DeckCreate(DeckBase):
 
 
 class DeckResponse(DeckBase):
-    id: UUID
+    id: int
 
     class Config:
         from_attributes = True

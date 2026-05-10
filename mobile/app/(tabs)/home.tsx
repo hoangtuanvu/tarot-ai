@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { View, Text, ScrollView, StyleSheet, Animated, Pressable, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
@@ -72,7 +72,22 @@ export default function HomeScreen() {
   const accentSubtle = colors.accentSubtle;
   const borderSoft = colors.border;
   const user = useAuthStore((s) => s.user);
-  const { completedSteps, markComplete, loadJourney, allCompleteTriggeredDate, newlyEarnedBadges, pendingStreakMilestone, clearStreakMilestone } = useJourneyStore();
+  // Use individual zustand selectors instead of destructuring the whole store
+  // value. Destructuring causes HomeScreen to re-render whenever ANY field of
+  // the journey store changes (including unrelated ones like
+  // `clearStreakMilestone`). Selectors keep us subscribed only to the slices
+  // we actually read.
+  const completedSteps = useJourneyStore((s) => s.completedSteps);
+  const markComplete = useJourneyStore((s) => s.markComplete);
+  const loadJourney = useJourneyStore((s) => s.loadJourney);
+  const allCompleteTriggeredDate = useJourneyStore(
+    (s) => s.allCompleteTriggeredDate,
+  );
+  const newlyEarnedBadges = useJourneyStore((s) => s.newlyEarnedBadges);
+  const pendingStreakMilestone = useJourneyStore(
+    (s) => s.pendingStreakMilestone,
+  );
+  const clearStreakMilestone = useJourneyStore((s) => s.clearStreakMilestone);
 
   const isVi = i18n.language.startsWith('vi');
   const today = new Date().toISOString().split('T')[0];
@@ -136,7 +151,11 @@ export default function HomeScreen() {
     }
   }, [showCompletionBanner]);
 
-  const journeyActions: JourneyAction[] = [
+  // Memoise the journey-action list so its identity is stable across renders
+  // unless `t` (i18n) or `isDark` changes. Without this, every state update
+  // (queries, animations) recreates the array and forces every child
+  // <Pressable> to think its `action` prop changed.
+  const journeyActions: JourneyAction[] = useMemo(() => [
     {
       id: 'feel',
       title: t('home.journeyActions.feel.title'),
@@ -161,13 +180,13 @@ export default function HomeScreen() {
       gradient: (isDark ? ['#1C1410', '#1A100C'] : ['#F9F5F1', '#FFEAE2']) as readonly [string, string, ...string[]],
       emoji: '💝',
     },
-  ];
+  ], [t, isDark]);
 
-  const handleActionPress = (action: (typeof journeyActions)[number]) => {
+  const handleActionPress = useCallback((action: JourneyAction) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     analytics.homeJourneyActionPressed(action.id, action.route);
     router.push(action.route);
-  };
+  }, []);
 
   return (
     <GradientScreen colors={gradients.home}>

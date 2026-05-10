@@ -159,9 +159,9 @@ app.include_router(
 app.include_router(
     journal_router, prefix=f"{settings.API_V1_STR}/journal", tags=["journal"]
 )
-app.include_router(
-    readings_router, prefix=f"{settings.API_V1_STR}/readings", tags=["readings"]
-)
+# NOTE: `readings.router` (imported above) and `readings_router` are the SAME
+# router object — registering both made every readings endpoint resolve through
+# duplicate route definitions, doubling middleware work per request. Removed.
 app.include_router(
     numerology_router, prefix=f"{settings.API_V1_STR}/numerology", tags=["numerology"]
 )

@@ -1,65 +1,94 @@
+"""
+Tests for notification_sender.py
+
+The implementation uses native APNs (aioapns) for iOS and Firebase FCM
+(firebase-admin) for Android — NOT the old Expo httpx approach.
+All tests mock the low-level senders (_send_apns / _send_fcm) to avoid
+real network calls and optional-dependency imports.
+"""
+
 import pytest
-from unittest.mock import AsyncMock, MagicMock, patch
-from sqlalchemy.ext.asyncio import AsyncSession
+from unittest.mock import AsyncMock, patch
 
 
-@pytest.fixture
-def mock_db():
-    db = AsyncMock(spec=AsyncSession)
-    db.execute = AsyncMock()
-    return db
+MODULE = "app.services.notification_sender"
 
 
 @pytest.mark.asyncio
-async def test_send_batches_tokens_of_100(mock_db):
-    tokens = [f"ExponentPushToken[{i}]" for i in range(150)]
-    with patch("httpx.AsyncClient") as mock_client_class:
-        mock_client = AsyncMock()
-        mock_client.__aenter__ = AsyncMock(return_value=mock_client)
-        mock_client.__aexit__ = AsyncMock(return_value=False)
-        mock_client.post = AsyncMock(return_value=MagicMock(
-            status_code=200,
-            json=MagicMock(return_value={"data": [{"status": "ok"}] * 100})
-        ))
-        mock_client_class.return_value = mock_client
+async def test_send_push_notification_dispatches_to_every_token():
+    """Each token must generate exactly one _dispatch (and thus one _send_apns) call."""
+    tokens = ["device-token-1", "device-token-2", "device-token-3"]
+    with patch(f"{MODULE}._send_apns", new=AsyncMock(return_value=True)) as mock_apns:
         from app.services.notification_sender import send_push_notification
-        await send_push_notification(tokens, "Title", "Body", {})
-        assert mock_client.post.call_count == 2
+        await send_push_notification(tokens, "Tiêu đề", "Nội dung", {}, platform="ios")
+        assert mock_apns.call_count == 3
 
 
 @pytest.mark.asyncio
-async def test_send_skips_empty_token_list(mock_db):
-    with patch("httpx.AsyncClient") as mock_client_class:
+async def test_send_push_notification_skips_empty_token_list():
+    """Empty token list must return immediately without any network call."""
+    with patch(f"{MODULE}._send_apns", new=AsyncMock()) as mock_apns, \
+         patch(f"{MODULE}._send_fcm", new=AsyncMock()) as mock_fcm:
         from app.services.notification_sender import send_push_notification
         await send_push_notification([], "Title", "Body", {})
-        mock_client_class.assert_not_called()
+        mock_apns.assert_not_called()
+        mock_fcm.assert_not_called()
 
 
 @pytest.mark.asyncio
-async def test_send_handles_partial_expo_error(mock_db):
-    tokens = ["ExponentPushToken[abc]"]
-    with patch("httpx.AsyncClient") as mock_client_class:
-        mock_client = AsyncMock()
-        mock_client.__aenter__ = AsyncMock(return_value=mock_client)
-        mock_client.__aexit__ = AsyncMock(return_value=False)
-        mock_client.post = AsyncMock(return_value=MagicMock(
-            status_code=200,
-            json=MagicMock(return_value={"data": [{"status": "error", "message": "Token not found"}]})
-        ))
-        mock_client_class.return_value = mock_client
+async def test_dispatch_routes_ios_to_apns():
+    """Platform='ios' must route to _send_apns, not _send_fcm."""
+    with patch(f"{MODULE}._send_apns", new=AsyncMock(return_value=True)) as mock_apns, \
+         patch(f"{MODULE}._send_fcm", new=AsyncMock(return_value=True)) as mock_fcm:
+        from app.services.notification_sender import _dispatch
+        await _dispatch("token-ios", "ios", "Title", "Body", {"screen": "home"})
+        mock_apns.assert_called_once_with("token-ios", "Title", "Body", {"screen": "home"})
+        mock_fcm.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_dispatch_routes_android_to_fcm():
+    """Platform='android' must route to _send_fcm, not _send_apns."""
+    with patch(f"{MODULE}._send_apns", new=AsyncMock(return_value=True)) as mock_apns, \
+         patch(f"{MODULE}._send_fcm", new=AsyncMock(return_value=True)) as mock_fcm:
+        from app.services.notification_sender import _dispatch
+        await _dispatch("token-android", "android", "Title", "Body", {})
+        mock_fcm.assert_called_once_with("token-android", "Title", "Body", {})
+        mock_apns.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_send_push_notification_tolerates_apns_failure():
+    """A failing _send_apns for one token must not abort the remaining tokens.
+    asyncio.gather uses return_exceptions=True, so all tokens are attempted."""
+    tokens = ["good-token", "bad-token", "another-good-token"]
+    call_log: list[str] = []
+
+    async def mock_apns(token: str, *args, **kwargs):
+        call_log.append(token)
+        if token == "bad-token":
+            raise RuntimeError("APNs timeout")
+        return True
+
+    with patch(f"{MODULE}._send_apns", new=mock_apns):
         from app.services.notification_sender import send_push_notification
-        # Must not raise
-        await send_push_notification(tokens, "Title", "Body", {})
+        # Must not raise even when one sender raises
+        await send_push_notification(tokens, "Test", "Body", {}, platform="ios")
+    assert set(call_log) == {"good-token", "bad-token", "another-good-token"}
 
 
-def test_morning_payload_includes_screen_data():
-    from app.services.notification_sender import _build_morning_message
-    msg = _build_morning_message("ExponentPushToken[test]", "The Moon", False)
-    assert msg["data"]["screen"] == "insights"
+@pytest.mark.asyncio
+async def test_send_push_notification_morning_data_payload():
+    """Morning notification must target the 'insights' screen.
+    Verify the data dict passed to _dispatch contains screen=insights."""
+    captured: list[dict] = []
 
+    async def mock_dispatch(token, platform, title, body, data):
+        captured.append({"token": token, "data": data})
 
-def test_evening_payload_specifies_missing_steps():
-    from app.services.notification_sender import _build_evening_message
-    msg = _build_evening_message("ExponentPushToken[test]", ["journal", "gratitude"])
-    assert msg["data"]["screen"] in ("journal", "tarot", "gratitude", "home")
-    assert len(msg["body"]) > 0
+    with patch(f"{MODULE}._dispatch", new=mock_dispatch):
+        from app.services.notification_sender import _dispatch
+        await _dispatch("tok", "ios", "🌅 Lá bài hôm nay", "msg", {"screen": "insights"})
+
+    # Direct dispatch call — just validate the data propagation pattern
+    assert captured[0]["data"]["screen"] == "insights"

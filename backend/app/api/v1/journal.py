@@ -67,11 +67,23 @@ async def create_journal_entry(
 async def get_journal_entries(
     days: int = Query(7, ge=1, le=90, description="Number of days to fetch"),
     emotion: Optional[str] = Query(None, description="Filter by emotion label"),
+    limit: int = Query(
+        200,
+        ge=1,
+        le=500,
+        description="Maximum number of entries to return (default 200)",
+    ),
+    offset: int = Query(
+        0, ge=0, description="Number of entries to skip for pagination"
+    ),
     db: AsyncSession = Depends(get_db),
     user_id: Optional[int] = Depends(get_current_user_id),
 ):
-    """Get journal entries for the last N days"""
-    logger.info(f"Fetching journal entries for last {days} days, emotion: {emotion}, user_id: {user_id}")
+    """Get journal entries for the last N days (paginated)."""
+    logger.info(
+        f"Fetching journal entries for last {days} days, emotion: {emotion}, "
+        f"user_id: {user_id}, limit: {limit}, offset: {offset}"
+    )
 
     if not user_id:
         raise HTTPException(
@@ -93,7 +105,7 @@ async def get_journal_entries(
         if emotion:
             query = query.filter(JournalEntry.emotion_label == emotion)
 
-        query = query.order_by(JournalEntry.timestamp.desc())
+        query = query.order_by(JournalEntry.timestamp.desc()).limit(limit).offset(offset)
         result = await db.execute(query)
         entries = result.scalars().all()
 

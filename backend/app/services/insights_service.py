@@ -136,7 +136,12 @@ class InsightsService:
     def __init__(self, db: AsyncSession):
         self.db = db
         self._model = settings.OPENAI_MODEL
-        self._executor = ThreadPoolExecutor(max_workers=3)
+        # LLM calls are blocking (sync OpenAI SDK). Each call is 1-3s, so a
+        # pool of 3 saturates quickly under concurrent /insights/* requests.
+        # 16 gives ~5x headroom while staying well below uvicorn worker limits.
+        self._executor = ThreadPoolExecutor(
+            max_workers=16, thread_name_prefix="insights-llm"
+        )
         api_key = settings.OPENAI_API_KEY
 
         self._client = None

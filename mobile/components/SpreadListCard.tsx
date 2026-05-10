@@ -20,7 +20,14 @@ interface SpreadListCardProps {
   darkVariant?: boolean;
 }
 
-export function SpreadListCard({ spread, onPress, darkVariant }: SpreadListCardProps) {
+// Wrapped in React.memo: SpreadListCard is rendered in a map() inside
+// TarotScreen which re-renders on every keystroke. Memoization prevents
+// the 5 spread cards from re-rendering when only the question text changes.
+export const SpreadListCard = React.memo(function SpreadListCard({
+  spread,
+  onPress,
+  darkVariant,
+}: SpreadListCardProps) {
   const { colors } = useTheme();
 
   const handlePress = () => {
@@ -95,7 +102,7 @@ export function SpreadListCard({ spread, onPress, darkVariant }: SpreadListCardP
       <Text style={[s.arrow, { color: badgeColor }]}>→</Text>
     </TouchableOpacity>
   );
-}
+});
 
 const s = StyleSheet.create({
   row: {

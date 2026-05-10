@@ -33,7 +33,11 @@ class AINumerologyService:
         api_key = settings.OPENAI_API_KEY
         self._model = settings.OPENAI_MODEL
         self.system_prompt = "Trả lời CHỈ MỘT DÒNG JSON hợp lệ."
-        self._executor = ThreadPoolExecutor(max_workers=3)  # For parallel LLM calls
+        # Numerology insight generation makes parallel LLM calls per request;
+        # 8 workers covers concurrent users without unbounded thread growth.
+        self._executor = ThreadPoolExecutor(
+            max_workers=8, thread_name_prefix="numerology-llm"
+        )
         self._compatibility_languages: Dict[str, str] = (
             {}
         )  # Cache detected language per compatibility calculation

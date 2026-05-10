@@ -108,7 +108,11 @@ class IntelligenceService:
     def __init__(self, db: AsyncSession):
         self.db = db
         self._model = settings.OPENAI_MODEL
-        self._executor = ThreadPoolExecutor(max_workers=2)
+        # See insights_service.py: blocking LLM calls need a wider pool than
+        # the previous default (2) which serialised concurrent requests.
+        self._executor = ThreadPoolExecutor(
+            max_workers=16, thread_name_prefix="intelligence-llm"
+        )
         self._client = None
         if settings.OPENAI_API_KEY and OpenAI is not None:
             try:

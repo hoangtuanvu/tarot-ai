@@ -1,5 +1,4 @@
 from pydantic import BaseModel
-from uuid import UUID
 
 
 class CardBase(BaseModel):
@@ -12,12 +11,12 @@ class CardBase(BaseModel):
 
 
 class CardCreate(CardBase):
-    deck_id: UUID
+    deck_id: int
 
 
 class CardResponse(CardBase):
-    id: UUID
-    deck_id: UUID
+    id: int
+    deck_id: int
 
     class Config:
         from_attributes = True

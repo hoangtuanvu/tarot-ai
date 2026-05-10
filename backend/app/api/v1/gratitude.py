@@ -68,11 +68,23 @@ async def create_gratitude_entry(
 @router.get("/entries", response_model=GratitudeEntriesListResponse)
 async def get_gratitude_entries(
     days: int = Query(7, ge=1, le=90, description="Number of days to fetch"),
+    limit: int = Query(
+        200,
+        ge=1,
+        le=500,
+        description="Maximum number of entries to return (default 200)",
+    ),
+    offset: int = Query(
+        0, ge=0, description="Number of entries to skip for pagination"
+    ),
     db: AsyncSession = Depends(get_db),
     user_id: Optional[int] = Depends(get_current_user_id),
 ):
-    """Get gratitude entries for the last N days"""
-    logger.info(f"Fetching gratitude entries for last {days} days, user_id: {user_id}")
+    """Get gratitude entries for the last N days (paginated)."""
+    logger.info(
+        f"Fetching gratitude entries for last {days} days, "
+        f"user_id: {user_id}, limit: {limit}, offset: {offset}"
+    )
 
     if not user_id:
         raise HTTPException(
@@ -91,7 +103,7 @@ async def get_gratitude_entries(
             )
         )
 
-        query = query.order_by(GratitudeEntry.timestamp.desc())
+        query = query.order_by(GratitudeEntry.timestamp.desc()).limit(limit).offset(offset)
         result = await db.execute(query)
         entries = result.scalars().all()
 

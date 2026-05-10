@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { View, StyleSheet, TouchableOpacity, Platform, Animated, Easing } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -114,14 +114,17 @@ function TarotPillIcon({ focused }: { focused: boolean }) {
 }
 
 function EnhancedTabButton({ children, onPress, ...rest }: any) {
-  const handlePress = (e: any) => {
-    if (Platform.OS === 'ios') {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } else {
-      Haptics.selectionAsync();
-    }
-    onPress?.(e);
-  };
+  const handlePress = useCallback(
+    (e: any) => {
+      if (Platform.OS === 'ios') {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      } else {
+        Haptics.selectionAsync();
+      }
+      onPress?.(e);
+    },
+    [onPress],
+  );
   return (
     <TouchableOpacity {...rest} onPress={handlePress} activeOpacity={0.7}>
       {children}

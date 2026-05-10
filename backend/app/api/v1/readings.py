@@ -74,12 +74,22 @@ async def create_reading(
 async def get_readings(
     days: int = Query(7, ge=1, le=90, description="Number of days to fetch"),
     spread: Optional[str] = Query(None, description="Filter by spread type"),
+    limit: int = Query(
+        200,
+        ge=1,
+        le=500,
+        description="Maximum number of entries to return (default 200)",
+    ),
+    offset: int = Query(
+        0, ge=0, description="Number of entries to skip for pagination"
+    ),
     db: AsyncSession = Depends(get_db),
     user_id: Optional[int] = Depends(get_current_user_id),
 ):
-    """Get tarot readings for the last N days"""
+    """Get tarot readings for the last N days (paginated)."""
     logger.info(
-        f"Fetching readings for last {days} days, spread: {spread}, user_id: {user_id}"
+        f"Fetching readings for last {days} days, spread: {spread}, "
+        f"user_id: {user_id}, limit: {limit}, offset: {offset}"
     )
 
     if not user_id:
@@ -102,7 +112,7 @@ async def get_readings(
         if spread:
             query = query.filter(Reading.spread == spread)
 
-        query = query.order_by(Reading.created_at.desc())
+        query = query.order_by(Reading.created_at.desc()).limit(limit).offset(offset)
         result = await db.execute(query)
         entries = result.scalars().all()
 
