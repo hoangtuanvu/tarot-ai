@@ -6,10 +6,13 @@ from app.core.config import settings
 
 DATABASE_URL = settings.DATABASE_URL
 
+# Only echo SQL when explicitly enabled. Echoing every statement to stdout in
+# production has measurable overhead (5-10% under load) and floods log
+# aggregation systems. Set ENVIRONMENT=local in .env to keep local debugging.
 engine = create_async_engine(
     DATABASE_URL,
     future=True,
-    echo=True,
+    echo=(settings.ENVIRONMENT == "local"),
     pool_pre_ping=True,  # Verify connections before using
     pool_size=20,  # Connection pool size
     max_overflow=10,  # Max overflow connections

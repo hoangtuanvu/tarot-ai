@@ -6,7 +6,7 @@ from uuid import uuid4
 import random
 import json
 from loguru import logger
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import traceback
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,6 +17,7 @@ from app.core.config import settings
 from app.models.card import Card
 from app.models.reading import Reading
 from app.models.reading_card import ReadingCard
+from app.models.journal import JournalEntry
 from app.utils.language_detection import detect_language, get_language_instruction
 
 try:
@@ -172,6 +173,33 @@ class AgentService:
         '"next_steps":"<bước tiếp theo cụ thể>"'
         "}}\n"
         "Focus vào bước tiếp theo thực tế. Chỉ trả JSON, không thêm text."
+    )
+
+    # ── Personalized question suggestions ─────────────────────────────────────
+    PERSONALIZED_QUESTIONS_SYSTEM_EN = (
+        "You are a Tarot Oracle assistant. Your job is to suggest 3 short, personal, "
+        "evocative questions that a user might ask the tarot — based on their recent history. "
+        "Return ONLY valid JSON on one line: "
+        '{"questions":["<q1>","<q2>","<q3>"]} '
+        "Rules: "
+        "- Each question 8-18 words, first-person, open-ended. "
+        "- Reference the user's actual recent themes/emotions/cards if provided. "
+        "- No duplicates. No generic platitudes. "
+        "- Output language: English. "
+        "- Only JSON, no extra text."
+    )
+
+    PERSONALIZED_QUESTIONS_SYSTEM_VI = (
+        "Bạn là Tarot Oracle. Gợi ý 3 câu hỏi ngắn, cá nhân, gợi cảm mà người dùng "
+        "có thể hỏi tarot — dựa trên lịch sử gần đây của họ. "
+        "Trả về CHỈ JSON một dòng: "
+        '{"questions":["<câu 1>","<câu 2>","<câu 3>"]} '
+        "Quy tắc: "
+        "- Mỗi câu 8-18 từ, ngôi thứ nhất, câu hỏi mở. "
+        "- Tham chiếu chủ đề/cảm xúc/lá bài thực tế gần đây nếu có. "
+        "- Không trùng lặp. Không sáo rỗng. "
+        "- Ngôn ngữ: Tiếng Việt. "
+        "- Chỉ JSON, không thêm text."
     )
 
     def __init__(self) -> None:
@@ -407,6 +435,134 @@ class AgentService:
             traceback.print_exc()
             logger.error(f"Error in suggest_spreads: {e}", exc_info=True)
             return [self.spread_index["three-card"]]
+
+    # --------------------------
+    # Public API: suggest_personalized_questions
+    # --------------------------
+    async def suggest_personalized_questions(
+        self,
+        db: AsyncSession,
+        user_id: int,
+        lang: str = "en",
+    ) -> dict:
+        """
+        Generate 3 personalized tarot questions based on user's recent history.
+
+        Context used:
+        - Up to 5 most recent Reading.question values (last 30 days)
+        - Up to 7 most recent JournalEntry.emotion_label values
+        - Up to 3 most frequent cards from recent readings
+
+        Returns {"questions": [...], "is_personalized": bool}
+        """
+        _GENERIC_EN = [
+            "How is my energy flowing today?",
+            "What do I need to learn right now?",
+            "What energy should I align with?",
+        ]
+        _GENERIC_VI = [
+            "Năng lượng của tôi hôm nay như thế nào?",
+            "Tôi cần học điều gì vào lúc này?",
+            "Tôi nên hòa mình với năng lượng nào?",
+        ]
+
+        try:
+            cutoff = datetime.now(timezone.utc) - timedelta(days=30)
+
+            # ── Recent reading questions ──────────────────────────────────
+            r_readings = await db.execute(
+                select(Reading.question)
+                .where(Reading.user_id == user_id, Reading.created_at >= cutoff, Reading.question.isnot(None))
+                .order_by(Reading.created_at.desc())
+                .limit(5)
+            )
+            recent_questions = [row.question for row in r_readings.all() if row.question]
+
+            # ── Recent journal emotions ───────────────────────────────────
+            r_journals = await db.execute(
+                select(JournalEntry.emotion_label)
+                .where(JournalEntry.user_id == user_id, JournalEntry.created_at >= cutoff)
+                .order_by(JournalEntry.created_at.desc())
+                .limit(7)
+            )
+            recent_emotions = [row.emotion_label for row in r_journals.all() if row.emotion_label]
+
+            # ── Recent cards drawn ────────────────────────────────────────
+            r_readings_ids = await db.execute(
+                select(Reading.id)
+                .where(Reading.user_id == user_id, Reading.created_at >= cutoff)
+                .order_by(Reading.created_at.desc())
+                .limit(10)
+            )
+            reading_ids = [row.id for row in r_readings_ids.all()]
+            recent_cards: List[str] = []
+            if reading_ids:
+                r_cards = await db.execute(
+                    select(Card.name)
+                    .join(ReadingCard, ReadingCard.card_id == Card.id)
+                    .where(ReadingCard.reading_id.in_(reading_ids))
+                    .limit(20)
+                )
+                from collections import Counter
+                card_counts = Counter(row.name for row in r_cards.all() if row.name)
+                recent_cards = [name for name, _ in card_counts.most_common(3)]
+
+            is_personalized = bool(recent_questions or recent_emotions or recent_cards)
+
+            if not is_personalized:
+                logger.debug(f"No history for user {user_id}, returning generic questions")
+                return {
+                    "questions": _GENERIC_VI if lang == "vi" else _GENERIC_EN,
+                    "is_personalized": False,
+                }
+
+            # ── Build context string for LLM ─────────────────────────────
+            context_parts: List[str] = []
+            if recent_questions:
+                q_str = "; ".join(f'"{q}"' for q in recent_questions[:3])
+                if lang == "vi":
+                    context_parts.append(f"Câu hỏi gần đây: {q_str}")
+                else:
+                    context_parts.append(f"Recent questions asked: {q_str}")
+            if recent_emotions:
+                e_str = ", ".join(recent_emotions[:5])
+                if lang == "vi":
+                    context_parts.append(f"Cảm xúc gần đây: {e_str}")
+                else:
+                    context_parts.append(f"Recent emotions journaled: {e_str}")
+            if recent_cards:
+                c_str = ", ".join(recent_cards)
+                if lang == "vi":
+                    context_parts.append(f"Lá bài thường gặp: {c_str}")
+                else:
+                    context_parts.append(f"Cards frequently drawn: {c_str}")
+
+            context = "\n".join(context_parts)
+
+            system = self.PERSONALIZED_QUESTIONS_SYSTEM_VI if lang == "vi" else self.PERSONALIZED_QUESTIONS_SYSTEM_EN
+            user_prompt = f"User context:\n{context}\n\nGenerate 3 personalized questions."
+
+            data = self._call_llm_json(system, user_prompt, max_tokens=200, temp=0.7)
+
+            if data and isinstance(data.get("questions"), list):
+                questions = [str(q) for q in data["questions"] if q][:3]
+                if len(questions) == 3:
+                    logger.debug(f"Personalized questions generated for user {user_id}")
+                    return {"questions": questions, "is_personalized": True}
+
+            # LLM parse fail — fall back gracefully
+            logger.warning(f"LLM returned unexpected data for personalized questions: {data}")
+            return {
+                "questions": _GENERIC_VI if lang == "vi" else _GENERIC_EN,
+                "is_personalized": False,
+            }
+
+        except Exception as e:
+            logger.error(f"Error in suggest_personalized_questions: {e}", exc_info=True)
+            return {
+                "questions": _GENERIC_VI if lang == "vi" else _GENERIC_EN,
+                "is_personalized": False,
+            }
 
     # --------------------------
     # Public API: create_cards_for_question
@@ -673,7 +829,13 @@ class AgentService:
 
             revealed_ids = list(self._revealed.get(session_id, []))
             if not revealed_ids:
-                return (["Hãy mở các lá bài để nhận gợi ý phù hợp hơn."], [], "")
+                session_lang = self._session_languages.get(session_id, "vi")
+                fallback_message = (
+                    "Please reveal your cards to receive a complete guidance summary."
+                    if session_lang == "en"
+                    else "Hãy mở các lá bài để nhận gợi ý phù hợp hơn."
+                )
+                return ([fallback_message], [], "", self._reading_ids.get(session_id))
 
             snippets = [session[cid].content for cid in revealed_ids]
             all_content = "\n\n".join(snippets)

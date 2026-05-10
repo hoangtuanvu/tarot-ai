@@ -1,0 +1,165 @@
+<h2>Tarot trên Mobile — Tình trạng hiện tại vs Cần cải thiện</h2>
+<p class="subtitle">Mobile đã có đủ logic. Vấn đề là UI/UX chưa đạt cảm giác mystical như Web.</p>
+
+<style>
+.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+.screen-mock { border-radius: 20px; overflow: hidden; border: 2px solid; }
+.screen-mock.current { border-color: #d0c8e0; background: #f8f6fc; }
+.screen-mock.improved { border-color: #7B68A6; background: linear-gradient(160deg, #2a1f3d 0%, #1a1428 100%); }
+.mock-header { padding: 10px 14px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.screen-mock.current .mock-header { background: #ede8f5; color: #7B68A6; }
+.screen-mock.improved .mock-header { background: rgba(123,104,166,0.3); color: #c9baee; }
+.mock-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+
+/* Current screens */
+.c-card { background: white; border-radius: 10px; padding: 10px; border: 1px solid #e8e4f0; }
+.c-text { height: 8px; background: #e8e4f0; border-radius: 4px; margin-bottom: 4px; }
+.c-btn { height: 32px; background: #7B68A6; border-radius: 8px; opacity: 0.8; }
+.c-btn-sec { height: 28px; background: #ede8f5; border-radius: 8px; border: 1px solid #c4b8d8; }
+.c-spread { height: 44px; background: #f4f0f8; border-radius: 10px; border: 1px solid #e0d8f0; display: flex; align-items: center; padding: 0 10px; gap: 8px; }
+.c-dot { width: 8px; height: 8px; border-radius: 4px; background: #c4b8d8; flex-shrink: 0; }
+.c-lines { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.c-line { height: 6px; background: #ddd; border-radius: 3px; }
+.c-flip-small { height: 80px; background: linear-gradient(135deg, #7B68A6, #9b8cc4); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; }
+
+/* Improved screens */
+.i-glow { position: relative; margin: 0 auto; width: 80px; height: 80px; border-radius: 50%; background: radial-gradient(circle, rgba(180,140,255,0.5), transparent 70%); display: flex; align-items: center; justify-content: center; font-size: 28px; }
+.i-title { color: #e8deff; font-size: 15px; font-weight: 700; text-align: center; margin: 0; }
+.i-sub { color: #9b8bb8; font-size: 11px; text-align: center; margin: 0; }
+.i-spread { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
+.i-spread-icon { width: 32px; height: 32px; border-radius: 8px; background: rgba(123,104,166,0.4); display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+.i-spread-lines { flex: 1; }
+.i-spread-name { color: #d8ccef; font-size: 13px; font-weight: 700; margin: 0 0 2px; }
+.i-spread-desc { color: #7b6d96; font-size: 11px; margin: 0; }
+.i-card-big { height: 130px; background: linear-gradient(160deg, #3d2e5a, #2a1f3d); border-radius: 16px; border: 1.5px solid rgba(180,140,255,0.3); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.i-card-label { color: rgba(180,140,255,0.6); font-size: 9px; letter-spacing: 1px; text-transform: uppercase; }
+.i-card-name { color: #d8ccef; font-size: 14px; font-weight: 700; }
+.i-card-pos { color: #9b8bb8; font-size: 10px; }
+.i-reading { background: rgba(255,255,255,0.05); border-radius: 12px; border-left: 3px solid #7B68A6; padding: 10px 12px; }
+.i-reading-text { color: #c4b6e0; font-size: 11px; line-height: 1.6; margin: 0; }
+.i-clarify { background: rgba(123,104,166,0.15); border-radius: 12px; border: 1px solid rgba(123,104,166,0.3); padding: 10px 12px; }
+.i-clarify-title { color: #c4b6e0; font-size: 11px; font-weight: 700; margin: 0 0 6px; }
+.i-chip { display: inline-block; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 99px; padding: 3px 8px; font-size: 10px; color: #c4b6e0; margin: 2px; }
+
+.gap-list { list-style: none; padding: 0; margin: 8px 0 0; }
+.gap-list li { padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 13px; display: flex; align-items: flex-start; gap: 8px; }
+.gap-list li:last-child { border-bottom: none; }
+.gap-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+
+.section-title { font-size: 14px; font-weight: 700; margin: 16px 0 8px; color: #4a3d6a; }
+</style>
+
+<div class="section-title">🔍 3 màn hình Tarot cần cải thiện nhất</div>
+
+<div class="compare-grid">
+  <!-- Screen 1: Landing -->
+  <div>
+    <p style="font-size:12px;font-weight:700;color:#7B68A6;text-align:center;margin-bottom:8px">HIỆN TẠI — Tarot Landing</p>
+    <div class="screen-mock current">
+      <div class="mock-header">tarot.tsx</div>
+      <div class="mock-body">
+        <div class="c-card">
+          <div class="c-text" style="width:60%"></div>
+          <div class="c-text" style="width:80%"></div>
+          <div class="c-text" style="width:50%"></div>
+        </div>
+        <div style="color:#999;font-size:11px;text-align:center">Choose Spread</div>
+        <div class="c-spread"><div class="c-dot"></div><div class="c-lines"><div class="c-line"></div><div class="c-line" style="width:70%"></div></div></div>
+        <div class="c-spread"><div class="c-dot"></div><div class="c-lines"><div class="c-line"></div><div class="c-line" style="width:60%"></div></div></div>
+        <div class="c-spread"><div class="c-dot"></div><div class="c-lines"><div class="c-line"></div><div class="c-line" style="width:75%"></div></div></div>
+        <p style="font-size:10px;color:#bbb;text-align:center;margin:0">Chỉ 3 spreads, không có atmosphère</p>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p style="font-size:12px;font-weight:700;color:#7B68A6;text-align:center;margin-bottom:8px">CẢI THIỆN — Tarot Landing</p>
+    <div class="screen-mock improved">
+      <div class="mock-header">tarot.tsx ✨</div>
+      <div class="mock-body">
+        <div class="i-glow">🔮</div>
+        <p class="i-title">Bài Tarot hôm nay</p>
+        <p class="i-sub">Vũ trụ đang lắng nghe...</p>
+        <div class="i-spread"><div class="i-spread-icon">🌙</div><div class="i-spread-lines"><p class="i-spread-name">1 lá · Thông điệp ngày</p><p class="i-spread-desc">Một thông điệp sâu sắc cho hôm nay</p></div></div>
+        <div class="i-spread"><div class="i-spread-icon">⚡</div><div class="i-spread-lines"><p class="i-spread-name">3 lá · Hiện tại / Thử thách / Hướng đi</p><p class="i-spread-desc">Nhìn rõ con đường phía trước</p></div></div>
+        <div class="i-spread"><div class="i-spread-icon">✨</div><div class="i-spread-lines"><p class="i-spread-name">5 lá · Toàn cảnh</p><p class="i-spread-desc">Quá khứ → Hiện tại → Tương lai</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 2: Result Cards -->
+  <div>
+    <p style="font-size:12px;font-weight:700;color:#7B68A6;text-align:center;margin-bottom:8px">HIỆN TẠI — Card Reveal</p>
+    <div class="screen-mock current">
+      <div class="mock-header">result.tsx</div>
+      <div class="mock-body">
+        <div class="c-card">
+          <div class="c-text" style="width:50%"></div>
+          <div class="c-text" style="width:90%"></div>
+        </div>
+        <div class="c-flip-small">✦ Tap to reveal</div>
+        <div class="c-flip-small" style="height:60px;opacity:0.6">✦</div>
+        <div class="c-flip-small" style="height:60px;opacity:0.4">✦</div>
+        <p style="font-size:10px;color:#bbb;text-align:center;margin:0">Cards quá nhỏ (120px), text đọc khó</p>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p style="font-size:12px;font-weight:700;color:#7B68A6;text-align:center;margin-bottom:8px">CẢI THIỆN — Card Reveal</p>
+    <div class="screen-mock improved">
+      <div class="mock-header">result.tsx ✨</div>
+      <div class="mock-body">
+        <div class="i-card-big">
+          <div class="i-card-label">Hiện tại</div>
+          <div style="font-size:32px">🌙</div>
+          <div class="i-card-name">The Moon</div>
+          <div class="i-card-pos">Lá ngửa</div>
+        </div>
+        <div class="i-reading">
+          <p class="i-reading-text">Lá The Moon nhắc bạn về những điều chưa rõ ràng, hãy tin vào trực giác nội tâm...</p>
+        </div>
+        <div class="i-clarify">
+          <p class="i-clarify-title">💬 Muốn hiểu sâu hơn?</p>
+          <span class="i-chip">Điều này có nghĩa gì?</span>
+          <span class="i-chip">Tôi nên làm gì?</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section-title">📋 Tóm tắt các điểm cần cải thiện</div>
+
+<ul class="gap-list">
+  <li><span class="gap-icon">🎨</span><div><strong>Atmosphere (Landing)</strong>: Màu nền tối + glow effect + spread icons có ý nghĩa. Thêm 5-card spread như web.</div></li>
+  <li><span class="gap-icon">🃏</span><div><strong>Card size (Result)</strong>: Cards hiện tại 120px quá nhỏ → nâng lên 200-250px, hiển thị ảnh đẹp hơn.</div></li>
+  <li><span class="gap-icon">📖</span><div><strong>Reading layout</strong>: Mỗi lá có position label rõ ràng, phần reading nằm ngay dưới card tương ứng.</div></li>
+  <li><span class="gap-icon">✨</span><div><strong>Synthesis section</strong>: Phần tổng kết toàn bài cần nổi bật hơn (hiện tại bị chôn vùi cuối trang).</div></li>
+  <li><span class="gap-icon">💬</span><div><strong>Clarification UX</strong>: Hiện tại là chips rời rạc → gom vào một block hướng dẫn rõ hơn "Hỏi thêm vũ trụ".</div></li>
+  <li><span class="gap-icon">📝</span><div><strong>Reading screen</strong>: Textarea + button rất bare. Cần một intro moment gợi cảm xúc trước khi gõ câu hỏi.</div></li>
+</ul>
+
+<div class="options" style="margin-top:20px">
+  <div class="option" data-choice="all" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Cải thiện toàn bộ (landing + reading + result)</h3>
+      <p>Làm đẹp cả 3 màn hình trong một lần</p>
+    </div>
+  </div>
+  <div class="option" data-choice="result-only" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Tập trung vào Result screen trước</h3>
+      <p>Card reveal + reading layout + synthesis — đây là màn hình user thấy nhiều nhất</p>
+    </div>
+  </div>
+  <div class="option" data-choice="landing-first" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Bắt đầu từ Landing atmosphere</h3>
+      <p>Tạo ấn tượng đầu tiên mystical, rồi mới đi sâu vào reading/result</p>
+    </div>
+  </div>
+</div>

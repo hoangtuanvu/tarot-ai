@@ -20,6 +20,7 @@ from app.schemas.reading_share import ShareLinkResponse, SharedReadingResponse
 from app.db.models import get_db
 from app.core.security import get_current_user_id
 from app.core.config import settings
+from app.api.v1.agent import _normalize_card_image_url
 
 router = APIRouter()
 
@@ -73,12 +74,22 @@ async def create_reading(
 async def get_readings(
     days: int = Query(7, ge=1, le=90, description="Number of days to fetch"),
     spread: Optional[str] = Query(None, description="Filter by spread type"),
+    limit: int = Query(
+        200,
+        ge=1,
+        le=500,
+        description="Maximum number of entries to return (default 200)",
+    ),
+    offset: int = Query(
+        0, ge=0, description="Number of entries to skip for pagination"
+    ),
     db: AsyncSession = Depends(get_db),
     user_id: Optional[int] = Depends(get_current_user_id),
 ):
-    """Get tarot readings for the last N days"""
+    """Get tarot readings for the last N days (paginated)."""
     logger.info(
-        f"Fetching readings for last {days} days, spread: {spread}, user_id: {user_id}"
+        f"Fetching readings for last {days} days, spread: {spread}, "
+        f"user_id: {user_id}, limit: {limit}, offset: {offset}"
     )
 
     if not user_id:
@@ -101,9 +112,38 @@ async def get_readings(
         if spread:
             query = query.filter(Reading.spread == spread)
 
-        query = query.order_by(Reading.created_at.desc())
+        query = query.order_by(Reading.created_at.desc()).limit(limit).offset(offset)
         result = await db.execute(query)
         entries = result.scalars().all()
+
+        # Batch-query card counts for all readings
+        reading_ids = [r.id for r in entries]
+        if reading_ids:
+            count_q = (
+                select(ReadingCard.reading_id, func.count(ReadingCard.id).label("cnt"))
+                .where(ReadingCard.reading_id.in_(reading_ids))
+                .group_by(ReadingCard.reading_id)
+            )
+            count_result = await db.execute(count_q)
+            card_counts = {row.reading_id: row.cnt for row in count_result}
+        else:
+            card_counts = {}
+
+        # Build response dicts with cards_count included
+        entry_dicts = [
+            {
+                "id": r.id,
+                "user_id": r.user_id,
+                "spread": r.spread,
+                "deck_id": r.deck_id,
+                "seed": r.seed,
+                "question": r.question,
+                "reading_text": r.reading_text,
+                "created_at": r.created_at,
+                "cards_count": card_counts.get(r.id),
+            }
+            for r in entries
+        ]
 
         # Count today's readings
         today_start = datetime.utcnow().replace(
@@ -115,7 +155,7 @@ async def get_readings(
         today_result = await db.execute(today_query)
         today_count = today_result.scalar() or 0
 
-        return {"entries": entries, "total": len(entries), "today_count": today_count}
+        return {"entries": entry_dicts, "total": len(entries), "today_count": today_count}
     except Exception as e:
         logger.error(f"Error fetching readings: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -415,7 +455,7 @@ async def get_reading_summary(
                             "keywords": card.card.keywords,
                             "meaning_short": card.card.meaning_short,
                             "meaning_long": card.card.meaning_long,
-                            "image_url": card.card.image_url,
+                            "image_url": _normalize_card_image_url(card.card.image_url),
                         }
                         if card.card
                         else None

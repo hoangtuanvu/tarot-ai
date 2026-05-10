@@ -8,6 +8,7 @@ import { TarotScreen } from './components/TarotScreen';
 import { ProfileScreen } from './components/ProfileScreen';
 import { ArticlesScreen } from './components/ArticlesScreen';
 import { ArticleDetailScreen } from './components/ArticleDetailScreen';
+import { AdminArticlesScreen } from './components/AdminArticlesScreen';
 import { TarotShareScreen } from './components/TarotShareScreen';
 import { NumerologyShareScreen } from './components/NumerologyShareScreen';
 import { JourneyProvider } from './components/contexts/JourneyContext';
@@ -162,6 +163,8 @@ function AppContent() {
             onBack={() => navigate('/app/')}
           />
         );
+      case 'admin-articles':
+        return <AdminArticlesScreen onNavigate={handleNavigate} />;
       default:
         return <HomeScreen onNavigate={handleNavigate} />;
     }
@@ -214,7 +217,7 @@ function AppContent() {
             </div>
 
             {/* Bottom Nav - only show on main screens */}
-            {!showOnboarding && currentRoute !== 'bai-viet-detail' && currentRoute !== 'tarot-share' && currentRoute !== 'numerology-share' && (
+            {!showOnboarding && currentRoute !== 'bai-viet-detail' && currentRoute !== 'tarot-share' && currentRoute !== 'numerology-share' && currentRoute !== 'admin-articles' && (
               <BottomNav
                 currentTab={currentRoute}
                 onNavigate={handleNavigate}

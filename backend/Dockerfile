@@ -14,9 +14,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy app code
 COPY . .
 
-# Expose port
+# Expose container port used by Uvicorn (host mapping is handled by compose)
 ENV PYTHONPATH=.
-EXPOSE 6868
+EXPOSE 8080
 
 # Start the app
 CMD ["python", "app/main.py"]

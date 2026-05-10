@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tarot Web Parity Design</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #f0ecf8; padding: 20px; }
+
+  h1 { font-size: 20px; color: #3a2d5a; text-align: center; margin-bottom: 6px; }
+  .page-sub { font-size: 13px; color: #888; text-align: center; margin-bottom: 24px; }
+
+  .screens-row { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-bottom: 32px; }
+
+  /* Phone frame */
+  .phone { width: 280px; border-radius: 36px; overflow: hidden; border: 3px solid #c8bcdc; box-shadow: 0 16px 48px rgba(90,60,140,0.18); flex-shrink: 0; }
+  .phone-label { font-size: 11px; font-weight: 700; color: #7B68A6; text-align: center; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px; }
+
+  /* Screen 1 — Landing */
+  .s1 { background: linear-gradient(160deg, #D4C5E8 0%, #C0D8E8 60%, #D8E8F0 100%); padding: 24px 16px 16px; min-height: 560px; position: relative; overflow: hidden; }
+  .s1::before { content: ''; position: absolute; top: -40px; left: 50%; transform: translateX(-50%); width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, rgba(180,140,255,0.2), transparent 70%); pointer-events: none; }
+
+  .s1-tag { font-size: 10px; color: rgba(100,70,160,0.6); letter-spacing: 2px; text-transform: uppercase; text-align: center; margin-bottom: 12px; }
+  .s1-hero { text-align: center; margin-bottom: 20px; }
+  .s1-glyph { font-size: 36px; display: block; margin-bottom: 8px; animation: breathe 3s ease-in-out infinite; }
+  @keyframes breathe { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+  .s1-title { font-size: 20px; font-weight: 700; color: #3a2d5a; font-style: italic; margin-bottom: 4px; font-family: Georgia, serif; }
+  .s1-sub { font-size: 12px; color: #7a6a9a; line-height: 1.5; }
+
+  .s1-question { background: rgba(255,255,255,0.65); border-radius: 16px; border: 1px solid rgba(180,140,255,0.25); padding: 12px 14px; margin-bottom: 16px; backdrop-filter: blur(8px); }
+  .s1-q-label { font-size: 11px; font-weight: 700; color: #7B68A6; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .s1-q-area { background: rgba(255,255,255,0.8); border-radius: 10px; border: 1px solid rgba(180,140,255,0.2); padding: 8px 10px; min-height: 56px; font-size: 12px; color: #aaa; font-style: italic; }
+  .s1-q-btn { margin-top: 8px; background: #7B68A6; border-radius: 10px; padding: 8px; text-align: center; font-size: 12px; font-weight: 700; color: white; }
+
+  .s1-spreads-title { font-size: 11px; font-weight: 700; color: #7B68A6; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .s1-spread { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.55); border: 1px solid rgba(180,140,255,0.2); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; backdrop-filter: blur(6px); }
+  .s1-spread-icon { width: 34px; height: 34px; border-radius: 10px; background: rgba(123,104,166,0.15); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .s1-spread-name { font-size: 13px; font-weight: 700; color: #3a2d5a; }
+  .s1-spread-desc { font-size: 10px; color: #8a7aaa; line-height: 1.4; margin-top: 2px; }
+  .s1-spread-badge { font-size: 9px; color: #9b8cc4; background: rgba(123,104,166,0.12); border-radius: 6px; padding: 1px 5px; margin-top: 2px; display: inline-block; }
+
+  /* Screen 2 — Reading (AI suggest) */
+  .s2 { background: linear-gradient(160deg, #D4C5E8 0%, #C0D8E8 60%, #D8E8F0 100%); padding: 16px; min-height: 560px; }
+  .s2-header { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .s2-back { width: 28px; height: 28px; border-radius: 10px; background: rgba(255,255,255,0.6); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .s2-htitle { font-size: 15px; font-weight: 700; color: #3a2d5a; }
+  .s2-question-card { background: rgba(255,255,255,0.65); border-radius: 16px; border: 1px solid rgba(180,140,255,0.2); padding: 12px 14px; margin-bottom: 14px; }
+  .s2-q-label { font-size: 10px; font-weight: 700; color: #9b8cc4; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .s2-q-text { font-size: 13px; color: #3a2d5a; font-style: italic; line-height: 1.5; }
+  .s2-suggest-title { font-size: 12px; font-weight: 700; color: #3a2d5a; margin-bottom: 8px; }
+  .s2-card { background: rgba(255,255,255,0.7); border-radius: 14px; border: 1.5px solid rgba(123,104,166,0.2); padding: 12px; margin-bottom: 8px; }
+  .s2-card.selected { border-color: #7B68A6; background: rgba(123,104,166,0.08); }
+  .s2-card-name { font-size: 13px; font-weight: 700; color: #3a2d5a; }
+  .s2-card-desc { font-size: 11px; color: #7a6a9a; line-height: 1.5; margin-top: 3px; }
+  .s2-card-reason { font-size: 10px; color: #9b8cc4; font-style: italic; margin-top: 4px; }
+  .s2-positions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+  .s2-pos { font-size: 9px; background: rgba(123,104,166,0.1); color: #7B68A6; border-radius: 6px; padding: 2px 6px; }
+  .s2-btn { background: #7B68A6; border-radius: 12px; padding: 12px; text-align: center; font-size: 13px; font-weight: 700; color: white; margin-top: 12px; }
+
+  /* Screen 3 — Result */
+  .s3 { background: linear-gradient(160deg, #D4C5E8 0%, #C0D8E8 60%, #D8E8F0 100%); padding: 16px; min-height: 640px; }
+  .s3-header { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .s3-htitle { font-size: 15px; font-weight: 700; color: #3a2d5a; }
+  .s3-question { font-size: 11px; color: #7a6a9a; font-style: italic; margin-bottom: 14px; text-align: center; }
+
+  .s3-synthesis { background: rgba(255,255,255,0.7); border-radius: 16px; border-left: 3px solid #7B68A6; padding: 12px 14px; margin-bottom: 14px; }
+  .s3-synth-label { font-size: 10px; font-weight: 700; color: #7B68A6; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .s3-synth-text { font-size: 12px; color: #3a2d5a; line-height: 1.6; font-style: italic; font-family: Georgia, serif; }
+
+  .s3-card-section { margin-bottom: 12px; }
+  .s3-card-pos { font-size: 10px; font-weight: 700; color: #9b8cc4; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  .s3-flip { border-radius: 16px; overflow: hidden; margin-bottom: 8px; }
+  .s3-flip-front { height: 180px; background: linear-gradient(135deg, rgba(123,104,166,0.3), rgba(180,220,230,0.3)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1.5px solid rgba(180,140,255,0.25); border-radius: 16px; }
+  .s3-flip-glyph { font-size: 36px; color: rgba(100,70,160,0.5); }
+  .s3-flip-hint { font-size: 11px; color: rgba(100,70,160,0.5); font-weight: 600; }
+
+  .s3-flip-back { background: rgba(255,255,255,0.75); border-radius: 16px; border: 1.5px solid rgba(123,104,166,0.2); padding: 12px; }
+  .s3-card-img { width: 100%; height: 140px; border-radius: 10px; background: linear-gradient(135deg, #c4b8dc, #b8d8e8); display: flex; align-items: center; justify-content: center; font-size: 32px; margin-bottom: 8px; }
+  .s3-card-name { font-size: 14px; font-weight: 700; color: #7B68A6; margin-bottom: 2px; }
+  .s3-card-orient { font-size: 11px; color: #9b8cc4; margin-bottom: 8px; }
+  .s3-card-reading { font-size: 12px; color: #4a3d6a; line-height: 1.6; }
+  .s3-healing-msg { font-size: 11px; color: #7B68A6; font-style: italic; margin-top: 6px; background: rgba(123,104,166,0.08); border-radius: 8px; padding: 6px 8px; }
+
+  .s3-clarify { background: rgba(255,255,255,0.6); border-radius: 16px; border: 1px solid rgba(123,104,166,0.2); padding: 12px 14px; margin-top: 12px; }
+  .s3-clarify-title { font-size: 12px; font-weight: 700; color: #3a2d5a; margin-bottom: 8px; }
+  .s3-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .s3-chip { background: rgba(255,255,255,0.8); border: 1px solid rgba(123,104,166,0.25); border-radius: 99px; padding: 5px 10px; font-size: 11px; color: #5a4a7a; }
+  .s3-chip.active { background: rgba(123,104,166,0.12); border-color: #7B68A6; color: #3a2d5a; font-weight: 600; }
+  .s3-clarify-btn { background: rgba(123,104,166,0.15); border: 1px solid rgba(123,104,166,0.3); border-radius: 10px; padding: 9px; text-align: center; font-size: 12px; font-weight: 700; color: #7B68A6; }
+
+  .s3-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .s3-share { flex: 1; background: rgba(255,255,255,0.7); border: 1.5px solid rgba(123,104,166,0.3); border-radius: 12px; padding: 10px; text-align: center; font-size: 12px; font-weight: 700; color: #7B68A6; }
+  .s3-new { flex: 1; background: #7B68A6; border-radius: 12px; padding: 10px; text-align: center; font-size: 12px; font-weight: 700; color: white; }
+
+  /* Notes */
+  .notes { background: white; border-radius: 16px; padding: 20px; margin-bottom: 20px; }
+  .notes h3 { font-size: 14px; color: #3a2d5a; margin-bottom: 12px; }
+  .note-item { display: flex; gap: 10px; font-size: 13px; color: #555; margin-bottom: 8px; line-height: 1.5; }
+  .note-icon { flex-shrink: 0; font-size: 15px; margin-top: 1px; }
+
+  .screen-scroll { max-height: 620px; overflow-y: auto; }
+  .screen-scroll::-webkit-scrollbar { width: 4px; }
+  .screen-scroll::-webkit-scrollbar-thumb { background: rgba(123,104,166,0.3); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<h1>🔮 Tarot — Web Parity Design</h1>
+<p class="page-sub">Warm & Light palette · 3 màn hình · Scroll xuống xem full</p>
+
+<div class="screens-row">
+
+  <!-- Screen 1: Landing -->
+  <div>
+    <div class="phone-label">① Landing — tarot.tsx</div>
+    <div class="phone">
+      <div class="screen-scroll">
+        <div class="s1">
+          <div class="s1-tag">✦ T A R O T ✦</div>
+          <div class="s1-hero">
+            <span class="s1-glyph">🔮</span>
+            <div class="s1-title">Bài Tarot hôm nay</div>
+            <div class="s1-sub">Hỏi vũ trụ điều bạn muốn biết</div>
+          </div>
+
+          <div class="s1-question">
+            <div class="s1-q-label">✍️ Câu hỏi của bạn</div>
+            <div class="s1-q-area">Ví dụ: "Tôi nên làm gì về mối quan hệ này?"</div>
+            <div class="s1-q-btn">✨ Gợi ý trải bài phù hợp</div>
+          </div>
+
+          <div class="s1-spreads-title">hoặc chọn trải bài</div>
+
+          <div class="s1-spread">
+            <div class="s1-spread-icon">🌙</div>
+            <div>
+              <div class="s1-spread-name">1 lá · Thông điệp ngày</div>
+              <div class="s1-spread-desc">Một thông điệp sâu sắc cho hôm nay</div>
+            </div>
+          </div>
+          <div class="s1-spread">
+            <div class="s1-spread-icon">⚡</div>
+            <div>
+              <div class="s1-spread-name">3 lá · Hiện tại / Thử thách / Hướng đi</div>
+              <div class="s1-spread-desc">Nhìn rõ tình huống & con đường phía trước</div>
+            </div>
+          </div>
+          <div class="s1-spread">
+            <div class="s1-spread-icon">🌟</div>
+            <div>
+              <div class="s1-spread-name">5 lá · Toàn cảnh</div>
+              <div class="s1-spread-desc">Quá khứ → Hiện tại → Tương lai + Nguyên nhân & Giải pháp</div>
+            </div>
+          </div>
+          <div class="s1-spread">
+            <div class="s1-spread-icon">💫</div>
+            <div>
+              <div class="s1-spread-name">3 lá · Làm rõ thông điệp</div>
+              <div class="s1-spread-desc">Bản chất / Hành động / Kết quả</div>
+              <div class="s1-spread-badge">Dành cho clarification</div>
+            </div>
+          </div>
+          <div class="s1-spread">
+            <div class="s1-spread-icon">🎯</div>
+            <div>
+              <div class="s1-spread-name">3 lá · Hành động cụ thể</div>
+              <div class="s1-spread-desc">Cản trở / Hỗ trợ / Bước tiếp</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 2: Reading (AI suggested spreads) -->
+  <div>
+    <div class="phone-label">② Reading — reading.tsx (AI)</div>
+    <div class="phone">
+      <div class="screen-scroll">
+        <div class="s2">
+          <div class="s2-header">
+            <div class="s2-back">←</div>
+            <div class="s2-htitle">Chọn trải bài</div>
+          </div>
+
+          <div class="s2-question-card">
+            <div class="s2-q-label">CÂU HỎI CỦA BẠN</div>
+            <div class="s2-q-text">"Tôi có nên thay đổi công việc vào thời điểm này không?"</div>
+          </div>
+
+          <div class="s2-suggest-title">✨ Vũ trụ gợi ý cho bạn</div>
+
+          <div class="s2-card selected">
+            <div class="s2-card-name">3 lá · Hiện tại / Thử thách / Hướng đi</div>
+            <div class="s2-card-desc">Phù hợp để nhìn rõ tình huống công việc từ 3 góc độ</div>
+            <div class="s2-card-reason">✦ "Câu hỏi của bạn liên quan đến quyết định quan trọng"</div>
+            <div class="s2-positions"><span class="s2-pos">Hiện tại</span><span class="s2-pos">Thử thách</span><span class="s2-pos">Hướng đi</span></div>
+          </div>
+
+          <div class="s2-card">
+            <div class="s2-card-name">5 lá · Toàn cảnh</div>
+            <div class="s2-card-desc">Khám phá đầy đủ từ quá khứ đến tương lai</div>
+            <div class="s2-card-reason">✦ "Để hiểu sâu hơn nguồn gốc của câu hỏi"</div>
+            <div class="s2-positions"><span class="s2-pos">Quá khứ</span><span class="s2-pos">Hiện tại</span><span class="s2-pos">Tương lai</span><span class="s2-pos">Nguyên nhân</span><span class="s2-pos">Giải pháp</span></div>
+          </div>
+
+          <div class="s2-btn">🃏 Rút bài ngay</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 3: Result -->
+  <div>
+    <div class="phone-label">③ Result — result.tsx</div>
+    <div class="phone">
+      <div class="screen-scroll">
+        <div class="s3">
+          <div class="s3-header">
+            <div class="s2-back">←</div>
+            <div class="s3-htitle">Kết quả trải bài</div>
+          </div>
+          <div class="s3-question">"Tôi có nên thay đổi công việc không?" · 3 lá</div>
+
+          <!-- Synthesis first -->
+          <div class="s3-synthesis">
+            <div class="s3-synth-label">✨ THÔNG ĐIỆP TỔNG QUAN</div>
+            <div class="s3-synth-text">Các lá bài cho thấy bạn đang ở giai đoạn chuyển hóa. Năng lượng vũ trụ đang ủng hộ sự thay đổi nhưng cần chuẩn bị kỹ càng...</div>
+          </div>
+
+          <!-- Card 1 -->
+          <div class="s3-card-section">
+            <div class="s3-card-pos">☽ VỊ TRÍ 1 — Hiện tại</div>
+            <div class="s3-flip">
+              <!-- Revealed state -->
+              <div class="s3-flip-back">
+                <div class="s3-card-img">🌙</div>
+                <div class="s3-card-name">The Moon</div>
+                <div class="s3-card-orient">Lá ngửa</div>
+                <div class="s3-card-reading">Bạn đang đứng trước những điều chưa rõ ràng. Hãy tin vào trực giác và những cảm nhận nội tâm trong giai đoạn này.</div>
+                <div class="s3-healing-msg">💜 Thông điệp chữa lành: Sự không chắc chắn là một phần của hành trình.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2 (face down) -->
+          <div class="s3-card-section">
+            <div class="s3-card-pos">☽ VỊ TRÍ 2 — Thử thách</div>
+            <div class="s3-flip">
+              <div class="s3-flip-front">
+                <div class="s3-flip-glyph">✦</div>
+                <div class="s3-flip-hint">Chạm để lật bài</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Clarify section -->
+          <div class="s3-clarify">
+            <div class="s3-clarify-title">💬 Hỏi thêm vũ trụ</div>
+            <div class="s3-chips">
+              <span class="s3-chip active">Điều này có nghĩa gì?</span>
+              <span class="s3-chip">Tôi nên làm gì tiếp theo?</span>
+              <span class="s3-chip">Điều gì đang cản trở tôi?</span>
+            </div>
+            <div class="s3-clarify-btn">✨ Hỏi thêm với trải bài mới</div>
+          </div>
+
+          <div class="s3-actions">
+            <div class="s3-share">↗ Chia sẻ</div>
+            <div class="s3-new">🔮 Bài mới</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Change notes -->
+<div class="notes">
+  <h3>📋 Thay đổi so với hiện tại</h3>
+  <div class="note-item"><span class="note-icon">①</span><div><strong>Landing</strong>: Thêm question input box ngay trên màn hình (không cần vào reading screen mới nhập). 5 spreads thay vì 3. Bỏ TarotCardFan animation (giữ lại nếu muốn). Hero section với glow và breathing glyph.</div></div>
+  <div class="note-item"><span class="note-icon">②</span><div><strong>Reading</strong>: Refocus thành "AI suggested spreads" screen — hiển thị lại câu hỏi + 2-3 spread gợi ý từ AI với reason + positions. Nếu dùng spreads tĩnh, màn hình này sẽ bỏ qua.</div></div>
+  <div class="note-item"><span class="note-icon">③</span><div><strong>Result</strong>: Synthesis card ở <em>trên đầu</em> (không phải cuối). Card height 180px (từ 120px). Mỗi card: image đẹp + tên + orientation + reading text + healing message. Clarify section gom lại gọn. Share + New reading buttons side-by-side.</div></div>
+  <div class="note-item"><span class="note-icon">🆕</span><div><strong>Mới hoàn toàn</strong>: Loading spinner (spinning ring + 🔮) khi AI đang xử lý — như web. Healing message per card từ backend.</div></div>
+</div>
+
+</body>
+</html>

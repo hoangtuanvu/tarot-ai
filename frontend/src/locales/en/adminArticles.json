@@ -1,0 +1,127 @@
+{
+  "accessDenied": {
+    "title": "Access denied",
+    "description": "Your account does not have article administration privileges.",
+    "backHome": "Back to home"
+  },
+  "header": {
+    "title": "Article Administration",
+    "subtitle": "Create, edit, and publish bilingual content",
+    "backToArticles": "Back to articles"
+  },
+  "list": {
+    "title": "Articles",
+    "new": "New",
+    "loading": "Loading articles...",
+    "empty": "No articles yet.",
+    "searchPlaceholder": "Search by title or slug",
+    "showDraftsOnly": "Drafts only",
+    "filter": {
+      "all": "All",
+      "published": "Published",
+      "draft": "Drafts",
+      "featured": "Featured"
+    },
+    "results": "{{count}} item",
+    "results_plural": "{{count}} items",
+    "published": "Published",
+    "draft": "Draft",
+    "featured": "Featured",
+    "select": "Select this article"
+  },
+  "form": {
+    "contentGroup": "Content",
+    "metaGroup": "Metadata",
+    "slug": "Slug",
+    "slugHint": "Use lowercase letters, numbers, and hyphens only.",
+    "category": "Category",
+    "readTime": "Read time (minutes)",
+    "coverImage": "Cover image URL",
+    "coverPreviewAlt": "Cover image preview",
+    "uploadImage": "Upload image",
+    "titleVi": "Title (Vietnamese)",
+    "titleEn": "Title (English)",
+    "excerptVi": "Excerpt (Vietnamese)",
+    "excerptEn": "Excerpt (English)",
+    "contentVi": "Content (Vietnamese)",
+    "contentEn": "Content (English)",
+    "featured": "Featured",
+    "published": "Published",
+    "required": "Required",
+    "optional": "Optional",
+    "unsavedWarning": "You have unsaved changes.",
+    "save": "Save article",
+    "saving": "Saving...",
+    "delete": "Delete",
+    "saved": "Saved successfully.",
+    "deleteConfirm": "Are you sure you want to delete this article?",
+    "discardConfirm": "You have unsaved changes. Discard them?",
+    "validation": {
+      "slug": "Slug is required and must use lowercase letters, numbers, or hyphens.",
+      "category": "Category is required.",
+      "titleVi": "Vietnamese title is required.",
+      "titleEn": "English title is required.",
+      "excerptVi": "Vietnamese excerpt is required.",
+      "excerptEn": "English excerpt is required.",
+      "contentVi": "Vietnamese content is required.",
+      "contentEn": "English content is required.",
+      "readTime": "Read time must be a positive whole number."
+    }
+  },
+  "ai": {
+    "panelTitle": "✨ AI Article Generator",
+    "panelSubtitle": "Enter a topic and keywords and AI will draft bilingual content for you.",
+    "templateLabel": "Article template",
+    "keywordsLabel": "Keywords / topic",
+    "keywordsPlaceholder": "e.g. 4-7-8 breathing technique, reduce anxiety, better sleep",
+    "categoryLabel": "Category",
+    "toneLabel": "Tone",
+    "lengthLabel": "Length",
+    "targetLanguageLabel": "Generate language",
+    "generateBtn": "Generate article",
+    "generating": "Generating...",
+    "applyBtn": "Use this content",
+    "previewTitle": "Content preview",
+    "previewCoverImage": "Suggested cover image",
+    "previewUseImage": "Use this image",
+    "previewMinRead": "min read",
+    "previewFullContent": "Full content",
+    "seoPanel": "SEO Insights",
+    "seoFocusVi": "Focus keyword (VI)",
+    "seoFocusEn": "Focus keyword (EN)",
+    "seoChars": "chars",
+    "generateError": "Could not generate article. Please try again.",
+    "templates": {
+      "healing_guide": "Healing Guide",
+      "mindfulness_practice": "Mindfulness Practice",
+      "self_care_ritual": "Self-Care Ritual",
+      "tarot_reflection": "Tarot Reflection",
+      "emotional_awareness": "Emotional Awareness",
+      "breathing_exercise": "Breathing Exercise",
+      "journaling_prompt": "Journaling Prompts"
+    },
+    "tones": {
+      "gentle": "Gentle",
+      "empowering": "Empowering",
+      "reflective": "Reflective",
+      "practical": "Practical"
+    },
+    "lengths": {
+      "short": "Short (~300 words)",
+      "medium": "Medium (~600 words)",
+      "long": "Long (~1000 words)"
+    },
+    "languages": {
+      "both": "Vietnamese + English",
+      "vi": "Vietnamese only",
+      "en": "English only"
+    }
+  },
+  "messages": {
+    "loadError": "Could not load articles.",
+    "saveError": "Could not save article.",
+    "deleteError": "Could not delete article.",
+    "uploadError": "Image upload failed.",
+    "retry": "Please try again."
+  }
+}

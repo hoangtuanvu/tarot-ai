@@ -1,0 +1,51 @@
+{
+  "cli": {
+    "version": ">= 12.0.0"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "ios": {
+        "simulator": true
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "http://localhost:6868",
+        "GOOGLE_IOS_CLIENT_ID": "422586422691-h2mqm0mhfdkqejcuq27d2hkel2o7djm8.apps.googleusercontent.com"
+      }
+    },
+    "preview": {
+      "distribution": "internal",
+      "channel": "preview",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://api.healingtarot.app",
+        "GOOGLE_IOS_CLIENT_ID": "422586422691-h2mqm0mhfdkqejcuq27d2hkel2o7djm8.apps.googleusercontent.com"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "ios": {
+        "buildConfiguration": "Release"
+      },
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "channel": "production",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://api.healingtarot.app",
+        "GOOGLE_IOS_CLIENT_ID": "422586422691-h2mqm0mhfdkqejcuq27d2hkel2o7djm8.apps.googleusercontent.com",
+        "ADMOB_IOS_APP_ID": "ca-app-pub-2697033536882620~2184328710",
+        "ADMOB_ANDROID_APP_ID": "ca-app-pub-XXXXXXXXXXXXXXXX~XXXXXXXXXX"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "appleId": "briannrin@icloud.com",
+        "ascAppId": "6766048466",
+        "appleTeamId": "8U8QGH4S2W"
+      }
+    }
+  }
+}

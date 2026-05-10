@@ -1,6 +1,8 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 from loguru import logger
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
 from slowapi import Limiter
@@ -17,6 +19,13 @@ from app.api.v1.gratitude import router as gratitude_router
 from app.api.v1.readings import router as readings_router
 from app.api.v1.numerology import router as numerology_router
 from app.api.v1.feedback import router as feedback_router
+from app.api.v1.notifications import router as notifications_router
+from app.api.v1.articles import router as articles_router
+from app.api.v1.insights import router as insights_router
+from app.api.v1.streaks import router as streaks_router
+from app.api.v1.user_settings import router as user_settings_router
+from app.api.v1.intelligence import router as intelligence_router
+from app.api.v1.users import router as users_router
 # from app.api.v1.community import router as community_router  # Disabled - replaced by Numerology
 from app.core.config import settings
 from app.core.logger import configure_logging
@@ -26,6 +35,7 @@ from app.core.exceptions import (
     validation_exception_handler,
     http_exception_handler,
 )
+from app.core.scheduler import create_scheduler
 from app.db.models import connect_to_database
 
 
@@ -40,7 +50,14 @@ async def lifespan(app: FastAPI):
     cache.clear()
     logger.info("Clear cache when shutdown successfully.")
 
+    scheduler = create_scheduler()
+    scheduler.start()
+    logger.info("APScheduler started")
+
     yield
+
+    scheduler.shutdown(wait=False)
+    logger.info("APScheduler stopped")
     cache.clear()
     logger.info("Clear cache when shutdown successfully.")
 
@@ -51,6 +68,53 @@ app = FastAPI(
     openapi_url=f"{settings.API_V1_STR}/openapi.json",
     lifespan=lifespan,
 )
+
+
+def _resolve_images_directory() -> Path | None:
+    """Locate tarot card image assets across local and container layouts."""
+    repo_root = Path(__file__).resolve().parents[2]
+    candidates = [
+        Path("/app/frontend_images"),
+        repo_root / "frontend" / "images",
+        repo_root.parent / "frontend" / "images",
+    ]
+
+    for candidate in candidates:
+        cards_dir = candidate / "cards" / "rws"
+        if candidate.exists() and candidate.is_dir() and cards_dir.exists() and any(cards_dir.glob("*.jpg")):
+            return candidate
+
+    return None
+
+
+_images_dir = _resolve_images_directory()
+if _images_dir:
+    app.mount("/images", StaticFiles(directory=str(_images_dir)), name="images")
+    logger.info(f"Serving tarot images from: {_images_dir}")
+else:
+    logger.warning("Tarot image directory not found; /images routes will return 404")
+
+
+_uploads_dir = Path(__file__).resolve().parents[1] / "uploads"
+_uploads_dir.mkdir(parents=True, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=str(_uploads_dir)), name="uploads")
+
+
+class _UploadsAvatarCacheMiddleware(BaseHTTPMiddleware):
+    """Inject long-lived Cache-Control headers for immutable avatar files.
+
+    Avatar filenames are UUID-based, so a new file is created on every upload.
+    The old URL is never reused, making a 1-year immutable cache safe.
+    """
+
+    async def dispatch(self, request, call_next):
+        response = await call_next(request)
+        if request.url.path.startswith("/uploads/avatars/"):
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        return response
+
+
+app.add_middleware(_UploadsAvatarCacheMiddleware)
 
 
 # Create a Limiter instance
@@ -95,15 +159,24 @@ app.include_router(
 app.include_router(
     journal_router, prefix=f"{settings.API_V1_STR}/journal", tags=["journal"]
 )
-app.include_router(
-    readings_router, prefix=f"{settings.API_V1_STR}/readings", tags=["readings"]
-)
+# NOTE: `readings.router` (imported above) and `readings_router` are the SAME
+# router object — registering both made every readings endpoint resolve through
+# duplicate route definitions, doubling middleware work per request. Removed.
 app.include_router(
     numerology_router, prefix=f"{settings.API_V1_STR}/numerology", tags=["numerology"]
 )
 app.include_router(
     feedback_router, prefix=f"{settings.API_V1_STR}/feedback", tags=["feedback"]
 )
+app.include_router(
+    notifications_router, prefix=f"{settings.API_V1_STR}/notifications", tags=["notifications"]
+)
+app.include_router(articles_router, prefix=f"{settings.API_V1_STR}", tags=["articles"])
+app.include_router(insights_router, prefix=f"{settings.API_V1_STR}/insights", tags=["insights"])
+app.include_router(streaks_router, prefix=f"{settings.API_V1_STR}/streaks", tags=["streaks"])
+app.include_router(user_settings_router, prefix=f"{settings.API_V1_STR}/settings", tags=["settings"])
+app.include_router(intelligence_router, prefix=f"{settings.API_V1_STR}/intelligence", tags=["intelligence"])
+app.include_router(users_router, prefix=f"{settings.API_V1_STR}/users", tags=["users"])
 # Community router disabled - replaced by Numerology feature
 # app.include_router(
 #     community_router, prefix=f"{settings.API_V1_STR}/community", tags=["community"]

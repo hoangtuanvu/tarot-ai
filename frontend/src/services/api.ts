@@ -4,6 +4,21 @@ const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:6868';
 const API_URL = `${API_BASE}/api/v1/tarot-ai`;
 const AUTH_TOKEN_KEY = 'auth_token';
 
+/**
+ * Resolve local asset paths (e.g. /uploads/... or /images/...) to an absolute
+ * URL by prepending the API base. External URLs (http/https) are returned as-is.
+ * This is needed in dev where Vite (port 3000) and FastAPI (port 6868) are
+ * separate servers — the browser must fetch static assets from the backend.
+ */
+export function resolveAssetUrl(url: string | null | undefined): string {
+  if (!url) return '';
+  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('//')) {
+    return url;
+  }
+  // Local asset path served by the backend (/uploads/, /images/)
+  return `${API_BASE}${url}`;
+}
+
 class APIClient {
   constructor() {
     this.client = axios.create({
@@ -39,6 +54,51 @@ class APIClient {
     try {
       const response = await this.client.post(endpoint, data, {
         headers: this.getAuthHeaders()
+      });
+      return response.data;
+    } catch (error: any) {
+      if (error.response?.status === 401) {
+        this.handleExpiredToken();
+      }
+      throw error;
+    }
+  }
+
+  async put<T = any>(endpoint: string, data: any): Promise<T> {
+    try {
+      const response = await this.client.put(endpoint, data, {
+        headers: this.getAuthHeaders()
+      });
+      return response.data;
+    } catch (error: any) {
+      if (error.response?.status === 401) {
+        this.handleExpiredToken();
+      }
+      throw error;
+    }
+  }
+
+  async delete<T = any>(endpoint: string): Promise<T> {
+    try {
+      const response = await this.client.delete(endpoint, {
+        headers: this.getAuthHeaders()
+      });
+      return response.data;
+    } catch (error: any) {
+      if (error.response?.status === 401) {
+        this.handleExpiredToken();
+      }
+      throw error;
+    }
+  }
+
+  async upload<T = any>(endpoint: string, formData: FormData): Promise<T> {
+    try {
+      const response = await this.client.post(endpoint, formData, {
+        headers: {
+          ...this.getAuthHeaders(),
+          'Content-Type': 'multipart/form-data',
+        },
       });
       return response.data;
     } catch (error: any) {
@@ -108,6 +168,73 @@ class APIClient {
 
   async getSharedCompatibility(shareToken: string) {
     return this.get(`/numerology/compatibility/share/${shareToken}`);
+  }
+
+  // Articles (public)
+  async getArticles(params?: {
+    lang?: 'vi' | 'en';
+    category?: string;
+    featured?: boolean;
+    limit?: number;
+    offset?: number;
+  }) {
+    const search = new URLSearchParams();
+    if (params?.lang) search.set('lang', params.lang);
+    if (params?.category) search.set('category', params.category);
+    if (typeof params?.featured === 'boolean') search.set('featured', String(params.featured));
+    if (typeof params?.limit === 'number') search.set('limit', String(params.limit));
+    if (typeof params?.offset === 'number') search.set('offset', String(params.offset));
+
+    const query = search.toString();
+    return this.get(`/articles${query ? `?${query}` : ''}`);
+  }
+
+  async getArticleBySlug(slug: string, lang: 'vi' | 'en' = 'vi') {
+    return this.get(`/articles/${slug}?lang=${lang}`);
+  }
+
+  // Articles (admin)
+  async adminListArticles() {
+    return this.get('/admin/articles');
+  }
+
+  async adminCreateArticle(data: any) {
+    return this.post('/admin/articles', data);
+  }
+
+  async adminUpdateArticle(articleId: number, data: any) {
+    return this.put(`/admin/articles/${articleId}`, data);
+  }
+
+  async adminDeleteArticle(articleId: number) {
+    return this.delete(`/admin/articles/${articleId}`);
+  }
+
+  async adminUploadArticleImage(file: File): Promise<{ image_url: string }> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.upload('/admin/articles/upload-image', formData);
+  }
+
+  async adminGenerateArticle(data: {
+    template: string;
+    keywords: string;
+    category: string;
+    target_language: 'vi' | 'en' | 'both';
+    tone: string;
+    length: string;
+  }): Promise<{
+    title_vi: string;
+    title_en: string;
+    excerpt_vi: string;
+    excerpt_en: string;
+    content_vi: string;
+    content_en: string;
+    suggested_slug: string;
+    read_time_minutes: number;
+    suggested_cover_image_url?: string | null;
+  }> {
+    return this.post('/admin/articles/generate', data);
   }
 
   private handleExpiredToken() {

@@ -692,7 +692,7 @@ const requestAgentSpread = async (spreadParam?: Spread | string) => {
       revealed: false,
       sessionCardId: c.id,
       deckCardId: c.deck_card_id,
-      imageUrl: c.image_url ? (c.image_url.startsWith('/') ? c.image_url : `/${c.image_url}`) : undefined,
+      imageUrl: c.image_url ? `${API_BASE}/${c.image_url.startsWith('/') ? c.image_url.slice(1) : c.image_url}` : undefined,
     }));
     setCards(uiCards);
     setCurrentReadingCardIndex(0);
@@ -735,7 +735,7 @@ const handleCardFlip = async (cardId: number) => {
             revealed: true,
             meaning: detail.content,
             name: detail.title || c.name,
-            imageUrl: detail.image_url ? (detail.image_url.startsWith('/') ? detail.image_url : `/${detail.image_url}`) : c.imageUrl,
+            imageUrl: detail.image_url ? `${API_BASE}/${detail.image_url.startsWith('/') ? detail.image_url.slice(1) : detail.image_url}` : c.imageUrl,
           }
           : c
       )
@@ -981,7 +981,7 @@ const handleCreateClarificationReading = async (clarifyQuestion: string, clarify
       revealed: false,
       sessionCardId: c.id,
       deckCardId: c.deck_card_id,
-      imageUrl: c.image_url ? (c.image_url.startsWith('/') ? c.image_url : `/${c.image_url}`) : undefined,
+      imageUrl: c.image_url ? `${API_BASE}/${c.image_url.startsWith('/') ? c.image_url.slice(1) : c.image_url}` : undefined,
     }));
 
     setCards(uiCards);

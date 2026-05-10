@@ -5,7 +5,7 @@ import { useAnalytics } from '../hooks/useAnalytics';
 import { useGoogleLoginI18n } from '../hooks/useGoogleLoginI18n';
 
 interface GoogleLoginScreenProps {
-    onLoginSuccess: (userData: { name: string; email: string; avatar: string; token: string }) => void;
+    onLoginSuccess: (userData: { name: string; email: string; avatar: string; token: string; is_admin?: boolean }) => void;
     onCancel: () => void;
 }
 
@@ -102,12 +102,13 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
 
             console.log('Google user data:', googleUserData);
 
-            // Call backend
+            // Call backend — send the raw credential (ID token) so the server
+            // can verify it cryptographically. Never trust client-decoded claims.
             const backendRes = await fetch(`${API_BASE}/api/v1/tarot-ai/auth/signin-google`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    email: googleUserData.email,
+                    id_token: response.credential,
                     name: googleUserData.name,
                 }),
             });
@@ -121,7 +122,8 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
                 localStorage.setItem('user_data', JSON.stringify({
                     name: user.name,
                     email: user.email,
-                    avatar: googleUserData.picture || '🌸'
+                    avatar: googleUserData.picture || '🌸',
+                    is_admin: Boolean(user.is_admin)
                 }));
 
                 trackEvent('user_login_success', {
@@ -134,7 +136,8 @@ export function GoogleLoginScreen({ onLoginSuccess, onCancel }: GoogleLoginScree
                     name: user.name,
                     email: user.email,
                     avatar: googleUserData.picture || '🌸',
-                    token: user.access_token
+                    token: user.access_token,
+                    is_admin: Boolean(user.is_admin)
                 });
             } else {
                 const errorText = await backendRes.text();

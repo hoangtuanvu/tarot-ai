@@ -10,7 +10,8 @@ export type RouteId =
     | 'tarot-share'
     | 'numerology'
     | 'numerology-share'
-    | 'saved-posts';
+    | 'saved-posts'
+    | 'admin-articles';
 
 export interface RouteConfig {
     id: RouteId;
@@ -152,6 +153,17 @@ export const routes: Record<RouteId, RouteConfig> = {
         category: 'main',
         requiresAuth: true,
         description: 'Xem các bài viết đã lưu',
+    },
+    'admin-articles': {
+        id: 'admin-articles',
+        path: '/admin/articles',
+        label: 'Quản trị bài viết',
+        icon: '🛠️',
+        color: '#E6DFEF',
+        gradient: 'linear-gradient(135deg, #E6DFEF 0%, #F0EBF5 100%)',
+        category: 'detail',
+        requiresAuth: true,
+        description: 'Tạo và quản lý bài viết',
     },
 };
 

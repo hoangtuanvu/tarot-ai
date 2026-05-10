@@ -12,5 +12,6 @@ class GratitudeEntry(Base):
     emoji = Column(String, default="🌸")
     gratitude_text = Column(String, nullable=False)
     note = Column(String, nullable=True)
+    mood_tag = Column(String, nullable=True)
     timestamp = Column(DateTime, default=datetime.utcnow)
     date = Column(Date, default=date.today)

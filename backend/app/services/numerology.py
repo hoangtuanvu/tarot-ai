@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, delete
+from sqlalchemy import select, delete, text
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from datetime import date, datetime
 from typing import Optional
 import unicodedata
@@ -178,29 +179,50 @@ class NumerologyService:
         personal_year_number: int,
         **insights
     ) -> DailyNumerologyReading:
-        """Create daily reading with AI insights."""
+        """Insert a daily reading, ignoring concurrent duplicate inserts.
 
-        reading = DailyNumerologyReading(
+        Uses INSERT … ON CONFLICT DO NOTHING so that if two requests race to
+        create the same (user_id, reading_date) row, only one wins and neither
+        crashes.  The winner is fetched and returned in both cases.
+        """
+        values = dict(
             user_id=user_id,
             reading_date=reading_date,
             personal_day_number=personal_day_number,
             personal_month_number=personal_month_number,
             personal_year_number=personal_year_number,
-            **insights
+            **insights,
         )
-
-        self.db.add(reading)
+        stmt = (
+            pg_insert(DailyNumerologyReading)
+            .values(**values)
+            .on_conflict_do_nothing(
+                constraint="uq_daily_numerology_readings_user_date"
+            )
+        )
+        await self.db.execute(stmt)
         await self.db.commit()
-        await self.db.refresh(reading)
-        return reading
+
+        # Fetch whichever row (ours or the concurrent winner) now exists.
+        return await self.get_reading(user_id, reading_date)  # type: ignore[return-value]
 
     async def get_reading(
         self, user_id: int, reading_date: date
     ) -> Optional[DailyNumerologyReading]:
-        """Get reading for specific date."""
-        stmt = select(DailyNumerologyReading).where(
-            DailyNumerologyReading.user_id == user_id,
-            DailyNumerologyReading.reading_date == reading_date,
+        """Get reading for specific date.
+
+        Uses .first() (not scalar_one_or_none) so that any pre-existing
+        duplicate rows in production don't cause MultipleResultsFound errors
+        while the migration is running or on older databases.
+        """
+        stmt = (
+            select(DailyNumerologyReading)
+            .where(
+                DailyNumerologyReading.user_id == user_id,
+                DailyNumerologyReading.reading_date == reading_date,
+            )
+            .order_by(DailyNumerologyReading.id.desc())
+            .limit(1)
         )
         result = await self.db.execute(stmt)
         return result.scalar_one_or_none()

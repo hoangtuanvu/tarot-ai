@@ -16,7 +16,14 @@ loguru
 cachetools
 slowapi
 passlib
+bcrypt<4.1
 sqlmodel
-PyJWT
-psycopg2
+# Native push notifications (replaces Expo push)
+aioapns         # iOS APNs direct (HTTP/2, token-based auth)
+firebase-admin  # Android FCM (also handles APNs forwarding if needed)
+PyJWT           # APNs JWT signing
+PyJWT[crypto]
+psycopg2-binary
 python-multipart
+Pillow>=10.0.0
+apscheduler>=3.10

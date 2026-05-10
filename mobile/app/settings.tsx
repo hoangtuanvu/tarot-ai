@@ -1,0 +1,788 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Alert,
+  Animated,
+  Pressable,
+  Switch,
+  Platform,
+  Linking,
+  TextInput,
+  Modal,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  ScrollView,
+} from 'react-native';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { router } from 'expo-router';
+import { Globe, Palette, Bell, MessageSquare, Shield, LogOut, ChevronRight, Clock, Moon, Trash2, UserCircle2 } from 'lucide-react-native';
+import * as Notifications from 'expo-notifications';
+import Constants from 'expo-constants';
+import { GradientScreen } from '../components/GradientScreen';
+import { ScreenHeader } from '../components/ScreenHeader';
+import { AppearanceSheet } from '../components/AppearanceSheet';
+import { FeedbackModal } from '../components/FeedbackModal';
+import { useTheme } from '../constants/ThemeContext';
+import { useAuthStore } from '../store/authStore';
+import { useSettingsStore } from '../store/settingsStore';
+import { notificationsApi, userSettingsApi } from '../services/api';
+import { analytics } from '../services/analytics';
+import type { SupportedLanguage } from '../i18n';
+
+type ThemePalette = ReturnType<typeof useTheme>['colors'];
+
+function SettingsRow({
+  icon: Icon,
+  iconBg,
+  iconColor,
+  label,
+  description,
+  value,
+  themeColors,
+  isDark,
+  onPress,
+  destructive,
+  showToggle,
+  toggleValue,
+  isLast,
+}: {
+  icon: any;
+  iconBg?: string;
+  iconColor?: string;
+  label: string;
+  description?: string;
+  value?: string;
+  themeColors: ThemePalette;
+  isDark: boolean;
+  onPress?: () => void;
+  destructive?: boolean;
+  showToggle?: boolean;
+  toggleValue?: boolean;
+  isLast?: boolean;
+}) {
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+
+  const handlePressIn = () => {
+    Animated.spring(scaleAnim, {
+      toValue: 0.97,
+      useNativeDriver: true,
+      speed: 60,
+      bounciness: 2,
+    }).start();
+  };
+  const handlePressOut = () => {
+    Animated.spring(scaleAnim, {
+      toValue: 1,
+      useNativeDriver: true,
+      speed: 60,
+      bounciness: 2,
+    }).start();
+  };
+
+  const resolvedIconBg = destructive
+    ? isDark
+      ? 'rgba(239,68,68,0.18)'
+      : 'rgba(239,68,68,0.10)'
+    : iconBg ?? themeColors.accentLight;
+  const resolvedIconColor = destructive ? '#EF4444' : iconColor ?? themeColors.accent;
+  const labelColor = destructive ? '#EF4444' : themeColors.textPrimary;
+
+  return (
+    <>
+      <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
+        <Pressable
+          onPress={onPress}
+          onPressIn={onPress ? handlePressIn : undefined}
+          onPressOut={onPress ? handlePressOut : undefined}
+          style={s.rowInner}
+        >
+          <View style={[s.iconBadge, { backgroundColor: resolvedIconBg }]}>
+            <Icon size={17} color={resolvedIconColor} strokeWidth={1.9} />
+          </View>
+          <View style={s.rowText}>
+            <Text style={[s.rowLabel, { color: labelColor }]}>{label}</Text>
+            {description ? (
+              <Text style={[s.rowDesc, { color: themeColors.textMuted }]}>{description}</Text>
+            ) : null}
+          </View>
+          {showToggle ? (
+            <View pointerEvents="none">
+              <Switch
+                value={toggleValue}
+                trackColor={{
+                  false: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.12)',
+                  true: themeColors.accent,
+                }}
+                thumbColor="#FFFFFF"
+                ios_backgroundColor={isDark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.12)'}
+                style={{ transform: [{ scaleX: 0.85 }, { scaleY: 0.85 }] }}
+              />
+            </View>
+          ) : value != null ? (
+            <Text style={[s.rowValue, { color: themeColors.textMuted }]}>{value}</Text>
+          ) : onPress ? (
+            <ChevronRight
+              size={15}
+              color={destructive ? '#EF4444' : themeColors.textMuted}
+              strokeWidth={1.8}
+            />
+          ) : null}
+        </Pressable>
+      </Animated.View>
+      {!isLast ? (
+        <View
+          style={[
+            s.divider,
+            {
+              backgroundColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)',
+            },
+          ]}
+        />
+      ) : null}
+    </>
+  );
+}
+
+export default function SettingsScreen() {
+  const { t } = useTranslation();
+  const { colors, gradients, mode } = useTheme();
+  const { logout, deleteAccount, user } = useAuthStore();
+  const isLocalAccount = !user?.auth_provider || user.auth_provider === 'email';
+  const { language, setLanguage } = useSettingsStore();
+  const isDark = mode === 'dark';
+  const queryClient = useQueryClient();
+
+  const [notificationsEnabled, setNotificationsEnabled] = useState<boolean | null>(null);
+  const [appearanceVisible, setAppearanceVisible] = useState(false);
+  const [feedbackVisible, setFeedbackVisible] = useState(false);
+  const [deleteAccountVisible, setDeleteAccountVisible] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
+  // API-backed notification settings
+  const [morningTime, setMorningTime] = useState('08:00');
+  const [eveningEnabled, setEveningEnabled] = useState(true);
+  const [notificationsEnabledSetting, setNotificationsEnabledSetting] = useState(true);
+
+  const settingsQuery = useQuery({
+    queryKey: ['userSettings'],
+    queryFn: userSettingsApi.get,
+  });
+
+  useEffect(() => {
+    if (settingsQuery.data) {
+      setMorningTime(settingsQuery.data.notification_morning_time ?? '08:00');
+      setEveningEnabled(settingsQuery.data.evening_reminder_enabled ?? true);
+      setNotificationsEnabledSetting(settingsQuery.data.notifications_enabled ?? true);
+    }
+  }, [settingsQuery.data]);
+
+  const saveMutation = useMutation({
+    mutationFn: userSettingsApi.update,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userSettings'] });
+    },
+  });
+
+  useEffect(() => {
+    Notifications.getPermissionsAsync()
+      .then(({ status }) => setNotificationsEnabled(status === 'granted'))
+      .catch(() => setNotificationsEnabled(null));
+  }, []);
+
+  const themeLabel =
+    mode === 'light'
+      ? t('profile.themeLight')
+      : mode === 'dark'
+        ? t('profile.themeDark')
+        : t('profile.themeAuto');
+
+  const notificationsValue =
+    notificationsEnabled === null
+      ? t('profile.notificationsStatusUnknown')
+      : notificationsEnabled
+        ? t('profile.notificationsStatusOn')
+        : t('profile.notificationsStatusOff');
+
+  const handleLanguageToggle = () => {
+    const next: SupportedLanguage = language === 'en' ? 'vi' : 'en';
+    analytics.settingsLanguageChanged(language, next);
+    setLanguage(next);
+  };
+
+  const handleNotificationsPress = async () => {
+    try {
+      const existing = await Notifications.getPermissionsAsync();
+      let finalStatus = existing.status;
+
+      if (finalStatus !== 'granted') {
+        const asked = await Notifications.requestPermissionsAsync();
+        finalStatus = asked.status;
+      }
+
+      if (finalStatus !== 'granted') {
+        setNotificationsEnabled(false);
+        Alert.alert(
+          t('profile.notificationsPromptTitle'),
+          t('profile.notificationsPromptDenied'),
+          [{ text: t('common.ok') }],
+        );
+        return;
+      }
+
+      setNotificationsEnabled(true);
+      Alert.alert(
+        t('profile.notificationsPromptTitle'),
+        t('profile.notificationsPromptEnabled'),
+        [{ text: t('common.ok') }],
+      );
+
+      // getDevicePushTokenAsync: native token (APNs on iOS, FCM on Android).
+      // No EAS project ID required — works in any standalone build.
+      Notifications.getDevicePushTokenAsync()
+        .then((tokenData) => {
+          const deviceId = Constants.installationId || 'unknown';
+          return notificationsApi.registerToken({
+            device_id: deviceId,
+            device_token: tokenData.data,
+            platform: tokenData.type, // 'ios' | 'android'
+          });
+        })
+        .catch((err) => {
+          console.warn('Push token registration failed (non-blocking):', err);
+        });
+    } catch {
+      setNotificationsEnabled(null);
+      Alert.alert(
+        t('profile.notificationsPromptTitle'),
+        t('profile.notificationsPromptError'),
+        [{ text: t('common.ok') }],
+      );
+    }
+  };
+
+  const handleSignOut = () => {
+    Alert.alert(t('profile.signOut'), t('profile.signOutConfirm'), [
+      { text: t('profile.cancel'), style: 'cancel' },
+      {
+        text: t('profile.signOut'),
+        style: 'destructive',
+        onPress: async () => {
+          analytics.settingsSignedOut();
+          await logout();
+          router.replace('/login');
+        },
+      },
+    ]);
+  };
+
+  const handlePrivacyPolicy = () => {
+    Linking.openURL('https://healinglinh.life/privacy').catch(() => { });
+  };
+
+  const handleDeleteAccountPress = () => {
+    Alert.alert(
+      t('profile.deleteAccountConfirmTitle'),
+      t('profile.deleteAccountConfirmMessage'),
+      [
+        { text: t('profile.cancel'), style: 'cancel' },
+        {
+          text: t('profile.deleteAccount'),
+          style: 'destructive',
+          onPress: () => {
+            setDeletePassword('');
+            setDeleteAccountVisible(true);
+          },
+        },
+      ],
+    );
+  };
+
+  const handleDeleteAccountConfirm = async () => {
+    setDeleteLoading(true);
+    try {
+      await deleteAccount(isLocalAccount ? (deletePassword || undefined) : undefined);
+      analytics.settingsAccountDeleted();
+      setDeleteAccountVisible(false);
+      Alert.alert('', t('profile.deleteAccountSuccess'), [
+        { text: t('common.ok'), onPress: () => router.replace('/login') },
+      ]);
+    } catch (err: any) {
+      const status = err?.response?.status;
+      const detail: string = err?.response?.data?.detail ?? '';
+      if (status === 401 || detail.toLowerCase().includes('incorrect')) {
+        Alert.alert(t('profile.deleteAccountConfirmTitle'), t('profile.deleteAccountWrongPassword'));
+      } else {
+        Alert.alert(t('profile.deleteAccountConfirmTitle'), t('profile.deleteAccountError'));
+      }
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
+
+  const handleNotificationsEnabledToggle = () => {
+    const next = !notificationsEnabledSetting;
+    analytics.settingsNotificationsToggled(next);
+    setNotificationsEnabledSetting(next);
+    saveMutation.mutate({ notifications_enabled: next });
+  };
+
+  const handleEveningReminderToggle = () => {
+    const next = !eveningEnabled;
+    setEveningEnabled(next);
+    saveMutation.mutate({ evening_reminder_enabled: next });
+  };
+
+  const handleMorningTimeBlur = () => {
+    const valid = /^\d{2}:\d{2}$/.test(morningTime);
+    if (!valid) {
+      setMorningTime('08:00');
+      return;
+    }
+    saveMutation.mutate({ notification_morning_time: morningTime });
+  };
+
+  const cardBg = isDark ? 'rgba(26,26,30,0.9)' : colors.cardBg;
+  const cardBorder = isDark ? 'rgba(255,255,255,0.10)' : colors.border;
+
+  return (
+    <GradientScreen colors={gradients.profile}>
+      <ScreenHeader
+        title={t('profile.settings')}
+        titleColor={colors.textPrimary}
+        iconColor={colors.accent}
+      />
+
+      <ScrollView
+        style={s.scrollView}
+        contentContainerStyle={s.content}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* Account */}
+        <Text style={[s.groupLabel, { color: colors.textMuted }]}>
+          {t('profile.settingGroups.account')}
+        </Text>
+        <View style={[s.card, { backgroundColor: cardBg, borderColor: cardBorder }]}>
+          <SettingsRow
+            icon={UserCircle2}
+            iconBg={isDark ? colors.accentLight : colors.accentSubtle}
+            iconColor={colors.accent}
+            label={t('profile.editProfileTitle')}
+            themeColors={colors}
+            isDark={isDark}
+            onPress={() => router.push('/profile-edit')}
+            isLast
+          />
+        </View>
+
+        {/* Personalization */}
+        <Text style={[s.groupLabel, { color: colors.textMuted }]}>
+          {t('profile.settingGroups.personalization')}
+        </Text>
+        <View style={[s.card, { backgroundColor: cardBg, borderColor: cardBorder }]}>
+          <SettingsRow
+            icon={Globe}
+            iconBg={isDark ? 'rgba(59,130,246,0.18)' : '#EFF6FF'}
+            iconColor="#3B82F6"
+            label={t('profile.language')}
+            value={language.toUpperCase()}
+            themeColors={colors}
+            isDark={isDark}
+            onPress={handleLanguageToggle}
+          />
+          <SettingsRow
+            icon={Palette}
+            iconBg={isDark ? 'rgba(139,92,246,0.18)' : '#F5F3FF'}
+            iconColor="#8B5CF6"
+            label={t('profile.theme')}
+            value={themeLabel}
+            themeColors={colors}
+            isDark={isDark}
+            onPress={() => setAppearanceVisible(true)}
+            isLast
+          />
+        </View>
+
+        {/* Alerts */}
+        <Text style={[s.groupLabel, { color: colors.textMuted }]}>
+          {t('profile.settingGroups.alerts')}
+        </Text>
+        <View style={[s.card, { backgroundColor: cardBg, borderColor: cardBorder }]}>
+          <SettingsRow
+            icon={Bell}
+            iconBg={isDark ? 'rgba(239,68,68,0.18)' : '#FEF2F2'}
+            iconColor="#EF4444"
+            label={t('profile.notifications')}
+            value={notificationsValue}
+            themeColors={colors}
+            isDark={isDark}
+            onPress={handleNotificationsPress}
+            showToggle
+            toggleValue={notificationsEnabled === true}
+          />
+          <SettingsRow
+            icon={Bell}
+            iconBg={isDark ? 'rgba(251,191,36,0.18)' : '#FFFBEB'}
+            iconColor="#F59E0B"
+            label={t('profile.notificationsEnabled')}
+            themeColors={colors}
+            isDark={isDark}
+            onPress={handleNotificationsEnabledToggle}
+            showToggle
+            toggleValue={notificationsEnabledSetting}
+          />
+          {notificationsEnabledSetting ? (
+            <>
+              <View
+                style={[
+                  s.divider,
+                  {
+                    backgroundColor: isDark
+                      ? 'rgba(255,255,255,0.07)'
+                      : 'rgba(0,0,0,0.06)',
+                    marginLeft: 0,
+                  },
+                ]}
+              />
+              <View style={s.rowInner}>
+                <View
+                  style={[
+                    s.iconBadge,
+                    { backgroundColor: isDark ? 'rgba(96,165,250,0.18)' : '#EFF6FF' },
+                  ]}
+                >
+                  <Clock size={17} color="#3B82F6" strokeWidth={1.9} />
+                </View>
+                <View style={s.rowText}>
+                  <Text style={[s.rowLabel, { color: colors.textPrimary }]}>
+                    {t('profile.notificationTime')}
+                  </Text>
+                </View>
+                <TextInput
+                  value={morningTime}
+                  onChangeText={setMorningTime}
+                  onBlur={handleMorningTimeBlur}
+                  placeholder="08:00"
+                  keyboardType="numbers-and-punctuation"
+                  maxLength={5}
+                  style={[
+                    s.rowValue,
+                    s.timeInput,
+                    {
+                      color: colors.textPrimary,
+                      borderBottomColor: isDark
+                        ? 'rgba(255,255,255,0.25)'
+                        : 'rgba(0,0,0,0.18)',
+                    },
+                  ]}
+                />
+              </View>
+              <View
+                style={[
+                  s.divider,
+                  {
+                    backgroundColor: isDark
+                      ? 'rgba(255,255,255,0.07)'
+                      : 'rgba(0,0,0,0.06)',
+                    marginLeft: 0,
+                  },
+                ]}
+              />
+              <SettingsRow
+                icon={Moon}
+                iconBg={isDark ? 'rgba(139,92,246,0.18)' : '#F5F3FF'}
+                iconColor="#8B5CF6"
+                label={t('profile.eveningReminder')}
+                themeColors={colors}
+                isDark={isDark}
+                onPress={handleEveningReminderToggle}
+                showToggle
+                toggleValue={eveningEnabled}
+                isLast
+              />
+            </>
+          ) : null}
+        </View>
+
+        {/* Support */}
+        <Text style={[s.groupLabel, { color: colors.textMuted }]}>
+          {t('profile.settingGroups.support')}
+        </Text>
+        <View style={[s.card, { backgroundColor: cardBg, borderColor: cardBorder }]}>
+          <SettingsRow
+            icon={MessageSquare}
+            iconBg={isDark ? 'rgba(16,185,129,0.18)' : '#ECFDF5'}
+            iconColor="#10B981"
+            label={t('profile.feedback')}
+            themeColors={colors}
+            isDark={isDark}
+            onPress={() => setFeedbackVisible(true)}
+          />
+          <SettingsRow
+            icon={Shield}
+            iconBg={isDark ? 'rgba(100,116,139,0.18)' : '#F8FAFC'}
+            iconColor="#64748B"
+            label={t('profile.privacyPolicy')}
+            themeColors={colors}
+            isDark={isDark}
+            onPress={handlePrivacyPolicy}
+            isLast
+          />
+        </View>
+
+        {/* Account */}
+        <View
+          style={[
+            s.card,
+            {
+              backgroundColor: isDark ? 'rgba(239,68,68,0.12)' : 'rgba(239,68,68,0.05)',
+              borderColor: isDark ? 'rgba(239,68,68,0.35)' : 'rgba(239,68,68,0.12)',
+            },
+          ]}
+        >
+          <SettingsRow
+            icon={LogOut}
+            label={t('profile.signOut')}
+            themeColors={colors}
+            isDark={isDark}
+            onPress={handleSignOut}
+            destructive
+          />
+          <SettingsRow
+            icon={Trash2}
+            label={t('profile.deleteAccount')}
+            themeColors={colors}
+            isDark={isDark}
+            onPress={handleDeleteAccountPress}
+            destructive
+            isLast
+          />
+        </View>
+      </ScrollView>
+
+      {/* Delete Account Password Modal */}
+      <Modal
+        visible={deleteAccountVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => !deleteLoading && setDeleteAccountVisible(false)}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={s.modalOverlay}
+        >
+          <View
+            style={[
+              s.modalCard,
+              {
+                backgroundColor: colors.modalBg,
+                borderColor: isDark ? 'rgba(239,68,68,0.4)' : 'rgba(239,68,68,0.2)',
+              },
+            ]}
+          >
+            <View style={s.modalIconRow}>
+              <View style={[s.modalIconBadge, { backgroundColor: 'rgba(239,68,68,0.15)' }]}>
+                <Trash2 size={22} color="#EF4444" strokeWidth={1.8} />
+              </View>
+            </View>
+            <Text style={[s.modalTitle, { color: colors.textPrimary }]}>
+              {t('profile.deleteAccountConfirmTitle')}
+            </Text>
+            <Text style={[s.modalBody, { color: colors.textMuted }]}>
+              {isLocalAccount
+                ? t('profile.deleteAccountPasswordPlaceholder')
+                : t('profile.deleteAccountOAuthBody')}
+            </Text>
+            {isLocalAccount ? (
+              <TextInput
+                value={deletePassword}
+                onChangeText={setDeletePassword}
+                placeholder={t('profile.deleteAccountPasswordPlaceholder')}
+                placeholderTextColor={isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.3)'}
+                secureTextEntry
+                autoCapitalize="none"
+                editable={!deleteLoading}
+                style={[
+                  s.modalInput,
+                  {
+                    color: colors.textPrimary,
+                    borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.15)',
+                    backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+                  },
+                ]}
+              />
+            ) : null}
+            <View style={s.modalButtons}>
+              <Pressable
+                onPress={() => !deleteLoading && setDeleteAccountVisible(false)}
+                style={[
+                  s.modalBtn,
+                  s.modalBtnCancel,
+                  {
+                    backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)',
+                  },
+                ]}
+              >
+                <Text style={[s.modalBtnText, { color: colors.textPrimary }]}>
+                  {t('profile.cancel')}
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={handleDeleteAccountConfirm}
+                disabled={deleteLoading}
+                style={[s.modalBtn, s.modalBtnDanger, { opacity: deleteLoading ? 0.6 : 1 }]}
+              >
+                {deleteLoading ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Text style={[s.modalBtnText, { color: '#FFFFFF' }]}>
+                    {t('profile.deleteAccountConfirmButton')}
+                  </Text>
+                )}
+              </Pressable>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+
+      <AppearanceSheet visible={appearanceVisible} onClose={() => setAppearanceVisible(false)} />
+      <FeedbackModal visible={feedbackVisible} onClose={() => setFeedbackVisible(false)} />
+    </GradientScreen>
+  );
+}
+
+const s = StyleSheet.create({
+  scrollView: {
+    flex: 1,
+  },
+  content: {
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    paddingBottom: 48,
+    gap: 8,
+  },
+  groupLabel: {
+    fontSize: 11,
+    fontFamily: 'PlusJakartaSans_600SemiBold',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    marginBottom: 4,
+    marginTop: 12,
+    marginHorizontal: 4,
+  },
+  card: {
+    borderWidth: 1,
+    borderRadius: 18,
+    overflow: 'hidden',
+  },
+  rowInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 52,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    gap: 14,
+  },
+  iconBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rowText: { flex: 1 },
+  rowLabel: {
+    fontSize: 15,
+    fontFamily: 'PlusJakartaSans_600SemiBold',
+  },
+  rowDesc: {
+    marginTop: 2,
+    fontSize: 12,
+    lineHeight: 17,
+    fontFamily: 'PlusJakartaSans_400Regular',
+  },
+  rowValue: {
+    fontSize: 13,
+    fontFamily: 'PlusJakartaSans_500Medium',
+  },
+  timeInput: {
+    minWidth: 54,
+    textAlign: 'right',
+    borderBottomWidth: 1,
+    paddingBottom: 2,
+  },
+  divider: {
+    height: 1,
+    marginLeft: 66,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  modalCard: {
+    width: '100%',
+    maxWidth: 380,
+    borderRadius: 20,
+    borderWidth: 1,
+    padding: 24,
+    gap: 12,
+  },
+  modalIconRow: {
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  modalIconBadge: {
+    width: 52,
+    height: 52,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalTitle: {
+    fontSize: 17,
+    fontFamily: 'PlusJakartaSans_700Bold',
+    textAlign: 'center',
+  },
+  modalBody: {
+    fontSize: 13,
+    fontFamily: 'PlusJakartaSans_400Regular',
+    textAlign: 'center',
+    lineHeight: 19,
+  },
+  modalInput: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    fontSize: 15,
+    fontFamily: 'PlusJakartaSans_400Regular',
+    marginTop: 4,
+  },
+  modalButtons: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 4,
+  },
+  modalBtn: {
+    flex: 1,
+    paddingVertical: 13,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalBtnCancel: {},
+  modalBtnDanger: {
+    backgroundColor: '#EF4444',
+  },
+  modalBtnText: {
+    fontSize: 14,
+    fontFamily: 'PlusJakartaSans_600SemiBold',
+  },
+});

@@ -1,6 +1,6 @@
 PERSONAL_DAY_PROMPT = """
 Bạn là chuyên gia thần số học với giọng văn ấm áp, chữa lành, không phán xét.
-Ngôn ngữ trả lời: tiếng Việt. CHỈ TRẢ VỀ 1 ĐỐI TƯỢNG JSON hợp lệ — KHÔNG có giải thích, tiêu đề, hoặc text nào khác.
+{language_instruction}. CHỈ TRẢ VỀ 1 ĐỐI TƯỢNG JSON hợp lệ — KHÔNG có giải thích, tiêu đề, hoặc text nào khác.
 
 Ngữ cảnh:
 - Con số Đường đời: {life_path}
@@ -22,7 +22,7 @@ Quy tắc:
 
 PERSONAL_MONTH_PROMPT = """
 Bạn là chuyên gia thần số học với giọng văn ấm áp, chữa lành.
-Ngôn ngữ trả lời: tiếng Việt. CHỈ TRẢ VỀ 1 ĐỐI TƯỢNG JSON hợp lệ — KHÔNG có giải thích.
+{language_instruction}. CHỈ TRẢ VỀ 1 ĐỐI TƯỢNG JSON hợp lệ — KHÔNG có giải thích.
 
 Ngữ cảnh:
 - Con số Đường đời: {life_path}
@@ -42,7 +42,7 @@ Quy tắc:
 
 PERSONAL_YEAR_PROMPT = """
 Bạn là chuyên gia thần số học với giọng văn ấm áp, chữa lành.
-Ngôn ngữ trả lời: tiếng Việt. CHỈ TRẢ VỀ 1 ĐỐI TƯỢNG JSON hợp lệ — KHÔNG có giải thích.
+{language_instruction}. CHỈ TRẢ VỀ 1 ĐỐI TƯỢNG JSON hợp lệ — KHÔNG có giải thích.
 
 Ngữ cảnh:
 - Con số Đường đời: {life_path}

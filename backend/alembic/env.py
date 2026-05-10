@@ -6,6 +6,24 @@ from sqlmodel import SQLModel
 
 from app.db.base import Base  # Import Base from your project
 from app.core.config import settings  # Import settings for DATABASE_URL
+from app.models.user import User  # noqa: F401 — register model with Base metadata
+from app.models.push_token import PushNotificationToken  # noqa: F401 — register model with Base metadata
+from app.models.article import Article  # noqa: F401 — register model with Base metadata
+from app.models.deck import Deck  # noqa: F401
+from app.models.card import Card  # noqa: F401
+from app.models.reading import Reading  # noqa: F401
+from app.models.reading_card import ReadingCard  # noqa: F401
+from app.models.reading_share import ReadingShare  # noqa: F401
+from app.models.community import CommunityPost, CommunityReaction, CommunityComment, CommunityChallenge, ChallengeStat, SavedPost  # noqa: F401
+from app.models.compatibility_share import CompatibilityShare  # noqa: F401
+from app.models.feedback import Feedback  # noqa: F401
+from app.models.gratitude import GratitudeEntry  # noqa: F401
+from app.models.journal import JournalEntry  # noqa: F401
+from app.models.numerology import NumerologyProfile, DailyNumerologyReading, NumerologyAction, CompatibilityReading  # noqa: F401
+from app.models.daily_insight import DailyInsight  # noqa: F401
+from app.models.user_streak import UserStreak  # noqa: F401
+from app.models.user_badge import UserBadge  # noqa: F401
+from app.models.user_settings import UserSettings  # noqa: F401
 
 # this is the Alembic Config object, which provides access to the .ini file.
 config = context.config

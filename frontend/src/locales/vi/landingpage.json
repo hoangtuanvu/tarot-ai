@@ -143,13 +143,48 @@
       "tarot": "App Tarot phổ thông"
     },
     "rows": [
-      ["Nhật ký tâm hồn", "Có gợi ý viết theo mood", "Có", "Không"],
-      ["Rút bài Tarot", "Cá nhân hoá theo tâm trạng", "Không", "Có nhưng rời rạc"],
-      ["Mood tracker", "Kết nối thẳng với nhật ký & tarot", "Không", "Không"],
-      ["Thần số học", "Dễ hiểu, giọng Gen Z", "Không", "Không"],
-      ["100% miễn phí", "Miễn phí toàn bộ", "Có", "Nhiều app thu phí"],
-      ["Mobile-friendly", "Tối ưu hoá nhẹ – mượt", "Có", "Có"],
-      ["Bảo mật & ẩn danh", "Không cần tài khoản", "Cần đăng nhập", "Thu thập dữ liệu người dùng"]
+      [
+        "Nhật ký tâm hồn",
+        "Có gợi ý viết theo mood",
+        "Có",
+        "Không"
+      ],
+      [
+        "Rút bài Tarot",
+        "Cá nhân hoá theo tâm trạng",
+        "Không",
+        "Có nhưng rời rạc"
+      ],
+      [
+        "Mood tracker",
+        "Kết nối thẳng với nhật ký & tarot",
+        "Không",
+        "Không"
+      ],
+      [
+        "Thần số học",
+        "Dễ hiểu, giọng Gen Z",
+        "Không",
+        "Không"
+      ],
+      [
+        "100% miễn phí",
+        "Miễn phí toàn bộ",
+        "Có",
+        "Nhiều app thu phí"
+      ],
+      [
+        "Mobile-friendly",
+        "Tối ưu hoá nhẹ – mượt",
+        "Có",
+        "Có"
+      ],
+      [
+        "Bảo mật & ẩn danh",
+        "Không cần tài khoản",
+        "Cần đăng nhập",
+        "Thu thập dữ liệu người dùng"
+      ]
     ],
     "cta": "Trải nghiệm ngay - Miễn phí mãi mãi"
   },
@@ -273,6 +308,11 @@
     },
     "copyright": "© 2026 Healinglinh.life. All rights reserved.",
     "madeWith": "Made with",
-    "vietnam": "in Vietnam"
+    "vietnam": "in Vietnam",
+    "legal": {
+      "privacy": "Bảo mật",
+      "terms": "Điều khoản",
+      "support": "Hỗ trợ"
+    }
   }
 }

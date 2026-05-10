@@ -1,0 +1,201 @@
+{
+  "common": {
+    "back": "Trang chủ",
+    "lastUpdated": "Cập nhật lần cuối: 01/05/2026",
+    "footer": {
+      "copyright": "© 2026 Healinglinh.life. All rights reserved.",
+      "privacy": "Bảo mật",
+      "terms": "Điều khoản",
+      "support": "Hỗ trợ"
+    }
+  },
+  "privacy": {
+    "title": "Chính sách Bảo mật",
+    "subtitle": "Privacy Policy",
+    "sections": [
+      {
+        "heading": "1. Giới thiệu",
+        "body": "Chào mừng bạn đến với Healinglinh.life. Chúng tôi tôn trọng quyền riêng tư của bạn và cam kết bảo vệ thông tin cá nhân mà bạn chia sẻ khi sử dụng dịch vụ. Chính sách này giải thích cách chúng tôi thu thập, sử dụng và bảo vệ dữ liệu của bạn."
+      },
+      {
+        "heading": "2. Thông tin chúng tôi thu thập",
+        "subsections": [
+          { "title": "2.1 Thông tin tài khoản", "body": "Khi đăng nhập qua Google hoặc Apple, chúng tôi nhận: tên hiển thị, địa chỉ email và ảnh đại diện. Chúng tôi không nhận hoặc lưu mật khẩu Google/Apple của bạn." },
+          { "title": "2.2 Nội dung bạn tạo ra", "body": "Nhật ký, ghi chú cảm xúc, kết quả bói bài Tarot và dữ liệu thần số học được lưu trữ an toàn trên máy chủ của chúng tôi." },
+          { "title": "2.3 Dữ liệu thiết bị", "body": "Chúng tôi có thể thu thập thông tin về thiết bị và token thông báo đẩy (nếu bạn cho phép) để gửi nhắc nhở hằng ngày." },
+          { "title": "2.4 Dữ liệu sử dụng", "body": "Thông tin về cách bạn sử dụng ứng dụng được thu thập để cải thiện trải nghiệm người dùng." }
+        ]
+      },
+      {
+        "heading": "3. Cách chúng tôi sử dụng thông tin",
+        "items": [
+          "Cung cấp và duy trì dịch vụ bói bài Tarot, nhật ký và thần số học.",
+          "Lưu lịch sử và cá nhân hóa trải nghiệm của bạn.",
+          "Gửi thông báo nhắc nhở hằng ngày (nếu bạn đã bật).",
+          "Phân tích dữ liệu tổng hợp (ẩn danh) để cải thiện sản phẩm.",
+          "Liên lạc về cập nhật dịch vụ quan trọng."
+        ],
+        "note": "Chúng tôi không bán thông tin cá nhân của bạn cho bất kỳ bên thứ ba nào."
+      },
+      {
+        "heading": "4. Chia sẻ thông tin",
+        "intro": "Chúng tôi chỉ chia sẻ thông tin trong các trường hợp:",
+        "items": [
+          "Nhà cung cấp dịch vụ: Các đối tác hỗ trợ vận hành theo hợp đồng bảo mật nghiêm ngặt.",
+          "Yêu cầu pháp lý: Khi được yêu cầu bởi cơ quan chức năng có thẩm quyền.",
+          "Bảo vệ quyền lợi: Khi cần thiết để ngăn chặn gian lận hoặc bảo vệ người dùng."
+        ]
+      },
+      {
+        "heading": "5. Bảo mật dữ liệu",
+        "body": "Chúng tôi áp dụng mã hóa HTTPS, xác thực OAuth 2.0 và kiểm soát truy cập nghiêm ngặt. Chúng tôi liên tục cập nhật để bảo vệ dữ liệu của bạn."
+      },
+      {
+        "heading": "6. Lưu trữ và xóa dữ liệu",
+        "body": "Dữ liệu được lưu trữ miễn là tài khoản còn hoạt động. Bạn có thể yêu cầu xóa tài khoản và toàn bộ dữ liệu bằng cách liên hệ support@healinglinh.life. Chúng tôi sẽ xử lý trong vòng 30 ngày."
+      },
+      {
+        "heading": "7. Quyền của bạn",
+        "items": [
+          "Truy cập và xuất dữ liệu cá nhân của mình.",
+          "Chỉnh sửa thông tin tài khoản.",
+          "Xóa tài khoản và toàn bộ dữ liệu.",
+          "Thu hồi quyền thông báo đẩy bất kỳ lúc nào trong cài đặt thiết bị."
+        ]
+      },
+      {
+        "heading": "8. Cookie và theo dõi",
+        "body": "Website sử dụng cookie cần thiết cho phiên đăng nhập. Chúng tôi không sử dụng cookie theo dõi quảng cáo bên thứ ba."
+      },
+      {
+        "heading": "9. Trẻ em",
+        "body": "Dịch vụ không dành cho người dưới 13 tuổi. Nếu phát hiện vi phạm, chúng tôi sẽ xóa thông tin ngay lập tức."
+      },
+      {
+        "heading": "10. Thay đổi chính sách",
+        "body": "Khi có thay đổi đáng kể, chúng tôi sẽ thông báo qua email hoặc trong ứng dụng. Tiếp tục sử dụng sau thông báo nghĩa là bạn đồng ý với chính sách mới."
+      },
+      {
+        "heading": "11. Liên hệ",
+        "body": "Mọi thắc mắc về chính sách bảo mật, vui lòng liên hệ:"
+      }
+    ]
+  },
+  "terms": {
+    "title": "Điều khoản Sử dụng",
+    "subtitle": "Terms of Service",
+    "sections": [
+      {
+        "heading": "1. Chấp nhận điều khoản",
+        "body": "Bằng cách truy cập hoặc sử dụng Healinglinh.life, bạn đồng ý bị ràng buộc bởi các Điều khoản Sử dụng này. Nếu bạn không đồng ý, vui lòng không sử dụng dịch vụ."
+      },
+      {
+        "heading": "2. Mô tả dịch vụ",
+        "intro": "Healinglinh.life cung cấp các công cụ hỗ trợ sức khỏe tâm thần và chữa lành cảm xúc bao gồm:",
+        "items": [
+          "Nhật ký online và theo dõi cảm xúc.",
+          "Bói bài Tarot được hỗ trợ bởi AI (chỉ mang tính giải trí và tham khảo).",
+          "Khám phá thần số học (numerology).",
+          "Nhắc nhở và thông báo hằng ngày."
+        ]
+      },
+      {
+        "heading": "3. Tài khoản người dùng",
+        "body": "Để sử dụng đầy đủ tính năng, bạn cần đăng nhập bằng tài khoản Google hoặc Apple. Bạn chịu trách nhiệm bảo mật tài khoản và tất cả hoạt động trong đó. Bạn phải từ 13 tuổi trở lên để tạo tài khoản."
+      },
+      {
+        "heading": "4. Tuyên bố miễn trừ — Tarot & Thần số học",
+        "disclaimer": {
+          "title": "⚠️ Lưu ý quan trọng",
+          "body": "Bói bài Tarot và thần số học trên Healinglinh.life được cung cấp chỉ nhằm mục đích giải trí, truyền cảm hứng và tự khám phá cá nhân. Chúng không phải là tư vấn y tế, pháp lý, tài chính hay tâm lý chuyên nghiệp."
+        },
+        "body": "Các kết quả và giải nghĩa không đảm bảo sự chính xác và không nên được dùng để đưa ra các quyết định quan trọng. Nếu bạn gặp khó khăn về sức khỏe tâm thần, vui lòng tham khảo chuyên gia."
+      },
+      {
+        "heading": "5. Hành vi được chấp nhận",
+        "intro": "Bạn đồng ý:",
+        "items": [
+          "Cung cấp thông tin chính xác khi đăng ký.",
+          "Sử dụng dịch vụ chỉ cho mục đích cá nhân, phi thương mại.",
+          "Không cố gắng hack, phá vỡ hoặc làm gián đoạn dịch vụ.",
+          "Không sao chép, phân phối hoặc khai thác nội dung của dịch vụ."
+        ]
+      },
+      {
+        "heading": "6. Nội dung người dùng",
+        "body": "Bạn giữ quyền sở hữu toàn bộ nội dung bạn tạo ra. Bằng cách sử dụng dịch vụ, bạn cấp cho chúng tôi quyền lưu trữ và xử lý nội dung đó để cung cấp dịch vụ. Chúng tôi không đọc hoặc phân tích nội dung nhật ký cá nhân của bạn."
+      },
+      {
+        "heading": "7. Sở hữu trí tuệ",
+        "body": "Toàn bộ thiết kế, giao diện, mã nguồn do Healinglinh.life tạo ra là tài sản của chúng tôi và được bảo vệ bởi luật sở hữu trí tuệ."
+      },
+      {
+        "heading": "8. Giới hạn trách nhiệm",
+        "body": "Healinglinh.life không chịu trách nhiệm về bất kỳ thiệt hại nào phát sinh từ việc sử dụng dịch vụ. Dịch vụ được cung cấp \"nguyên trạng\" (as-is) không có bảo đảm ngầm định."
+      },
+      {
+        "heading": "9. Chấm dứt tài khoản",
+        "body": "Chúng tôi có quyền tạm ngừng tài khoản nếu vi phạm điều khoản. Bạn có thể yêu cầu xóa tài khoản bất kỳ lúc nào qua email support@healinglinh.life."
+      },
+      {
+        "heading": "10. Thay đổi điều khoản",
+        "body": "Khi có thay đổi quan trọng, chúng tôi sẽ thông báo qua email hoặc trong ứng dụng. Tiếp tục sử dụng sau thông báo nghĩa là bạn chấp nhận điều khoản mới."
+      },
+      {
+        "heading": "11. Luật áp dụng",
+        "body": "Các điều khoản này được điều chỉnh bởi pháp luật Việt Nam. Mọi tranh chấp sẽ được giải quyết tại tòa án có thẩm quyền tại Việt Nam."
+      },
+      {
+        "heading": "12. Liên hệ",
+        "body": "Mọi thắc mắc về điều khoản, vui lòng liên hệ:"
+      }
+    ]
+  },
+  "support": {
+    "title": "Hỗ trợ",
+    "subtitle": "Chúng tôi luôn ở đây để giúp bạn ✨",
+    "email": {
+      "label": "Email hỗ trợ",
+      "address": "support@healinglinh.life",
+      "note": "Phản hồi trong 24–48 giờ"
+    },
+    "facebook": {
+      "label": "Facebook",
+      "name": "Healinglinh.life",
+      "note": "Nhắn tin qua Messenger"
+    },
+    "app": {
+      "title": "Tải ứng dụng iOS",
+      "desc": "Trải nghiệm tốt hơn trên iPhone — sắp ra mắt trên App Store"
+    },
+    "faqTitle": "Câu hỏi thường gặp",
+    "notFound": "Không tìm thấy câu trả lời?",
+    "notFoundDesc": "Gửi email cho chúng tôi tại",
+    "faqs": [
+      {
+        "q": "Tôi quên mật khẩu, phải làm thế nào?",
+        "a": "Healinglinh.life sử dụng đăng nhập qua Google hoặc Apple — không có mật khẩu riêng. Chỉ cần đăng nhập bằng tài khoản Google/Apple của bạn."
+      },
+      {
+        "q": "Dữ liệu nhật ký của tôi có an toàn không?",
+        "a": "Có. Dữ liệu được mã hóa và chỉ bạn mới có thể truy cập. Chúng tôi không đọc nội dung nhật ký cá nhân của bạn."
+      },
+      {
+        "q": "Tôi có thể dùng trên nhiều thiết bị không?",
+        "a": "Có. Đăng nhập cùng tài khoản Google/Apple trên điện thoại và web — dữ liệu tự đồng bộ."
+      },
+      {
+        "q": "Ứng dụng có miễn phí không?",
+        "a": "Có, tất cả tính năng cơ bản hoàn toàn miễn phí."
+      },
+      {
+        "q": "Làm thế nào để xóa tài khoản?",
+        "a": "Gửi email đến support@healinglinh.life với tiêu đề \"Yêu cầu xóa tài khoản\" kèm email đăng ký. Chúng tôi sẽ xử lý trong 30 ngày."
+      },
+      {
+        "q": "Thông báo nhắc nhở có thể tắt không?",
+        "a": "Có. Vào Cài đặt thiết bị → Ứng dụng → Healing Tarot → Thông báo → Tắt."
+      }
+    ]
+  }
+}

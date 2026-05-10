@@ -76,13 +76,26 @@ export default defineConfig({
     cors: true,
     hmr: {
       clientPort: 3000,
-      host: 'healinglinh.life'
+      host: 'localhost'
     },
-    allowedHosts: ['healinglinh.life', 'localhost'],
+    allowedHosts: ['localhost', '127.0.0.1', 'healinglinh.life'],
     headers: {
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'SAMEORIGIN',
       'X-XSS-Protection': '1; mode=block'
-    }
+    },
+    // Forward /uploads and /images to the backend so uploaded images load in dev
+    // BACKEND_URL is used for server-side proxy (Docker internal network: http://backend:8080)
+    // VITE_API_URL is used as fallback for non-Docker local dev
+    proxy: {
+      '/uploads': {
+        target: process.env.BACKEND_URL || process.env.VITE_API_URL || 'http://localhost:6868',
+        changeOrigin: true,
+      },
+      '/images': {
+        target: process.env.BACKEND_URL || process.env.VITE_API_URL || 'http://localhost:6868',
+        changeOrigin: true,
+      },
+    },
   },
 });

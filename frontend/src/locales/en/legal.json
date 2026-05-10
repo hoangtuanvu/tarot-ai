@@ -1,0 +1,201 @@
+{
+  "common": {
+    "back": "Home",
+    "lastUpdated": "Last updated: May 1, 2026",
+    "footer": {
+      "copyright": "© 2026 Healinglinh.life. All rights reserved.",
+      "privacy": "Privacy",
+      "terms": "Terms",
+      "support": "Support"
+    }
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "subtitle": "Chính sách Bảo mật",
+    "sections": [
+      {
+        "heading": "1. Introduction",
+        "body": "Welcome to Healinglinh.life. We respect your privacy and are committed to protecting the personal information you share when using our service. This policy explains how we collect, use, and protect your data."
+      },
+      {
+        "heading": "2. Information We Collect",
+        "subsections": [
+          { "title": "2.1 Account Information", "body": "When signing in via Google or Apple, we receive: your display name, email address, and profile picture. We do not receive or store your Google/Apple password." },
+          { "title": "2.2 Content You Create", "body": "Journal entries, mood notes, Tarot reading results, and numerology data you enter are stored securely on our servers to provide the service." },
+          { "title": "2.3 Device Data", "body": "We may collect device information and push notification tokens (if you allow) to send daily reminders." },
+          { "title": "2.4 Usage Data", "body": "Information about how you use the app is collected to improve the user experience." }
+        ]
+      },
+      {
+        "heading": "3. How We Use Your Information",
+        "items": [
+          "Provide and maintain Tarot, journal, and numerology services.",
+          "Save history and personalize your experience.",
+          "Send daily reminder notifications (if enabled).",
+          "Analyze aggregate (anonymized) data to improve the product.",
+          "Communicate important service updates."
+        ],
+        "note": "We do not sell your personal information to any third party."
+      },
+      {
+        "heading": "4. Sharing Information",
+        "intro": "We only share information in the following cases:",
+        "items": [
+          "Service providers: Partners supporting operations under strict confidentiality agreements.",
+          "Legal requirements: When required by competent authorities.",
+          "Rights protection: When necessary to prevent fraud or protect users."
+        ]
+      },
+      {
+        "heading": "5. Data Security",
+        "body": "We apply HTTPS encryption, OAuth 2.0 authentication, and strict access controls. We continuously update our security to protect your data."
+      },
+      {
+        "heading": "6. Data Retention & Deletion",
+        "body": "Data is retained as long as your account is active. You can request deletion of your account and all data by contacting support@healinglinh.life. We will process it within 30 days."
+      },
+      {
+        "heading": "7. Your Rights",
+        "items": [
+          "Access and export your personal data.",
+          "Edit your account information.",
+          "Delete your account and all data.",
+          "Revoke push notification permission at any time in device settings."
+        ]
+      },
+      {
+        "heading": "8. Cookies & Tracking",
+        "body": "The website uses cookies necessary for login sessions. We do not use third-party advertising tracking cookies."
+      },
+      {
+        "heading": "9. Children",
+        "body": "The service is not intended for users under 13 years old. If we discover a violation, we will delete the information immediately."
+      },
+      {
+        "heading": "10. Policy Changes",
+        "body": "When significant changes occur, we will notify you via email or in-app notification. Continued use after notification means you agree to the updated policy."
+      },
+      {
+        "heading": "11. Contact Us",
+        "body": "For any questions about this Privacy Policy, please contact:"
+      }
+    ]
+  },
+  "terms": {
+    "title": "Terms of Service",
+    "subtitle": "Điều khoản Sử dụng",
+    "sections": [
+      {
+        "heading": "1. Acceptance of Terms",
+        "body": "By accessing or using Healinglinh.life, you agree to be bound by these Terms of Service. If you do not agree, please do not use the service."
+      },
+      {
+        "heading": "2. Service Description",
+        "intro": "Healinglinh.life provides tools to support mental wellness and emotional healing, including:",
+        "items": [
+          "Online journaling and mood tracking.",
+          "AI-assisted Tarot readings (for entertainment and reference only).",
+          "Numerology exploration.",
+          "Daily reminders and notifications."
+        ]
+      },
+      {
+        "heading": "3. User Accounts",
+        "body": "To use all features, you need to sign in with a Google or Apple account. You are responsible for keeping your account secure and all activity within it. You must be at least 13 years old to create an account."
+      },
+      {
+        "heading": "4. Disclaimer — Tarot & Numerology",
+        "disclaimer": {
+          "title": "⚠️ Important Notice",
+          "body": "Tarot readings and numerology on Healinglinh.life are provided solely for entertainment, inspiration, and personal self-discovery. They are not professional medical, legal, financial, or psychological advice."
+        },
+        "body": "Results and interpretations do not guarantee accuracy and should not be used to make important life decisions. If you are struggling with mental health, please consult a professional."
+      },
+      {
+        "heading": "5. Acceptable Use",
+        "intro": "You agree to:",
+        "items": [
+          "Provide accurate information when registering.",
+          "Use the service only for personal, non-commercial purposes.",
+          "Not attempt to hack, break, or disrupt the service.",
+          "Not copy, distribute, or exploit the service's content."
+        ]
+      },
+      {
+        "heading": "6. User Content",
+        "body": "You retain full ownership of content you create (journal entries, notes). By using the service, you grant us the right to store and process that content to provide the service. We do not read or analyze your personal journal content."
+      },
+      {
+        "heading": "7. Intellectual Property",
+        "body": "All design, interface, and code created by Healinglinh.life is our property and protected by intellectual property law."
+      },
+      {
+        "heading": "8. Limitation of Liability",
+        "body": "Healinglinh.life is not liable for any damages arising from use of the service. The service is provided \"as-is\" without implied warranties."
+      },
+      {
+        "heading": "9. Account Termination",
+        "body": "We reserve the right to suspend accounts that violate these terms. You may request account deletion at any time via support@healinglinh.life."
+      },
+      {
+        "heading": "10. Changes to Terms",
+        "body": "When significant changes occur, we will notify you via email or in-app. Continued use after notification means you accept the updated terms."
+      },
+      {
+        "heading": "11. Governing Law",
+        "body": "These terms are governed by the laws of Vietnam. Any disputes will be resolved in competent courts in Vietnam."
+      },
+      {
+        "heading": "12. Contact Us",
+        "body": "For any questions about these Terms, please contact:"
+      }
+    ]
+  },
+  "support": {
+    "title": "Support",
+    "subtitle": "We're always here to help you ✨",
+    "email": {
+      "label": "Email Support",
+      "address": "support@healinglinh.life",
+      "note": "Response within 24–48 hours"
+    },
+    "facebook": {
+      "label": "Facebook",
+      "name": "Healinglinh.life",
+      "note": "Message via Messenger"
+    },
+    "app": {
+      "title": "Download iOS App",
+      "desc": "Better experience on iPhone — coming soon on the App Store"
+    },
+    "faqTitle": "Frequently Asked Questions",
+    "notFound": "Didn't find your answer?",
+    "notFoundDesc": "Send us an email at",
+    "faqs": [
+      {
+        "q": "I forgot my password, what should I do?",
+        "a": "Healinglinh.life uses Google or Apple sign-in — there's no separate password. Just sign in with your Google/Apple account."
+      },
+      {
+        "q": "Is my journal data safe?",
+        "a": "Yes. Data is encrypted and only you can access it. We do not read your personal journal content."
+      },
+      {
+        "q": "Can I use it on multiple devices?",
+        "a": "Yes. Sign in with the same Google/Apple account on your phone and web — data syncs automatically."
+      },
+      {
+        "q": "Is the app free?",
+        "a": "Yes, all core features are completely free."
+      },
+      {
+        "q": "How do I delete my account?",
+        "a": "Send an email to support@healinglinh.life with the subject \"Account Deletion Request\" and your registered email. We will process it within 30 days."
+      },
+      {
+        "q": "Can I turn off reminder notifications?",
+        "a": "Yes. Go to Device Settings → Apps → Healing Tarot → Notifications → Turn off."
+      }
+    ]
+  }
+}

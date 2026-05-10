@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Date, DateTime, Text, ForeignKey, JSON
+from sqlalchemy import Column, Integer, String, Date, DateTime, Text, ForeignKey, JSON, UniqueConstraint
 from datetime import datetime
 
 from app.db.base import Base
@@ -21,6 +21,9 @@ class NumerologyProfile(Base):
 
 class DailyNumerologyReading(Base):
     __tablename__ = "daily_numerology_readings"
+    __table_args__ = (
+        UniqueConstraint("user_id", "reading_date", name="uq_daily_numerology_readings_user_date"),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, nullable=True)
