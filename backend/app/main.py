@@ -134,7 +134,12 @@ app.add_middleware(BaseHTTPMiddleware, add_process_time_header)
 # CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "http://localhost:3000",
+        "http://localhost:5173",
+        "https://healinglinh.life",
+        "https://www.healinglinh.life",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
