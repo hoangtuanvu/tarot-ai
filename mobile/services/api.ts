@@ -29,7 +29,7 @@ function resolveApiBaseUrl(): string {
   }
 
   if (!__DEV__) {
-    return 'https://healinglinh.life';
+    return 'https://healinglinh.life:8443';
   }
 
   const expoHost = detectExpoHost();

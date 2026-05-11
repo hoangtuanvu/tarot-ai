@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { MarkdownContent } from './MarkdownContent';
-import { Copy, Share2, Sparkles } from 'lucide-react';
+import { Share2, Sparkles } from 'lucide-react';
 import { ShareDialog } from './ShareDialog';
 import { useTarotI18n } from '../hooks/useTarotI18n';
-import i18n from 'i18next';
 
 interface TarotShareScreenProps {
     shareToken: string;
@@ -33,7 +32,6 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
     const [reading, setReading] = useState<SharedReading | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [copied, setCopied] = useState(false);
     const [shareDialogOpen, setShareDialogOpen] = useState(false);
 
     const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:6868';
@@ -60,12 +58,6 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
 
         fetchSharedReading();
     }, [shareToken]);
-
-    const handleCopyUrl = () => {
-        navigator.clipboard.writeText(window.location.href);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-    };
 
     // Parse recommendations, cautions, energy alignment from reading_text
     const parseReadingText = (text: string) => {
@@ -133,36 +125,34 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
                         </h1>
                     </div>
                     <div className="flex gap-2">
-                        {navigator.share && (
-                            <button
-                                onClick={() => setShareDialogOpen(true)}
-                                className="interactive rounded-xl px-3 py-2 transition-all flex items-center gap-2"
-                                style={{
-                                    background: 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)',
-                                    border: 'none',
-                                    cursor: 'pointer',
-                                    boxShadow: '0 2px 8px rgba(212, 197, 232, 0.3)'
-                                }}
-                                onMouseEnter={(e) => {
-                                    e.currentTarget.style.transform = 'scale(1.05)';
-                                    e.currentTarget.style.boxShadow = '0 4px 12px rgba(212, 197, 232, 0.4)';
-                                }}
-                                onMouseLeave={(e) => {
-                                    e.currentTarget.style.transform = 'scale(1)';
-                                    e.currentTarget.style.boxShadow = '0 2px 8px rgba(212, 197, 232, 0.3)';
-                                }}
-                            >
-                                <Share2 className="w-4 h-4" style={{ color: '#2D2438' }} />
-                                <span style={{
-                                    fontSize: '0.875rem',
-                                    color: '#2D2438',
-                                    fontWeight: 500,
-                                    fontFamily: 'DM Sans, sans-serif'
-                                }}>
-                                    {i18n.share.shareApp}
-                                </span>
-                            </button>
-                        )}
+                        <button
+                            onClick={() => setShareDialogOpen(true)}
+                            className="interactive rounded-xl px-3 py-2 transition-all flex items-center gap-2"
+                            style={{
+                                background: 'linear-gradient(135deg, #D4C5E8 0%, #B8E5E8 100%)',
+                                border: 'none',
+                                cursor: 'pointer',
+                                boxShadow: '0 2px 8px rgba(212, 197, 232, 0.3)'
+                            }}
+                            onMouseEnter={(e) => {
+                                e.currentTarget.style.transform = 'scale(1.05)';
+                                e.currentTarget.style.boxShadow = '0 4px 12px rgba(212, 197, 232, 0.4)';
+                            }}
+                            onMouseLeave={(e) => {
+                                e.currentTarget.style.transform = 'scale(1)';
+                                e.currentTarget.style.boxShadow = '0 2px 8px rgba(212, 197, 232, 0.3)';
+                            }}
+                        >
+                            <Share2 className="w-4 h-4" style={{ color: '#2D2438' }} />
+                            <span style={{
+                                fontSize: '0.875rem',
+                                color: '#2D2438',
+                                fontWeight: 500,
+                                fontFamily: 'DM Sans, sans-serif'
+                            }}>
+                                {i18n.share.shareApp}
+                            </span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -193,7 +183,7 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
                         textTransform: 'uppercase',
                         letterSpacing: '0.05em'
                     }}>
-                        {i18n.share.cardTitle}
+                        {i18n.messages.previousQuestion}
                     </p>
                     <p style={{
                         color: '#2D2438',

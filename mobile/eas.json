@@ -10,7 +10,7 @@
         "simulator": true
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://localhost:6868",
+        "EXPO_PUBLIC_API_BASE_URL": "http://localhost:6868",
         "GOOGLE_IOS_CLIENT_ID": "422586422691-h2mqm0mhfdkqejcuq27d2hkel2o7djm8.apps.googleusercontent.com"
       }
     },
@@ -18,7 +18,7 @@
       "distribution": "internal",
       "channel": "preview",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api.healingtarot.app",
+        "EXPO_PUBLIC_API_BASE_URL": "https://healinglinh.life:8443",
         "GOOGLE_IOS_CLIENT_ID": "422586422691-h2mqm0mhfdkqejcuq27d2hkel2o7djm8.apps.googleusercontent.com"
       }
     },
@@ -32,7 +32,7 @@
       },
       "channel": "production",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api.healingtarot.app",
+        "EXPO_PUBLIC_API_BASE_URL": "https://healinglinh.life:8443",
         "GOOGLE_IOS_CLIENT_ID": "422586422691-h2mqm0mhfdkqejcuq27d2hkel2o7djm8.apps.googleusercontent.com",
         "ADMOB_IOS_APP_ID": "ca-app-pub-2697033536882620~2184328710",
         "ADMOB_ANDROID_APP_ID": "ca-app-pub-XXXXXXXXXXXXXXXX~XXXXXXXXXX"

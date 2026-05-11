@@ -20,7 +20,7 @@ export interface RouteConfig {
     icon?: string;
     color: string;
     gradient: string;
-    category: 'main' | 'sub' | 'detail';
+    category: 'main' | 'sub' | 'detail' | 'util';
     requiresAuth: boolean;
     description: string;
 }

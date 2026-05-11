@@ -1,6 +1,498 @@
-# Healing Tarot — Mobile App Deployment Guide
+# Healing Tarot — Mobile Deployment Guide
 
-This guide covers building and deploying the iOS mobile app to TestFlight and the App Store.
+Hướng dẫn đầy đủ để build, test và đưa app **Healing Tarot** lên App Store (iOS).  
+Cập nhật: May 2026 — phản ánh cấu hình thực tế của repo.
+
+---
+
+## Thông tin cố định của dự án
+
+| Thông tin | Giá trị |
+|---|---|
+| App name | Healing Tarot |
+| Bundle ID (iOS & Android) | `com.healinglinh.tarot` |
+| API backend (production) | `https://healinglinh.life:8443` |
+| Privacy Policy URL | `https://healinglinh.life/privacy` |
+| Apple ID developer | `briannrin@icloud.com` |
+| Apple Team ID | `8U8QGH4S2W` |
+| App Store Connect App ID | `6766048466` |
+| Google iOS Client ID | `422586422691-h2mqm0mhfdkqejcuq27d2hkel2o7djm8.apps.googleusercontent.com` |
+| Expo slug | `tarot-ai` |
+
+---
+
+## Phase A — Tài khoản & điều kiện tiên quyết (1 lần duy nhất)
+
+### A1. Apple Developer Program
+- Đăng ký/gia hạn tại https://developer.apple.com ($99/năm).
+- Xác nhận tư cách thành viên đang **Active**.
+- Vào **App Store Connect → Agreements, Tax, and Banking** — đảm bảo mọi agreement ở trạng thái **Active** (bắt buộc nếu app miễn phí hoặc có quảng cáo AdMob).
+
+### A2. App Store Connect — Tạo app record
+1. Vào https://appstoreconnect.apple.com → My Apps → **+** → New App.
+2. Platform: iOS. Name: **Healing Tarot**. Bundle ID: `com.healinglinh.tarot`. SKU: `healing-tarot-ios`. Language: English.
+3. Ghi lại **Apple ID** (numeric) của app — đã là `6766048466`.
+
+### A3. Kích hoạt capabilities trong Apple Developer Portal
+Vào https://developer.apple.com → Certificates, IDs & Profiles → Identifiers → `com.healinglinh.tarot`:
+- [x] **Sign In with Apple**
+- [x] **Push Notifications**
+- [x] **Associated Domains** (nếu dùng universal links sau này)
+
+Lưu lại và regenerate provisioning profile nếu được nhắc.
+
+### A4. URLs công khai — bắt buộc trước khi submit
+- Privacy Policy: `https://healinglinh.life/privacy` — phải có nội dung thật, truy cập được.
+- Support URL: `https://healinglinh.life` (hoặc trang hỗ trợ riêng).
+- Marketing URL: tùy chọn.
+
+Nếu chưa có trang Privacy Policy, tạo trước khi nộp (Apple sẽ reject nếu thiếu hoặc broken link, đặc biệt vì app dùng Sign In with Apple + AdMob).
+
+### A5. Expo & EAS CLI
+```bash
+npm install -g eas-cli
+eas login          # đăng nhập bằng tài khoản expo.dev
+eas whoami         # xác nhận đã login
+```
+
+---
+
+## Phase B — Kiểm tra & hoàn thiện cấu hình
+
+### B1. Biến môi trường production
+File `.env.production` (không commit vào git — đã có trong `.gitignore`):
+
+```bash
+EXPO_PUBLIC_BYPASS_AUTH=false
+EXPO_PUBLIC_API_BASE_URL=https://healinglinh.life:8443
+GOOGLE_IOS_CLIENT_ID=422586422691-h2mqm0mhfdkqejcuq27d2hkel2o7djm8.apps.googleusercontent.com
+EXPO_EAS_PROJECT_ID=<lấy từ expo.dev sau khi tạo project>
+
+# Analytics
+EXPO_PUBLIC_GA4_MEASUREMENT_ID=G-78TFGZ4PDB
+EXPO_PUBLIC_GA4_API_SECRET=<lấy từ GA4 Admin>
+
+# AdMob (production IDs — lấy từ admob.google.com)
+ADMOB_IOS_APP_ID=ca-app-pub-2697033536882620~2184328710
+ADMOB_ANDROID_APP_ID=<điền ID thật từ AdMob console>
+```
+
+> **Lưu ý:** `eas.json` đã có `EXPO_PUBLIC_API_BASE_URL` và `GOOGLE_IOS_CLIENT_ID` cho từng profile. Biến trong `eas.json` sẽ override `.env.production` khi build qua EAS.
+
+### B2. AdMob — điền ID thật (BLOCKER)
+1. Vào https://admob.google.com → Apps → chọn app Android "Healing Tarot".
+2. Sao chép App ID dạng `ca-app-pub-XXXXXXXXXXXXXXXX~XXXXXXXXXX`.
+3. Cập nhật `eas.json` → `build.production.env.ADMOB_ANDROID_APP_ID`.
+4. iOS App ID `ca-app-pub-2697033536882620~2184328710` trong `eas.json` — xác nhận đây là ID production thật, không phải test ID.
+
+### B3. Kiểm tra version
+Trong `app.config.ts`:
+```typescript
+version: '1.0.0',        // Hiển thị trong App Store
+ios: {
+  buildNumber: '1',      // EAS tự tăng nhờ autoIncrement: true trong production profile
+}
+```
+Không cần sửa thủ công — EAS production build sẽ tự increment `buildNumber`.
+
+### B4. Xác nhận assets
+- `./assets/icon.png`: **1024×1024 px, PNG, không có alpha channel** (App Store từ chối icon có transparency).
+- `./assets/splash.png`: tối thiểu 1242×2436 px.
+- Kiểm tra bằng lệnh:
+  ```bash
+  sips -g pixelWidth -g pixelHeight -g hasAlpha ./assets/icon.png
+  # hasAlpha phải là: NO
+  ```
+  Nếu `hasAlpha: YES`, dùng Preview hoặc Figma xuất lại PNG với nền đặc.
+
+### B5. Xác nhận `.gitignore`
+Đảm bảo các file sau **không** bị commit:
+```
+.env
+.env.production
+*.p8
+ios/Pods/
+ios/build/
+```
+
+---
+
+## Phase C — Credentials & Code Signing
+
+### C1. APNs Key (.p8) cho Push Notifications
+1. Vào https://developer.apple.com → Certificates, IDs & Profiles → **Keys** → **+**.
+2. Name: `HealingTarot APNs`. Tích **Apple Push Notifications service (APNs)**. Continue → Register.
+3. Download file `.p8` — **chỉ download được 1 lần**. Lưu an toàn.
+4. Ghi lại **Key ID** (10 ký tự) và **Team ID** (`8U8QGH4S2W`).
+
+### C2. Upload credentials lên EAS
+```bash
+cd mobile
+eas credentials -p ios
+
+# Chọn:
+# → Production
+# → Push Notifications (APNs)
+# → Upload .p8 key → nhập Key ID + Team ID
+
+# EAS sẽ tự tạo Distribution Certificate + Provisioning Profile
+# nếu chưa có. Chọn "Let EAS handle it" để đơn giản nhất.
+```
+
+### C3. Xác nhận Google Sign-In
+- Trong https://console.cloud.google.com → APIs & Services → Credentials:
+  - iOS OAuth 2.0 Client ID phải có Bundle ID: `com.healinglinh.tarot`.
+  - URL scheme tương ứng đã được config tự động trong `app.config.ts` qua `getIosUrlScheme()`.
+
+### C4. Sign In with Apple — backend verification
+Nếu backend verify Apple ID token:
+1. Vào developer.apple.com → Certificates, IDs & Profiles → **Keys** → tạo key mới với "Sign In with Apple".
+2. Configure cho Service ID nếu dùng web flow.
+3. Đảm bảo backend đã được cấp key tương ứng.
+
+---
+
+## Phase D — QA trước khi build production
+
+### D1. Chạy static checks
+```bash
+cd mobile
+npm ci
+npm run type-check      # tsc --noEmit
+npm run lint            # eslint
+npm run i18n:check      # kiểm tra EN/VI key parity
+npm test                # jest
+```
+**Tất cả phải pass** trước khi build.
+
+### D2. Build preview (internal — TestFlight ad-hoc)
+```bash
+eas build -p ios --profile preview
+```
+Sau khi build xong, EAS trả về link download. Cài lên thiết bị thật bằng cách scan QR hoặc mở link trên iPhone.
+
+### D3. Checklist test trên thiết bị thật
+Dùng build preview để test toàn bộ:
+
+**Authentication**
+- [ ] Google Sign-In → đăng nhập thành công
+- [ ] Apple Sign-In → đăng nhập thành công
+- [ ] Đăng xuất → quay về màn hình login
+- [ ] Xóa tài khoản → xác nhận xóa → logout → không đăng nhập lại được
+
+**Core features**
+- [ ] Tarot reading: chọn spread → nhập câu hỏi → suggest spreads → draw cards → xem kết quả
+- [ ] Tarot request timeout (18s) hiển thị thông báo thân thiện
+- [ ] Numerology flow hoàn chỉnh
+- [ ] Journal: tạo / xem danh sách
+- [ ] Gratitude: tạo / xem danh sách
+- [ ] Cosmos tab load bình thường
+- [ ] Reflect tab load bình thường
+- [ ] Articles: danh sách + bài viết chi tiết
+
+**Notifications**
+- [ ] Lần đầu vào Settings → Notifications → prompt xin quyền xuất hiện
+- [ ] Sau khi grant → token đăng ký thành công (kiểm tra backend log)
+
+**AdMob & ATT**
+- [ ] Khi khởi động app lần đầu → UMP consent form xuất hiện (GDPR / EEA)
+- [ ] iOS: sau consent → ATT prompt "Allow to track" xuất hiện (nếu user ở vùng cần ATT)
+- [ ] Quảng cáo load bình thường sau consent
+
+**Internationalization**
+- [ ] Settings → Language → chuyển EN ↔ VI → toàn bộ UI đổi ngôn ngữ
+- [ ] Không có key `undefined` hay `[missing: ...]` xuất hiện ở bất kỳ màn hình nào
+
+**Theme**
+- [ ] Light / Dark / Auto đều hiển thị đúng
+- [ ] Auto theo system theme của thiết bị
+
+**Offline & edge cases**
+- [ ] Tắt mạng → hiển thị lỗi thân thiện, không crash
+- [ ] Privacy Policy → link mở đúng `https://healinglinh.life/privacy`
+
+**Demo account cho App Review**
+- Tạo sẵn 1 tài khoản test với email/password để reviewer của Apple có thể đăng nhập.
+- Ghi lại: `email`, `password` → điền vào "App Review Information" trong App Store Connect.
+
+---
+
+## Phase E — Build production & upload TestFlight
+
+### E1. Build + auto-submit
+```bash
+cd mobile
+eas build -p ios --profile production --auto-submit
+```
+
+Quá trình:
+1. EAS cloud build — khoảng 15–30 phút.
+2. Ký bằng Apple Distribution Certificate.
+3. Tự upload `.ipa` lên App Store Connect.
+4. Gửi submit qua `eas submit` tự động.
+
+Nếu muốn tách bước:
+```bash
+# Chỉ build (chưa submit)
+eas build -p ios --profile production
+
+# Submit build mới nhất
+eas submit -p ios --latest
+```
+
+### E2. Xử lý "Missing Export Compliance" trên App Store Connect
+Sau khi upload, ASC có thể hỏi về mã hóa.  
+Đã khai báo `ITSAppUsesNonExemptEncryption: false` trong `app.config.ts` nên sẽ tự động pass — không cần làm gì thêm.
+
+### E3. TestFlight — internal testing
+1. ASC → TestFlight → chờ build processing (10–30 phút, trạng thái "Ready to Test").
+2. **Internal Testing** (tối đa 100 người, không cần Beta App Review):
+   - Thêm Apple ID của tester vào "Internal Testers".
+   - Gửi link TestFlight.
+3. Collect feedback, fix bug, build lại nếu cần.
+
+### E4. TestFlight — external testing (tuỳ chọn)
+1. Tạo External Testing group.
+2. Submit for Beta App Review (24–48h).
+3. Thêm tester (tối đa 10,000 người qua link public).
+4. Điền "Beta App Description" và "What to Test" notes.
+
+---
+
+## Phase F — App Store Metadata
+
+Vào ASC → **Healing Tarot** → **+ Version 1.0** (hoặc version hiện tại).
+
+### F1. Thông tin cơ bản
+| Field | EN | VI |
+|---|---|---|
+| Name (30 chars) | Healing Tarot | Healing Tarot |
+| Subtitle (30 chars) | Tarot, Journal & Guidance | Bài Tarot, Nhật Ký & Dẫn Lối |
+| Promotional Text (170 chars) | Daily healing through tarot wisdom, journaling, and numerology. | Mỗi ngày chữa lành qua tarot, nhật ký và thần số học. |
+
+### F2. Description (4000 chars)
+Viết đầy đủ cho cả EN và VI. Nhấn mạnh:
+- AI-powered tarot readings
+- Daily journaling & gratitude
+- Numerology
+- Privacy-first (Sign In with Apple)
+- Bilingual (EN/VI)
+
+### F3. Keywords (100 chars mỗi locale, phân cách bằng dấu phẩy)
+**EN:** tarot,healing,journal,numerology,daily,guidance,ai,gratitude,spiritual,wellness  
+**VI:** bài tarot,nhật ký,thần số học,healing,bói bài,chữa lành,tâm linh,ai
+
+### F4. URLs
+- Support URL: `https://healinglinh.life`
+- Marketing URL: (tuỳ chọn)
+- Privacy Policy URL: `https://healinglinh.life/privacy`
+
+### F5. Age Rating
+Vào "App Information" → Edit Age Rating. Trả lời questionnaire:
+- Mature/Suggestive Themes (Tarot/Fortune): chọn mức phù hợp → thường ra **12+**.
+
+### F6. Copyright
+`© 2026 Healing Linh`
+
+### F7. App Privacy (Data Collection Questionnaire)
+Khai báo các loại dữ liệu thu thập:
+- **Contact Info**: Email address — Linked to identity — Analytics, App Functionality
+- **User Content**: Journal entries, tarot questions — Not linked — App Functionality
+- **Identifiers**: User ID — Linked to identity — Analytics, App Functionality
+- **Identifiers**: Device ID — Linked to identity — Third-Party Advertising (AdMob)
+- **Usage Data**: Product interaction — Not linked — Analytics
+- **Diagnostics**: Crash data — Not linked — App Functionality
+
+Khai báo **tracking** = Yes nếu dùng personalized ads AdMob.
+
+### F8. Screenshots — bắt buộc
+App có `supportsTablet: true` nên cần:
+- **iPhone 6.7"** (1290×2796): tối thiểu 3 ảnh, khuyến nghị 6.
+- **iPhone 6.5"** (1242×2688): bắt buộc nếu không có ảnh 6.7", hoặc nếu ASC yêu cầu.
+- **iPad Pro 13"** (2064×2752): bắt buộc vì `supportsTablet: true`.
+
+Xem kế hoạch chi tiết tại [docs/app-store/screenshots-plan.en.md](docs/app-store/screenshots-plan.en.md) và [docs/app-store/screenshots-plan.vi.md](docs/app-store/screenshots-plan.vi.md).  
+Xem QA checklist tại [docs/app-store/metadata-checklist.md](docs/app-store/metadata-checklist.md).
+
+### F9. App Preview video (tuỳ chọn)
+Xem script tại [docs/app-store/app-preview-script.en.md](docs/app-store/app-preview-script.en.md).  
+Giới hạn 30 giây. Khuyến nghị 20–25 giây. Upload định dạng `.mov` hoặc `.mp4`.
+
+### F10. Build
+Trong section "Build" của version → chọn build TestFlight đã upload ở Phase E.
+
+### F11. App Review Information
+- **Demo account**: email + password của tài khoản test đã tạo ở Phase D.
+- **Notes**: "This is a tarot and journaling wellness app. AI generates tarot readings. Sign in with Apple is the primary auth method. AdMob ads appear on the home screen."
+- **Contact**: tên, số điện thoại, email.
+
+---
+
+## Phase G — Submit for Review
+
+### G1. Advertising Identifier (IDFA)
+App dùng AdMob → khai báo IDFA:
+- Tick: **Yes, this app uses the Advertising Identifier**
+- Chọn: "Serve advertisements within the app"
+- Xác nhận: đã implement ATT (✅ — xử lý tự động qua `AdsConsent` trong `services/ads.ts`)
+
+### G2. Export Compliance
+- "Does your app use encryption beyond what is provided by Apple's OS?" → **No**  
+  (đã khai báo trong `ITSAppUsesNonExemptEncryption: false`)
+
+### G3. Content Rights
+- Xác nhận app không chứa nội dung bên thứ ba cần khai báo thêm.
+
+### G4. Submit
+Bấm **Add for Review** → **Submit for Review**.
+
+---
+
+## Phase H — Sau khi được approve
+
+### H1. Release
+- **Automatic**: app live ngay sau khi Apple approve.
+- **Manual**: vào ASC → phiên bản → bấm "Release This Version" khi sẵn sàng.
+
+### H2. Theo dõi sau launch
+- ASC → Analytics: downloads, sessions, crashes, retention.
+- ASC → Ratings and Reviews: trả lời review.
+
+### H3. OTA Updates (không cần rebuild native)
+Dùng cho thay đổi JS, assets, translations:
+```bash
+cd mobile
+eas update --branch production --message "fix: mô tả thay đổi"
+```
+
+**Khi nào dùng OTA được:**
+- ✅ Sửa code React Native (JS/TS)
+- ✅ Cập nhật translations (EN/VI)
+- ✅ Thay đổi UI, logic business
+
+**Khi nào phải rebuild full:**
+- ❌ Thêm/update native dependency
+- ❌ Thay đổi `app.config.ts` (plugins, permissions, bundle ID)
+- ❌ Nâng Expo SDK version
+- ❌ Thay đổi quyền (camera, notification...)
+
+---
+
+## Version Management
+
+Bump version khi release mới:
+```typescript
+// app.config.ts
+version: '1.1.0',     // User-facing version trong App Store
+ios: {
+  buildNumber: '2',   // EAS tự tăng nếu autoIncrement: true — không cần sửa tay
+}
+```
+
+**Chiến lược version:**
+- `1.x.x` Major: tính năng lớn / breaking change
+- `x.1.x` Minor: tính năng mới, backwards compatible
+- `x.x.1` Patch: bug fix
+
+---
+
+## Continuous Deployment (CI/CD tùy chọn)
+
+Tạo `.github/workflows/eas-build.yml`:
+
+```yaml
+name: EAS Build & Submit (iOS)
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install dependencies
+        run: cd mobile && npm ci
+
+      - name: Setup EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Build & Submit iOS
+        run: cd mobile && eas build -p ios --profile production --non-interactive --auto-submit
+```
+
+Tạo `EXPO_TOKEN`:
+```bash
+# Trên terminal local
+npx eas-cli whoami
+# Vào https://expo.dev → Account Settings → Access Tokens → Create
+# Thêm vào GitHub: Settings → Secrets → Actions → EXPO_TOKEN
+```
+
+---
+
+## Troubleshooting
+
+### Build fails: "Provisioning profile doesn't match bundle ID"
+```bash
+eas credentials -p ios
+# Chọn profile production → Delete → Regenerate
+```
+
+### Build fails: "No valid code signing identity"
+- Kiểm tra Apple Developer membership đang Active.
+- Regenerate: `eas credentials -p ios`
+
+### "Missing required icon sizes"
+- Icon phải là `1024×1024`, không alpha.
+- Chạy `sips -g hasAlpha ./assets/icon.png` — phải trả về `hasAlpha: NO`.
+
+### "The app references non-public selectors"
+- Clean node_modules: `rm -rf node_modules && npm ci`
+- Clear cache: `npx expo start --clear`
+- Rebuild: `eas build -p ios --profile production --clear-cache`
+
+### "Missing privacy policy URL"
+- App dùng Sign In with Apple → bắt buộc có Privacy Policy URL.
+- Điền `https://healinglinh.life/privacy` vào ASC → App Information.
+
+### Push notifications không nhận được (production)
+1. Xác nhận APNs `.p8` đã upload: `eas credentials -p ios`
+2. Capability "Push Notifications" đã bật trong App ID trên developer.apple.com.
+3. Kiểm tra backend log xem token đã register chưa.
+
+### App bị reject: "Account deletion not implemented"
+- Đã implement sẵn trong `app/settings.tsx` — gọi `authApi.deleteAccount()`.
+- Demo bằng cách: Settings → cuộn xuống → "Delete Account".
+
+### App bị reject: "Tracking transparency"
+- ATT đã xử lý tự động qua `AdsConsent.requestInfoUpdate()` trong `services/ads.ts`.
+- `NSUserTrackingUsageDescription` đã khai báo trong `app.config.ts` qua plugin AdMob.
+
+---
+
+## Vận hành định kỳ
+
+| Việc | Tần suất |
+|---|---|
+| Renew Apple Developer membership | Hằng năm (nhận email nhắc) |
+| Review distribution certificate | EAS tự rotate khi hết hạn (1 năm) |
+| APNs key | Không hết hạn — revoke nếu lộ |
+| Update Privacy Manifest | Mỗi khi thêm SDK mới có "Required Reason APIs" |
+| Theo dõi Apple policy updates | developer.apple.com/news |
+| Cập nhật Expo SDK | Mỗi 6–12 tháng (xem Expo changelog) |
 
 ## Prerequisites
 
