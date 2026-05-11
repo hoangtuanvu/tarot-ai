@@ -341,7 +341,9 @@ class AgentService:
             if not (1 <= len(positions) <= 7):
                 return None
 
-            if not sid:
+            # Treat literal placeholder values the LLM sometimes returns as empty
+            _PLACEHOLDER_IDS = {"custom", "<id>", "id", "custom_id", "spread_id", "empty", "placeholder"}
+            if not sid or sid.lower() in _PLACEHOLDER_IDS:
                 sid = "custom-" + uuid4().hex[:8]
 
             # fill name/description from known spreads if missing

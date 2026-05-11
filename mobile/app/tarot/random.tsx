@@ -125,9 +125,9 @@ export default function RandomDrawScreen() {
 
                 {/* AI-suggested spread cards */}
                 <View style={s.options}>
-                    {spreads.map((spread) => (
+                    {spreads.map((spread, spreadIdx) => (
                         <TouchableOpacity
-                            key={spread.id}
+                            key={`${spread.id}-${spreadIdx}`}
                             style={[s.optCard, { backgroundColor: colors.cardBg, borderColor: isDark ? colors.border : 'rgba(212,197,232,0.40)' }]}
                             onPress={() => {
                                 if (!readingMutation.isPending) {

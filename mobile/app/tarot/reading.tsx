@@ -178,11 +178,11 @@ export default function ReadingScreen() {
                 <Text style={[s.suggestionTitle, { color: colors.textPrimary }]}>
                   {t('tarot.suggestedSpreads')}
                 </Text>
-                {suggestedSpreads.map((suggestion) => {
+                {suggestedSpreads.map((suggestion, suggestionIdx) => {
                   const selected = suggestion.id === selectedSpreadId;
                   return (
                     <TouchableOpacity
-                      key={suggestion.id}
+                      key={`${suggestion.id}-${suggestionIdx}`}
                       style={[
                         s.suggestionCard,
                         {

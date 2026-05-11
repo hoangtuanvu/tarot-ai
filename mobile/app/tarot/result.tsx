@@ -677,36 +677,6 @@ export default function ResultScreen() {
 
                         {autoAdvanceNotice ? <Text style={[s.autoAdvanceNotice, { color: colors.textMuted }]}>{autoAdvanceNotice}</Text> : null}
 
-                        {hasFinalGuidance ? (
-                            <HealingCard
-                                variant="elevated"
-                                style={[s.synthesisCard, { backgroundColor: colors.cardBg, borderColor: colors.border }]}
-                            >
-                                <LinearGradient
-                                    colors={isDark ? ['rgba(100,80,165,0.55)', 'rgba(70,150,150,0.40)'] : ['rgba(162,152,210,0.35)', 'rgba(106,196,196,0.35)']}
-                                    start={{ x: 0, y: 0 }}
-                                    end={{ x: 1, y: 0 }}
-                                    style={s.synthesisHeader}
-                                >
-                                    <Sparkles size={16} color={colors.accentDark} />
-                                    <Text style={[s.synthesisLabel, { color: isDark ? colors.accent : '#6458A0' }]}>{t('tarot.synthesisTitle')}</Text>
-                                </LinearGradient>
-                                {isGuidanceLoading ? (
-                                    <TarotLoadingSpinner
-                                        compact
-                                        title={t('tarot.fetchingGuidance')}
-                                        subtitle={t('tarot.loadingEnergizing')}
-                                    />
-                                ) : (
-                                    <LinearGradient colors={isDark ? ['rgba(28,28,32,0.80)', 'rgba(20,22,26,0.80)'] : ['#FDFBFF', '#F4F9FA']} style={s.synthesisBodyWrap}>
-                                        <Text style={[s.synthesisText, { color: colors.accentDark }]}>
-                                            {guidance?.energy_alignment || summaryText}
-                                        </Text>
-                                    </LinearGradient>
-                                )}
-                            </HealingCard>
-                        ) : null}
-
                         {hasLiveSession && isGuidanceLoading && !hasFinalGuidance ? (
                             <View style={s.autoFinalizeIndicator}>
                                 <TarotLoadingSpinner compact title={t('tarot.fetchingGuidance')} />
@@ -800,11 +770,11 @@ export default function ResultScreen() {
                                 {clarifySpreads.length > 0 ? (
                                     <>
                                         <Text style={[s.detailTitle, { color: colors.textPrimary }]}>{t('tarot.suggestedClarifySpreads')}</Text>
-                                        {clarifySpreads.map((spread) => {
+                                        {clarifySpreads.map((spread, spreadIdx) => {
                                             const selected = spread.id === selectedClarifySpreadId;
                                             return (
                                                 <TouchableOpacity
-                                                    key={spread.id}
+                                                    key={`${spread.id}-${spreadIdx}`}
                                                     style={[
                                                         s.suggestionCard,
                                                         {

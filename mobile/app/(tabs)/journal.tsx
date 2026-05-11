@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -26,6 +26,7 @@ import { HealingButton } from '../../components/HealingButton';
 import { HealingCard } from '../../components/HealingCard';
 import { LoraText } from '../../components/LoraText';
 import { useTheme } from '../../constants/ThemeContext';
+import * as Haptics from 'expo-haptics';
 import { journalApi } from '../../services/api';
 import { analytics } from '../../services/analytics';
 import { useJourneyStore } from '../../store/journeyStore';
@@ -159,27 +160,20 @@ export default function JournalScreen() {
   const [completedEmotion, setCompletedEmotion] = useState<JournalEmotion | null>(null);
   const [completedNote, setCompletedNote] = useState<string | undefined>(undefined);
   const [expandedEntry, setExpandedEntry] = useState<JournalEntry | null>(null);
-  const animatedApi = (Animated as unknown as {
-    Value?: new (value: number) => Animated.Value;
-    View?: typeof View;
-    Text?: typeof Text;
-    timing?: typeof Animated.timing;
-    sequence?: typeof Animated.sequence;
-  }) ?? {};
-  const isAnimatedAvailable = Boolean(
-    animatedApi.Value && animatedApi.timing && animatedApi.sequence,
-  );
-  const bounceValue = useMemo(
-    () => (animatedApi.Value ? new animatedApi.Value(0) : null),
-    [animatedApi.Value],
-  );
-  const AnimatedView = animatedApi.View ?? View;
-  const AnimatedText = animatedApi.Text ?? Text;
+  const bounceValue = useRef(new Animated.Value(0)).current;
+  const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const AnimatedView = Animated.View;
+  const AnimatedText = Animated.Text;
 
   const listQuery = useQuery<JournalListResponse>({
     queryKey: JOURNAL_QUERY_KEY,
     queryFn: () => journalApi.list(),
   });
+
+  // Cleanup pending open-timer on unmount
+  useEffect(() => () => {
+    if (openTimerRef.current) clearTimeout(openTimerRef.current);
+  }, []);
 
   const resetReflectionInputs = () => {
     setNoteText('');
@@ -192,31 +186,49 @@ export default function JournalScreen() {
   };
 
   const animateEmotionTap = (emotion: JournalEmotion) => {
-    openReflectionForEmotion(emotion);
-
-    if (!isAnimatedAvailable || !bounceValue || !animatedApi.timing || !animatedApi.sequence) {
-      return;
-    }
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
     bounceValue.stopAnimation();
     bounceValue.setValue(0);
     setBouncingEmotionKey(emotion.key);
 
-    animatedApi.sequence([
-      animatedApi.timing(bounceValue, {
+    // Delay modal open so the bounce plays first — mirrors web's 300ms setTimeout
+    if (openTimerRef.current) clearTimeout(openTimerRef.current);
+    openTimerRef.current = setTimeout(() => {
+      openReflectionForEmotion(emotion);
+      openTimerRef.current = null;
+    }, 280);
+
+    // Multi-phase bounce: jump UP → fall → small up → settle (matches web keyframe)
+    Animated.sequence([
+      Animated.timing(bounceValue, {
         toValue: 1,
-        duration: 170,
+        duration: 130,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
-      animatedApi.timing(bounceValue, {
-        toValue: 0,
-        duration: 170,
-        easing: Easing.inOut(Easing.quad),
+      Animated.timing(bounceValue, {
+        toValue: 0.1,
+        duration: 120,
+        easing: Easing.in(Easing.cubic),
         useNativeDriver: true,
       }),
-    ]).start(() => {
-      setBouncingEmotionKey(null);
+      Animated.timing(bounceValue, {
+        toValue: 0.55,
+        duration: 90,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.timing(bounceValue, {
+        toValue: 0,
+        duration: 80,
+        easing: Easing.in(Easing.quad),
+        useNativeDriver: true,
+      }),
+    ]).start(({ finished }) => {
+      if (finished) {
+        setBouncingEmotionKey(null);
+      }
     });
   };
 
@@ -384,19 +396,19 @@ export default function JournalScreen() {
               {JOURNAL_EMOTIONS.map((emotion) => {
                 const label = t(`journal.emotions.${emotion.key}`);
                 const isBouncing = bouncingEmotionKey === emotion.key;
-                const animatedStyle = isBouncing && bounceValue
+                const animatedStyle = isBouncing
                   ? {
                     transform: [
                       {
-                        scale: bounceValue.interpolate({
+                        translateY: bounceValue.interpolate({
                           inputRange: [0, 1],
-                          outputRange: [1, 1.08],
+                          outputRange: [0, -14],
                         }),
                       },
                       {
-                        translateY: bounceValue.interpolate({
-                          inputRange: [0, 1],
-                          outputRange: [0, -8],
+                        scale: bounceValue.interpolate({
+                          inputRange: [0, 0.5, 1],
+                          outputRange: [1, 1.06, 1.18],
                         }),
                       },
                     ],
@@ -492,7 +504,16 @@ export default function JournalScreen() {
 
                     <View style={s.entriesList}>
                       {group.entries.map((entry) => (
-                        <View key={entry.id} style={[s.entryCard, { backgroundColor: colors.cardBg, borderColor: colors.border, borderLeftWidth: 4, borderLeftColor: emotionColor(entry.emotion_label) }]}>
+                        <Pressable
+                          key={entry.id}
+                          onPress={() => entry.note && isLongNote(entry.note) ? setExpandedEntry(entry) : undefined}
+                          style={({ pressed }) => [
+                            s.entryCard,
+                            { backgroundColor: colors.cardBg, borderColor: colors.border, borderLeftWidth: 4, borderLeftColor: emotionColor(entry.emotion_label) },
+                            pressed && entry.note && isLongNote(entry.note) ? { opacity: 0.88, transform: [{ scale: 0.988 }] } : undefined,
+                          ]}
+                          accessibilityLabel={`${t(`journal.emotions.${entry.emotion_label}`)}${entry.note ? ` — ${entry.note.slice(0, 60)}` : ''}`}
+                        >
                           <View style={s.entryHeader}>
                             <Text style={[s.entryLabel, { color: colors.textSecondary }]}>
                               {entry.emoji} {t(`journal.emotions.${entry.emotion_label}`)}
@@ -505,15 +526,13 @@ export default function JournalScreen() {
                                 {sanitizeNoteDisplay(entry.note, t)}
                               </Text>
                               {isLongNote(entry.note) ? (
-                                <Pressable onPress={() => setExpandedEntry(entry)}>
-                                  <Text style={[s.viewFullLink, { color: colors.textSecondary }]}>{t('journal.viewFull')}</Text>
-                                </Pressable>
+                                <Text style={[s.viewFullLink, { color: colors.textSecondary }]}>{t('journal.viewFull')}</Text>
                               ) : null}
                             </>
                           ) : (
                             <Text style={[s.entryNote, { color: colors.textMuted }]}>{t('journal.noNote')}</Text>
                           )}
-                        </View>
+                        </Pressable>
                       ))}
                     </View>
                   </View>
@@ -559,19 +578,19 @@ export default function JournalScreen() {
                 <AnimatedText
                   style={[
                     s.modalEmoji,
-                    bouncingEmotionKey === selectedEmotion?.key && bounceValue
+                    bouncingEmotionKey === selectedEmotion?.key
                       ? {
                         transform: [
                           {
-                            scale: bounceValue.interpolate({
+                            translateY: bounceValue.interpolate({
                               inputRange: [0, 1],
-                              outputRange: [1, 1.1],
+                              outputRange: [0, -18],
                             }),
                           },
                           {
-                            translateY: bounceValue.interpolate({
-                              inputRange: [0, 1],
-                              outputRange: [0, -8],
+                            scale: bounceValue.interpolate({
+                              inputRange: [0, 0.5, 1],
+                              outputRange: [1, 1.08, 1.22],
                             }),
                           },
                         ],
