@@ -1,0 +1,183 @@
+diff --git a/node_modules/react-native-worklets/src/initializers/initializers.native.ts b/node_modules/react-native-worklets/src/initializers/initializers.native.ts
+index 8132edd..e2c32c4 100644
+--- a/node_modules/react-native-worklets/src/initializers/initializers.native.ts
++++ b/node_modules/react-native-worklets/src/initializers/initializers.native.ts
+@@ -82,7 +82,7 @@ export function getMemorySafeCapturableConsole(): typeof console {
+ export function setupConsole(boundCapturableConsole: typeof console) {
+   'worklet';
+   // @ts-ignore TypeScript doesn't like that there are missing methods in console object, but we don't provide all the methods for the UI runtime console version
+-  globalThis.console = {
++  const _consoleImpl = {
+     assert: (...args) => scheduleOnRN(boundCapturableConsole.assert, ...args),
+     debug: (...args) => scheduleOnRN(boundCapturableConsole.debug, ...args),
+     log: (...args) => scheduleOnRN(boundCapturableConsole.log, ...args),
+@@ -90,11 +90,27 @@ export function setupConsole(boundCapturableConsole: typeof console) {
+     error: (...args) => scheduleOnRN(boundCapturableConsole.error, ...args),
+     info: (...args) => scheduleOnRN(boundCapturableConsole.info, ...args),
+   };
++  // Defensive: inspector may pre-install console as non-writable (RN 0.85 + new Hermes)
++  try {
++    (globalThis as Record<string, unknown>).console = _consoleImpl;
++  } catch {
++    try {
++      Object.defineProperty(globalThis, 'console', { value: _consoleImpl, writable: true, configurable: true, enumerable: true });
++    } catch {
++      // Non-configurable; accept pre-installed console
++    }
++  }
+ }
+ 
+ export function setupSerializer() {
+   'worklet';
+-  globalThis.__serializer = makeShareableCloneOnUIRecursive;
++  try {
++    (globalThis as Record<string, unknown>).__serializer = makeShareableCloneOnUIRecursive;
++  } catch {
++    try {
++      Object.defineProperty(globalThis, '__serializer', { value: makeShareableCloneOnUIRecursive, writable: true, configurable: true, enumerable: true });
++    } catch {}
++  }
+ }
+ 
+ let initialized = false;
+diff --git a/node_modules/react-native-worklets/src/runLoop/common/setImmediatePolyfill.ts b/node_modules/react-native-worklets/src/runLoop/common/setImmediatePolyfill.ts
+index c9d01ae..4540a42 100644
+--- a/node_modules/react-native-worklets/src/runLoop/common/setImmediatePolyfill.ts
++++ b/node_modules/react-native-worklets/src/runLoop/common/setImmediatePolyfill.ts
+@@ -14,7 +14,15 @@ export function setupSetImmediate() {
+     clearTimeout(immediateHandle);
+   };
+ 
+-  globalThis.setImmediate =
+-    setImmediatePolyfill as unknown as typeof setImmediate;
+-  globalThis.clearImmediate = clearImmediatePolyfill as typeof clearImmediate;
++  function _safeSetGlobal(key: string, value: unknown) {
++    try {
++      (globalThis as Record<string, unknown>)[key] = value;
++    } catch {
++      try {
++        Object.defineProperty(globalThis, key, { value, writable: true, configurable: true, enumerable: true });
++      } catch {}
++    }
++  }
++  _safeSetGlobal('setImmediate', setImmediatePolyfill);
++  _safeSetGlobal('clearImmediate', clearImmediatePolyfill);
+ }
+diff --git a/node_modules/react-native-worklets/src/runLoop/common/setIntervalPolyfill.ts b/node_modules/react-native-worklets/src/runLoop/common/setIntervalPolyfill.ts
+index 059859b..5ad117c 100644
+--- a/node_modules/react-native-worklets/src/runLoop/common/setIntervalPolyfill.ts
++++ b/node_modules/react-native-worklets/src/runLoop/common/setIntervalPolyfill.ts
+@@ -33,6 +33,15 @@ export function setupSetInterval() {
+     intervalHandleToTimeoutHandle.delete(intervalHandle);
+   };
+ 
+-  globalThis.setInterval = setIntervalPolyfill as typeof setInterval;
+-  globalThis.clearInterval = clearIntervalPolyfill as typeof clearInterval;
++  function _safeSetGlobal(key: string, value: unknown) {
++    try {
++      (globalThis as Record<string, unknown>)[key] = value;
++    } catch {
++      try {
++        Object.defineProperty(globalThis, key, { value, writable: true, configurable: true, enumerable: true });
++      } catch {}
++    }
++  }
++  _safeSetGlobal('setInterval', setIntervalPolyfill);
++  _safeSetGlobal('clearInterval', clearIntervalPolyfill);
+ }
+diff --git a/node_modules/react-native-worklets/src/runLoop/uiRuntime/requestAnimationFrame.ts b/node_modules/react-native-worklets/src/runLoop/uiRuntime/requestAnimationFrame.ts
+index 405e034..d3a4a2d 100644
+--- a/node_modules/react-native-worklets/src/runLoop/uiRuntime/requestAnimationFrame.ts
++++ b/node_modules/react-native-worklets/src/runLoop/uiRuntime/requestAnimationFrame.ts
+@@ -63,14 +63,22 @@ export function setupRequestAnimationFrame() {
+     globalThis.__frameTimestamp = undefined;
+   }
+ 
+-  globalThis.requestAnimationFrame = requestAnimationFrame;
+-  globalThis.cancelAnimationFrame =
+-    cancelAnimationFrame as typeof globalThis.cancelAnimationFrame;
+-  globalThis.__flushAnimationFrame = (eventTimestamp: number) => {
++  function _safeSetGlobal(key: string, value: unknown) {
++    try {
++      (globalThis as Record<string, unknown>)[key] = value;
++    } catch {
++      try {
++        Object.defineProperty(globalThis, key, { value, writable: true, configurable: true, enumerable: true });
++      } catch {}
++    }
++  }
++  _safeSetGlobal('requestAnimationFrame', requestAnimationFrame);
++  _safeSetGlobal('cancelAnimationFrame', cancelAnimationFrame);
++  _safeSetGlobal('__flushAnimationFrame', (eventTimestamp: number) => {
+     // TODO: Remove this in the future.
+     // Reanimated uses this method to trigger event synchronously.
+     flushQueue(eventTimestamp);
+-  };
++  });
+ 
+   /* Start the loop */
+   nativeRequestAnimationFrame(nativeFlushQueue);
+diff --git a/node_modules/react-native-worklets/src/runLoop/uiRuntime/setTimeoutPolyfill.ts b/node_modules/react-native-worklets/src/runLoop/uiRuntime/setTimeoutPolyfill.ts
+index b312c16..c2e6c84 100644
+--- a/node_modules/react-native-worklets/src/runLoop/uiRuntime/setTimeoutPolyfill.ts
++++ b/node_modules/react-native-worklets/src/runLoop/uiRuntime/setTimeoutPolyfill.ts
+@@ -35,6 +35,15 @@ export function setupSetTimeout() {
+     cancelAnimationFrame(rafHandle);
+   };
+ 
+-  globalThis.setTimeout = setTimeoutPolyfill as typeof setTimeout;
+-  globalThis.clearTimeout = clearTimeoutPolyfill as typeof clearTimeout;
++  function _safeSetGlobal(key: string, value: unknown) {
++    try {
++      (globalThis as Record<string, unknown>)[key] = value;
++    } catch {
++      try {
++        Object.defineProperty(globalThis, key, { value, writable: true, configurable: true, enumerable: true });
++      } catch {}
++    }
++  }
++  _safeSetGlobal('setTimeout', setTimeoutPolyfill);
++  _safeSetGlobal('clearTimeout', clearTimeoutPolyfill);
+ }
+diff --git a/node_modules/react-native-worklets/src/threads.native.ts b/node_modules/react-native-worklets/src/threads.native.ts
+index b46b4ae..d50928f 100644
+--- a/node_modules/react-native-worklets/src/threads.native.ts
++++ b/node_modules/react-native-worklets/src/threads.native.ts
+@@ -22,14 +22,24 @@ let runOnUIQueue: UIJob[] = [];
+ export function setupMicrotasks() {
+   'worklet';
+ 
++  function _safeSetGlobal(key: string, value: unknown) {
++    try {
++      (globalThis as Record<string, unknown>)[key] = value;
++    } catch {
++      try {
++        Object.defineProperty(globalThis, key, { value, writable: true, configurable: true, enumerable: true });
++      } catch {}
++    }
++  }
++
+   let microtasksQueue: Array<() => void> = [];
+   let isExecutingMicrotasksQueue = false;
+-  globalThis.queueMicrotask = (callback: () => void) => {
++  _safeSetGlobal('queueMicrotask', (callback: () => void) => {
+     microtasksQueue.push(callback);
+-  };
+-  globalThis._microtaskQueueFinalizers = [];
++  });
++  _safeSetGlobal('_microtaskQueueFinalizers', []);
+ 
+-  globalThis.__callMicrotasks = () => {
++  _safeSetGlobal('__callMicrotasks', () => {
+     if (isExecutingMicrotasksQueue) {
+       return;
+     }
+@@ -44,7 +54,7 @@ export function setupMicrotasks() {
+     } finally {
+       isExecutingMicrotasksQueue = false;
+     }
+-  };
++  });
+ }
+ 
+ /**
