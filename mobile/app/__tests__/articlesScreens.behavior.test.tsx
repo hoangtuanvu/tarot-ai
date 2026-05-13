@@ -77,8 +77,10 @@ jest.mock('expo-router', () => ({
 }));
 
 jest.mock('../../services/articlesPublicApi', () => ({
-  listArticles: (...args: unknown[]) => mockListArticles(...args),
-  getArticleBySlug: (...args: unknown[]) => mockGetArticleBySlug(...args),
+  listArticles: (...args: unknown[]) =>
+    (mockListArticles as (...a: unknown[]) => unknown)(...args),
+  getArticleBySlug: (...args: unknown[]) =>
+    (mockGetArticleBySlug as (...a: unknown[]) => unknown)(...args),
 }));
 
 describe('articles screens behavior', () => {

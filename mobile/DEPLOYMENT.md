@@ -21,6 +21,128 @@ Cập nhật: May 2026 — phản ánh cấu hình thực tế của repo.
 
 ---
 
+## ⚡ Quick Path — Build trực tiếp bằng Xcode (iPhone → TestFlight)
+
+> **EN:** Use this path when you want to build & test on your own iPhone first via Xcode (no EAS cloud build), then ship to TestFlight. Faster iteration; you keep full control of signing.
+> **VI:** Dùng luồng này nếu bạn muốn cắm iPhone build trực tiếp bằng Xcode trước (không build cloud qua EAS), sau đó mới upload TestFlight. Lặp nhanh hơn và bạn kiểm soát hoàn toàn certificate / provisioning.
+
+### Q1. One-time prerequisites / Chuẩn bị 1 lần
+
+- **EN:**
+  - macOS with Xcode 16+ installed (`xcodebuild -version`).
+  - CocoaPods (`pod --version`, install via `brew install cocoapods` if missing).
+  - Apple Developer account active (Team ID `8U8QGH4S2W`), signed in via **Xcode → Settings → Accounts**.
+  - App record created in App Store Connect (App ID `6766048466`, bundle `com.healinglinh.tarot`).
+  - iPhone running iOS that matches Xcode's deployment target. Cable-connected, **Developer Mode ON** (Settings → Privacy & Security → Developer Mode), trusted on this Mac.
+- **VI:**
+  - macOS có Xcode 16+ (`xcodebuild -version`).
+  - CocoaPods (`pod --version`, nếu thiếu: `brew install cocoapods`).
+  - Tài khoản Apple Developer còn hạn (Team ID `8U8QGH4S2W`), đã đăng nhập trong **Xcode → Settings → Accounts**.
+  - Đã tạo app record trên App Store Connect (App ID `6766048466`, bundle `com.healinglinh.tarot`).
+  - iPhone đã cắm cáp, đã bật **Developer Mode** (Settings → Privacy & Security → Developer Mode), đã trust máy Mac này.
+
+### Q2. Generate native iOS project / Sinh project iOS gốc
+
+```bash
+cd mobile
+npm install --legacy-peer-deps
+# Regenerate ios/ from app.config.ts (cleans any stale prebuild)
+npx expo prebuild --clean -p ios
+```
+
+- **EN:** This writes a fresh `mobile/ios/` directory with `HealingTarot.xcworkspace`, installs CocoaPods, and applies all Expo config plugins (Google Sign-In, AdMob, fonts, splash, icons, push entitlements).
+- **VI:** Lệnh này sinh lại thư mục `mobile/ios/` mới với `HealingTarot.xcworkspace`, chạy `pod install`, và áp dụng đủ Expo config plugin (Google Sign-In, AdMob, font, splash, icon, push).
+
+> ⚠️ **Important / Quan trọng:** Never edit `mobile/ios/` by hand. Any manual change is wiped by the next prebuild. Configure everything in `mobile/app.config.ts` and `mobile/plugins/` instead.
+
+### Q3. Open in Xcode / Mở Xcode
+
+```bash
+open mobile/ios/HealingTarot.xcworkspace
+```
+
+Always open the `.xcworkspace`, **never** the `.xcodeproj` (CocoaPods requires the workspace). / Luôn mở file `.xcworkspace`, **đừng** mở `.xcodeproj`.
+
+### Q4. Configure signing in Xcode / Cấu hình signing
+
+In Xcode left sidebar → click the **HealingTarot** project (top-level, blue icon) → select the **HealingTarot** target → **Signing & Capabilities** tab:
+
+1. **Team:** select your Apple Developer team (Team ID `8U8QGH4S2W`).
+2. **Bundle Identifier:** confirm `com.healinglinh.tarot` (read-only, set by Expo).
+3. **Automatically manage signing:** keep checked for first device build. Xcode will create a development provisioning profile automatically. / Để Xcode tự tạo provisioning profile lần build device đầu tiên.
+4. Repeat the same Team selection on the **HealingTarotTests** target if present. / Lặp lại bước chọn Team cho target test (nếu có).
+
+If Xcode shows a red error "No profiles found" / Nếu Xcode báo "No profiles found":
+- Click **Try Again** after a few seconds, or
+- Apple Developer → Certificates, IDs & Profiles → Identifiers → ensure `com.healinglinh.tarot` exists with capabilities: Sign In with Apple, Push Notifications, Associated Domains.
+
+### Q5. Run on connected iPhone / Chạy trên iPhone cắm cáp
+
+1. Plug iPhone via cable. / Cắm iPhone qua cáp.
+2. Xcode top bar → device dropdown → select your iPhone (not a simulator). / Chọn iPhone của bạn ở dropdown thiết bị (không phải simulator).
+3. **Product → Scheme → HealingTarot** (verify scheme).
+4. **Product → Destination → [your iPhone name]**.
+5. Press **▶ Run** (`⌘R`). First build takes 5–15 minutes (compiling Pods).
+6. On the iPhone, first launch will prompt **"Untrusted Developer"** → open **Settings → General → VPN & Device Management → [your Apple ID] → Trust**, then relaunch the app. / Lần đầu mở app sẽ báo "Untrusted Developer" — vào **Settings → General → VPN & Device Management → [Apple ID của bạn] → Trust**, rồi mở lại app.
+
+### Q6. Smoke test on device / Kiểm thử trên thiết bị
+
+Run through these flows on the iPhone before moving to TestFlight: / Test các luồng sau trên iPhone trước khi đẩy TestFlight:
+
+- [ ] Cold launch → splash → onboarding / Mở lạnh → splash → onboarding.
+- [ ] Sign in with Apple → token persists across relaunch / Đăng nhập Apple → token còn sau khi đóng mở app.
+- [ ] Sign in with Google / Đăng nhập Google.
+- [ ] Free reading flow (single card) / Luồng đọc miễn phí (1 lá).
+- [ ] Premium prompt + AdMob test ad displays / Premium prompt + quảng cáo test hiện.
+- [ ] Journal entry create + persist offline / Tạo journal entry + lưu offline.
+- [ ] Switch language EN ↔ VI in Profile → all screens re-render correctly / Đổi ngôn ngữ EN ↔ VI trong Profile → mọi màn hình render lại đúng.
+- [ ] Push notification permission prompt fires once / Push notification prompt hiện 1 lần.
+- [ ] Backend API reaches `https://healinglinh.life:8443` (check Network tab in Xcode or backend logs) / Backend API gọi tới `https://healinglinh.life:8443` (xem Xcode Network hoặc backend log).
+
+### Q7. Bump version & build number / Tăng version & build number
+
+Before archiving, bump in **two places** so the App Store accepts the upload: / Trước khi archive, tăng ở **hai nơi**:
+
+1. `mobile/app.config.ts` → `version` (e.g. `1.0.0` → `1.0.1`) and `ios.buildNumber` (e.g. `1` → `2`).
+2. Re-run `npx expo prebuild --clean -p ios` so Xcode picks up the change (otherwise `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` stay stale). / Chạy lại `npx expo prebuild --clean -p ios` để Xcode đọc giá trị mới.
+
+> Rule of thumb: every TestFlight upload needs a **higher** `buildNumber` than the previous one, even for the same `version`. / Quy tắc: mỗi lần upload TestFlight phải có `buildNumber` **cao hơn** lần trước, dù `version` giữ nguyên.
+
+### Q8. Archive & upload to TestFlight / Archive & upload TestFlight
+
+1. In Xcode top bar → device dropdown → select **Any iOS Device (arm64)** (not a real device, not a simulator). / Chọn **Any iOS Device (arm64)** trong dropdown.
+2. **Product → Archive** (`⌘B` won't archive — must use the menu). Wait 5–15 min.
+3. Organizer window auto-opens → select the new archive → **Distribute App** → **App Store Connect** → **Upload** → keep "Automatically manage signing" → **Upload**.
+4. Wait until "Upload Successful". The build will appear in App Store Connect → TestFlight in 5–30 minutes (after Apple processing + encryption compliance check). / Build sẽ xuất hiện trong App Store Connect → TestFlight sau 5–30 phút.
+5. If Apple emails about **Export Compliance**, set "Uses non-exempt encryption" in App Store Connect → TestFlight → Build → Compliance → typically choose **No** (app uses only standard HTTPS/iOS crypto). / Nếu Apple hỏi Export Compliance, thường chọn **No**.
+
+### Q9. Internal TestFlight test / Test nội bộ TestFlight
+
+1. App Store Connect → My Apps → Healing Tarot → **TestFlight** tab.
+2. **Internal Testing** → add your Apple ID as a tester. / Thêm chính bạn vào Internal Testing.
+3. Install **TestFlight** app on the iPhone → sign in with the same Apple ID → install Healing Tarot from there.
+4. Run the full Q6 smoke test again on the TestFlight build. / Chạy lại checklist Q6 trên build TestFlight.
+
+### Q10. External TestFlight + Store submission / TestFlight external + nộp Store
+
+Once internal tests pass, proceed with the existing **Phase E → Phase G** sections below for: / Khi test nội bộ ổn, tiếp tục phần **Phase E → Phase G** dưới đây để:
+- External TestFlight (≤10,000 testers, requires Beta App Review ~24h). / TestFlight external (≤10,000 người test, cần Apple review ~24h).
+- App Store metadata, screenshots, privacy answers. / Metadata App Store, screenshot, privacy.
+- Submit for Review. / Nộp duyệt App Store.
+
+> 💡 The Xcode-direct path replaces **Phase C / Phase E** for the actual build & upload. You still need **Phase A, B, D, F, G, H** (account setup, env config, QA checklist, metadata, submit, post-approve ops). / Luồng Xcode-trực-tiếp thay thế **Phase C / Phase E** cho bước build & upload. Vẫn cần **Phase A, B, D, F, G, H** (tài khoản, env, QA, metadata, submit, sau approve).
+
+### Q11. Known caveats / Lưu ý
+
+- **EN:**
+  - Test suite (`npm test`) currently has pre-existing failures on Node 25 due to RN 0.74 `Animated.Easing._bezier` and updated `AppearanceSheet` component layout — **not regressions from this branch**. They don't block production builds. Track them separately.
+  - Lint (`npm run lint`) has no `.eslintrc*` config in repo; the script will fail until one is added.
+  - Type-check (`npm run type-check`) and i18n parity (`npm run i18n:check`) **must** pass before every build. / Type-check và i18n parity **bắt buộc** xanh trước mỗi build.
+  - Node 25 is above Expo SDK 51's tested range (Node 18–20). Install works, but if anything fails mysteriously, switch to Node 20 via `nvm use 20`. / Node 25 cao hơn range của SDK 51 (18–20); nếu có lỗi lạ, đổi sang Node 20: `nvm use 20`.
+- **VI:** xem song ngữ ở trên.
+
+---
+
 ## Phase A — Tài khoản & điều kiện tiên quyết (1 lần duy nhất)
 
 ### A1. Apple Developer Program

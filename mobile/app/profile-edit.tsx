@@ -177,7 +177,7 @@ export default function ProfileEditScreen() {
         setIsSaving(true);
         try {
             const profile = await userApi.updateProfile({ name: trimmed });
-            await updateUser({ name: profile.name });
+            await updateUser({ name: profile.name ?? undefined });
             router.back();
         } catch {
             Alert.alert(t('common.error'), t('profile.editProfileSaveError'));
