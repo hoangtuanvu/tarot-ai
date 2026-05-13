@@ -141,6 +141,30 @@ Once internal tests pass, proceed with the existing **Phase E → Phase G** sect
   - Node 25 is above Expo SDK 51's tested range (Node 18–20). Install works, but if anything fails mysteriously, switch to Node 20 via `nvm use 20`. / Node 25 cao hơn range của SDK 51 (18–20); nếu có lỗi lạ, đổi sang Node 20: `nvm use 20`.
 - **VI:** xem song ngữ ở trên.
 
+### Q12. Patches applied via `patch-package` / Vá thư viện qua `patch-package`
+
+Some Expo SDK 51 native modules don't compile cleanly on **Xcode 26 / Swift 6** because Apple added new enum cases (e.g. `Calendar.Identifier`) that older `@frozen`-less switches can't enumerate. We persist the fixes with [patch-package](https://github.com/ds300/patch-package) so they survive `npm install` and `expo prebuild --clean`.
+/ Một số native module của Expo SDK 51 không compile được trên **Xcode 26 / Swift 6** do Apple thêm enum case mới (vd `Calendar.Identifier`). Ta vá bằng [patch-package](https://github.com/ds300/patch-package) để fix không bị mất khi `npm install` hay `expo prebuild --clean`.
+
+Active patches in [mobile/patches/](patches/):
+
+| Patch | Reason | EN | VI |
+|---|---|---|---|
+| `expo-localization+15.0.3.patch` | `LocalizationModule.swift:93` non-exhaustive `switch calendar.identifier` | Adds `@unknown default: return "gregory"` so Swift 6 stops failing with "Switch must be exhaustive". | Thêm `@unknown default: return "gregory"` để Swift 6 không còn báo "Switch must be exhaustive". |
+
+How to add a new patch when another module fails to compile / Cách thêm patch mới khi gặp module khác lỗi:
+
+```bash
+cd mobile
+# 1) Edit node_modules/<module>/<path>/<file> to fix the build error.
+# 2) Generate the patch file:
+npx patch-package <module-name>
+# 3) Commit mobile/patches/<module>+<version>.patch.
+# postinstall hook will auto-apply on every npm install.
+```
+
+> The `postinstall` script in [package.json](package.json) runs `patch-package` automatically. If you ever see a Swift error in `node_modules/` after `npm install`, first check whether a patch failed to apply (run `npx patch-package` manually and read the output). / Script `postinstall` trong [package.json](package.json) chạy `patch-package` tự động. Nếu thấy lỗi Swift trong `node_modules/` sau khi `npm install`, chạy lại `npx patch-package` để xem patch nào fail.
+
 ---
 
 ## Phase A — Tài khoản & điều kiện tiên quyết (1 lần duy nhất)
