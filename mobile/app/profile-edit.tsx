@@ -44,8 +44,7 @@ function resolveAvatarUrl(avatarUrl: string | null | undefined, base: string): s
 
 export default function ProfileEditScreen() {
     const { t } = useTranslation();
-    const { colors, gradients, mode } = useTheme();
-    const isDark = mode === 'dark';
+    const { colors, gradients, mode, isDark } = useTheme();
     const { user, uploadAvatar, deleteAvatar, updateUser } = useAuthStore();
 
     const isEmailUser = user?.auth_provider === 'email' || !user?.auth_provider;
