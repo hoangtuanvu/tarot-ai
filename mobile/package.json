@@ -13,6 +13,8 @@
     "test:watch": "jest --watch",
     "postinstall": "patch-package",
     "prebuild:ios": "expo prebuild --clean -p ios && node ./scripts/fix-ios-scheme-release.mjs",
+    "prebuild:ios:prod": "node ./scripts/prepare-ios-prod.mjs",
+    "env:restore": "node ./scripts/restore-env.mjs",
     "fix:scheme": "node ./scripts/fix-ios-scheme-release.mjs"
   },
   "dependencies": {

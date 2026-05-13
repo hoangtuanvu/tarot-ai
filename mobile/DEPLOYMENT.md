@@ -43,17 +43,29 @@ Cập nhật: May 2026 — phản ánh cấu hình thực tế của repo.
 
 ### Q2. Generate native iOS project / Sinh project iOS gốc
 
+> 🚨 **Critical — DEV vs PROD env / Quan trọng — phân biệt môi trường:** `mobile/.env` holds **dev** values (LAN IP, `BYPASS_AUTH=true`). For a TestFlight / App Store build, you MUST use production env, otherwise the app will call `http://<your-LAN-IP>:6868` and login will time out with `-1001 The request timed out`. / `mobile/.env` chứa giá trị **dev** (IP LAN, `BYPASS_AUTH=true`). Khi build TestFlight/App Store, **bắt buộc** phải dùng env production, nếu không app sẽ gọi `http://<IP-LAN>:6868` và đăng nhập sẽ timeout.
+
+**Dev build (run on simulator / iPhone for local API):**
 ```bash
 cd mobile
 npm install --legacy-peer-deps
-# Regenerate ios/ from app.config.ts (cleans any stale prebuild)
-npx expo prebuild --clean -p ios
+npm run prebuild:ios          # uses .env (dev)
 ```
 
-- **EN:** This writes a fresh `mobile/ios/` directory with `HealingTarot.xcworkspace`, installs CocoaPods, and applies all Expo config plugins (Google Sign-In, AdMob, fonts, splash, icons, push entitlements).
-- **VI:** Lệnh này sinh lại thư mục `mobile/ios/` mới với `HealingTarot.xcworkspace`, chạy `pod install`, và áp dụng đủ Expo config plugin (Google Sign-In, AdMob, font, splash, icon, push).
+**Production build (TestFlight / App Store):**
+```bash
+cd mobile
+npm install --legacy-peer-deps
+npm run prebuild:ios:prod     # backs up .env → .env.dev.bak, swaps in .env.production,
+                              # runs prebuild with APP_ENV=production, flips scheme to Release
+# … then open Xcode and Archive (Q8)
+npm run env:restore           # AFTER upload completes, restore your dev .env
+```
 
-> ⚠️ **Important / Quan trọng:** Never edit `mobile/ios/` by hand. Any manual change is wiped by the next prebuild. Configure everything in `mobile/app.config.ts` and `mobile/plugins/` instead.
+- **EN:** `prebuild:ios:prod` physically replaces `.env` with `.env.production` so Metro inlines prod values (API URL, GA4 keys, BYPASS_AUTH=false) when xcodebuild bundles the JS. Keep `.env` swapped until after Archive + Upload. Then run `npm run env:restore`.
+- **VI:** `prebuild:ios:prod` ghi đè `.env` bằng `.env.production` để Metro inline giá trị prod (API URL, GA4 keys, BYPASS_AUTH=false) khi xcodebuild bundle JS. Giữ nguyên `.env` đã swap cho đến khi Archive + Upload xong, rồi chạy `npm run env:restore`.
+
+> ⚠️ **Never edit `mobile/ios/` by hand / Đừng sửa tay `mobile/ios/`.** Any manual change is wiped by the next prebuild. Configure everything in `mobile/app.config.ts` and `mobile/plugins/` instead.
 
 ### Q3. Open in Xcode / Mở Xcode
 
