@@ -446,8 +446,10 @@ export const readingsApi = {
     return response.data;
   },
 
-  list: async () => {
-    const response = await api.get(`${API_PREFIX}/readings/entries`);
+  list: async (params?: { days?: number; limit?: number }) => {
+    const response = await api.get(`${API_PREFIX}/readings/entries`, {
+      params: { days: params?.days ?? 90, limit: params?.limit ?? 200 },
+    });
     return response.data;
   },
 
@@ -635,8 +637,10 @@ export const journalApi = {
     return response.data;
   },
 
-  list: async () => {
-    const response = await api.get(`${API_PREFIX}/journal/entries`);
+  list: async (params?: { days?: number; limit?: number }) => {
+    const response = await api.get(`${API_PREFIX}/journal/entries`, {
+      params: { days: params?.days ?? 90, limit: params?.limit ?? 200 },
+    });
     return response.data;
   },
 
@@ -665,8 +669,10 @@ export const gratitudeApi = {
     return response.data;
   },
 
-  list: async () => {
-    const response = await api.get(`${API_PREFIX}/gratitude/entries`);
+  list: async (params?: { days?: number; limit?: number }) => {
+    const response = await api.get(`${API_PREFIX}/gratitude/entries`, {
+      params: { days: params?.days ?? 90, limit: params?.limit ?? 200 },
+    });
     return response.data;
   },
 

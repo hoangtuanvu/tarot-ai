@@ -231,6 +231,87 @@ These appeared in the same log but are **not blocking**:
 
 ---
 
+### Q14. Web ↔ Mobile dữ liệu khác nhau dù cùng tài khoản / Web ↔ Mobile data differs on same account
+
+**Symptom / Triệu chứng:** Bạn đăng nhập cùng 1 account trên web (browser) và mobile (TestFlight), nhưng `Profile`, `Journal`, `Readings` hiển thị các bản ghi khác nhau. / Same account logs in to web and mobile, but Journal / Readings / Profile screens show different entries.
+
+**Root cause / Nguyên nhân:** **Hai client trỏ tới HAI backend khác nhau** = HAI database khác nhau = dữ liệu khác nhau (kể cả khi `email` user giống). Sau khi sửa prod env (`Q2`), mobile TestFlight build gọi:
+
+```
+https://healinglinh.life:8443        ← PRODUCTION DB
+```
+
+Trong khi web `npm run dev` chạy local mặc định gọi:
+
+```
+http://localhost:6868                 ← LOCAL DOCKER DB (docker-compose)
+```
+
+Account `email@x.com` trên 2 DB là 2 user_id khác nhau, nên reading/journal entries hoàn toàn khác. / The two clients hit two different backends = two different DBs. Same email = different user records.
+
+**Fix — Choose ONE backend for parity testing / Chọn MỘT backend để test parity:**
+
+| Goal / Mục tiêu | Web command | Mobile build |
+|---|---|---|
+| Test parity với production data (recommended cho QA TestFlight) | `cd frontend && VITE_API_URL=https://healinglinh.life:8443 npm run dev` | `npm run prebuild:ios:prod` (mặc định, đã trỏ prod) |
+| Test parity với local dev DB | `cd frontend && npm run dev` (mặc định) | `npm run prebuild:ios` (dev) — nhớ `npm run env:restore` nếu vừa build prod |
+| Production end-to-end | Truy cập `https://healinglinh.life` (web prod) | TestFlight build hiện tại |
+
+**Verify which backend mobile is using / Xác minh mobile đang gọi backend nào:**
+```bash
+cd mobile && APP_ENV=production npx expo config --type public --json | grep apiBaseUrl
+# → "apiBaseUrl": "https://healinglinh.life:8443" → PROD
+# (no APP_ENV) → "apiBaseUrl": "http://192.168.139.3:6868" → DEV
+```
+
+**Verify web's backend / Xác minh web đang dùng backend nào:** Mở DevTools → Network tab → bất kỳ request `/api/v1/tarot-ai/...` → cột Domain.
+
+> ⚠️ Tăng độ rộng cửa sổ lịch sử: mobile dashboard (`profile.tsx`) nay truyền `days=90, limit=200` vào `journalApi.list / readingsApi.list / gratitudeApi.list` để hiển thị lịch sử dài hơn 7 ngày mặc định backend. Web `JournalScreen.tsx` vẫn dùng `days=7`; nếu muốn match chính xác, sửa web hoặc truyền lại tham số nhỏ hơn cho mobile. / Mobile dashboard now passes `days=90, limit=200` for a broader history window than the backend's 7-day default. Web `JournalScreen.tsx` still uses `days=7`; for exact parity tweak either side.
+
+---
+
+### Q15. Ads không hiển thị sau khi build TestFlight / Ads not showing after TestFlight build
+
+**Symptom / Triệu chứng:** Banner và interstitial Google AdMob không hiện trên TestFlight build, dù `__DEV__=false` đáng lẽ phải dùng prod ad unit. / AdMob banner & interstitial don't appear on TestFlight builds.
+
+**Likely causes / Nguyên nhân thường gặp:**
+
+1. **New AdMob units chưa được Google duyệt** — đơn vị quảng cáo mới tạo cần 24–48h trước khi Google bắt đầu trả về ad. Trong khoảng thời gian này: `ERROR_CODE_NO_FILL`. / Newly created units need 24–48h before Google starts serving ads. Returns `ERROR_CODE_NO_FILL` meanwhile.
+2. **App chưa được thêm vào AdMob console** với đúng `bundleId` (`com.tarotai.healing` cho prod). / App not registered in AdMob console with correct bundle ID.
+3. **iOS ATT prompt chưa hiển thị → SDK chỉ phục vụ non-personalized ad** (vẫn phải có ad — nếu hoàn toàn không có thì là vấn đề (1) hoặc (2)).
+4. **Mạng test device bị Google flag là invalid traffic** — đã test quá nhiều lần với cùng 1 IP/device.
+
+**Diagnostic steps / Cách chẩn đoán:**
+
+1. **Đọc log từ TestFlight build:** Connect iPhone → Mac, mở **Console.app**, filter `process:HealingTarot`. Tìm các dòng bắt đầu bằng `[Ads]`:
+   - `[Ads] MobileAds initialized ✓` → SDK init OK.
+   - `[Ads] Banner failed to load: ... | unitId=ca-app-pub-...` → error message cho biết chính xác lý do (`Request Error: No fill.` / `Network Error.` / `Invalid app ID.` / etc).
+   - `[Ads] Interstitial failed to load: ... | unitId=...` → tương tự cho interstitial.
+2. **Verify ad units trong AdMob console** (https://admob.google.com):
+   - App `HealingTarot` (iOS) phải tồn tại với App ID `ca-app-pub-2697033536882620~2184328710`.
+   - Mỗi ad unit (banner `~/7941491811`, interstitial `~/4475899842`, rewarded `~/5162295553`) phải có status `Ready`. Nếu là `Getting Ready` → đợi 24–48h.
+3. **Add iPhone test device** trong AdMob console (Settings → Test devices) để bypass invalid traffic detection nếu test quá nhiều.
+4. **Confirm Info.plist** chứa `GADApplicationIdentifier` đúng:
+   ```bash
+   /usr/libexec/PlistBuddy -c "Print :GADApplicationIdentifier" mobile/ios/HealingTarot/Info.plist
+   ```
+
+> 💡 Sau lần build này (post `release/ios-testflight`), AdBanner và useInterstitialAd luôn log lỗi ra Console.app (kể cả Release build), giúp tìm root cause nhanh hơn. / Banner + interstitial now always log errors in Release builds for faster diagnosis.
+
+---
+
+### Q16. Tự động (Auto) dark mode trông khác Manual Dark / "Auto" dark mode looks different from manual "Dark"
+
+**Symptom / Triệu chứng:** Khi đặt theme = "Tự động" và iOS đang dark → app hiển thị OK. Khi chọn "Tối" thủ công + iOS đang light → modal sheets, status bar, bàn phím vẫn theo light, app thì dark → thấy "lệch". / Setting theme to "Auto" while system is dark works fine. Setting "Dark" manually while system is light causes iOS native chrome (sheets, status bar, keyboard) to stay light while the app renders dark — visible mismatch.
+
+**Root cause / Nguyên nhân:** RN's JS theme chỉ tô màu cho component RN. iOS native chrome (modal `pageSheet`, `UIKeyboard`, `UIStatusBar` background, `UIActionSheet`) đọc `UIUserInterfaceStyle` của process — mặc định = `automatic` (theo system) khi app dùng `userInterfaceStyle: 'automatic'` trong `app.config.ts`.
+
+**Fix / Cách sửa:** `ThemeContext` nay gọi `Appearance.setColorScheme('light' | 'dark' | null)` mỗi khi user đổi mode, ép iOS native chrome match JS theme. `null` = follow system (cho mode `auto`). Áp dụng trong cả lúc khởi tạo (load AsyncStorage) và lúc user toggle. / `ThemeContext` now calls `Appearance.setColorScheme()` whenever the mode changes so native iOS chrome matches the JS theme. `null` follows system for "Auto" mode.
+
+Nếu vẫn thấy lệch sau khi build lại, kiểm tra `mobile/ios/HealingTarot/Info.plist` KHÔNG có key `UIUserInterfaceStyle` set cứng thành `Light` hoặc `Dark`. / If still mismatched after rebuild, verify Info.plist does NOT hard-set `UIUserInterfaceStyle` to `Light` or `Dark`.
+
+---
+
 ## Phase A — Tài khoản & điều kiện tiên quyết (1 lần duy nhất)
 
 ### A1. Apple Developer Program

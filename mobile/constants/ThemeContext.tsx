@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { useColorScheme } from 'react-native';
+import { Appearance, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Colors, DarkColors, Gradients, DarkGradients } from './theme';
 
@@ -23,6 +23,28 @@ const ThemeContext = createContext<ThemeContextValue>({
 
 const THEME_KEY = 'theme_mode';
 
+/**
+ * Force native iOS userInterfaceStyle to match the JS theme.
+ *
+ * EN: Without this, when the user picks "Dark" manually but the system is in
+ *     Light mode, iOS native chrome (modal sheets, status bar, keyboard,
+ *     action sheets) stays light while the app renders dark — causing a
+ *     visible mismatch vs. "Auto + system=dark".
+ * VI: Nếu không gọi, khi người dùng chọn "Tối" thủ công nhưng hệ thống đang
+ *     ở chế độ Sáng, các thành phần iOS native (sheet, status bar, bàn phím,
+ *     action sheet) vẫn sáng trong khi app tối — gây khác biệt rõ rệt so với
+ *     "Tự động + hệ thống tối".
+ */
+function applyNativeColorScheme(mode: ThemeMode) {
+  // `setColorScheme` is available on RN 0.71+. null = follow system.
+  const setColorScheme = (Appearance as unknown as {
+    setColorScheme?: (scheme: 'light' | 'dark' | null) => void;
+  }).setColorScheme;
+  if (typeof setColorScheme === 'function') {
+    setColorScheme(mode === 'auto' ? null : mode);
+  }
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const systemScheme = useColorScheme();
   const [mode, setModeState] = useState<ThemeMode>('auto');
@@ -31,12 +53,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     AsyncStorage.getItem(THEME_KEY).then((stored) => {
       if (stored === 'light' || stored === 'dark' || stored === 'auto') {
         setModeState(stored);
+        applyNativeColorScheme(stored);
+      } else {
+        applyNativeColorScheme('auto');
       }
     });
   }, []);
 
   const setMode = (newMode: ThemeMode) => {
     setModeState(newMode);
+    applyNativeColorScheme(newMode);
     AsyncStorage.setItem(THEME_KEY, newMode);
   };
 
