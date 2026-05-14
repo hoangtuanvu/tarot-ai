@@ -208,30 +208,6 @@ export default function HomeScreen() {
           {user?.name ? `, ${user.name}` : ''}
         </Text>
 
-        {/* Morning prompt subtitle */}
-        {insightQuery.data?.morning_prompt_vi ? (
-          <Pressable onPress={() => router.push('/insights')} accessibilityRole="button">
-            <LoraText style={[s.morningPrompt, { color: textMuted }]}>
-              {isVi ? insightQuery.data.morning_prompt_vi : insightQuery.data.morning_prompt_en}
-            </LoraText>
-          </Pressable>
-        ) : null}
-
-        {/* Streak row */}
-        {streakQuery.data && streakQuery.data.current_streak > 0 ? (
-          <Pressable
-            onPress={() => router.push('/(tabs)/profile')}
-            style={[s.streakRow, { backgroundColor: accentSubtle }]}
-            accessibilityRole="button"
-            accessibilityLabel={t('streak.title')}
-          >
-            <Text style={s.streakEmoji}>🔥</Text>
-            <Text style={[s.streakText, { color: textPrimary }]}>
-              {streakQuery.data.current_streak} {t('streak.days')}
-            </Text>
-          </Pressable>
-        ) : null}
-
         {/* ── Today's Energy ─────────────────────────────────────── */}
         {dailyContextQuery.data ? (() => {
           const dc = dailyContextQuery.data;
