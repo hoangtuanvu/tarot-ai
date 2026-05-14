@@ -10,7 +10,7 @@ from loguru import logger
 from app.db.models import get_db
 from app.models.push_token import PushNotificationToken
 from app.core.security import get_current_user_id
-from app.services.notification_sender import _dispatch
+from app.services.notification_sender import _dispatch_and_cleanup
 
 
 router = APIRouter()
@@ -116,17 +116,18 @@ async def send_test_push_notification(
 
     await asyncio.gather(
         *[
-            _dispatch(
-                row.device_token,
-                row.platform,
+            _dispatch_and_cleanup(
+                row,
                 "🧪 Test thông báo / Test Notification",
                 "Hệ thống thông báo đang hoạt động! / Push system is working!",
                 {"screen": "home"},
+                db,
             )
             for row in rows
         ],
         return_exceptions=True,
     )
+    await db.commit()  # persist any stale-token deletions
 
     return {
         "message": f"Test notification sent to {len(rows)} device(s)",
