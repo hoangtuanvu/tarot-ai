@@ -30,38 +30,43 @@ BATCH_SIZE = 100
 
 # ── APNs sender (iOS) ─────────────────────────────────────────────────────────
 
+_BAD_ENV_REASON = "BadEnvironmentKeyInToken"
 
-@lru_cache(maxsize=1)
-def _get_apns_client():
-    """Lazy-init APNs client. Cached to reuse the HTTP/2 connection."""
+
+def _build_apns_key() -> str | None:
+    """Return a PEM-formatted APNs key string, or None if unconfigured."""
+    key = settings.APNS_KEY_P8
+    if not key or not settings.APNS_KEY_ID or not settings.APNS_TEAM_ID:
+        return None
+    # Env vars often store only the base64 body of the .p8 file (no PEM
+    # header/footer). PyJWT's ES256 backend requires proper PEM format
+    # with -----BEGIN PRIVATE KEY----- markers, so we normalise here.
+    if not key.strip().startswith("-----"):
+        body = "".join(key.strip().split())  # strip all whitespace
+        wrapped = "\n".join(body[i : i + 64] for i in range(0, len(body), 64))
+        key = f"-----BEGIN PRIVATE KEY-----\n{wrapped}\n-----END PRIVATE KEY-----"
+    return key
+
+
+@lru_cache(maxsize=2)
+def _get_apns_client(use_sandbox: bool = False):
+    """Lazy-init APNs client for the given environment. Cached per environment."""
     try:
         from aioapns import APNs  # type: ignore[import]
 
-        key = settings.APNS_KEY_P8
-        if (
-            not key
-            or not settings.APNS_KEY_ID
-            or not settings.APNS_TEAM_ID
-        ):
+        key = _build_apns_key()
+        if key is None:
             logger.warning(
                 "APNs credentials not configured — iOS push will be skipped."
             )
             return None
-
-        # Env vars often store only the base64 body of the .p8 file (no PEM
-        # header/footer). PyJWT's ES256 backend requires proper PEM format
-        # with -----BEGIN PRIVATE KEY----- markers, so we normalise here.
-        if not key.strip().startswith("-----"):
-            body = "".join(key.strip().split())  # strip all whitespace
-            wrapped = "\n".join(body[i : i + 64] for i in range(0, len(body), 64))
-            key = f"-----BEGIN PRIVATE KEY-----\n{wrapped}\n-----END PRIVATE KEY-----"
 
         return APNs(
             key=key,
             key_id=settings.APNS_KEY_ID,
             team_id=settings.APNS_TEAM_ID,
             topic=settings.APNS_BUNDLE_ID,
-            use_sandbox=settings.APNS_USE_SANDBOX,
+            use_sandbox=use_sandbox,
         )
     except ImportError:
         logger.warning(
@@ -71,32 +76,61 @@ def _get_apns_client():
 
 
 async def _send_apns(token: str, title: str, body: str, data: dict) -> bool:
-    """Send one iOS push via APNs. Returns True on success."""
+    """Send one iOS push via APNs.
+
+    Tries the configured environment first (APNS_USE_SANDBOX). On
+    ``BadEnvironmentKeyInToken`` automatically retries with the opposite
+    environment — this handles the common case where dev-build tokens
+    (sandbox) are registered against a production server, or vice-versa.
+
+    Returns True on success.
+    """
     try:
         from aioapns import NotificationRequest  # type: ignore[import]
 
-        client = _get_apns_client()
-        if client is None:
-            return False
-        request = NotificationRequest(
-            device_token=token,
-            message={
-                "aps": {
-                    "alert": {"title": title, "body": body},
-                    "sound": "default",
-                    "badge": 1,
-                },
-                **{k: str(v) for k, v in data.items()},
+        message = {
+            "aps": {
+                "alert": {"title": title, "body": body},
+                "sound": "default",
+                "badge": 1,
             },
-        )
-        result = await client.send_notification(request)
-        if result.is_successful:
-            return True
-        logger.warning(f"APNs error for token ...{token[-6:]}: {result.description}")
+            **{k: str(v) for k, v in data.items()},
+        }
+
+        for use_sandbox in (settings.APNS_USE_SANDBOX, not settings.APNS_USE_SANDBOX):
+            client = _get_apns_client(use_sandbox=use_sandbox)
+            if client is None:
+                return False
+
+            request = NotificationRequest(device_token=token, message=message)
+            result = await client.send_notification(request)
+
+            if result.is_successful:
+                if use_sandbox != settings.APNS_USE_SANDBOX:
+                    env = "sandbox" if use_sandbox else "production"
+                    logger.info(
+                        f"APNs fallback ({env}) succeeded for token ...{token[-6:]}. "
+                        "Consider updating APNS_USE_SANDBOX or re-registering the token."
+                    )
+                return True
+
+            if result.description == _BAD_ENV_REASON:
+                # Token belongs to the other APNs environment — loop will retry.
+                logger.debug(
+                    f"APNs {_BAD_ENV_REASON} for token ...{token[-6:]}, "
+                    f"retrying with {'sandbox' if not use_sandbox else 'production'} endpoint."
+                )
+                continue
+
+            # Any other APNs error is terminal for this token.
+            logger.warning(f"APNs error for token ...{token[-6:]}: {result.description}")
+            return False
+
         return False
     except Exception as e:
         logger.error(f"APNs send failed: {e}")
         return False
+
 
 
 # ── FCM sender (Android) ──────────────────────────────────────────────────────
