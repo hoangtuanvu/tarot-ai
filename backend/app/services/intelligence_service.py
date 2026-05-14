@@ -64,6 +64,7 @@ Rules:
 - "vi": write in Vietnamese (tiếng Việt)
 - "en": write in English
 - Warm, encouraging, specific to the number and card
+- Keep tarot card names in their original English — do NOT translate card names (e.g. write 'The Moon', not 'Mặt Trăng')
 - Do NOT use Indonesian, Malay, or any other language"""
 
 _ENERGY_CARD_ONLY_SYSTEM = """You are a compassionate wellness AI.
@@ -73,6 +74,7 @@ Rules:
 - "vi": write in Vietnamese (tiếng Việt)
 - "en": write in English
 - Warm, encouraging, specific to the card name
+- Keep tarot card names in their original English — do NOT translate card names (e.g. write 'The Moon', not 'Mặt Trăng')
 - Do NOT use Indonesian, Malay, or any other language"""
 
 _WEEKLY_SYSTEM = """You are a compassionate wellness AI providing weekly pattern analysis.

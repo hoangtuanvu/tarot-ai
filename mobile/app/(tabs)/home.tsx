@@ -208,66 +208,6 @@ export default function HomeScreen() {
           {user?.name ? `, ${user.name}` : ''}
         </Text>
 
-        {/* ── Today's Energy ─────────────────────────────────────── */}
-        {dailyContextQuery.data ? (() => {
-          const dc = dailyContextQuery.data;
-          const personalDayNum = dc.greeting_context?.personal_day_number;
-          const cardName = dc.card_of_day?.name;
-          const energyMsg = isVi ? dc.today_energy_message_vi : dc.today_energy_message_en;
-          const label = personalDayNum && cardName
-            ? t('home.todayEnergy.combinedLabel', { n: personalDayNum, card: cardName })
-            : cardName
-            ? t('home.todayEnergy.cardOnly', { card: cardName })
-            : null;
-          const nextStepAction = dc.recommended_next_step !== 'all_done'
-            ? journeyActions.find(a => a.id === dc.recommended_next_step)
-            : null;
-
-          return (
-            <LinearGradient
-              colors={isDark
-                ? ['#1A1830', '#0F1220'] as const
-                : ['rgba(255,255,255,0.95)', 'rgba(240,245,255,0.90)'] as const}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={[s.todayEnergyCard, { borderColor: isDark ? 'rgba(162,152,210,0.22)' : 'rgba(132,121,200,0.18)' }]}
-            >
-              <Text style={[s.todayEnergyEyebrow, { color: accent }]}>
-                {(dc.recommended_next_step === 'feel' && dc.streak_current === 0)
-                  ? t('home.todayEnergy.firstCardEyebrow').toUpperCase()
-                  : t('home.todayEnergy.eyebrow').toUpperCase()}
-              </Text>
-              {label ? (
-                <Text style={[s.todayEnergyLabel, { color: textPrimary }]}>{label}</Text>
-              ) : null}
-              {energyMsg ? (
-                <Text style={[s.todayEnergyMessage, { color: textMuted }]}>{energyMsg}</Text>
-              ) : null}
-              {nextStepAction ? (
-                <View style={[s.nextStepPill, {
-                  backgroundColor: isDark ? 'rgba(162,152,210,0.15)' : 'rgba(132,121,200,0.10)',
-                  borderColor: isDark ? 'rgba(162,152,210,0.30)' : 'rgba(132,121,200,0.22)',
-                }]}>
-                  <Text style={[s.nextStepPillText, { color: accent }]}>
-                    {nextStepAction.title}
-                  </Text>
-                </View>
-              ) : null}
-              {showWeekly ? (
-                <Pressable
-                  onPress={() => router.push('/insights/weekly' as any)}
-                  style={s.viewWeeklyLink}
-                  accessibilityRole="button"
-                >
-                  <Text style={[s.viewWeeklyLinkText, { color: accent }]}>
-                    {t('weeklySynthesis.viewThisWeek')}
-                  </Text>
-                </Pressable>
-              ) : null}
-            </LinearGradient>
-          );
-        })() : null}
-
         <View style={s.headerBlock}>
           <LoraText weight="600" style={[s.headerTitle, { color: textPrimary }]}>
             {t('home.todayJourneyTitle')}
@@ -459,6 +399,89 @@ export default function HomeScreen() {
                 </View>
               </LinearGradient>
             </Pressable>
+          );
+        })() : null}
+
+        {/* ── Today's Energy (redesigned, after Card of Day) ─── */}
+        {dailyContextQuery.data ? (() => {
+          const dc = dailyContextQuery.data;
+          const personalDayNum = dc.greeting_context?.personal_day_number;
+          const energyMsg = isVi ? dc.today_energy_message_vi : dc.today_energy_message_en;
+          if (!energyMsg) return null;
+          const eyebrow = (dc.recommended_next_step === 'feel' && dc.streak_current === 0)
+            ? t('home.todayEnergy.firstCardEyebrow')
+            : t('home.todayEnergy.eyebrow');
+          const nextStepAction = dc.recommended_next_step !== 'all_done'
+            ? journeyActions.find(a => a.id === dc.recommended_next_step)
+            : null;
+
+          return (
+            <LinearGradient
+              colors={isDark
+                ? ['#1A1530', '#0F1522'] as const
+                : ['rgba(255,255,255,0.95)', 'rgba(245,240,255,0.90)'] as const}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[s.energyCard, { borderColor: isDark ? 'rgba(164,158,224,0.22)' : 'rgba(132,121,200,0.18)' }]}
+            >
+              {/* Ambient glow — mirrors cardWidgetGlow */}
+              <View
+                style={[s.energyCardGlow, { backgroundColor: isDark ? 'rgba(164,158,224,0.09)' : 'rgba(132,121,200,0.06)' }]}
+                pointerEvents="none"
+              />
+
+              {/* Top row: eyebrow label + personal day badge */}
+              <View style={s.energyCardTopRow}>
+                <Text style={[s.cardWidgetLabel, { color: accent }]}>
+                  {eyebrow.toUpperCase()}
+                </Text>
+                {personalDayNum ? (
+                  <LinearGradient
+                    colors={isDark
+                      ? ['#1E1840', '#181228'] as const
+                      : ['#EDE8F5', '#E4DDF0'] as const}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={s.cardWidgetBadge}
+                  >
+                    <Text style={[s.cardWidgetBadgeText, { color: accent }]}>
+                      ✦ {personalDayNum}
+                    </Text>
+                  </LinearGradient>
+                ) : null}
+              </View>
+
+              {/* Body: icon circle (left) + AI energy message (right) */}
+              <View style={s.energyCardBody}>
+                <View style={[s.energyIconCircle, { backgroundColor: isDark ? 'rgba(164,158,224,0.13)' : 'rgba(132,121,200,0.08)' }]}>
+                  <Sparkles size={20} color={accent} strokeWidth={1.7} />
+                </View>
+                <Text style={[s.energyMsg, { color: textMuted }]}>{energyMsg}</Text>
+              </View>
+
+              {/* Footer: suggested next step or weekly synthesis link */}
+              {nextStepAction ? (
+                <Pressable
+                  onPress={() => handleActionPress(nextStepAction)}
+                  style={[s.energyFooter, { borderTopColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.05)' }]}
+                  accessibilityRole="button"
+                >
+                  <Text style={[s.energyFooterText, { color: accent }]}>
+                    {nextStepAction.title} →
+                  </Text>
+                </Pressable>
+              ) : showWeekly ? (
+                <Pressable
+                  onPress={() => router.push('/insights/weekly' as any)}
+                  style={[s.energyFooter, { borderTopColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.05)' }]}
+                  accessibilityRole="button"
+                >
+                  <Text style={[s.energyFooterText, { color: accent }]}>
+                    {t('weeklySynthesis.viewThisWeek')} →
+                  </Text>
+                </Pressable>
+              ) : null}
+            </LinearGradient>
           );
         })() : null}
 
@@ -723,45 +746,53 @@ const s = StyleSheet.create({
   badgeChip: { fontSize: 12, fontWeight: '600', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
   bannerCta: { borderRadius: 12, paddingVertical: 12, alignItems: 'center', marginTop: 4 },
   bannerCtaText: { color: '#fff', fontWeight: '700', fontSize: 14 },
-  // ── Today's Energy ────────────────────────────────────────────────────
-  todayEnergyCard: {
+  // ── Today's Energy (redesigned) ────────────────────────────────────────
+  energyCard: {
     borderRadius: Radius.lg,
     borderWidth: 1,
     padding: 16,
-    gap: 10,
+    gap: 12,
     overflow: 'hidden',
+    position: 'relative',
   },
-  todayEnergyEyebrow: {
-    fontSize: FontSizes.caption,
-    fontWeight: '700',
-    letterSpacing: 1,
+  energyCardGlow: {
+    position: 'absolute',
+    top: -40,
+    left: -40,
+    width: 120,
+    height: 120,
+    borderRadius: 60,
   },
-  todayEnergyLabel: {
-    fontSize: FontSizes.titleSm,
-    fontWeight: '600',
-    lineHeight: 22,
+  energyCardTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
-  todayEnergyMessage: {
+  energyCardBody: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+  },
+  energyIconCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  energyMsg: {
+    flex: 1,
     fontSize: FontSizes.bodySm,
     lineHeight: 20,
+    paddingTop: 10,
   },
-  nextStepPill: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: Radius.pill,
-    borderWidth: 1,
+  energyFooter: {
+    borderTopWidth: 1,
+    paddingTop: 10,
     marginTop: 2,
   },
-  nextStepPillText: {
-    fontSize: FontSizes.caption,
-    fontWeight: '600',
-  },
-  viewWeeklyLink: {
-    marginTop: 4,
-    alignSelf: 'flex-start',
-  },
-  viewWeeklyLinkText: {
+  energyFooterText: {
     fontSize: FontSizes.bodySm,
     fontWeight: '700',
   },
