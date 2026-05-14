@@ -23,13 +23,28 @@ import './i18n';
 import { BrowserRouter as Router } from 'react-router-dom';
 
 function AppContent() {
-  const [showOnboarding, setShowOnboarding] = useState(true);
   const location = useLocation();
   const navigate = useNavigate();
   const { isNumerologyModalOpen, openNumerologyModal, closeNumerologyModal } = useNumerology();
 
-  const [currentRoute, setCurrentRoute] = useState<RouteId>('home');
-  const [routeParams, setRouteParams] = useState<Record<string, string>>({});
+  // Compute initial route state once from the URL so share links never flash the onboarding
+  // or home screen before the location useEffect fires.
+  const [initialState] = useState(() => {
+    const onboardingComplete = localStorage.getItem('onboarding_complete');
+    const appPath = window.location.pathname.replace('/app', '') || '/';
+    const parsed = parsePathToRoute(appPath);
+    const isPublicShareRoute =
+      parsed?.routeId === 'tarot-share' || parsed?.routeId === 'numerology-share';
+    return {
+      currentRoute: (parsed?.routeId ?? 'home') as RouteId,
+      routeParams: (parsed?.params ?? {}) as Record<string, string>,
+      showOnboarding: !isPublicShareRoute && !onboardingComplete,
+    };
+  });
+
+  const [showOnboarding, setShowOnboarding] = useState(initialState.showOnboarding);
+  const [currentRoute, setCurrentRoute] = useState<RouteId>(initialState.currentRoute);
+  const [routeParams, setRouteParams] = useState<Record<string, string>>(initialState.routeParams);
   const [tarotPrefilledQuestion, setTarotPrefilledQuestion] = useState<string | undefined>(undefined);
 
   // Check for numerology modal flag on mount and location change
@@ -48,12 +63,17 @@ function AppContent() {
     // Remove /app prefix to get internal path
     const appPath = location.pathname.replace('/app', '') || '/';
 
-    if (appPath === '/start' || !onboardingComplete) {
+    // Parse the path first so we can detect public routes (e.g. share links)
+    // that should be reachable even by guests who have not finished onboarding.
+    const parsed = parsePathToRoute(appPath);
+    const isPublicShareRoute =
+      parsed?.routeId === 'tarot-share' || parsed?.routeId === 'numerology-share';
+
+    if (!isPublicShareRoute && (appPath === '/start' || !onboardingComplete)) {
       setShowOnboarding(true);
       return;
     }
 
-    const parsed = parsePathToRoute(appPath);
     if (parsed) {
       setCurrentRoute(parsed.routeId);
       setRouteParams(parsed.params);
