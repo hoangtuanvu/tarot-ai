@@ -532,22 +532,25 @@ export default function ResultScreen() {
             <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
                 {readingData ? (
                     <>
-                        <LinearGradient
-                            colors={isDark ? ['rgba(236,140,174,0.15)', 'rgba(28,20,24,0.80)'] : ['rgba(236,140,174,0.18)', 'rgba(255,245,240,0.95)']}
-                            start={{ x: 0, y: 0 }}
-                            end={{ x: 1, y: 1 }}
-                            style={s.questionCard}
-                        >
-                            <Text style={[s.questionCardLabel, { color: colors.textMuted }]}>{t('tarot.yourQuestionLabel')}</Text>
-                            <Text style={[s.questionCardText, { color: isDark ? colors.textSecondary : '#4A4A4A' }]}>{readingData.question}</Text>
-                            {visibleCards.length > 0 ? (
-                                <View style={s.questionCardCountPill}>
-                                    <Text style={[s.questionCardCount, { color: colors.accent }]}>
-                                        {t('tarot.cardCountLabel', { count: visibleCards.length })}
-                                    </Text>
-                                </View>
-                            ) : null}
-                        </LinearGradient>
+                        {/* Only show question card when reading is complete to maximise card display space */}
+                        {(!hasLiveSession || allCardsRevealed) ? (
+                            <LinearGradient
+                                colors={isDark ? ['rgba(236,140,174,0.15)', 'rgba(28,20,24,0.80)'] : ['rgba(236,140,174,0.18)', 'rgba(255,245,240,0.95)']}
+                                start={{ x: 0, y: 0 }}
+                                end={{ x: 1, y: 1 }}
+                                style={s.questionCard}
+                            >
+                                <Text style={[s.questionCardLabel, { color: colors.textMuted }]}>{t('tarot.yourQuestionLabel')}</Text>
+                                <Text style={[s.questionCardText, { color: isDark ? colors.textSecondary : '#4A4A4A' }]}>{readingData.question}</Text>
+                                {visibleCards.length > 0 ? (
+                                    <View style={s.questionCardCountPill}>
+                                        <Text style={[s.questionCardCount, { color: colors.accent }]}>
+                                            {t('tarot.cardCountLabel', { count: visibleCards.length })}
+                                        </Text>
+                                    </View>
+                                ) : null}
+                            </LinearGradient>
+                        ) : null}
 
                         {hasLiveSession && !allCardsRevealed ? (
                             <HealingCard

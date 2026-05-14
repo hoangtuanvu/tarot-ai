@@ -316,37 +316,75 @@ export default function InsightsScreen() {
           </View>
         ) : null}
 
-        {/* ── Weekly Synthesis Link ────────────────────────────────────── */}
-        <Pressable
-          onPress={() => router.push('/insights/weekly' as any)}
-          style={({ pressed }) => [
-            s.weeklyLinkRow,
-            { borderColor: colors.border, opacity: pressed ? 0.7 : 1 },
-          ]}
-          accessibilityRole="button"
-          accessibilityLabel={t('insights.weeklyLink')}
-        >
-          <Text style={[s.weeklyLinkIcon, { color: colors.accent }]}>🗓</Text>
-          <Text style={[s.weeklyLinkText, { color: colors.accent }]}>
-            {t('insights.weeklyLink')}
+        {/* ── Explore More: Weekly + Patterns ──────────────────────── */}
+        <View style={s.exploreSection}>
+          <Text style={[s.exploreSectionLabel, { color: colors.textMuted }]}>
+            {'✦  '}{t('insights.exploreMore').toUpperCase()}{'  ✦'}
           </Text>
-        </Pressable>
+          <View style={s.exploreRow}>
+            {/* Weekly Synthesis */}
+            <Pressable
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                router.push('/insights/weekly' as any);
+              }}
+              style={({ pressed }) => [s.exploreCard, { opacity: pressed ? 0.82 : 1 }]}
+              accessibilityRole="button"
+              accessibilityLabel={t('insights.weeklyLink')}
+            >
+              <LinearGradient
+                colors={isDark
+                  ? ['#1B1830', '#0F112A'] as const
+                  : ['rgba(162,152,210,0.24)', 'rgba(106,196,196,0.14)'] as const}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={[s.exploreCardInner, { borderColor: isDark ? 'rgba(162,152,210,0.28)' : 'rgba(132,121,200,0.22)' }]}
+              >
+                <Text style={s.exploreCardEmoji}>🗓</Text>
+                <Text style={[s.exploreCardTitle, { color: colors.textPrimary }]}>
+                  {t('insights.weeklyTitle')}
+                </Text>
+                <Text style={[s.exploreCardSub, { color: colors.textMuted }]}>
+                  {t('insights.weeklySubtitle')}
+                </Text>
+                <Text style={[s.exploreCardCta, { color: colors.accent }]}>
+                  {t('insights.weeklyLink')}
+                </Text>
+              </LinearGradient>
+            </Pressable>
 
-        {/* ── Patterns Link ────────────────────────────────────────────── */}
-        <Pressable
-          onPress={() => router.push('/insights/patterns' as any)}
-          style={({ pressed }) => [
-            s.weeklyLinkRow,
-            { borderColor: colors.border, opacity: pressed ? 0.7 : 1 },
-          ]}
-          accessibilityRole="button"
-          accessibilityLabel={t('insights.patternsLink')}
-        >
-          <Text style={[s.weeklyLinkIcon, { color: colors.accent }]}>📊</Text>
-          <Text style={[s.weeklyLinkText, { color: colors.accent }]}>
-            {t('insights.patternsLink')}
-          </Text>
-        </Pressable>
+            {/* Patterns */}
+            <Pressable
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                router.push('/insights/patterns' as any);
+              }}
+              style={({ pressed }) => [s.exploreCard, { opacity: pressed ? 0.82 : 1 }]}
+              accessibilityRole="button"
+              accessibilityLabel={t('insights.patternsLink')}
+            >
+              <LinearGradient
+                colors={isDark
+                  ? ['#1E1540', '#12102A'] as const
+                  : ['rgba(132,121,200,0.24)', 'rgba(162,152,210,0.14)'] as const}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={[s.exploreCardInner, { borderColor: isDark ? 'rgba(132,121,200,0.28)' : 'rgba(132,121,200,0.22)' }]}
+              >
+                <Text style={s.exploreCardEmoji}>📊</Text>
+                <Text style={[s.exploreCardTitle, { color: colors.textPrimary }]}>
+                  {t('insights.patternsTitle')}
+                </Text>
+                <Text style={[s.exploreCardSub, { color: colors.textMuted }]}>
+                  {t('insights.patternsSubtitle')}
+                </Text>
+                <Text style={[s.exploreCardCta, { color: colors.accent }]}>
+                  {t('insights.patternsLink')}
+                </Text>
+              </LinearGradient>
+            </Pressable>
+          </View>
+        </View>
 
         {/* ── Mark as Read CTA ────────────────────────────────────────── */}
         <View style={s.ctaContainer}>
@@ -599,6 +637,47 @@ const s = StyleSheet.create({
   weeklyLinkText: {
     fontSize: FontSizes.body,
     fontWeight: '600',
+  },
+  // ── Explore More cards ──────────────────────────────────────────────────
+  exploreSection: {
+    gap: Spacing.sm,
+  },
+  exploreSectionLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 2,
+    textAlign: 'center',
+  },
+  exploreRow: {
+    flexDirection: 'row',
+    gap: Spacing.md,
+  },
+  exploreCard: {
+    flex: 1,
+  },
+  exploreCardInner: {
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    padding: Spacing.md,
+    gap: 5,
+  },
+  exploreCardEmoji: {
+    fontSize: 26,
+    marginBottom: 2,
+  },
+  exploreCardTitle: {
+    fontSize: FontSizes.body,
+    fontWeight: '700',
+    lineHeight: 22,
+  },
+  exploreCardSub: {
+    fontSize: FontSizes.caption,
+    lineHeight: 17,
+  },
+  exploreCardCta: {
+    fontSize: FontSizes.caption,
+    fontWeight: '600',
+    marginTop: 6,
   },
   // legacy divider kept for reference
   divider: { height: 1, marginVertical: Spacing.xs },
