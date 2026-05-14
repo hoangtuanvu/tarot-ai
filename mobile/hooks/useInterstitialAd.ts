@@ -42,8 +42,10 @@ export function useInterstitialAd() {
 
     const unsubLoaded = ad.addAdEventListener(AdEventType.LOADED, () => {
       if (mountedRef.current) isLoadedRef.current = true;
+      if (__DEV__) console.log('[Ads] Interstitial loaded ✓');
     });
-    const unsubError = ad.addAdEventListener(AdEventType.ERROR, () => {
+    const unsubError = ad.addAdEventListener(AdEventType.ERROR, (err) => {
+      console.warn('[Ads] Interstitial failed to load:', err?.message ?? err, '| unitId=', INTERSTITIAL_UNIT_ID);
       cleanup();
       isLoadedRef.current = false;
     });

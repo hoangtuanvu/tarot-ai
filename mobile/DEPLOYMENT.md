@@ -21,6 +21,297 @@ Cập nhật: May 2026 — phản ánh cấu hình thực tế của repo.
 
 ---
 
+## ⚡ Quick Path — Build trực tiếp bằng Xcode (iPhone → TestFlight)
+
+> **EN:** Use this path when you want to build & test on your own iPhone first via Xcode (no EAS cloud build), then ship to TestFlight. Faster iteration; you keep full control of signing.
+> **VI:** Dùng luồng này nếu bạn muốn cắm iPhone build trực tiếp bằng Xcode trước (không build cloud qua EAS), sau đó mới upload TestFlight. Lặp nhanh hơn và bạn kiểm soát hoàn toàn certificate / provisioning.
+
+### Q1. One-time prerequisites / Chuẩn bị 1 lần
+
+- **EN:**
+  - macOS with Xcode 16+ installed (`xcodebuild -version`).
+  - CocoaPods (`pod --version`, install via `brew install cocoapods` if missing).
+  - Apple Developer account active (Team ID `8U8QGH4S2W`), signed in via **Xcode → Settings → Accounts**.
+  - App record created in App Store Connect (App ID `6766048466`, bundle `com.healinglinh.tarot`).
+  - iPhone running iOS that matches Xcode's deployment target. Cable-connected, **Developer Mode ON** (Settings → Privacy & Security → Developer Mode), trusted on this Mac.
+- **VI:**
+  - macOS có Xcode 16+ (`xcodebuild -version`).
+  - CocoaPods (`pod --version`, nếu thiếu: `brew install cocoapods`).
+  - Tài khoản Apple Developer còn hạn (Team ID `8U8QGH4S2W`), đã đăng nhập trong **Xcode → Settings → Accounts**.
+  - Đã tạo app record trên App Store Connect (App ID `6766048466`, bundle `com.healinglinh.tarot`).
+  - iPhone đã cắm cáp, đã bật **Developer Mode** (Settings → Privacy & Security → Developer Mode), đã trust máy Mac này.
+
+### Q2. Generate native iOS project / Sinh project iOS gốc
+
+> 🚨 **Critical — DEV vs PROD env / Quan trọng — phân biệt môi trường:** `mobile/.env` holds **dev** values (LAN IP, `BYPASS_AUTH=true`). For a TestFlight / App Store build, you MUST use production env, otherwise the app will call `http://<your-LAN-IP>:6868` and login will time out with `-1001 The request timed out`. / `mobile/.env` chứa giá trị **dev** (IP LAN, `BYPASS_AUTH=true`). Khi build TestFlight/App Store, **bắt buộc** phải dùng env production, nếu không app sẽ gọi `http://<IP-LAN>:6868` và đăng nhập sẽ timeout.
+
+**Dev build (run on simulator / iPhone for local API):**
+```bash
+cd mobile
+npm install --legacy-peer-deps
+npm run prebuild:ios          # uses .env (dev)
+```
+
+**Production build (TestFlight / App Store):**
+```bash
+cd mobile
+npm install --legacy-peer-deps
+npm run prebuild:ios:prod     # backs up .env → .env.dev.bak, swaps in .env.production,
+                              # runs prebuild with APP_ENV=production, flips scheme to Release
+# … then open Xcode and Archive (Q8)
+npm run env:restore           # AFTER upload completes, restore your dev .env
+```
+
+- **EN:** `prebuild:ios:prod` physically replaces `.env` with `.env.production` so Metro inlines prod values (API URL, GA4 keys, BYPASS_AUTH=false) when xcodebuild bundles the JS. Keep `.env` swapped until after Archive + Upload. Then run `npm run env:restore`.
+- **VI:** `prebuild:ios:prod` ghi đè `.env` bằng `.env.production` để Metro inline giá trị prod (API URL, GA4 keys, BYPASS_AUTH=false) khi xcodebuild bundle JS. Giữ nguyên `.env` đã swap cho đến khi Archive + Upload xong, rồi chạy `npm run env:restore`.
+
+> ⚠️ **Never edit `mobile/ios/` by hand / Đừng sửa tay `mobile/ios/`.** Any manual change is wiped by the next prebuild. Configure everything in `mobile/app.config.ts` and `mobile/plugins/` instead.
+
+### Q3. Open in Xcode / Mở Xcode
+
+```bash
+open mobile/ios/HealingTarot.xcworkspace
+```
+
+Always open the `.xcworkspace`, **never** the `.xcodeproj` (CocoaPods requires the workspace). / Luôn mở file `.xcworkspace`, **đừng** mở `.xcodeproj`.
+
+### Q4. Configure signing in Xcode / Cấu hình signing
+
+In Xcode left sidebar → click the **HealingTarot** project (top-level, blue icon) → select the **HealingTarot** target → **Signing & Capabilities** tab:
+
+1. **Team:** select your Apple Developer team (Team ID `8U8QGH4S2W`).
+2. **Bundle Identifier:** confirm `com.healinglinh.tarot` (read-only, set by Expo).
+3. **Automatically manage signing:** keep checked for first device build. Xcode will create a development provisioning profile automatically. / Để Xcode tự tạo provisioning profile lần build device đầu tiên.
+4. Repeat the same Team selection on the **HealingTarotTests** target if present. / Lặp lại bước chọn Team cho target test (nếu có).
+
+If Xcode shows a red error "No profiles found" / Nếu Xcode báo "No profiles found":
+- Click **Try Again** after a few seconds, or
+- Apple Developer → Certificates, IDs & Profiles → Identifiers → ensure `com.healinglinh.tarot` exists with capabilities: Sign In with Apple, Push Notifications, Associated Domains.
+
+### Q5. Run on connected iPhone / Chạy trên iPhone cắm cáp
+
+1. Plug iPhone via cable. / Cắm iPhone qua cáp.
+2. Xcode top bar → device dropdown → select your iPhone (not a simulator). / Chọn iPhone của bạn ở dropdown thiết bị (không phải simulator).
+3. **Product → Scheme → HealingTarot** (verify scheme).
+4. **Product → Destination → [your iPhone name]**.
+5. Press **▶ Run** (`⌘R`). First build takes 5–15 minutes (compiling Pods).
+6. On the iPhone, first launch will prompt **"Untrusted Developer"** → open **Settings → General → VPN & Device Management → [your Apple ID] → Trust**, then relaunch the app. / Lần đầu mở app sẽ báo "Untrusted Developer" — vào **Settings → General → VPN & Device Management → [Apple ID của bạn] → Trust**, rồi mở lại app.
+
+### Q6. Smoke test on device / Kiểm thử trên thiết bị
+
+Run through these flows on the iPhone before moving to TestFlight: / Test các luồng sau trên iPhone trước khi đẩy TestFlight:
+
+- [ ] Cold launch → splash → onboarding / Mở lạnh → splash → onboarding.
+- [ ] Sign in with Apple → token persists across relaunch / Đăng nhập Apple → token còn sau khi đóng mở app.
+- [ ] Sign in with Google / Đăng nhập Google.
+- [ ] Free reading flow (single card) / Luồng đọc miễn phí (1 lá).
+- [ ] Premium prompt + AdMob test ad displays / Premium prompt + quảng cáo test hiện.
+- [ ] Journal entry create + persist offline / Tạo journal entry + lưu offline.
+- [ ] Switch language EN ↔ VI in Profile → all screens re-render correctly / Đổi ngôn ngữ EN ↔ VI trong Profile → mọi màn hình render lại đúng.
+- [ ] Push notification permission prompt fires once / Push notification prompt hiện 1 lần.
+- [ ] Backend API reaches `https://healinglinh.life:8443` (check Network tab in Xcode or backend logs) / Backend API gọi tới `https://healinglinh.life:8443` (xem Xcode Network hoặc backend log).
+
+### Q7. Bump version & build number / Tăng version & build number
+
+Before archiving, bump in **two places** so the App Store accepts the upload: / Trước khi archive, tăng ở **hai nơi**:
+
+1. `mobile/app.config.ts` → `version` (e.g. `1.0.0` → `1.0.1`) and `ios.buildNumber` (e.g. `1` → `2`).
+2. Re-run `npx expo prebuild --clean -p ios` so Xcode picks up the change (otherwise `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` stay stale). / Chạy lại `npx expo prebuild --clean -p ios` để Xcode đọc giá trị mới.
+
+> Rule of thumb: every TestFlight upload needs a **higher** `buildNumber` than the previous one, even for the same `version`. / Quy tắc: mỗi lần upload TestFlight phải có `buildNumber` **cao hơn** lần trước, dù `version` giữ nguyên.
+
+### Q8. Archive & upload to TestFlight / Archive & upload TestFlight
+
+1. In Xcode top bar → device dropdown → select **Any iOS Device (arm64)** (not a real device, not a simulator). / Chọn **Any iOS Device (arm64)** trong dropdown.
+2. **Product → Archive** (`⌘B` won't archive — must use the menu). Wait 5–15 min.
+3. Organizer window auto-opens → select the new archive → **Distribute App** → **App Store Connect** → **Upload** → keep "Automatically manage signing" → **Upload**.
+4. Wait until "Upload Successful". The build will appear in App Store Connect → TestFlight in 5–30 minutes (after Apple processing + encryption compliance check). / Build sẽ xuất hiện trong App Store Connect → TestFlight sau 5–30 phút.
+5. If Apple emails about **Export Compliance**, set "Uses non-exempt encryption" in App Store Connect → TestFlight → Build → Compliance → typically choose **No** (app uses only standard HTTPS/iOS crypto). / Nếu Apple hỏi Export Compliance, thường chọn **No**.
+
+### Q9. Internal TestFlight test / Test nội bộ TestFlight
+
+1. App Store Connect → My Apps → Healing Tarot → **TestFlight** tab.
+2. **Internal Testing** → add your Apple ID as a tester. / Thêm chính bạn vào Internal Testing.
+3. Install **TestFlight** app on the iPhone → sign in with the same Apple ID → install Healing Tarot from there.
+4. Run the full Q6 smoke test again on the TestFlight build. / Chạy lại checklist Q6 trên build TestFlight.
+
+### Q10. External TestFlight + Store submission / TestFlight external + nộp Store
+
+Once internal tests pass, proceed with the existing **Phase E → Phase G** sections below for: / Khi test nội bộ ổn, tiếp tục phần **Phase E → Phase G** dưới đây để:
+- External TestFlight (≤10,000 testers, requires Beta App Review ~24h). / TestFlight external (≤10,000 người test, cần Apple review ~24h).
+- App Store metadata, screenshots, privacy answers. / Metadata App Store, screenshot, privacy.
+- Submit for Review. / Nộp duyệt App Store.
+
+> 💡 The Xcode-direct path replaces **Phase C / Phase E** for the actual build & upload. You still need **Phase A, B, D, F, G, H** (account setup, env config, QA checklist, metadata, submit, post-approve ops). / Luồng Xcode-trực-tiếp thay thế **Phase C / Phase E** cho bước build & upload. Vẫn cần **Phase A, B, D, F, G, H** (tài khoản, env, QA, metadata, submit, sau approve).
+
+### Q11. Known caveats / Lưu ý
+
+- **EN:**
+  - Test suite (`npm test`) currently has pre-existing failures on Node 25 due to RN 0.74 `Animated.Easing._bezier` and updated `AppearanceSheet` component layout — **not regressions from this branch**. They don't block production builds. Track them separately.
+  - Lint (`npm run lint`) has no `.eslintrc*` config in repo; the script will fail until one is added.
+  - Type-check (`npm run type-check`) and i18n parity (`npm run i18n:check`) **must** pass before every build. / Type-check và i18n parity **bắt buộc** xanh trước mỗi build.
+  - Node 25 is above Expo SDK 51's tested range (Node 18–20). Install works, but if anything fails mysteriously, switch to Node 20 via `nvm use 20`. / Node 25 cao hơn range của SDK 51 (18–20); nếu có lỗi lạ, đổi sang Node 20: `nvm use 20`.
+- **VI:** xem song ngữ ở trên.
+
+### Q12. Patches applied via `patch-package` / Vá thư viện qua `patch-package`
+
+Some Expo SDK 51 native modules don't compile cleanly on **Xcode 26 / Swift 6** because Apple added new enum cases (e.g. `Calendar.Identifier`) that older `@frozen`-less switches can't enumerate. We persist the fixes with [patch-package](https://github.com/ds300/patch-package) so they survive `npm install` and `expo prebuild --clean`.
+/ Một số native module của Expo SDK 51 không compile được trên **Xcode 26 / Swift 6** do Apple thêm enum case mới (vd `Calendar.Identifier`). Ta vá bằng [patch-package](https://github.com/ds300/patch-package) để fix không bị mất khi `npm install` hay `expo prebuild --clean`.
+
+Active patches in [mobile/patches/](patches/):
+
+| Patch | Reason | EN | VI |
+|---|---|---|---|
+| `expo-localization+15.0.3.patch` | `LocalizationModule.swift:93` non-exhaustive `switch calendar.identifier` | Adds `@unknown default: return "gregory"` so Swift 6 stops failing with "Switch must be exhaustive". | Thêm `@unknown default: return "gregory"` để Swift 6 không còn báo "Switch must be exhaustive". |
+
+How to add a new patch when another module fails to compile / Cách thêm patch mới khi gặp module khác lỗi:
+
+```bash
+cd mobile
+# 1) Edit node_modules/<module>/<path>/<file> to fix the build error.
+# 2) Generate the patch file:
+npx patch-package <module-name>
+# 3) Commit mobile/patches/<module>+<version>.patch.
+# postinstall hook will auto-apply on every npm install.
+```
+
+> The `postinstall` script in [package.json](package.json) runs `patch-package` automatically. If you ever see a Swift error in `node_modules/` after `npm install`, first check whether a patch failed to apply (run `npx patch-package` manually and read the output). / Script `postinstall` trong [package.json](package.json) chạy `patch-package` tự động. Nếu thấy lỗi Swift trong `node_modules/` sau khi `npm install`, chạy lại `npx patch-package` để xem patch nào fail.
+
+### Q13. Runtime: "No bundle URL present" / "Local network prohibited" on device
+
+**Symptom / Triệu chứng:** Xcode shows `BUILD SUCCEEDED`, app installs on iPhone, but on launch you see a red error screen:
+
+```
+Connection 1: failed to connect 1:50, reason -1
+... unsatisfied (Local network prohibited) ...
+No bundle URL present.
+Make sure you're running a packager server or have included a .jsbundle file …
+```
+
+**Cause / Nguyên nhân:** The default Xcode **Scheme → Run action** uses the **Debug** build configuration. A Debug RN/Expo app does **not** bundle JavaScript into the `.app`; instead it fetches it at runtime from the Metro packager on your Mac at `http://<mac-LAN-IP>:8081`. The error means one of:
+1. iOS denied **Local Network** permission for the app (most common — iOS 14+ requires explicit user consent for LAN traffic to `192.168.x.x` / `10.x.x.x`). / iOS từ chối quyền **Local Network** (phổ biến nhất — iOS 14+ yêu cầu user cho phép truy cập LAN).
+2. Metro packager isn't running (`npm start` in the `mobile/` folder). / Metro packager chưa chạy.
+3. iPhone is on a different Wi-Fi network than the Mac (or on cellular). / iPhone khác Wi-Fi với Mac.
+
+#### ✅ Recommended fix — Run as Release (matches TestFlight build) / Cách khuyến nghị — Chạy bản Release
+
+For verifying behaviour like real App Store / TestFlight users will see it, switch the scheme to **Release**. This embeds the JS bundle into the `.app` so no Metro/LAN is needed and runtime performance matches production. / Để test giống user TestFlight / App Store thật, đổi scheme sang **Release**. JS bundle sẽ được nhúng vào `.app`, không cần Metro / LAN, hiệu năng giống production.
+
+In Xcode:
+1. **Product → Scheme → Edit Scheme…** (`⌘<`).
+2. Left sidebar → **Run** → top tab **Info** → **Build Configuration** → change `Debug` → **`Release`**.
+3. Close, then **Product → Clean Build Folder** (`⇧⌘K`).
+4. Select your iPhone, press **▶ Run** (`⌘R`). Rebuild takes a few minutes (Hermes bundles + optimizes JS).
+5. App now launches without Metro — exactly the same code path as a TestFlight build.
+
+> ⚠️ This scheme edit lives inside `mobile/ios/HealingTarot.xcodeproj/xcshareddata/xcschemes/HealingTarot.xcscheme`, which is **regenerated by `expo prebuild --clean`**. After any prebuild, repeat steps 1–2. / Thay đổi scheme nằm trong file `xcscheme` mà `expo prebuild --clean` sẽ ghi đè. Sau mỗi lần prebuild, lặp lại bước 1–2.
+
+> 💡 **Automation / Tự động hoá:** instead of repeating steps 1–2 manually, run `npm run fix:scheme` (or use `npm run prebuild:ios` which does `expo prebuild --clean -p ios` AND flips the scheme in one shot). The helper script lives at [scripts/fix-ios-scheme-release.mjs](scripts/fix-ios-scheme-release.mjs) and is idempotent. / Thay vì lặp lại bước 1–2, chạy `npm run fix:scheme` (hoặc `npm run prebuild:ios` chạy luôn cả prebuild + flip scheme).
+
+#### 🔧 Alternative — Keep Debug + start Metro + grant LAN permission / Cách thay thế — Giữ Debug + chạy Metro + cấp quyền LAN
+
+Use this only if you need **live JS reload during development**. / Chỉ dùng khi cần **reload JS realtime khi dev**.
+
+1. In one terminal, start Metro: / Một terminal chạy Metro:
+   ```bash
+   cd mobile && npm start
+   ```
+2. Make sure iPhone and Mac are on **the same Wi-Fi network**. / iPhone và Mac cùng **một Wi-Fi**.
+3. In Xcode, keep Run = Debug. Press **▶ Run**. / Trong Xcode giữ Run = Debug, nhấn **▶ Run**.
+4. **First launch on the iPhone**: iOS shows a prompt — "**HealingTarot would like to find and connect to devices on your local network**" → tap **Allow**. / Lần đầu mở app trên iPhone: iOS sẽ hỏi quyền Local Network → bấm **Allow**.
+5. If you already tapped Deny, fix it: **iPhone Settings → HealingTarot → Local Network → ON**, then relaunch the app. / Nếu lỡ bấm Deny: vào **Settings → HealingTarot → Local Network → BẬT**, rồi mở lại app.
+6. If you still see `failed to connect`: check Mac firewall isn't blocking Metro (port 8081), and that `192.168.x.x` in the error matches your Mac's actual `ipconfig getifaddr en0`. / Vẫn lỗi: kiểm tra firewall Mac không chặn cổng 8081, và IP trong lỗi khớp với `ipconfig getifaddr en0`.
+
+#### ℹ️ About the other warnings / Về các cảnh báo khác
+
+These appeared in the same log but are **not blocking**:
+
+- `empty dSYM file detected` — Hermes / RN release builds intentionally strip debug symbols from the main binary; dSYM is empty by design for the JS engine portion. App still runs fine and is acceptable for TestFlight upload. / Hermes / RN cố tình strip debug symbol khỏi binary chính; dSYM rỗng là bình thường, vẫn upload TestFlight được.
+- `UIScene lifecycle will soon be required` — Apple deprecation notice for a future iOS version. Expo SDK 51 hasn't migrated yet. Will be addressed when upgrading to Expo SDK 53+ which adopts the new UIScene lifecycle. Safe to ignore for now. / Cảnh báo deprecation từ Apple cho iOS tương lai. Expo SDK 51 chưa migrate. Sẽ xử lý khi nâng cấp Expo SDK 53+. Tạm bỏ qua.
+
+---
+
+### Q14. Web ↔ Mobile dữ liệu khác nhau dù cùng tài khoản / Web ↔ Mobile data differs on same account
+
+**Symptom / Triệu chứng:** Bạn đăng nhập cùng 1 account trên web (browser) và mobile (TestFlight), nhưng `Profile`, `Journal`, `Readings` hiển thị các bản ghi khác nhau. / Same account logs in to web and mobile, but Journal / Readings / Profile screens show different entries.
+
+**Root cause / Nguyên nhân:** **Hai client trỏ tới HAI backend khác nhau** = HAI database khác nhau = dữ liệu khác nhau (kể cả khi `email` user giống). Sau khi sửa prod env (`Q2`), mobile TestFlight build gọi:
+
+```
+https://healinglinh.life:8443        ← PRODUCTION DB
+```
+
+Trong khi web `npm run dev` chạy local mặc định gọi:
+
+```
+http://localhost:6868                 ← LOCAL DOCKER DB (docker-compose)
+```
+
+Account `email@x.com` trên 2 DB là 2 user_id khác nhau, nên reading/journal entries hoàn toàn khác. / The two clients hit two different backends = two different DBs. Same email = different user records.
+
+**Fix — Choose ONE backend for parity testing / Chọn MỘT backend để test parity:**
+
+| Goal / Mục tiêu | Web command | Mobile build |
+|---|---|---|
+| Test parity với production data (recommended cho QA TestFlight) | `cd frontend && VITE_API_URL=https://healinglinh.life:8443 npm run dev` | `npm run prebuild:ios:prod` (mặc định, đã trỏ prod) |
+| Test parity với local dev DB | `cd frontend && npm run dev` (mặc định) | `npm run prebuild:ios` (dev) — nhớ `npm run env:restore` nếu vừa build prod |
+| Production end-to-end | Truy cập `https://healinglinh.life` (web prod) | TestFlight build hiện tại |
+
+**Verify which backend mobile is using / Xác minh mobile đang gọi backend nào:**
+```bash
+cd mobile && APP_ENV=production npx expo config --type public --json | grep apiBaseUrl
+# → "apiBaseUrl": "https://healinglinh.life:8443" → PROD
+# (no APP_ENV) → "apiBaseUrl": "http://192.168.139.3:6868" → DEV
+```
+
+**Verify web's backend / Xác minh web đang dùng backend nào:** Mở DevTools → Network tab → bất kỳ request `/api/v1/tarot-ai/...` → cột Domain.
+
+> ⚠️ Tăng độ rộng cửa sổ lịch sử: mobile dashboard (`profile.tsx`) nay truyền `days=90, limit=200` vào `journalApi.list / readingsApi.list / gratitudeApi.list` để hiển thị lịch sử dài hơn 7 ngày mặc định backend. Web `JournalScreen.tsx` vẫn dùng `days=7`; nếu muốn match chính xác, sửa web hoặc truyền lại tham số nhỏ hơn cho mobile. / Mobile dashboard now passes `days=90, limit=200` for a broader history window than the backend's 7-day default. Web `JournalScreen.tsx` still uses `days=7`; for exact parity tweak either side.
+
+---
+
+### Q15. Ads không hiển thị sau khi build TestFlight / Ads not showing after TestFlight build
+
+**Symptom / Triệu chứng:** Banner và interstitial Google AdMob không hiện trên TestFlight build, dù `__DEV__=false` đáng lẽ phải dùng prod ad unit. / AdMob banner & interstitial don't appear on TestFlight builds.
+
+**Likely causes / Nguyên nhân thường gặp:**
+
+1. **New AdMob units chưa được Google duyệt** — đơn vị quảng cáo mới tạo cần 24–48h trước khi Google bắt đầu trả về ad. Trong khoảng thời gian này: `ERROR_CODE_NO_FILL`. / Newly created units need 24–48h before Google starts serving ads. Returns `ERROR_CODE_NO_FILL` meanwhile.
+2. **App chưa được thêm vào AdMob console** với đúng `bundleId` (`com.tarotai.healing` cho prod). / App not registered in AdMob console with correct bundle ID.
+3. **iOS ATT prompt chưa hiển thị → SDK chỉ phục vụ non-personalized ad** (vẫn phải có ad — nếu hoàn toàn không có thì là vấn đề (1) hoặc (2)).
+4. **Mạng test device bị Google flag là invalid traffic** — đã test quá nhiều lần với cùng 1 IP/device.
+
+**Diagnostic steps / Cách chẩn đoán:**
+
+1. **Đọc log từ TestFlight build:** Connect iPhone → Mac, mở **Console.app**, filter `process:HealingTarot`. Tìm các dòng bắt đầu bằng `[Ads]`:
+   - `[Ads] MobileAds initialized ✓` → SDK init OK.
+   - `[Ads] Banner failed to load: ... | unitId=ca-app-pub-...` → error message cho biết chính xác lý do (`Request Error: No fill.` / `Network Error.` / `Invalid app ID.` / etc).
+   - `[Ads] Interstitial failed to load: ... | unitId=...` → tương tự cho interstitial.
+2. **Verify ad units trong AdMob console** (https://admob.google.com):
+   - App `HealingTarot` (iOS) phải tồn tại với App ID `ca-app-pub-2697033536882620~2184328710`.
+   - Mỗi ad unit (banner `~/7941491811`, interstitial `~/4475899842`, rewarded `~/5162295553`) phải có status `Ready`. Nếu là `Getting Ready` → đợi 24–48h.
+3. **Add iPhone test device** trong AdMob console (Settings → Test devices) để bypass invalid traffic detection nếu test quá nhiều.
+4. **Confirm Info.plist** chứa `GADApplicationIdentifier` đúng:
+   ```bash
+   /usr/libexec/PlistBuddy -c "Print :GADApplicationIdentifier" mobile/ios/HealingTarot/Info.plist
+   ```
+
+> 💡 Sau lần build này (post `release/ios-testflight`), AdBanner và useInterstitialAd luôn log lỗi ra Console.app (kể cả Release build), giúp tìm root cause nhanh hơn. / Banner + interstitial now always log errors in Release builds for faster diagnosis.
+
+---
+
+### Q16. Tự động (Auto) dark mode trông khác Manual Dark / "Auto" dark mode looks different from manual "Dark"
+
+**Symptom / Triệu chứng:** Khi đặt theme = "Tự động" và iOS đang dark → app hiển thị OK. Khi chọn "Tối" thủ công + iOS đang light → modal sheets, status bar, bàn phím vẫn theo light, app thì dark → thấy "lệch". / Setting theme to "Auto" while system is dark works fine. Setting "Dark" manually while system is light causes iOS native chrome (sheets, status bar, keyboard) to stay light while the app renders dark — visible mismatch.
+
+**Root cause / Nguyên nhân:** RN's JS theme chỉ tô màu cho component RN. iOS native chrome (modal `pageSheet`, `UIKeyboard`, `UIStatusBar` background, `UIActionSheet`) đọc `UIUserInterfaceStyle` của process — mặc định = `automatic` (theo system) khi app dùng `userInterfaceStyle: 'automatic'` trong `app.config.ts`.
+
+**Fix / Cách sửa:** `ThemeContext` nay gọi `Appearance.setColorScheme('light' | 'dark' | null)` mỗi khi user đổi mode, ép iOS native chrome match JS theme. `null` = follow system (cho mode `auto`). Áp dụng trong cả lúc khởi tạo (load AsyncStorage) và lúc user toggle. / `ThemeContext` now calls `Appearance.setColorScheme()` whenever the mode changes so native iOS chrome matches the JS theme. `null` follows system for "Auto" mode.
+
+Nếu vẫn thấy lệch sau khi build lại, kiểm tra `mobile/ios/HealingTarot/Info.plist` KHÔNG có key `UIUserInterfaceStyle` set cứng thành `Light` hoặc `Dark`. / If still mismatched after rebuild, verify Info.plist does NOT hard-set `UIUserInterfaceStyle` to `Light` or `Dark`.
+
+---
+
 ## Phase A — Tài khoản & điều kiện tiên quyết (1 lần duy nhất)
 
 ### A1. Apple Developer Program

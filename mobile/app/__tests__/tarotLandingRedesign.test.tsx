@@ -100,7 +100,7 @@ describe('TarotLanding redesign', () => {
     TestRenderer.act(() => {
       renderer = TestRenderer.create(<TarotScreen />);
     });
-    const output = JSON.stringify(renderer.toJSON());
+    const output = JSON.stringify(renderer!.toJSON());
     // Check for each spread name key
     expect(output).toContain('tarot.single');
     expect(output).toContain('tarot.threeCard');
@@ -114,7 +114,7 @@ describe('TarotLanding redesign', () => {
     TestRenderer.act(() => {
       renderer = TestRenderer.create(<TarotScreen />);
     });
-    const inputs = renderer.root.findAllByType(TextInput);
+    const inputs = renderer!.root.findAllByType(TextInput);
     expect(inputs.length).toBeGreaterThan(0);
   });
 
@@ -124,7 +124,7 @@ describe('TarotLanding redesign', () => {
     TestRenderer.act(() => {
       renderer = TestRenderer.create(<TarotScreen />);
     });
-    const touchables = renderer.root.findAllByType(TouchableOpacity);
+    const touchables = renderer!.root.findAllByType(TouchableOpacity);
     const spreadTouchable = touchables.find((node: any) => {
       const labels = node.findAllByType(Text).map((textNode: any) => String(textNode.props.children));
       return labels.includes('tarot.single');

@@ -53,8 +53,8 @@ export async function initAds(): Promise<void> {
   try {
     await MobileAds().initialize();
     _initialized = true;
-    if (__DEV__) console.log('[Ads] MobileAds initialized ✓');
+    console.log('[Ads] MobileAds initialized ✓');
   } catch (err) {
-    if (__DEV__) console.warn('[Ads] MobileAds initialization failed:', err);
+    console.warn('[Ads] MobileAds initialization failed:', err);
   }
 }

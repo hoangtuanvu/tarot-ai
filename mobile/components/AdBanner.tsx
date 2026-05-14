@@ -54,7 +54,13 @@ export function AdBanner({ insideTabBar = false }: AdBannerProps) {
         requestOptions={{
           requestNonPersonalizedAdsOnly: false,
         }}
-        onAdFailedToLoad={__DEV__ ? (err) => console.warn('[Ads] Banner failed:', err) : undefined}
+        // EN/VI: Always log so we can diagnose "no fill" / network errors in TestFlight.
+        onAdFailedToLoad={(err) => {
+          console.warn('[Ads] Banner failed to load:', err?.message ?? err, '| unitId=', BANNER_UNIT_ID);
+        }}
+        onAdLoaded={() => {
+          if (__DEV__) console.log('[Ads] Banner loaded ✓');
+        }}
       />
     </View>
   );

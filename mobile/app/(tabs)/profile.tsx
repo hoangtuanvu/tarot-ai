@@ -168,10 +168,9 @@ function getInitials(name?: string, email?: string): string {
 
 export default function ProfileScreen() {
   const { t, i18n } = useTranslation();
-  const { colors, gradients, mode } = useTheme();
+  const { colors, gradients, mode, isDark } = useTheme();
   const { user, uploadAvatar } = useAuthStore();
   const queryClient = useQueryClient();
-  const isDark = mode === 'dark';
   const locale = useMemo(() => (i18n.language === 'vi' ? 'vi-VN' : 'en-US'), [i18n.language]);
 
   const [selectedTimelineType, setSelectedTimelineType] = useState<TimelineEntryType | null>(null);

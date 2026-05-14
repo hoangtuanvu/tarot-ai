@@ -148,11 +148,10 @@ function SettingsRow({
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
-  const { colors, gradients, mode } = useTheme();
+  const { colors, gradients, mode, isDark } = useTheme();
   const { logout, deleteAccount, user } = useAuthStore();
   const isLocalAccount = !user?.auth_provider || user.auth_provider === 'email';
   const { language, setLanguage } = useSettingsStore();
-  const isDark = mode === 'dark';
   const queryClient = useQueryClient();
 
   const [notificationsEnabled, setNotificationsEnabled] = useState<boolean | null>(null);

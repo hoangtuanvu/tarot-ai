@@ -4,6 +4,25 @@ declare const process: {
   env: Record<string, string | undefined>;
 };
 
+// When APP_ENV=production (set by `npm run prebuild:ios:prod` or CI), load
+// .env.production and OVERRIDE any matching values from the default .env
+// that Expo CLI already auto-loaded. This is what keeps EXPO_PUBLIC_API_BASE_URL
+// pointed at https://healinglinh.life:8443 in TestFlight / App Store builds
+// instead of the developer's LAN IP from .env.
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const dotenv = require('dotenv') as { config: (opts: { path: string; override?: boolean }) => { parsed?: Record<string, string>; error?: Error } };
+const APP_ENV = process.env.APP_ENV?.trim() || 'development';
+if (APP_ENV === 'production') {
+  const result = dotenv.config({ path: '.env.production', override: true });
+  if (result.error) {
+    // eslint-disable-next-line no-console
+    console.warn('[app.config] APP_ENV=production but .env.production failed to load:', result.error.message);
+  } else {
+    // eslint-disable-next-line no-console
+    console.log('[app.config] Loaded .env.production (override). API =', process.env.EXPO_PUBLIC_API_BASE_URL);
+  }
+}
+
 const DEFAULT_GOOGLE_IOS_CLIENT_ID = '422586422691-h2mqm0mhfdkqejcuq27d2hkel2o7djm8.apps.googleusercontent.com';
 
 function getIosUrlScheme(clientId: string): string {

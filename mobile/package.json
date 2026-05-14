@@ -10,7 +10,12 @@
     "type-check": "tsc --noEmit",
     "i18n:check": "node ./scripts/check-i18n-parity.mjs",
     "test": "jest",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "postinstall": "patch-package",
+    "prebuild:ios": "expo prebuild --clean -p ios && node ./scripts/fix-ios-scheme-release.mjs",
+    "prebuild:ios:prod": "node ./scripts/prepare-ios-prod.mjs",
+    "env:restore": "node ./scripts/restore-env.mjs",
+    "fix:scheme": "node ./scripts/fix-ios-scheme-release.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/lora": "^0.4.2",
@@ -57,6 +62,8 @@
     "eslint-config-expo": "^7.1.2",
     "jest": "^29.7.0",
     "jest-expo": "^47.0.1",
+    "patch-package": "^8.0.1",
+    "postinstall-postinstall": "^2.1.0",
     "tailwindcss": "^3.4.0",
     "typescript": "~5.3.3"
   },

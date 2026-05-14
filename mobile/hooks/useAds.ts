@@ -29,7 +29,9 @@ export function useAds(): AdsConfig {
   // const isPremium = useSubscriptionStore(s => s.isPremium);
   const isPremium = false;
 
-  const adsEnabled = !isPremium;
+  // EN: Ads temporarily disabled — re-enable by setting adsEnabled = !isPremium.
+  // VI: Quảng cáo tạm thời bị tắt — bật lại bằng cách đổi thành adsEnabled = !isPremium.
+  const adsEnabled = false;
 
   return {
     adsEnabled,

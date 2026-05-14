@@ -20,6 +20,7 @@ import { GradientScreen } from '../../components/GradientScreen';
 import { HealingButton } from '../../components/HealingButton';
 import { HealingCard } from '../../components/HealingCard';
 import { FlipCard } from '../../components/FlipCard';
+import { MarkdownText } from '../../components/MarkdownText';
 import { useTheme } from '../../constants/ThemeContext';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { TarotLoadingSpinner } from '../../components/TarotLoadingSpinner';
@@ -649,7 +650,14 @@ export default function ResultScreen() {
                                                                 </View>
                                                             </View>
                                                             {card.content ? (
-                                                                <Text style={[s.cardContent, { color: colors.accentDark }]}>{card.content}</Text>
+                                                                <View style={s.cardContentWrap}>
+                                                                    <MarkdownText
+                                                                        content={card.content}
+                                                                        textColor={colors.accentDark}
+                                                                        headingColor={colors.accent}
+                                                                        borderColor={colors.border}
+                                                                    />
+                                                                </View>
                                                             ) : null}
                                                             {card.healingMessage ? (
                                                                 <LinearGradient
@@ -658,7 +666,12 @@ export default function ResultScreen() {
                                                                     end={{ x: 1, y: 1 }}
                                                                     style={s.healingMsgWrap}
                                                                 >
-                                                                    <Text style={[s.healingMsg, { color: colors.accentDark }]}>{card.healingMessage}</Text>
+                                                                    <MarkdownText
+                                                                        content={card.healingMessage}
+                                                                        textColor={colors.accentDark}
+                                                                        headingColor={colors.accent}
+                                                                        borderColor={colors.border}
+                                                                    />
                                                                 </LinearGradient>
                                                             ) : null}
                                                         </HealingCard>
@@ -694,7 +707,14 @@ export default function ResultScreen() {
                                 {guidance?.recommendations.map((item, index) => (
                                     <View key={`${item}-${index}`} style={[s.adviceItem, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.52)' }]}>
                                         <Text style={[s.adviceMark, { color: isDark ? colors.accent : '#8479C8' }]}>✓</Text>
-                                        <Text style={[s.listItem, { color: colors.accentDark }]}>{item}</Text>
+                                        <View style={s.adviceMarkdownWrap}>
+                                            <MarkdownText
+                                                content={item}
+                                                textColor={colors.accentDark}
+                                                headingColor={colors.accent}
+                                                borderColor={colors.border}
+                                            />
+                                        </View>
                                     </View>
                                 ))}
                             </LinearGradient>
@@ -711,7 +731,14 @@ export default function ResultScreen() {
                                 {guidance?.cautions.map((item, index) => (
                                     <View key={`${item}-${index}`} style={[s.adviceItem, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.52)' }]}>
                                         <Text style={[s.warningMark, { color: isDark ? '#E8A8A0' : '#5D5B7E' }]}>⚠</Text>
-                                        <Text style={[s.listItem, { color: isDark ? '#E8A8A0' : '#5D5B7E' }]}>{item}</Text>
+                                        <View style={s.adviceMarkdownWrap}>
+                                            <MarkdownText
+                                                content={item}
+                                                textColor={isDark ? '#E8A8A0' : '#5D5B7E'}
+                                                headingColor={isDark ? '#F0BFB7' : '#3D3B5E'}
+                                                borderColor={colors.border}
+                                            />
+                                        </View>
                                     </View>
                                 ))}
                             </LinearGradient>
@@ -725,7 +752,14 @@ export default function ResultScreen() {
                                 style={s.energyCard}
                             >
                                 <Text style={[s.sectionTitle, { color: isDark ? colors.textPrimary : '#4A4A4A' }]}>{t('tarot.energyLabel')}</Text>
-                                <Text style={[s.energyText, { color: isDark ? colors.textSecondary : '#4A4A4A' }]}>{guidance.energy_alignment}</Text>
+                                <View style={s.energyMarkdownWrap}>
+                                    <MarkdownText
+                                        content={guidance.energy_alignment}
+                                        textColor={isDark ? colors.textSecondary : '#4A4A4A'}
+                                        headingColor={isDark ? colors.textPrimary : '#2D2D2D'}
+                                        borderColor={colors.border}
+                                    />
+                                </View>
                             </LinearGradient>
                         ) : null}
 
@@ -1122,6 +1156,9 @@ const s = StyleSheet.create({
         fontSize: 16,
         marginTop: 1,
     },
+    adviceMarkdownWrap: { flex: 1, marginTop: -2 },
+    energyMarkdownWrap: { marginTop: 4 },
+    cardContentWrap: { marginTop: 8 },
     chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
     chipText: { fontSize: 13, lineHeight: 18, fontFamily: 'PlusJakartaSans_500Medium' },
