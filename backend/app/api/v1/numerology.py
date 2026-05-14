@@ -263,6 +263,7 @@ async def get_full_numerology(
     language: Optional[str] = "vi",
     user_id: Optional[int] = Depends(get_current_user_id),
     db: AsyncSession = Depends(get_db),
+    today: date = Depends(get_user_today),
 ):
     """Get complete numerology data: profile + today's reading."""
     numerology_service = NumerologyService(db)
@@ -275,7 +276,7 @@ async def get_full_numerology(
         )
 
     # Get today's reading (will trigger AI generation if needed)
-    reading = await get_today_reading(language=language, user_id=user_id, db=db)
+    reading = await get_today_reading(language=language, user_id=user_id, db=db, today=today)
 
     return {"profile": profile, "today_reading": reading}
 
