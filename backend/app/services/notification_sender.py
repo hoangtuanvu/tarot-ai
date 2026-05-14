@@ -100,10 +100,12 @@ async def _send_apns(token: str, title: str, body: str, data: dict) -> str:
             **{k: str(v) for k, v in data.items()},
         }
 
-        for use_sandbox in (settings.APNS_USE_SANDBOX, not settings.APNS_USE_SANDBOX):
+        for idx, use_sandbox in enumerate(
+            (settings.APNS_USE_SANDBOX, not settings.APNS_USE_SANDBOX)
+        ):
             client = _get_apns_client(use_sandbox=use_sandbox)
             if client is None:
-                return False
+                return 'error'
 
             request = NotificationRequest(device_token=token, message=message)
             result = await client.send_notification(request)
@@ -113,29 +115,38 @@ async def _send_apns(token: str, title: str, body: str, data: dict) -> str:
                     env = "sandbox" if use_sandbox else "production"
                     logger.info(
                         f"APNs fallback ({env}) succeeded for token ...{token[-6:]}. "
-                        "Consider updating APNS_USE_SANDBOX or re-registering the token."
+                        "Update APNS_USE_SANDBOX or re-register the token to avoid the extra hop."
                     )
                 return 'ok'
 
-            if result.description == _BAD_ENV_REASON:
-                # Token belongs to the other APNs environment — loop will retry.
+            retry_on_first = result.description in _BAD_TOKEN_REASONS and idx == 0
+            if result.description == _BAD_ENV_REASON or retry_on_first:
+                # Retry with the opposite environment.
+                # ``BadDeviceToken`` on the first attempt can be APNs reporting an
+                # environment mismatch instead of the more specific
+                # ``BadEnvironmentKeyInToken`` (observed on newer APNs responses).
+                other = 'sandbox' if not use_sandbox else 'production'
                 logger.debug(
-                    f"APNs {_BAD_ENV_REASON} for token ...{token[-6:]}, "
-                    f"retrying with {'sandbox' if not use_sandbox else 'production'} endpoint."
+                    f"APNs {result.description} for token ...{token[-6:]} "
+                    f"on {'sandbox' if use_sandbox else 'production'} endpoint, "
+                    f"retrying with {other} endpoint."
                 )
                 continue
 
             if result.description in _BAD_TOKEN_REASONS:
+                # Second attempt also rejected — token is genuinely invalid.
                 logger.warning(
-                    f"APNs invalid token ...{token[-6:]}: {result.description} — will purge."
+                    f"APNs invalid token ...{token[-6:]}: {result.description} "
+                    "(both environments tried) — will purge."
                 )
                 return 'bad_token'
 
-            # Any other APNs error is terminal for this token.
             logger.warning(f"APNs error for token ...{token[-6:]}: {result.description}")
             return 'error'
 
-        return 'error'
+        # Both environments returned a bad-token error.
+        logger.warning(f"APNs token ...{token[-6:]} rejected by both environments — will purge.")
+        return 'bad_token'
     except Exception as e:
         logger.error(f"APNs send failed: {e}")
         return 'error'
@@ -236,19 +247,22 @@ async def _dispatch_and_cleanup(
     data: dict,
     db: AsyncSession,
 ) -> None:
-    """Dispatch a notification for a single token row; purge the row if the
-    token is permanently invalid (BadDeviceToken / Unregistered)."""
+    """Dispatch a notification for a single token row; mark the row for
+    deletion if the token is permanently invalid (BadDeviceToken / Unregistered).
+
+    Intentionally does *not* call ``db.flush()`` — callers must commit after
+    ``asyncio.gather`` so that concurrent invocations don't race on the session.
+    """
     result = await _dispatch(row.device_token, row.platform, title, body, data)
     if result == 'bad_token':
         try:
-            await db.delete(row)
-            await db.flush()
+            await db.delete(row)  # marks for deletion; no flush here
             logger.info(
                 f"Purged stale push token ...{row.device_token[-6:]} "
                 f"(user_id={row.user_id}) — token was invalid or unregistered."
             )
         except Exception as exc:
-            logger.warning(f"Failed to purge stale token: {exc}")
+            logger.warning(f"Failed to mark stale token for deletion: {exc}")
 
 
 # ── Public API ────────────────────────────────────────────────────────────────
