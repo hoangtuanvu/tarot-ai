@@ -24,6 +24,7 @@ from app.models.daily_insight import DailyInsight  # noqa: F401
 from app.models.user_streak import UserStreak  # noqa: F401
 from app.models.user_badge import UserBadge  # noqa: F401
 from app.models.user_settings import UserSettings  # noqa: F401
+from app.models.intelligence_cache import IntelligenceCache  # noqa: F401
 
 # this is the Alembic Config object, which provides access to the .ini file.
 config = context.config

@@ -36,6 +36,7 @@ from app.models.reading import Reading
 from app.models.reading_card import ReadingCard
 from app.models.user_streak import UserStreak
 from app.models.numerology import DailyNumerologyReading
+from app.models.intelligence_cache import IntelligenceCache
 
 # ---------------------------------------------------------------------------
 # Language guard (same logic as InsightsService)
@@ -148,6 +149,43 @@ class IntelligenceService:
         return await loop.run_in_executor(
             self._executor, self._call_llm_json_sync, system, user, max_tokens
         )
+
+    # -----------------------------------------------------------------------
+    # DB cache helpers (one row per user+type+key, persists across sessions)
+    # -----------------------------------------------------------------------
+
+    async def _get_cache(self, user_id: int, cache_type: str, cache_key: str) -> Optional[dict]:
+        """Return cached payload dict, or None if not found."""
+        result = await self.db.execute(
+            select(IntelligenceCache).where(
+                IntelligenceCache.user_id == user_id,
+                IntelligenceCache.cache_type == cache_type,
+                IntelligenceCache.cache_key == cache_key,
+            )
+        )
+        row = result.scalar_one_or_none()
+        if row:
+            try:
+                return json.loads(row.payload)
+            except Exception:
+                return None
+        return None
+
+    async def _set_cache(self, user_id: int, cache_type: str, cache_key: str, payload: dict) -> None:
+        """Persist payload to DB cache. Silently ignores duplicate-key conflicts."""
+        try:
+            entry = IntelligenceCache(
+                user_id=user_id,
+                cache_type=cache_type,
+                cache_key=cache_key,
+                payload=json.dumps(payload, default=str),
+                computed_at=datetime.utcnow(),
+            )
+            self.db.add(entry)
+            await self.db.commit()
+        except Exception:
+            await self.db.rollback()
+            logger.debug(f"IntelligenceCache: skipped write for {cache_type}/{cache_key} (likely concurrent)")
 
     # -----------------------------------------------------------------------
     # Card of day (deterministic by user_id + date)
@@ -328,6 +366,15 @@ class IntelligenceService:
     # -----------------------------------------------------------------------
 
     async def get_weekly_synthesis(self, user_id: int, week_start: date) -> WeeklySynthesisResponse:
+        # ── Cache check ────────────────────────────────────────────────────────
+        cache_key = week_start.isoformat()
+        cached = await self._get_cache(user_id, "weekly", cache_key)
+        if cached:
+            try:
+                return WeeklySynthesisResponse.model_validate(cached)
+            except Exception:
+                pass  # fall through to recompute if cached payload is malformed
+
         week_end = week_start + timedelta(days=6)
         start_dt = datetime(week_start.year, week_start.month, week_start.day)
         end_dt = datetime(week_end.year, week_end.month, week_end.day) + timedelta(days=1)
@@ -434,7 +481,7 @@ class IntelligenceService:
             suggestions_vi = result["action_suggestions_vi"]
             suggestions_en = result["action_suggestions_en"]
 
-        return WeeklySynthesisResponse(
+        response = WeeklySynthesisResponse(
             week_start=week_start,
             week_end=week_end,
             top_emotions=top_emotions,
@@ -444,12 +491,24 @@ class IntelligenceService:
             action_suggestions_en=suggestions_en,
             reading_cards_week=reading_cards_week,
         )
+        # Persist to DB cache so future loads return instantly
+        await self._set_cache(user_id, "weekly", cache_key, response.model_dump(mode="json"))
+        return response
 
     # -----------------------------------------------------------------------
     # Public: get_patterns
     # -----------------------------------------------------------------------
 
     async def get_patterns(self, user_id: int, today: date) -> PatternsResponse:
+        # ── Cache check ────────────────────────────────────────────────────────
+        cache_key = today.isoformat()
+        cached = await self._get_cache(user_id, "patterns", cache_key)
+        if cached:
+            try:
+                return PatternsResponse.model_validate(cached)
+            except Exception:
+                pass  # fall through to recompute if cached payload is malformed
+
         window_start = today - timedelta(days=29)
         start_dt = datetime(window_start.year, window_start.month, window_start.day)
         end_dt = datetime(today.year, today.month, today.day) + timedelta(days=1)
@@ -611,7 +670,7 @@ class IntelligenceService:
                     key_insights_vi = [s for s in ki_vi if isinstance(s, str)][:3]
                     key_insights_en = [s for s in ki_en if isinstance(s, str)][:3]
 
-        return PatternsResponse(
+        response = PatternsResponse(
             emotion_trend=emotion_trend,
             peak_activity_hour=peak_hour,
             most_used_spread=most_used_spread,
@@ -625,3 +684,6 @@ class IntelligenceService:
             is_new_user=False,
             top_cards_30d=top_cards_30d,
         )
+        # Persist to DB cache so future loads return instantly
+        await self._set_cache(user_id, "patterns", cache_key, response.model_dump(mode="json"))
+        return response

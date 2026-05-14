@@ -16,6 +16,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../../constants/ThemeContext';
 import { GradientScreen } from '../../components/GradientScreen';
 import { LoraText } from '../../components/LoraText';
+import { ScreenHeader } from '../../components/ScreenHeader';
 import { intelligenceApi, PatternsData, TopEmotion, TopCard } from '../../services/api';
 
 // Spread ID → i18n key
@@ -84,35 +85,19 @@ export default function PatternsScreen() {
   const { data, isLoading, isError } = useQuery<PatternsData>({
     queryKey: ['intelligence', 'patterns'],
     queryFn: intelligenceApi.getPatterns,
-    staleTime: 1_800_000, // 30 minutes
+    staleTime: 1_800_000, // 30 minutes — background-refetch when stale
+    gcTime: 6 * 3_600_000, // 6 hours — keep in memory across navigations
     retry: 1,
   });
 
   const styles = makeStyles(colors, isDark);
 
-  const Header = () => (
-    <View style={styles.header}>
-      <Pressable
-        onPress={() => router.back()}
-        style={styles.backButton}
-        hitSlop={12}
-        accessibilityRole="button"
-        accessibilityLabel={t('common.back', { defaultValue: 'Back' })}
-      >
-        <Text style={[styles.backIcon, { color: colors.accent }]}>‹</Text>
-      </Pressable>
-      <LoraText weight="500" style={[styles.title, { color: colors.accent }]}>
-        {t('patterns.title')}
-      </LoraText>
-      <View style={styles.backButton} />
-    </View>
-  );
-
   // ── Loading ────────────────────────────────────────────────────────────────
   if (isLoading) {
     return (
       <GradientScreen colors={gradients.journal}>
-        <View style={[styles.fullCentered, { paddingTop: insets.top }]}>
+        <ScreenHeader title={t('patterns.title')} titleFontFamily="Lora_600SemiBold" titleColor={colors.accent} />
+        <View style={[styles.fullCentered, { flex: 1 }]}>
           <Text style={styles.loadingEmoji}>🔮</Text>
           <ActivityIndicator size="large" color={colors.accent} style={{ marginTop: 16 }} />
           <Text style={[styles.loadingText, { color: colors.textMuted }]}>
@@ -127,14 +112,12 @@ export default function PatternsScreen() {
   if (isError) {
     return (
       <GradientScreen colors={gradients.journal}>
-        <View style={{ paddingTop: insets.top, flex: 1 }}>
-          <Header />
-          <View style={[styles.fullCentered, { flex: 1 }]}>
-            <Text style={styles.stateEmoji}>🌙</Text>
-            <Text style={[styles.stateText, { color: colors.textMuted }]}>
-              {t('patterns.error')}
-            </Text>
-          </View>
+        <ScreenHeader title={t('patterns.title')} titleFontFamily="Lora_600SemiBold" titleColor={colors.accent} />
+        <View style={[styles.fullCentered, { flex: 1 }]}>
+          <Text style={styles.stateEmoji}>🌙</Text>
+          <Text style={[styles.stateText, { color: colors.textMuted }]}>
+            {t('patterns.error')}
+          </Text>
         </View>
       </GradientScreen>
     );
@@ -144,12 +127,11 @@ export default function PatternsScreen() {
   if (!data || data.is_new_user) {
     return (
       <GradientScreen colors={gradients.journal}>
-        <View style={{ paddingTop: insets.top, flex: 1 }}>
-          <Header />
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 40 }]}
-          >
+        <ScreenHeader title={t('patterns.title')} titleFontFamily="Lora_600SemiBold" titleColor={colors.accent} />
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 40 }]}
+        >
             <View style={[styles.newUserHero, {
               backgroundColor: isDark ? 'rgba(132,121,200,0.08)' : 'rgba(132,121,200,0.06)',
               borderColor: isDark ? 'rgba(132,121,200,0.20)' : 'rgba(132,121,200,0.14)',
@@ -187,7 +169,6 @@ export default function PatternsScreen() {
               ))}
             </View>
           </ScrollView>
-        </View>
       </GradientScreen>
     );
   }
@@ -207,12 +188,11 @@ export default function PatternsScreen() {
   // ── Main content ───────────────────────────────────────────────────────────
   return (
     <GradientScreen colors={gradients.journal}>
-      <View style={{ paddingTop: insets.top, flex: 1 }}>
-        <Header />
+      <ScreenHeader title={t('patterns.title')} titleFontFamily="Lora_600SemiBold" titleColor={colors.accent} />
 
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 40 }]}
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 40 }]}
         >
           {/* ── 2×2 Metric tiles — analytics dashboard feel ───────────── */}
           <View style={styles.metricsGrid}>
@@ -487,7 +467,6 @@ export default function PatternsScreen() {
             </Pressable>
           </View>
         </ScrollView>
-      </View>
     </GradientScreen>
   );
 }
@@ -505,30 +484,6 @@ function makeStyles(
     scrollContent: {
       paddingHorizontal: 20,
       paddingTop: 4,
-    },
-
-    // ── Header
-    header: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      paddingHorizontal: 16,
-      paddingVertical: 12,
-    },
-    backButton: {
-      width: 44,
-      height: 44,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    backIcon: {
-      fontSize: 30,
-      lineHeight: 34,
-    },
-    title: {
-      fontSize: 20,
-      flex: 1,
-      textAlign: 'center',
     },
 
     // ── States
