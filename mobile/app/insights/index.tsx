@@ -134,7 +134,7 @@ export default function InsightsScreen() {
     <GradientScreen colors={gradientColors}>
       <ScreenHeader
         title={t('insights.todayCard')}
-        titleColor={colors.textPrimary}
+        titleColor={colors.accent}
         iconColor={colors.accent}
       />
 
@@ -147,10 +147,6 @@ export default function InsightsScreen() {
         <View style={[s.cardHero, { backgroundColor: isDark ? 'rgba(28,28,28,0.90)' : 'rgba(255,255,255,0.88)', borderColor: colors.border }]}>
           {/* Ambient glow blob */}
           <View style={[s.glowBlob, { backgroundColor: isDark ? 'rgba(164,158,224,0.12)' : 'rgba(132,121,200,0.08)' }]} />
-
-          <LoraText weight="600" style={[s.sectionLabel, { color: colors.textMuted }]}>
-            {t('insights.todayCard').toUpperCase()}
-          </LoraText>
 
           {card ? (
             <>
