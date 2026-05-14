@@ -31,7 +31,8 @@ BATCH_SIZE = 100
 # ── APNs sender (iOS) ─────────────────────────────────────────────────────────
 
 _BAD_ENV_REASON = "BadEnvironmentKeyInToken"
-
+# APNs error codes that mean the token is permanently invalid and should be removed.
+_BAD_TOKEN_REASONS: frozenset[str] = frozenset({"BadDeviceToken", "Unregistered"})
 
 def _build_apns_key() -> str | None:
     """Return a PEM-formatted APNs key string, or None if unconfigured."""
@@ -75,15 +76,17 @@ def _get_apns_client(use_sandbox: bool = False):
         return None
 
 
-async def _send_apns(token: str, title: str, body: str, data: dict) -> bool:
+async def _send_apns(token: str, title: str, body: str, data: dict) -> str:
     """Send one iOS push via APNs.
 
     Tries the configured environment first (APNS_USE_SANDBOX). On
     ``BadEnvironmentKeyInToken`` automatically retries with the opposite
-    environment — this handles the common case where dev-build tokens
-    (sandbox) are registered against a production server, or vice-versa.
+    environment — handles dev-build (sandbox) tokens on a production server.
 
-    Returns True on success.
+    Returns:
+      ``'ok'``        — delivered successfully
+      ``'bad_token'`` — token is invalid/unregistered; caller should purge it
+      ``'error'``     — transient or unknown failure; keep the token
     """
     try:
         from aioapns import NotificationRequest  # type: ignore[import]
@@ -112,7 +115,7 @@ async def _send_apns(token: str, title: str, body: str, data: dict) -> bool:
                         f"APNs fallback ({env}) succeeded for token ...{token[-6:]}. "
                         "Consider updating APNS_USE_SANDBOX or re-registering the token."
                     )
-                return True
+                return 'ok'
 
             if result.description == _BAD_ENV_REASON:
                 # Token belongs to the other APNs environment — loop will retry.
@@ -122,14 +125,20 @@ async def _send_apns(token: str, title: str, body: str, data: dict) -> bool:
                 )
                 continue
 
+            if result.description in _BAD_TOKEN_REASONS:
+                logger.warning(
+                    f"APNs invalid token ...{token[-6:]}: {result.description} — will purge."
+                )
+                return 'bad_token'
+
             # Any other APNs error is terminal for this token.
             logger.warning(f"APNs error for token ...{token[-6:]}: {result.description}")
-            return False
+            return 'error'
 
-        return False
+        return 'error'
     except Exception as e:
         logger.error(f"APNs send failed: {e}")
-        return False
+        return 'error'
 
 
 
@@ -163,8 +172,14 @@ def _get_firebase_app():
         return None
 
 
-async def _send_fcm(token: str, title: str, body: str, data: dict) -> bool:
-    """Send one Android push via Firebase FCM. Returns True on success."""
+async def _send_fcm(token: str, title: str, body: str, data: dict) -> str:
+    """Send one Android push via Firebase FCM.
+
+    Returns:
+      ``'ok'``        — delivered successfully
+      ``'bad_token'`` — token is invalid/unregistered; caller should purge it
+      ``'error'``     — transient or unknown failure
+    """
     try:
         from firebase_admin import messaging  # type: ignore[import]
 
@@ -180,10 +195,17 @@ async def _send_fcm(token: str, title: str, body: str, data: dict) -> bool:
         # firebase-admin send() is synchronous — offload to thread pool
         loop = asyncio.get_event_loop()
         await loop.run_in_executor(None, messaging.send, message)
-        return True
+        return 'ok'
     except Exception as e:
+        try:
+            from firebase_admin import messaging as _msg  # type: ignore[import]
+            if isinstance(e, _msg.UnregisteredError):
+                logger.warning(f"FCM unregistered token ...{token[-6:]} — will purge.")
+                return 'bad_token'
+        except ImportError:
+            pass
         logger.error(f"FCM send failed: {e}")
-        return False
+        return 'error'
 
 
 # ── Dispatch ──────────────────────────────────────────────────────────────────
@@ -191,16 +213,42 @@ async def _send_fcm(token: str, title: str, body: str, data: dict) -> bool:
 
 async def _dispatch(
     token: str, platform: str, title: str, body: str, data: dict
-) -> None:
-    """Route a notification to the correct native sender based on platform."""
+) -> str:
+    """Route a notification to the correct native sender based on platform.
+
+    Returns ``'ok'``, ``'bad_token'``, or ``'error'``.
+    """
     if platform == "ios":
-        await _send_apns(token, title, body, data)
+        return await _send_apns(token, title, body, data)
     elif platform == "android":
-        await _send_fcm(token, title, body, data)
+        return await _send_fcm(token, title, body, data)
     else:
         logger.warning(
             f"Unknown platform '{platform}' — skipping token ...{token[-6:]}"
         )
+        return 'error'
+
+
+async def _dispatch_and_cleanup(
+    row: "PushNotificationToken",
+    title: str,
+    body: str,
+    data: dict,
+    db: AsyncSession,
+) -> None:
+    """Dispatch a notification for a single token row; purge the row if the
+    token is permanently invalid (BadDeviceToken / Unregistered)."""
+    result = await _dispatch(row.device_token, row.platform, title, body, data)
+    if result == 'bad_token':
+        try:
+            await db.delete(row)
+            await db.flush()
+            logger.info(
+                f"Purged stale push token ...{row.device_token[-6:]} "
+                f"(user_id={row.user_id}) — token was invalid or unregistered."
+            )
+        except Exception as exc:
+            logger.warning(f"Failed to purge stale token: {exc}")
 
 
 # ── Public API ────────────────────────────────────────────────────────────────
@@ -258,16 +306,17 @@ async def send_morning_notifications(
                 continue
 
             tasks = [
-                _dispatch(
-                    row.device_token,
-                    row.platform,
+                _dispatch_and_cleanup(
+                    row,
                     "🌅 Lá bài hôm nay của bạn",
                     "Hãy mở app để xem thông điệp cho ngày hôm nay",
                     {"screen": "insights"},
+                    db,
                 )
                 for row in rows
             ]
             await asyncio.gather(*tasks, return_exceptions=True)
+            await db.commit()  # persist any stale-token deletions
         except Exception as e:
             logger.error(
                 f"Morning notification failed for user {user_setting.user_id}: {e}"
@@ -356,16 +405,17 @@ async def send_evening_reminders(db: AsyncSession) -> None:
                 continue
 
             tasks = [
-                _dispatch(
-                    row.device_token,
-                    row.platform,
+                _dispatch_and_cleanup(
+                    row,
                     "🌙 Nhắc nhở buổi tối",
                     body,
                     {"screen": "home"},
+                    db,
                 )
                 for row in rows
             ]
             await asyncio.gather(*tasks, return_exceptions=True)
+            await db.commit()  # persist any stale-token deletions
         except Exception as e:
             logger.error(
                 f"Evening reminder failed for user {user_setting.user_id}: {e}"
@@ -391,16 +441,17 @@ async def send_weekly_insights_notification(db: AsyncSession) -> None:
                 continue
 
             tasks = [
-                _dispatch(
-                    row.device_token,
-                    row.platform,
+                _dispatch_and_cleanup(
+                    row,
                     "🌟 Tổng kết tuần của bạn đã sẵn sàng",
                     "Xem lại hành trình chữa lành của bạn trong tuần qua",
                     {"screen": "insights"},
+                    db,
                 )
                 for row in rows
             ]
             await asyncio.gather(*tasks, return_exceptions=True)
+            await db.commit()  # persist any stale-token deletions
         except Exception as e:
             logger.error(
                 f"Weekly notification failed for user {user_setting.user_id}: {e}"
