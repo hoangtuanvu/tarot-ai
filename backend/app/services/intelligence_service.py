@@ -299,14 +299,15 @@ class IntelligenceService:
     async def get_daily_context(
         self, user_id: int, today: date, tz_name: Optional[str] = None
     ) -> DailyContextResponse:
-        card, last_emotion, has_reading, has_gratitude, streak, numerology = await asyncio.gather(
-            self._get_card_of_day(user_id, today),
-            self._last_emotion_today(user_id, today, tz_name),
-            self._has_reading_today(user_id, today, tz_name),
-            self._has_gratitude_today(user_id, today),
-            self._get_streak(user_id),
-            self._get_numerology_today(user_id, today),
-        )
+        # Sequential awaits: AsyncSession is a single connection and does not
+        # support concurrent operations (asyncio.gather would raise
+        # InvalidRequestError: "session is provisioning a new connection").
+        card = await self._get_card_of_day(user_id, today)
+        last_emotion = await self._last_emotion_today(user_id, today, tz_name)
+        has_reading = await self._has_reading_today(user_id, today, tz_name)
+        has_gratitude = await self._has_gratitude_today(user_id, today)
+        streak = await self._get_streak(user_id)
+        numerology = await self._get_numerology_today(user_id, today)
 
         # Recommended next step
         if not last_emotion:
