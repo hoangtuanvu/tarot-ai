@@ -203,6 +203,30 @@ export const authApi = {
     return response.data;
   },
 
+  signInApple: async (): Promise<AuthSession> => {
+    // Dynamic require avoids a module-load crash on Android where the
+    // native Apple Authentication framework is not available.
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const AppleAuth = require('expo-apple-authentication');
+    const credential = await AppleAuth.signInAsync({
+      requestedScopes: [
+        AppleAuth.AppleAuthenticationScope.FULL_NAME,
+        AppleAuth.AppleAuthenticationScope.EMAIL,
+      ],
+    });
+    const name = credential.fullName
+      ? [credential.fullName.givenName, credential.fullName.familyName]
+          .filter(Boolean)
+          .join(' ') || null
+      : null;
+    const response = await api.post(`${API_PREFIX}/auth/signin-apple`, {
+      identity_token: credential.identityToken,
+      email: credential.email ?? null,
+      name,
+    });
+    return response.data;
+  },
+
   signOut: async () => {
     const response = await api.post(`${API_PREFIX}/auth/signout`);
     return response.data;
@@ -729,6 +753,11 @@ export const notificationsApi = {
       params: { device_id: deviceId },
     });
     return response.data;
+  },
+
+  testPush: async () => {
+    const response = await api.post(`${API_PREFIX}/notifications/test-push`);
+    return response.data as { message: string; devices: { device_id: string; platform: string }[] };
   },
 };
 

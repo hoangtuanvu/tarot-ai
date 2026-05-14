@@ -11,8 +11,9 @@ Required env vars:
 
 import asyncio
 import json
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from functools import lru_cache
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from loguru import logger
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, func
@@ -175,8 +176,16 @@ async def send_push_notification(
     await asyncio.gather(*tasks, return_exceptions=True)
 
 
-async def send_morning_notifications(db: AsyncSession) -> None:
-    """Send morning card-of-day notification to all eligible users."""
+async def send_morning_notifications(
+    db: AsyncSession, utc_now: datetime | None = None
+) -> None:
+    """Send morning card-of-day notification to users whose configured local hour
+    matches the current UTC time.  The scheduler fires this every hour; the
+    timezone check here ensures each user receives exactly one notification per day
+    at their preferred time.
+    """
+    now_utc = utc_now or datetime.now(tz=timezone.utc)
+
     result = await db.execute(
         select(UserSettings).where(UserSettings.notifications_enabled == True)
     )
@@ -184,6 +193,17 @@ async def send_morning_notifications(db: AsyncSession) -> None:
 
     for user_setting in settings_list:
         try:
+            # Only dispatch when current UTC maps to the user's configured morning hour
+            # in their local timezone (e.g. 01:00 UTC == 08:00 Asia/Ho_Chi_Minh).
+            try:
+                tz = ZoneInfo(user_setting.timezone or "Asia/Ho_Chi_Minh")
+            except ZoneInfoNotFoundError:
+                tz = ZoneInfo("Asia/Ho_Chi_Minh")
+
+            local_hour = now_utc.astimezone(tz).hour
+            if local_hour != user_setting.get_morning_hour():
+                continue
+
             token_result = await db.execute(
                 select(PushNotificationToken).where(
                     PushNotificationToken.user_id == user_setting.user_id

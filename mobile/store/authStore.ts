@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Constants from 'expo-constants';
 import * as ImageManipulator from 'expo-image-manipulator';
-import { authApi, userApi, setApiAccessToken, type AuthSession } from '../services/api';
+import { authApi, userApi, notificationsApi, userSettingsApi, setApiAccessToken, type AuthSession } from '../services/api';
 import { useJourneyStore } from './journeyStore';
 
 // Must match STORAGE_KEY in journeyStore.ts
@@ -34,6 +35,7 @@ interface AuthState {
   isAuthenticated: boolean;
 
   loginWithGoogle: () => Promise<void>;
+  loginWithApple: () => Promise<void>;
   loginWithEmail: (email: string, password: string) => Promise<void>;
   registerWithEmail: (
     email: string,
@@ -78,6 +80,19 @@ async function persistSession(session: AuthSession) {
     ['user', JSON.stringify(userPayload)],
   ]);
   setApiAccessToken(session.access_token);
+
+  // Sync the device timezone to the backend so morning notifications
+  // arrive at the correct local time. Fire-and-forget — login must not
+  // fail if this request fails.
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (tz) {
+      userSettingsApi.update({ timezone: tz }).catch(() => {});
+    }
+  } catch {
+    // ignore
+  }
+
   return userPayload;
 }
 
@@ -91,6 +106,23 @@ export const useAuthStore = create<AuthState>((set) => ({
     try {
       set({ isLoading: true });
       const response = await authApi.signInGoogle();
+      const user = await persistSession(response);
+      set({
+        user,
+        accessToken: response.access_token,
+        isAuthenticated: true,
+        isLoading: false,
+      });
+    } catch (error) {
+      set({ isLoading: false });
+      throw error;
+    }
+  },
+
+  loginWithApple: async () => {
+    try {
+      set({ isLoading: true });
+      const response = await authApi.signInApple();
       const user = await persistSession(response);
       set({
         user,
@@ -204,6 +236,15 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   logout: async () => {
+    // Unregister the push token from the backend before clearing auth so the
+    // backend scheduler stops sending to this device. Fire-and-forget — if it
+    // fails we still sign out locally.
+    try {
+      const deviceId = Constants.installationId || 'unknown';
+      await notificationsApi.unregisterToken(deviceId);
+    } catch {
+      // non-blocking
+    }
     try {
       await authApi.signOut();
     } catch {

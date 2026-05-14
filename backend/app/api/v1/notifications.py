@@ -1,3 +1,5 @@
+import asyncio
+
 from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -8,6 +10,7 @@ from loguru import logger
 from app.db.models import get_db
 from app.models.push_token import PushNotificationToken
 from app.core.security import get_current_user_id
+from app.services.notification_sender import _dispatch
 
 
 router = APIRouter()
@@ -78,3 +81,56 @@ async def unregister_push_token(
         await db.commit()
 
     return {"message": "Push token unregistered"}
+
+
+@router.post("/test-push")
+async def send_test_push_notification(
+    db: AsyncSession = Depends(get_db),
+    user_id: int = Depends(get_current_user_id),
+):
+    """Send a test push notification to all devices registered by the authenticated user.
+
+    Useful during development and QA to confirm the end-to-end APNs/FCM pipeline
+    is working without waiting for the scheduled job.  Each device receives:
+      title: "🧪 Test thông báo / Test Notification"
+      body:  "Hệ thống thông báo đang hoạt động! / Push system is working!"
+      data:  {"screen": "home"}
+    """
+    if not user_id:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+
+    result = await db.execute(
+        select(PushNotificationToken).where(
+            PushNotificationToken.user_id == user_id
+        )
+    )
+    rows = result.scalars().all()
+
+    if not rows:
+        raise HTTPException(
+            status_code=404,
+            detail="No push tokens registered for this account. Open the app and grant notification permission first.",
+        )
+
+    logger.info(f"Sending test push to user {user_id} ({len(rows)} device(s))")
+
+    await asyncio.gather(
+        *[
+            _dispatch(
+                row.device_token,
+                row.platform,
+                "🧪 Test thông báo / Test Notification",
+                "Hệ thống thông báo đang hoạt động! / Push system is working!",
+                {"screen": "home"},
+            )
+            for row in rows
+        ],
+        return_exceptions=True,
+    )
+
+    return {
+        "message": f"Test notification sent to {len(rows)} device(s)",
+        "devices": [
+            {"device_id": r.device_id, "platform": r.platform} for r in rows
+        ],
+    }

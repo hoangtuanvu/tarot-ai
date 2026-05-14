@@ -730,6 +730,8 @@ export default {
     notificationTime: 'Morning Reminder Time',
     eveningReminder: 'Evening Reminder',
     notificationsEnabled: 'Enable Notifications',
+    notificationsPermissionBanner: 'Notification permission is blocked. Tap "Open Settings" to enable it.',
+    notificationsOpenSettings: 'Open Settings',
     timezone: 'Timezone',
     saveSettings: 'Save Settings',
     settingsSaved: 'Settings Saved',

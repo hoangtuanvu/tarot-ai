@@ -32,6 +32,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Eye, EyeOff, Globe, Mail } from 'lucide-react-native';
+import Svg, { Path } from 'react-native-svg';
 
 import { GradientScreen } from '../components/GradientScreen';
 import { HealingButton } from '../components/HealingButton';
@@ -42,6 +43,12 @@ import { analytics } from '../services/analytics';
 import { EmailLoginError, useAuthStore } from '../store/authStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { type SupportedLanguage } from '../i18n';
+
+// expo-apple-authentication uses a native iOS-only framework.
+// Require conditionally so Android bundles are not affected.
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const AppleAuth: typeof import('expo-apple-authentication') | null =
+  Platform.OS === 'ios' ? require('expo-apple-authentication') : null;
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const OTP_LENGTH = 6;
@@ -214,6 +221,7 @@ export default function LoginScreen() {
   const { language, setLanguage } = useSettingsStore();
   const {
     loginWithGoogle,
+    loginWithApple,
     loginWithEmail,
     registerWithEmail,
     verifyOtp,
@@ -359,6 +367,27 @@ export default function LoginScreen() {
       }),
     ]).start();
   }
+
+  // ── Apple ───────────────────────────────────────────────────────────────
+  const handleAppleLogin = async () => {
+    try {
+      await loginWithApple();
+      router.replace('/(tabs)/home');
+    } catch (err: any) {
+      // User cancelled — do nothing
+      if (err?.code === '1001') return;
+      // Module not registered (Expo Go / non-development build)
+      if (
+        err?.message?.includes('not found') ||
+        err?.message?.includes('native module') ||
+        err?.message?.includes('not available')
+      ) {
+        Alert.alert(t('login.errorTitle'), t('login.appleDevelopmentBuildRequired'));
+        return;
+      }
+      Alert.alert(t('login.loginFailed'), t('login.genericError'));
+    }
+  };
 
   // ── Google ───────────────────────────────────────────────────────────────
   const handleGoogleLogin = async () => {
@@ -859,6 +888,35 @@ export default function LoginScreen() {
                       style={[s.divLine, { backgroundColor: dividerColor }]}
                     />
                   </View>
+
+                  {/* Apple button — iOS only, custom Pressable so text follows app language */}
+                  {AppleAuth ? (
+                    <Pressable
+                      onPress={handleAppleLogin}
+                      disabled={isLoading}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('login.continueWithApple')}
+                      style={({ pressed }) => [
+                        s.appleBtn,
+                        {
+                          backgroundColor: isDark ? '#FFFFFF' : '#000000',
+                          opacity: pressed ? 0.82 : 1,
+                        },
+                      ]}
+                    >
+                      <Svg
+                        width={19}
+                        height={19}
+                        viewBox="0 0 24 24"
+                        fill={isDark ? '#000000' : '#FFFFFF'}
+                      >
+                        <Path d="M14.94 5.19A4.38 4.38 0 0 0 16 2a4.44 4.44 0 0 0-3 1.52 4.17 4.17 0 0 0-1 3.09 3.69 3.69 0 0 0 2.94-1.42zM17.46 12.63a4.51 4.51 0 0 1 2.16-3.81 4.66 4.66 0 0 0-3.66-2c-1.56-.16-3 .91-3.83.91s-2-.89-3.3-.87a4.92 4.92 0 0 0-4.14 2.53C2.64 12.38 4 17.33 6 20.58c.94 1.6 2 3.44 3.5 3.38 1.4-.06 1.91-.9 3.58-.9s2.14.9 3.59.84 2.5-1.64 3.42-3.28A10.67 10.67 0 0 0 22 17a4.44 4.44 0 0 1-4.54-4.37z" />
+                      </Svg>
+                      <Text style={[s.appleLabel, { color: isDark ? '#000000' : '#FFFFFF' }]}>
+                        {t('login.continueWithApple')}
+                      </Text>
+                    </Pressable>
+                  ) : null}
 
                   {/* Google button */}
                   <Pressable
@@ -1633,6 +1691,19 @@ const s = StyleSheet.create({
   googleLabel: {
     fontSize: 15,
     fontFamily: 'PlusJakartaSans_600SemiBold',
+  },
+  appleBtn: {
+    height: 50,
+    borderRadius: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  appleLabel: {
+    fontSize: 15,
+    fontFamily: 'PlusJakartaSans_600SemiBold',
+    letterSpacing: 0.1,
   },
   alreadyRow: {
     flexDirection: 'row',

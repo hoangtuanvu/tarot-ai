@@ -199,68 +199,10 @@ export default function SettingsScreen() {
         ? t('profile.themeDark')
         : t('profile.themeAuto');
 
-  const notificationsValue =
-    notificationsEnabled === null
-      ? t('profile.notificationsStatusUnknown')
-      : notificationsEnabled
-        ? t('profile.notificationsStatusOn')
-        : t('profile.notificationsStatusOff');
-
   const handleLanguageToggle = () => {
     const next: SupportedLanguage = language === 'en' ? 'vi' : 'en';
     analytics.settingsLanguageChanged(language, next);
     setLanguage(next);
-  };
-
-  const handleNotificationsPress = async () => {
-    try {
-      const existing = await Notifications.getPermissionsAsync();
-      let finalStatus = existing.status;
-
-      if (finalStatus !== 'granted') {
-        const asked = await Notifications.requestPermissionsAsync();
-        finalStatus = asked.status;
-      }
-
-      if (finalStatus !== 'granted') {
-        setNotificationsEnabled(false);
-        Alert.alert(
-          t('profile.notificationsPromptTitle'),
-          t('profile.notificationsPromptDenied'),
-          [{ text: t('common.ok') }],
-        );
-        return;
-      }
-
-      setNotificationsEnabled(true);
-      Alert.alert(
-        t('profile.notificationsPromptTitle'),
-        t('profile.notificationsPromptEnabled'),
-        [{ text: t('common.ok') }],
-      );
-
-      // getDevicePushTokenAsync: native token (APNs on iOS, FCM on Android).
-      // No EAS project ID required — works in any standalone build.
-      Notifications.getDevicePushTokenAsync()
-        .then((tokenData) => {
-          const deviceId = Constants.installationId || 'unknown';
-          return notificationsApi.registerToken({
-            device_id: deviceId,
-            device_token: tokenData.data,
-            platform: tokenData.type, // 'ios' | 'android'
-          });
-        })
-        .catch((err) => {
-          console.warn('Push token registration failed (non-blocking):', err);
-        });
-    } catch {
-      setNotificationsEnabled(null);
-      Alert.alert(
-        t('profile.notificationsPromptTitle'),
-        t('profile.notificationsPromptError'),
-        [{ text: t('common.ok') }],
-      );
-    }
   };
 
   const handleSignOut = () => {
@@ -322,11 +264,63 @@ export default function SettingsScreen() {
     }
   };
 
-  const handleNotificationsEnabledToggle = () => {
-    const next = !notificationsEnabledSetting;
-    analytics.settingsNotificationsToggled(next);
-    setNotificationsEnabledSetting(next);
-    saveMutation.mutate({ notifications_enabled: next });
+  const handleNotificationsToggle = async () => {
+    if (notificationsEnabledSetting) {
+      // Turning OFF: disable backend only
+      const next = false;
+      analytics.settingsNotificationsToggled(next);
+      setNotificationsEnabledSetting(next);
+      saveMutation.mutate({ notifications_enabled: next });
+      return;
+    }
+    // Turning ON: check/request OS permission first
+    try {
+      const existing = await Notifications.getPermissionsAsync();
+      let finalStatus = existing.status;
+      if (finalStatus !== 'granted') {
+        const { status: askedStatus } = await Notifications.requestPermissionsAsync();
+        finalStatus = askedStatus;
+      }
+      if (finalStatus !== 'granted') {
+        setNotificationsEnabled(false);
+        Alert.alert(
+          t('profile.notificationsPromptTitle'),
+          t('profile.notificationsPromptDenied'),
+          [
+            { text: t('common.cancel'), style: 'cancel' },
+            {
+              text: t('profile.notificationsOpenSettings'),
+              onPress: () => Linking.openSettings(),
+            },
+          ],
+        );
+        return;
+      }
+      setNotificationsEnabled(true);
+      const next = true;
+      analytics.settingsNotificationsToggled(next);
+      setNotificationsEnabledSetting(next);
+      saveMutation.mutate({ notifications_enabled: next });
+      Notifications.getDevicePushTokenAsync()
+        .then((tokenData) => {
+          const deviceId = Constants.installationId || 'unknown';
+          return notificationsApi.registerToken({
+            device_id: deviceId,
+            device_token: tokenData.data,
+            platform: tokenData.type,
+          });
+        })
+        .catch((err) => {
+          console.warn('Push token registration failed:', err);
+        });
+    } catch {
+      setNotificationsEnabled(null);
+      Alert.alert(
+        t('profile.notificationsPromptTitle'),
+        t('profile.notificationsPromptError'),
+        [{ text: t('common.ok') }],
+      );
+    }
   };
 
   const handleEveningReminderToggle = () => {
@@ -413,24 +407,17 @@ export default function SettingsScreen() {
         <View style={[s.card, { backgroundColor: cardBg, borderColor: cardBorder }]}>
           <SettingsRow
             icon={Bell}
-            iconBg={isDark ? 'rgba(239,68,68,0.18)' : '#FEF2F2'}
-            iconColor="#EF4444"
-            label={t('profile.notifications')}
-            value={notificationsValue}
-            themeColors={colors}
-            isDark={isDark}
-            onPress={handleNotificationsPress}
-            showToggle
-            toggleValue={notificationsEnabled === true}
-          />
-          <SettingsRow
-            icon={Bell}
-            iconBg={isDark ? 'rgba(251,191,36,0.18)' : '#FFFBEB'}
+            iconBg={isDark ? 'rgba(245,158,11,0.18)' : '#FFFBEB'}
             iconColor="#F59E0B"
-            label={t('profile.notificationsEnabled')}
+            label={t('profile.notifications')}
+            description={
+              notificationsEnabledSetting && notificationsEnabled === false
+                ? t('profile.notificationsPermissionBanner')
+                : undefined
+            }
             themeColors={colors}
             isDark={isDark}
-            onPress={handleNotificationsEnabledToggle}
+            onPress={handleNotificationsToggle}
             showToggle
             toggleValue={notificationsEnabledSetting}
           />
