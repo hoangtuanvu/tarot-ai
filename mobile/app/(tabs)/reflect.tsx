@@ -760,14 +760,20 @@ export default function ReflectScreen() {
         animationType="slide"
         onRequestClose={() => setShowTarotBridge(false)}
       >
-        <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)' }}>
-          <View style={{
-            backgroundColor: colors.cardBg,
-            borderTopLeftRadius: 24,
-            borderTopRightRadius: 24,
-            padding: 24,
-            paddingBottom: 40,
-          }}>
+        <Pressable
+          onPress={() => setShowTarotBridge(false)}
+          style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)' }}
+        >
+          <Pressable
+            onPress={() => {}}
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderTopLeftRadius: 24,
+              borderTopRightRadius: 24,
+              padding: 24,
+              paddingBottom: 40,
+            }}
+          >
             <Text style={{ fontSize: 18, fontWeight: '700', color: colors.textPrimary, marginBottom: 8 }}>
               {t('bridge.journalToTarot.title')}
             </Text>
@@ -809,8 +815,8 @@ export default function ReflectScreen() {
                 {t('bridge.journalToTarot.dismiss')}
               </Text>
             </Pressable>
-          </View>
-        </View>
+          </Pressable>
+        </Pressable>
       </Modal>
 
       {/* Completion sheet */}

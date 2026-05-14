@@ -5,6 +5,7 @@ from loguru import logger
 from sqlalchemy import select
 
 from app.core.security import get_current_user_id
+from app.core.user_time import get_user_today, get_user_tz_name
 from app.db.models import get_db
 from app.schemas.insight import DailyInsightResponse
 from app.models.daily_insight import DailyInsight
@@ -17,6 +18,8 @@ router = APIRouter()
 async def get_today_insight(
     user_id: int = Depends(get_current_user_id),
     db: AsyncSession = Depends(get_db),
+    today: date = Depends(get_user_today),
+    tz_name: str | None = Depends(get_user_tz_name),
 ):
     """Get or create today's daily insight for the current user.
 
@@ -25,7 +28,9 @@ async def get_today_insight(
     """
     if not user_id:
         raise HTTPException(status_code=401, detail="Authentication required")
-    insight = await get_or_create_daily_insight(user_id, date.today(), "daily", db)
+    insight = await get_or_create_daily_insight(
+        user_id, today, "daily", db, tz_name=tz_name
+    )
 
     # Auto-heal: if morning prompt or content looks Indonesian, force-regenerate
     needs_regen = (
@@ -37,7 +42,7 @@ async def get_today_insight(
             "Auto-regenerating."
         )
         insight = await get_or_create_daily_insight(
-            user_id, date.today(), "daily", db, force_regenerate=True
+            user_id, today, "daily", db, force_regenerate=True, tz_name=tz_name
         )
 
     return insight
@@ -47,11 +52,11 @@ async def get_today_insight(
 async def get_weekly_insight(
     user_id: int = Depends(get_current_user_id),
     db: AsyncSession = Depends(get_db),
+    today: date = Depends(get_user_today),
 ):
     """Get or create this week's deep-dive insight (week starts Monday)."""
     if not user_id:
         raise HTTPException(status_code=401, detail="Authentication required")
-    today = date.today()
     week_start = today - timedelta(days=today.weekday())
     return await get_or_create_daily_insight(user_id, week_start, "weekly", db)
 
@@ -85,6 +90,8 @@ async def generate_daily(
     background_tasks: BackgroundTasks,
     user_id: int = Depends(get_current_user_id),
     db: AsyncSession = Depends(get_db),
+    today: date = Depends(get_user_today),
+    tz_name: str | None = Depends(get_user_tz_name),
 ):
     """Trigger daily insight generation (called when user completes all 3 features).
 
@@ -97,7 +104,8 @@ async def generate_daily(
     async def _gen() -> None:
         try:
             await get_or_create_daily_insight(
-                user_id, date.today(), "daily", db, force_regenerate=True
+                user_id, today, "daily", db,
+                force_regenerate=True, tz_name=tz_name,
             )
         except Exception as e:  # pragma: no cover
             logger.error(f"Background insight generation failed: {e}")

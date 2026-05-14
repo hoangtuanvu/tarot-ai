@@ -8,7 +8,7 @@ export const Colors = {
 
   // Accent - Dreamy Celestial (violet → teal)
   accent:        '#8479C8',
-  accentDark:    '#6458A0',
+  accentDark:    '#4A3D7A',
   accentLight:   'rgba(162,152,210,0.18)',
   accentMid:     'rgba(106,196,196,0.22)',
   accentSubtle:  'rgba(162,152,210,0.10)',
@@ -24,10 +24,10 @@ export const Colors = {
   roseDark:      '#D06A90',
   roseGlow:      'rgba(236,140,174,0.30)',
 
-  // Text — unchanged
+  // Text
   textPrimary:   '#2D2D2D',
-  textSecondary: '#555555',
-  textMuted:     '#7A7A7A',
+  textSecondary: '#383838',
+  textMuted:     '#525252',
 
   // Borders — unchanged
   border:        'rgba(74,74,74,0.08)',
@@ -83,10 +83,10 @@ export const DarkColors: typeof Colors = {
   roseDark:      '#D88AAA',
   roseGlow:      'rgba(240,160,190,0.30)',
 
-  // Text — unchanged
+  // Text
   textPrimary:   '#F5F5F5',
-  textSecondary: '#C0C0C0',
-  textMuted:     '#8E8E8E',
+  textSecondary: '#D0D0D0',
+  textMuted:     '#ABABAB',
 
   // Borders — unchanged
   border:        'rgba(255,255,255,0.12)',

@@ -28,6 +28,21 @@ class APIClient {
         'Content-Type': 'application/json',
       }
     });
+
+    // Forward the browser's IANA timezone on every request so the backend
+    // can compute "today" against the user's local midnight (fixes
+    // daily-card / numerology / today's-journey reset bugs in non-UTC tz).
+    this.client.interceptors.request.use((config) => {
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (tz) {
+          config.headers['X-Timezone'] = tz;
+        }
+      } catch {
+        // Intl may be unavailable in old browsers — ignore.
+      }
+      return config;
+    });
   }
 
   // Helper to get auth headers

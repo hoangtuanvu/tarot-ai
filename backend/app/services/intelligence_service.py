@@ -17,6 +17,7 @@ except Exception:  # pragma: no cover
     OpenAI = None
 
 from app.core.config import settings
+from app.core.user_time import user_day_bounds_utc
 from app.schemas.intelligence import (
     CardOfDayContext,
     DailyContextResponse,
@@ -164,9 +165,10 @@ class IntelligenceService:
     # Today's activity checks
     # -----------------------------------------------------------------------
 
-    async def _last_emotion_today(self, user_id: int, today: date) -> Optional[str]:
-        start = datetime(today.year, today.month, today.day)
-        end = start + timedelta(days=1)
+    async def _last_emotion_today(
+        self, user_id: int, today: date, tz_name: Optional[str] = None
+    ) -> Optional[str]:
+        start, end = user_day_bounds_utc(today, tz_name)
         result = await self.db.execute(
             select(JournalEntry.emotion_label)
             .where(JournalEntry.user_id == user_id,
@@ -177,9 +179,10 @@ class IntelligenceService:
         )
         return result.scalar_one_or_none()
 
-    async def _has_reading_today(self, user_id: int, today: date) -> bool:
-        start = datetime(today.year, today.month, today.day)
-        end = start + timedelta(days=1)
+    async def _has_reading_today(
+        self, user_id: int, today: date, tz_name: Optional[str] = None
+    ) -> bool:
+        start, end = user_day_bounds_utc(today, tz_name)
         result = await self.db.execute(
             select(func.count()).select_from(Reading).where(
                 Reading.user_id == user_id,
@@ -255,11 +258,13 @@ class IntelligenceService:
     # Public: get_daily_context
     # -----------------------------------------------------------------------
 
-    async def get_daily_context(self, user_id: int, today: date) -> DailyContextResponse:
+    async def get_daily_context(
+        self, user_id: int, today: date, tz_name: Optional[str] = None
+    ) -> DailyContextResponse:
         card, last_emotion, has_reading, has_gratitude, streak, numerology = await asyncio.gather(
             self._get_card_of_day(user_id, today),
-            self._last_emotion_today(user_id, today),
-            self._has_reading_today(user_id, today),
+            self._last_emotion_today(user_id, today, tz_name),
+            self._has_reading_today(user_id, today, tz_name),
             self._has_gratitude_today(user_id, today),
             self._get_streak(user_id),
             self._get_numerology_today(user_id, today),

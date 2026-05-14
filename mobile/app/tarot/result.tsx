@@ -703,15 +703,15 @@ export default function ResultScreen() {
                                 end={{ x: 1, y: 1 }}
                                 style={s.guidanceCard}
                             >
-                                <Text style={[s.sectionTitle, { color: colors.accentDark }]}>{t('tarot.recommendations')}</Text>
+                                <Text style={[s.sectionTitle, { color: isDark ? colors.textPrimary : '#2D2438' }]}>{t('tarot.recommendations')}</Text>
                                 {guidance?.recommendations.map((item, index) => (
-                                    <View key={`${item}-${index}`} style={[s.adviceItem, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.52)' }]}>
-                                        <Text style={[s.adviceMark, { color: isDark ? colors.accent : '#8479C8' }]}>✓</Text>
+                                    <View key={`${item}-${index}`} style={[s.adviceItem, { backgroundColor: isDark ? 'rgba(74,222,128,0.07)' : 'rgba(22,163,74,0.06)', borderLeftWidth: 3, borderLeftColor: isDark ? '#4ADE80' : '#16A34A' }]}>
+                                        <Text style={[s.adviceMark, { color: isDark ? '#4ADE80' : '#16A34A' }]}>✓</Text>
                                         <View style={s.adviceMarkdownWrap}>
                                             <MarkdownText
                                                 content={item}
-                                                textColor={colors.accentDark}
-                                                headingColor={colors.accent}
+                                                textColor={isDark ? colors.textSecondary : '#2D2438'}
+                                                headingColor={isDark ? colors.textPrimary : '#1A1228'}
                                                 borderColor={colors.border}
                                             />
                                         </View>
@@ -727,15 +727,15 @@ export default function ResultScreen() {
                                 end={{ x: 1, y: 1 }}
                                 style={s.guidanceCard}
                             >
-                                <Text style={[s.sectionTitle, { color: isDark ? '#E8A8A0' : '#5D5B7E' }]}>{t('tarot.cautions')}</Text>
+                                <Text style={[s.sectionTitle, { color: isDark ? '#FBB97A' : '#9A3412' }]}>{t('tarot.cautions')}</Text>
                                 {guidance?.cautions.map((item, index) => (
-                                    <View key={`${item}-${index}`} style={[s.adviceItem, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.52)' }]}>
-                                        <Text style={[s.warningMark, { color: isDark ? '#E8A8A0' : '#5D5B7E' }]}>⚠</Text>
+                                    <View key={`${item}-${index}`} style={[s.adviceItem, { backgroundColor: isDark ? 'rgba(251,146,60,0.07)' : 'rgba(234,88,12,0.06)', borderLeftWidth: 3, borderLeftColor: isDark ? '#FB923C' : '#EA580C' }]}>
+                                        <Text style={[s.warningMark, { color: isDark ? '#FB923C' : '#EA580C' }]}>⚠</Text>
                                         <View style={s.adviceMarkdownWrap}>
                                             <MarkdownText
                                                 content={item}
-                                                textColor={isDark ? '#E8A8A0' : '#5D5B7E'}
-                                                headingColor={isDark ? '#F0BFB7' : '#3D3B5E'}
+                                                textColor={isDark ? colors.textSecondary : '#7C2D12'}
+                                                headingColor={isDark ? colors.textPrimary : '#7C2D12'}
                                                 borderColor={colors.border}
                                             />
                                         </View>

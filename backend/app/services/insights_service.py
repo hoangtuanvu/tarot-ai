@@ -253,9 +253,11 @@ class InsightsService:
     # Daily Brief — private data fetchers
     # -----------------------------------------------------------------------
 
-    async def _fetch_today_journal(self, user_id: int, date_obj: date) -> list:
-        start = datetime(date_obj.year, date_obj.month, date_obj.day)
-        end = start + timedelta(days=1)
+    async def _fetch_today_journal(
+        self, user_id: int, date_obj: date, tz_name: Optional[str] = None
+    ) -> list:
+        from app.core.user_time import user_day_bounds_utc
+        start, end = user_day_bounds_utc(date_obj, tz_name)
         result = await self.db.execute(
             select(JournalEntry.emotion_label).where(
                 JournalEntry.user_id == user_id,
@@ -274,9 +276,11 @@ class InsightsService:
         )
         return result.scalars().all()
 
-    async def _fetch_today_readings(self, user_id: int, date_obj: date) -> list:
-        start = datetime(date_obj.year, date_obj.month, date_obj.day)
-        end = start + timedelta(days=1)
+    async def _fetch_today_readings(
+        self, user_id: int, date_obj: date, tz_name: Optional[str] = None
+    ) -> list:
+        from app.core.user_time import user_day_bounds_utc
+        start, end = user_day_bounds_utc(date_obj, tz_name)
         result = await self.db.execute(
             select(Reading.question).where(
                 Reading.user_id == user_id,
@@ -290,13 +294,15 @@ class InsightsService:
     # Daily Brief
     # -----------------------------------------------------------------------
 
-    async def generate_daily_brief(self, user_id: int, date_obj: date) -> dict:
+    async def generate_daily_brief(
+        self, user_id: int, date_obj: date, tz_name: Optional[str] = None
+    ) -> dict:
         """Generate daily insight brief with 3 action suggestions in VI + EN."""
         try:
             emotions, gratitude, readings = await asyncio.gather(
-                self._fetch_today_journal(user_id, date_obj),
+                self._fetch_today_journal(user_id, date_obj, tz_name),
                 self._fetch_today_gratitude(user_id, date_obj),
-                self._fetch_today_readings(user_id, date_obj),
+                self._fetch_today_readings(user_id, date_obj, tz_name),
             )
 
             emotions_str = ", ".join(emotions) if emotions else "no emotions logged"
@@ -425,6 +431,7 @@ async def get_or_create_daily_insight(
     insight_type: str,
     db: AsyncSession,
     force_regenerate: bool = False,
+    tz_name: Optional[str] = None,
 ) -> DailyInsight:
     """Fetch existing DailyInsight or generate and persist a new one.
 
@@ -448,7 +455,7 @@ async def get_or_create_daily_insight(
     card, morning_prompt, daily_brief = await asyncio.gather(
         service.get_card_of_day(user_id, date_obj),
         service.generate_morning_prompt(user_id, date_obj),
-        service.generate_daily_brief(user_id, date_obj),
+        service.generate_daily_brief(user_id, date_obj, tz_name),
     )
 
     if existing:

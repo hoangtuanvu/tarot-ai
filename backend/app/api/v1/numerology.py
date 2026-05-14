@@ -10,6 +10,7 @@ from typing import List
 
 from app.db.models import get_db
 from app.core.security import get_current_user_id
+from app.core.user_time import get_user_today
 from app.services.numerology import NumerologyService
 from app.services.ai_numerology import AINumerologyService
 from app.services.compatibility import CompatibilityService
@@ -140,6 +141,7 @@ async def create_or_update_profile(
     data: NumerologyProfileCreate,
     user_id: Optional[int] = Depends(get_current_user_id),
     db: AsyncSession = Depends(get_db),
+    today: date = Depends(get_user_today),
 ):
     """
     Create or update user's numerology profile.
@@ -172,7 +174,6 @@ async def create_or_update_profile(
         # Only delete today's reading if data actually changed
         # This forces regeneration with new data
         if data_changed:
-            today = date.today()
             await numerology_service.delete_reading(user_id, today)
 
         return profile
@@ -202,6 +203,7 @@ async def get_today_reading(
     language: Optional[str] = "vi",
     user_id: Optional[int] = Depends(get_current_user_id),
     db: AsyncSession = Depends(get_db),
+    today: date = Depends(get_user_today),
 ):
     """
     Get today's numerology reading.
@@ -219,7 +221,6 @@ async def get_today_reading(
         )
 
     # Get or generate today's reading
-    today = date.today()
     reading = await numerology_service.get_reading(user_id, today)
 
     if not reading:

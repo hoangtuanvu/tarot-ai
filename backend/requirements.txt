@@ -27,3 +27,5 @@ psycopg2-binary
 python-multipart
 Pillow>=10.0.0
 apscheduler>=3.10
+# IANA timezone database fallback (alpine-based images lack /usr/share/zoneinfo).
+tzdata

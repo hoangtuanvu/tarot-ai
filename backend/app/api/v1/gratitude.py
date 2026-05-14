@@ -17,6 +17,7 @@ from app.schemas.gratitude import (
 from app.models.gratitude import GratitudeEntry
 from app.db.models import get_db
 from app.core.security import get_current_user_id
+from app.core.user_time import get_user_today
 
 router = APIRouter()
 
@@ -40,6 +41,7 @@ async def create_gratitude_entry(
     entry: GratitudeEntryCreate,
     db: AsyncSession = Depends(get_db),
     user_id: Optional[int] = Depends(get_current_user_id),
+    today: date = Depends(get_user_today),
 ):
     """Create a new gratitude entry"""
     logger.info(f"Creating gratitude entry: {entry.model_dump_json()}")
@@ -54,6 +56,9 @@ async def create_gratitude_entry(
             note=entry.note,
             mood_tag=entry.mood_tag,
             timestamp=entry_timestamp,
+            # Bucket by the caller's local date so "today's gratitude" resets
+            # at the user's local midnight rather than the server's UTC midnight.
+            date=today,
         )
         db.add(db_entry)
         await db.commit()

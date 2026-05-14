@@ -140,6 +140,17 @@ api.interceptors.request.use(
     if (lang) {
       config.headers['Accept-Language'] = lang;
     }
+    // Forward the device's IANA timezone so the backend can compute
+    // "today" against the user's local midnight (fixes daily-card /
+    // numerology / journey reset bugs in non-UTC timezones).
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (tz) {
+        config.headers['X-Timezone'] = tz;
+      }
+    } catch {
+      // Intl may not be available in some JS engines — ignore.
+    }
     return config;
   },
   (error) => Promise.reject(error),
