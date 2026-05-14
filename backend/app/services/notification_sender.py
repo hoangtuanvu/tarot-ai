@@ -37,8 +37,9 @@ def _get_apns_client():
     try:
         from aioapns import APNs  # type: ignore[import]
 
+        key = settings.APNS_KEY_P8
         if (
-            not settings.APNS_KEY_P8
+            not key
             or not settings.APNS_KEY_ID
             or not settings.APNS_TEAM_ID
         ):
@@ -46,8 +47,17 @@ def _get_apns_client():
                 "APNs credentials not configured — iOS push will be skipped."
             )
             return None
+
+        # Env vars often store only the base64 body of the .p8 file (no PEM
+        # header/footer). PyJWT's ES256 backend requires proper PEM format
+        # with -----BEGIN PRIVATE KEY----- markers, so we normalise here.
+        if not key.strip().startswith("-----"):
+            body = "".join(key.strip().split())  # strip all whitespace
+            wrapped = "\n".join(body[i : i + 64] for i in range(0, len(body), 64))
+            key = f"-----BEGIN PRIVATE KEY-----\n{wrapped}\n-----END PRIVATE KEY-----"
+
         return APNs(
-            key=settings.APNS_KEY_P8,
+            key=key,
             key_id=settings.APNS_KEY_ID,
             team_id=settings.APNS_TEAM_ID,
             topic=settings.APNS_BUNDLE_ID,

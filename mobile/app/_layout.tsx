@@ -16,6 +16,7 @@ import '../i18n';
 import { notificationsApi } from '../services/api';
 import { configureGoogleSignIn } from '../services/googleSignIn';
 import { initAds } from '../services/ads';
+import { getStableDeviceId } from '../utils/deviceId';
 import { useFonts } from 'expo-font';
 import {
   PlusJakartaSans_400Regular,
@@ -54,7 +55,7 @@ async function registerForPushNotifications(): Promise<void> {
     // getDevicePushTokenAsync returns the native APNs token (iOS) or FCM token (Android)
     // — no EAS project ID required, works in any standalone build.
     const tokenData = await Notifications.getDevicePushTokenAsync();
-    const deviceId = Constants.installationId || 'unknown';
+    const deviceId = await getStableDeviceId();
     await notificationsApi.registerToken({
       device_id: deviceId,
       device_token: tokenData.data,
@@ -95,8 +96,11 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   // Notification tap routing
   useEffect(() => {
     Notifications.getLastNotificationResponseAsync().then((response) => {
-      if (response?.notification.request.content.data?.screen === 'insights') {
+      const screen = response?.notification.request.content.data?.screen;
+      if (screen === 'insights') {
         router.push('/insights');
+      } else if (screen === 'home') {
+        router.push('/(tabs)/home');
       }
     });
 
@@ -104,6 +108,8 @@ function AuthGate({ children }: { children: React.ReactNode }) {
       const screen = response.notification.request.content.data?.screen;
       if (screen === 'insights') {
         router.push('/insights');
+      } else if (screen === 'home') {
+        router.push('/(tabs)/home');
       }
     });
 

@@ -732,6 +732,7 @@ export default {
     notificationsEnabled: 'Enable Notifications',
     notificationsPermissionBanner: 'Notification permission is blocked. Tap "Open Settings" to enable it.',
     notificationsOpenSettings: 'Open Settings',
+    testNotification: 'Test Notification',
     timezone: 'Timezone',
     saveSettings: 'Save Settings',
     settingsSaved: 'Settings Saved',

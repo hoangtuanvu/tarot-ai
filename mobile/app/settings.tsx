@@ -20,7 +20,6 @@ import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import { Globe, Palette, Bell, MessageSquare, Shield, LogOut, ChevronRight, Clock, Moon, Trash2, UserCircle2 } from 'lucide-react-native';
 import * as Notifications from 'expo-notifications';
-import Constants from 'expo-constants';
 import { GradientScreen } from '../components/GradientScreen';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { AppearanceSheet } from '../components/AppearanceSheet';
@@ -30,6 +29,7 @@ import { useAuthStore } from '../store/authStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { notificationsApi, userSettingsApi } from '../services/api';
 import { analytics } from '../services/analytics';
+import { getStableDeviceId } from '../utils/deviceId';
 import type { SupportedLanguage } from '../i18n';
 
 type ThemePalette = ReturnType<typeof useTheme>['colors'];
@@ -160,6 +160,7 @@ export default function SettingsScreen() {
   const [deleteAccountVisible, setDeleteAccountVisible] = useState(false);
   const [deletePassword, setDeletePassword] = useState('');
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const [testingPush, setTestingPush] = useState(false);
 
   // API-backed notification settings
   const [morningTime, setMorningTime] = useState('08:00');
@@ -302,8 +303,8 @@ export default function SettingsScreen() {
       setNotificationsEnabledSetting(next);
       saveMutation.mutate({ notifications_enabled: next });
       Notifications.getDevicePushTokenAsync()
-        .then((tokenData) => {
-          const deviceId = Constants.installationId || 'unknown';
+        .then(async (tokenData) => {
+          const deviceId = await getStableDeviceId();
           return notificationsApi.registerToken({
             device_id: deviceId,
             device_token: tokenData.data,
@@ -327,6 +328,26 @@ export default function SettingsScreen() {
     const next = !eveningEnabled;
     setEveningEnabled(next);
     saveMutation.mutate({ evening_reminder_enabled: next });
+  };
+
+  const handleTestNotification = async () => {
+    try {
+      setTestingPush(true);
+      const result = await notificationsApi.testPush();
+      Alert.alert(
+        t('profile.testNotification'),
+        result.message,
+        [{ text: t('common.ok') }],
+      );
+    } catch (err: any) {
+      Alert.alert(
+        t('profile.testNotification'),
+        err?.response?.data?.detail ?? 'Failed — check server logs for APNs errors.',
+        [{ text: t('common.ok') }],
+      );
+    } finally {
+      setTestingPush(false);
+    }
   };
 
   const handleMorningTimeBlur = () => {
@@ -488,6 +509,15 @@ export default function SettingsScreen() {
                 onPress={handleEveningReminderToggle}
                 showToggle
                 toggleValue={eveningEnabled}
+              />
+              <SettingsRow
+                icon={Bell}
+                iconBg={isDark ? 'rgba(245,158,11,0.18)' : '#FEF3C7'}
+                iconColor="#F59E0B"
+                label={testingPush ? t('common.loading') : t('profile.testNotification')}
+                themeColors={colors}
+                isDark={isDark}
+                onPress={testingPush ? undefined : handleTestNotification}
                 isLast
               />
             </>

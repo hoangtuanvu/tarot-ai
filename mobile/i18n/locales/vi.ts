@@ -728,6 +728,7 @@ export default {
     notificationsEnabled: 'Bật thông báo',
     notificationsPermissionBanner: 'Quyền thông báo bị chặn. Nhấn "Mở Cài đặt" để bật.',
     notificationsOpenSettings: 'Mở Cài đặt',
+    testNotification: 'Kiểm tra thông báo',
     timezone: 'Múi giờ',
     saveSettings: 'Lưu cài đặt',
     settingsSaved: 'Đã lưu cài đặt',
