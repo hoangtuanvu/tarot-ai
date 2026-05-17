@@ -14,12 +14,14 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   ScrollView,
+  FlatList,
 } from 'react-native';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import { Globe, Palette, Bell, MessageSquare, Shield, LogOut, ChevronRight, Clock, Moon, Trash2, UserCircle2 } from 'lucide-react-native';
 import * as Notifications from 'expo-notifications';
+import { LinearGradient } from 'expo-linear-gradient';
 import { GradientScreen } from '../components/GradientScreen';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { AppearanceSheet } from '../components/AppearanceSheet';
@@ -146,6 +148,113 @@ function SettingsRow({
   );
 }
 
+// ─── Drum-roll wheel picker (Apple Clock style) ──────────────────────────────
+const WHEEL_ITEM_H = 52;
+const WHEEL_VISIBLE = 5; // items visible at once; centre item = selected
+const WHEEL_H = WHEEL_ITEM_H * WHEEL_VISIBLE; // 260 pt
+// Smaller loops — FlatList virtualizes so the full array is never rendered at once.
+const HOUR_LOOP = 10;   // 24 × 10 = 240 items
+const MINUTE_LOOP = 5;  // 60 × 5  = 300 items
+
+const hourWheelItems = Array.from({ length: 24 * HOUR_LOOP }, (_, i) =>
+  String(i % 24).padStart(2, '0')
+);
+const minuteWheelItems = Array.from({ length: 60 * MINUTE_LOOP }, (_, i) =>
+  String(i % 60).padStart(2, '0')
+);
+
+function WheelPicker({
+  items,
+  initialIndex,
+  onSelect,
+  bgColor,
+  textColor,
+  highlightColor,
+}: {
+  items: string[];
+  initialIndex: number;
+  onSelect: (index: number) => void;
+  bgColor: string;  // solid hex e.g. '#FFFFFF'
+  textColor: string;
+  highlightColor: string;
+}) {
+  // FlatList ref — virtualizes rendering so only ~7 items exist in the view tree.
+  const listRef = useRef<FlatList<string>>(null);
+
+  useEffect(() => {
+    // scrollToOffset with getItemLayout is O(1) — no layout traversal needed.
+    const t = setTimeout(() => {
+      listRef.current?.scrollToOffset({ offset: initialIndex * WHEEL_ITEM_H, animated: false });
+    }, 80);
+    return () => clearTimeout(t);
+  }, []);
+
+  const snap = (y: number) => {
+    const idx = Math.round(y / WHEEL_ITEM_H);
+    const clamped = Math.max(0, Math.min(idx, items.length - 1));
+    listRef.current?.scrollToOffset({ offset: clamped * WHEEL_ITEM_H, animated: true });
+    onSelect(clamped);
+  };
+
+  const fadeOut = bgColor + '00'; // #RRGGBB → #RRGGBBAA (transparent)
+
+  return (
+    <View style={{ width: 88, height: WHEEL_H, overflow: 'hidden' }}>
+      {/* Selection highlight sits behind the text */}
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          top: WHEEL_ITEM_H * 2,
+          left: 4,
+          right: 4,
+          height: WHEEL_ITEM_H,
+          backgroundColor: highlightColor,
+          borderRadius: 14,
+        }}
+      />
+      {/* FlatList virtualizes: only renders visible items + a small buffer.
+          getItemLayout makes scrollToOffset O(1) — critical for large lists. */}
+      <FlatList
+        ref={listRef}
+        data={items}
+        keyExtractor={(_, i) => String(i)}
+        renderItem={({ item }) => (
+          <View style={{ height: WHEEL_ITEM_H, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontSize: 26, fontFamily: 'PlusJakartaSans_700Bold', color: textColor, letterSpacing: 1 }}>
+              {item}
+            </Text>
+          </View>
+        )}
+        getItemLayout={(_, index) => ({
+          length: WHEEL_ITEM_H,
+          // offset = top-padding + items before this one
+          offset: WHEEL_ITEM_H * 2 + index * WHEEL_ITEM_H,
+          index,
+        })}
+        showsVerticalScrollIndicator={false}
+        snapToInterval={WHEEL_ITEM_H}
+        decelerationRate="fast"
+        contentContainerStyle={{ paddingVertical: WHEEL_ITEM_H * 2 }}
+        onMomentumScrollEnd={(e) => snap(e.nativeEvent.contentOffset.y)}
+        onScrollEndDrag={(e) => snap(e.nativeEvent.contentOffset.y)}
+        nestedScrollEnabled
+        windowSize={3}
+        maxToRenderPerBatch={8}
+      />
+      {/* Top fade — overlays non-selected rows */}
+      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: WHEEL_ITEM_H * 2 + 4 }}>
+        <LinearGradient colors={[bgColor, fadeOut]} style={{ flex: 1 }} />
+      </View>
+      {/* Bottom fade */}
+      <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: WHEEL_ITEM_H * 2 + 4 }}>
+        <LinearGradient colors={[fadeOut, bgColor]} style={{ flex: 1 }} />
+      </View>
+    </View>
+  );
+}
+// ─────────────────────────────────────────────────────────────────────────────
+
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const { colors, gradients, mode, isDark } = useTheme();
@@ -161,6 +270,9 @@ export default function SettingsScreen() {
   const [deletePassword, setDeletePassword] = useState('');
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [testingPush, setTestingPush] = useState(false);
+  const [timePickerVisible, setTimePickerVisible] = useState(false);
+  const [pickerHour, setPickerHour] = useState(6);    // actual hour  0-23
+  const [pickerMinute, setPickerMinute] = useState(30); // actual minute 0 | 30
 
   // API-backed notification settings
   const [morningTime, setMorningTime] = useState('06:30');
@@ -350,13 +462,20 @@ export default function SettingsScreen() {
     }
   };
 
-  const handleMorningTimeBlur = () => {
-    const valid = /^\d{2}:\d{2}$/.test(morningTime);
-    if (!valid) {
-      setMorningTime('06:30');
-      return;
-    }
-    saveMutation.mutate({ notification_morning_time: morningTime });
+  const openTimePicker = () => {
+    const parts = morningTime.split(':');
+    const h = parseInt(parts[0] ?? '6', 10);
+    const m = parseInt(parts[1] ?? '30', 10);
+    setPickerHour(!isNaN(h) && h >= 0 && h <= 23 ? h : 6);
+    setPickerMinute(!isNaN(m) && m >= 15 ? 30 : 0);
+    setTimePickerVisible(true);
+  };
+
+  const confirmTimePicker = () => {
+    const timeStr = `${String(pickerHour).padStart(2, '0')}:${String(pickerMinute).padStart(2, '0')}`;
+    setMorningTime(timeStr);
+    saveMutation.mutate({ notification_morning_time: timeStr });
+    setTimePickerVisible(false);
   };
 
   const cardBg = isDark ? 'rgba(26,26,30,0.9)' : colors.cardBg;
@@ -455,39 +574,16 @@ export default function SettingsScreen() {
                   },
                 ]}
               />
-              <View style={s.rowInner}>
-                <View
-                  style={[
-                    s.iconBadge,
-                    { backgroundColor: isDark ? 'rgba(96,165,250,0.18)' : '#EFF6FF' },
-                  ]}
-                >
-                  <Clock size={17} color="#3B82F6" strokeWidth={1.9} />
-                </View>
-                <View style={s.rowText}>
-                  <Text style={[s.rowLabel, { color: colors.textPrimary }]}>
-                    {t('profile.notificationTime')}
-                  </Text>
-                </View>
-                <TextInput
-                  value={morningTime}
-                  onChangeText={setMorningTime}
-                  onBlur={handleMorningTimeBlur}
-                  placeholder="06:30"
-                  keyboardType="numbers-and-punctuation"
-                  maxLength={5}
-                  style={[
-                    s.rowValue,
-                    s.timeInput,
-                    {
-                      color: colors.textPrimary,
-                      borderBottomColor: isDark
-                        ? 'rgba(255,255,255,0.25)'
-                        : 'rgba(0,0,0,0.18)',
-                    },
-                  ]}
-                />
-              </View>
+              <SettingsRow
+                icon={Clock}
+                iconBg={isDark ? 'rgba(96,165,250,0.18)' : '#EFF6FF'}
+                iconColor="#3B82F6"
+                label={t('profile.notificationTime')}
+                value={morningTime}
+                themeColors={colors}
+                isDark={isDark}
+                onPress={openTimePicker}
+              />
               <View
                 style={[
                   s.divider,
@@ -655,6 +751,67 @@ export default function SettingsScreen() {
         </KeyboardAvoidingView>
       </Modal>
 
+      {/* Morning Time Picker Modal — Apple Clock drum-roll style */}
+      <Modal
+        visible={timePickerVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setTimePickerVisible(false)}
+      >
+        <Pressable style={s.modalOverlay} onPress={() => setTimePickerVisible(false)}>
+          <Pressable style={[s.modalCard, { backgroundColor: colors.modalBg, borderColor: isDark ? 'rgba(255,255,255,0.12)' : colors.border }]} onPress={() => {}}>
+            {/* Icon + title */}
+            <View style={s.modalIconRow}>
+              <View style={[s.modalIconBadge, { backgroundColor: isDark ? 'rgba(96,165,250,0.18)' : '#EFF6FF' }]}>
+                <Clock size={22} color="#3B82F6" strokeWidth={1.8} />
+              </View>
+            </View>
+            <Text style={[s.modalTitle, { color: colors.textPrimary }]}>
+              {t('profile.notificationTime')}
+            </Text>
+
+            {/* Drum-roll wheels */}
+            <View style={s.wheelRow}>
+              <WheelPicker
+                key={`h-${timePickerVisible}`}
+                items={hourWheelItems}
+                initialIndex={pickerHour + 24 * (HOUR_LOOP / 2)}
+                onSelect={(idx) => setPickerHour(idx % 24)}
+                bgColor={colors.modalBg}
+                textColor={colors.textPrimary}
+                highlightColor={isDark ? 'rgba(59,130,246,0.18)' : 'rgba(59,130,246,0.11)'}
+              />
+              <Text style={[s.wheelColon, { color: colors.textPrimary }]}>:</Text>
+              <WheelPicker
+                key={`m-${timePickerVisible}`}
+                items={minuteWheelItems}
+                initialIndex={pickerMinute + 60 * Math.floor(MINUTE_LOOP / 2)}
+                onSelect={(idx) => setPickerMinute(idx % 60)}
+                bgColor={colors.modalBg}
+                textColor={colors.textPrimary}
+                highlightColor={isDark ? 'rgba(59,130,246,0.18)' : 'rgba(59,130,246,0.11)'}
+              />
+            </View>
+
+            {/* Action buttons */}
+            <View style={s.modalButtons}>
+              <Pressable
+                onPress={() => setTimePickerVisible(false)}
+                style={[s.modalBtn, s.modalBtnCancel, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)' }]}
+              >
+                <Text style={[s.modalBtnText, { color: colors.textPrimary }]}>{t('common.cancel')}</Text>
+              </Pressable>
+              <Pressable
+                onPress={confirmTimePicker}
+                style={[s.modalBtn, { backgroundColor: '#3B82F6' }]}
+              >
+                <Text style={[s.modalBtnText, { color: '#FFFFFF' }]}>{t('common.done')}</Text>
+              </Pressable>
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
+
       <AppearanceSheet visible={appearanceVisible} onClose={() => setAppearanceVisible(false)} />
       <FeedbackModal visible={feedbackVisible} onClose={() => setFeedbackVisible(false)} />
     </GradientScreen>
@@ -714,12 +871,6 @@ const s = StyleSheet.create({
   rowValue: {
     fontSize: 13,
     fontFamily: 'PlusJakartaSans_500Medium',
-  },
-  timeInput: {
-    minWidth: 54,
-    textAlign: 'right',
-    borderBottomWidth: 1,
-    paddingBottom: 2,
   },
   divider: {
     height: 1,
@@ -790,5 +941,19 @@ const s = StyleSheet.create({
   modalBtnText: {
     fontSize: 14,
     fontFamily: 'PlusJakartaSans_600SemiBold',
+  },
+  // Drum-roll wheel picker
+  wheelRow: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    gap: 2,
+    paddingVertical: 4,
+  },
+  wheelColon: {
+    fontSize: 30,
+    fontFamily: 'PlusJakartaSans_700Bold',
+    marginBottom: 4,
+    marginHorizontal: 2,
   },
 });

@@ -26,15 +26,11 @@ class UserSettings(Base):
             return 6
 
     def get_morning_minute(self) -> int:
-        """Return the minute component of notification_morning_time (0 or 30 only).
-        Rounds to the nearest scheduler tick (0 or 30) so the check aligns with
-        CronTrigger(minute='0,30') that fires every half-hour.
-        / Trả về phút đã cài đặt, làm tròn về 0 hoặc 30 để khớp với cron :00/:30."""
+        """Return the exact minute component (0–59) of notification_morning_time.
+        Scheduler now fires every minute so no rounding is needed.
+        / Trả về đúng phút đã cài đặt (0–59). Scheduler chạy mỗi phút nên không cần làm tròn."""
         try:
             minute = int((self.notification_morning_time or "06:30").split(":")[1])
-            if not (0 <= minute <= 59):
-                return 0
-            # Round to nearest scheduler tick
-            return 30 if minute >= 15 else 0
+            return minute if 0 <= minute <= 59 else 0
         except (ValueError, IndexError):
             return 0

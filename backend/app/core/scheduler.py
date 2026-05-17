@@ -41,17 +41,16 @@ def create_scheduler() -> AsyncIOScheduler:
     """Create and configure the APScheduler instance."""
     scheduler = AsyncIOScheduler()
 
-    # Morning notifications: run every half-hour (:00 and :30) so that users
-    # whose configured time ends in ":30" (e.g. "06:30") are notified on time.
-    # send_morning_notifications() checks both hour AND minute before sending,
-    # so running twice per hour does NOT cause double-sends.
-    # misfire_grace_time=1 → any job that fires >1 s late (e.g. after restart) is
-    # skipped; the DB-level morning_notified_date guard is the primary safety net.
-    # / Chạy mỗi 30 phút để hỗ trợ giờ có phút :30 (vd "06:30"); hàm gửi sẽ kiểm tra
-    # cả giờ lẫn phút nên không gửi trùng. misfire_grace_time=1 tránh replay khi restart.
+    # Morning notifications: run every minute so any configured time (00–59) is
+    # matched exactly. send_morning_notifications() checks hour AND minute before
+    # sending; the DB-level morning_notified_date guard prevents duplicates.
+    # misfire_grace_time=1 → skips replays after server restart (DB guard is primary).
+    # / Chạy mỗi phút để hỗ trợ đặt giờ bất kỳ (vd "06:37"). Hàm gửi kiểm tra cả
+    # giờ lẫn phút; cột morning_notified_date ngăn gửi trùng. misfire_grace_time=1
+    # bỏ qua replay sau khi server restart.
     scheduler.add_job(
         _run_morning_notifications,
-        trigger=CronTrigger(minute="0,30"),  # top and half of every hour
+        trigger=CronTrigger(minute="*"),  # every minute — exact-time matching
         id="morning_notifications",
         replace_existing=True,
         misfire_grace_time=1,  # 1 s → any restart replay is skipped; DB guard is the safety net
