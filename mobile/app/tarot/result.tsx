@@ -723,7 +723,7 @@ export default function ResultScreen() {
                             </LinearGradient>
                         ) : null}
 
-                        {hasFinalGuidance && (guidance?.cautions?.length ?? 0) > 0 ? (
+                        {/* {hasFinalGuidance && (guidance?.cautions?.length ?? 0) > 0 ? (
                             <LinearGradient
                                 colors={isDark ? ['rgba(80,30,30,0.85)', 'rgba(60,22,20,0.75)'] : ['#FFCFC9', '#FFE5E0']}
                                 start={{ x: 0, y: 0 }}
@@ -764,7 +764,7 @@ export default function ResultScreen() {
                                     />
                                 </View>
                             </LinearGradient>
-                        ) : null}
+                        ) : null} */}
 
                         {hasFinalGuidance && (clarifyQuestions.length > 0 || clarifySpreads.length > 0) ? (
                             <HealingCard style={[s.detailCard, { backgroundColor: colors.cardBg, borderColor: colors.border }]}>

@@ -207,9 +207,9 @@ jest.mock('../../store/settingsStore', () => ({
 }));
 
 describe('theme tokens', () => {
-  it('uses Dreamy Celestial violet as accent', () => {
-    expect(Colors.accent).toBe('#8479C8');
-    expect(Colors.accent).not.toBe('#7C3AED');
+  it('uses Celestial Teal as accent (matches app icon gradient)', () => {
+    expect(Colors.accent).toBe('#3D8B8B');
+    expect(Colors.accent).not.toBe('#8479C8');
   });
 });
 

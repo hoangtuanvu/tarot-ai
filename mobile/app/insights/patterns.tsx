@@ -47,20 +47,20 @@ const EMOTION_EMOJI: Record<string, string> = {
 const EMOTION_COLOR: Record<string, string> = {
   peaceful:    '#8FB9BE',
   happy:       '#E8BE6A',
-  sad:         '#8499C8',
+  sad:         '#5A7FA8',
   anxious:     '#E8A66A',
   angry:       '#E87A6A',
-  fragile:     '#C4A0D8',
-  overwhelmed: '#9479C8',
+  fragile:     '#90BCBF',
+  overwhelmed: '#5A8B9B',
   stressed:    '#D48090',
-  reflective:  '#8479C8',
+  reflective:  '#3D8B8B',
   confused:    '#B0A080',
   strong:      '#6AC4C4',
   serene:      '#EC8CAE',
 };
 
 function emotionColor(key: string): string {
-  return EMOTION_COLOR[key] ?? '#8479C8';
+  return EMOTION_COLOR[key] ?? '#3D8B8B';
 }
 
 /** Format 0-23 hour as "3 AM" / "11 PM" */

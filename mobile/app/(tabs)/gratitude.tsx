@@ -66,7 +66,7 @@ const MOOD_COLORS: Record<MoodKey, string> = {
   grateful: '#EC8CAE',
   peaceful: '#8FB9BE',
   joyful: '#E8BE6A',
-  reflective: '#8479C8',
+  reflective: '#3D8B8B',
   hopeful: '#6AC4C4',
 };
 
@@ -786,7 +786,7 @@ export default function GratitudeScreen() {
           >
             {/* gradient top bar */}
             <LinearGradient
-              colors={['#EC8CAE', '#C4A0D8', '#8479C8']}
+              colors={['#EC8CAE', '#6AC4C4', '#3D8B8B']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={s.completionBar}

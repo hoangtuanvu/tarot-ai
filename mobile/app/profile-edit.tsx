@@ -187,9 +187,9 @@ export default function ProfileEditScreen() {
 
     // ── Theme tokens ─────────────────────────────────────────────────────────
     const cardBg = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.85)';
-    const cardBorder = isDark ? 'rgba(255,255,255,0.10)' : 'rgba(200,190,215,0.25)';
+    const cardBorder = isDark ? 'rgba(255,255,255,0.10)' : 'rgba(61,139,139,0.15)';
     const inputBg = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.90)';
-    const inputBorder = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(200,190,215,0.40)';
+    const inputBorder = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(61,139,139,0.20)';
     const focusBorder = colors.accent;
     const readonlyText = isDark ? colors.textMuted : '#9A9A9A';
     const avatarBg = isDark ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.85)';
@@ -354,8 +354,8 @@ export default function ProfileEditScreen() {
 
                             {/* Email row (read-only) */}
                             <View style={s.fieldRow}>
-                                <View style={[s.fieldIconBadge, { backgroundColor: isDark ? 'rgba(59,130,246,0.18)' : '#EFF6FF' }]}>
-                                    <Mail size={15} color="#3B82F6" strokeWidth={1.8} />
+                                <View style={[s.fieldIconBadge, { backgroundColor: isDark ? colors.accentLight : colors.accentSubtle }]}>
+                                    <Mail size={15} color={colors.accent} strokeWidth={1.8} />
                                 </View>
                                 <View style={s.fieldBody}>
                                     <Text style={[s.fieldLabel, { color: colors.textMuted }]}>

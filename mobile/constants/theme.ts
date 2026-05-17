@@ -6,13 +6,13 @@ export const Colors = {
   cardBg:        'rgba(255,255,255,0.80)',
   surfaceSoft:   'rgba(255,255,255,0.70)',
 
-  // Accent - Dreamy Celestial (violet → teal)
-  accent:        '#8479C8',
-  accentDark:    '#4A3D7A',
-  accentLight:   'rgba(162,152,210,0.18)',
+  // Accent — Celestial Teal (matches app icon gradient: dark teal → light teal)
+  accent:        '#3D8B8B',
+  accentDark:    '#1E5C5C',
+  accentLight:   'rgba(61,139,139,0.18)',
   accentMid:     'rgba(106,196,196,0.22)',
-  accentSubtle:  'rgba(162,152,210,0.10)',
-  accentGlow:    'rgba(132,121,200,0.28)',
+  accentSubtle:  'rgba(61,139,139,0.10)',
+  accentGlow:    'rgba(61,139,139,0.28)',
 
   // Teal accent (progress bars, energy card, badges)
   accentTeal:        '#6AC4C4',
@@ -35,7 +35,7 @@ export const Colors = {
 
   // Tab bar — unchanged
   tabBarBg:      'rgba(255,255,255,0.85)',
-  tabBarBorder:  'rgba(230,223,239,0.20)',
+  tabBarBorder:  'rgba(106,196,196,0.15)',
 
   // Status / utility — unchanged
   white:         '#FFFFFF',
@@ -52,7 +52,7 @@ export const Colors = {
   modalBg:       '#FFFFFF',
 
   // Compatibility tokens — inputBg updated to match new accentSubtle; others unchanged
-  inputBg:           'rgba(162,152,210,0.10)',
+  inputBg:           'rgba(61,139,139,0.08)',
   textPlaceholder:   '#BBBBBB',
   surfaceStrong:     'rgba(255,255,255,0.92)',
   surfaceBorderSoft: 'rgba(74,74,74,0.08)',
@@ -65,13 +65,13 @@ export const DarkColors: typeof Colors = {
   cardBg:        'rgba(28,28,28,0.80)',
   surfaceSoft:   'rgba(28,28,28,0.70)',
 
-  // Accent — soft periwinkle (not white)
-  accent:        '#A49EE0',
-  accentDark:    '#8A84C8',
-  accentLight:   'rgba(164,158,224,0.16)',
+  // Accent — soft teal (matches app icon gradient, lighter for dark backgrounds)
+  accent:        '#6AC4C4',
+  accentDark:    '#3D8B8B',
+  accentLight:   'rgba(106,196,196,0.16)',
   accentMid:     'rgba(106,196,196,0.20)',
-  accentSubtle:  'rgba(164,158,224,0.10)',
-  accentGlow:    'rgba(164,158,224,0.28)',
+  accentSubtle:  'rgba(106,196,196,0.10)',
+  accentGlow:    'rgba(106,196,196,0.28)',
 
   // Teal accent
   accentTeal:        '#7AD4D4',
@@ -118,22 +118,22 @@ export const DarkColors: typeof Colors = {
   surfaceInteractive:'rgba(32,32,32,0.85)',
 };
 
-export const AccentGradient = ['#8479C8', '#6AC4C4'] as const;
+export const AccentGradient = ['#3D8B8B', '#6AC4C4'] as const;
 export const RoseGradient   = ['#EC8CAE', '#D06A90'] as const;
 export const GoldGradient   = ['#C9960C', '#D4AF37'] as const;
 
 export const Gradients = {
   home:      ['#F9F5F1', '#FBE7D5'] as const,
   journal:   ['#F9F5F1', '#EDE8E3'] as const,
-  tarot:     ['#F5F0FF', '#EBF6FF'] as const,
+  tarot:     ['#EAF5F5', '#EBF6FF'] as const,
   gratitude: ['#FFF0F8', '#F5EDFF', '#EBF6FF'] as const,
   profile:   ['#F9F5F1', '#EDE8E3'] as const,
 };
 
 export const DarkGradients = {
-  home:      ['#0F0F0F', '#1A1530'] as const,
+  home:      ['#0F0F0F', '#0F1A1A'] as const,
   journal:   ['#0F0F0F', '#141414'] as const,
-  tarot:     ['#0D0D1A', '#0F1A1A'] as const,
+  tarot:     ['#0D1A1A', '#0F1A1A'] as const,
   gratitude: ['#1A0F18', '#150F1A', '#0F1A1A'] as const,
   profile:   ['#0F0F0F', '#141414'] as const,
 } as const;

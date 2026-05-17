@@ -503,8 +503,6 @@ export default function SettingsScreen() {
         <View style={[s.card, { backgroundColor: cardBg, borderColor: cardBorder }]}>
           <SettingsRow
             icon={Globe}
-            iconBg={isDark ? 'rgba(59,130,246,0.18)' : '#EFF6FF'}
-            iconColor="#3B82F6"
             label={t('profile.language')}
             value={language.toUpperCase()}
             themeColors={colors}
@@ -513,8 +511,6 @@ export default function SettingsScreen() {
           />
           <SettingsRow
             icon={Palette}
-            iconBg={isDark ? 'rgba(139,92,246,0.18)' : '#F5F3FF'}
-            iconColor="#8B5CF6"
             label={t('profile.theme')}
             value={themeLabel}
             themeColors={colors}
@@ -531,8 +527,6 @@ export default function SettingsScreen() {
         <View style={[s.card, { backgroundColor: cardBg, borderColor: cardBorder }]}>
           <SettingsRow
             icon={Bell}
-            iconBg={isDark ? 'rgba(245,158,11,0.18)' : '#FFFBEB'}
-            iconColor="#F59E0B"
             label={t('profile.notifications')}
             description={
               notificationsEnabledSetting && notificationsEnabled === false
@@ -560,8 +554,6 @@ export default function SettingsScreen() {
               />
               <SettingsRow
                 icon={Clock}
-                iconBg={isDark ? 'rgba(96,165,250,0.18)' : '#EFF6FF'}
-                iconColor="#3B82F6"
                 label={t('profile.notificationTime')}
                 value={morningTime}
                 themeColors={colors}
@@ -581,8 +573,6 @@ export default function SettingsScreen() {
               />
               <SettingsRow
                 icon={Moon}
-                iconBg={isDark ? 'rgba(139,92,246,0.18)' : '#F5F3FF'}
-                iconColor="#8B5CF6"
                 label={t('profile.eveningReminder')}
                 themeColors={colors}
                 isDark={isDark}
@@ -601,8 +591,6 @@ export default function SettingsScreen() {
         <View style={[s.card, { backgroundColor: cardBg, borderColor: cardBorder }]}>
           <SettingsRow
             icon={MessageSquare}
-            iconBg={isDark ? 'rgba(16,185,129,0.18)' : '#ECFDF5'}
-            iconColor="#10B981"
             label={t('profile.feedback')}
             themeColors={colors}
             isDark={isDark}
@@ -610,8 +598,6 @@ export default function SettingsScreen() {
           />
           <SettingsRow
             icon={Shield}
-            iconBg={isDark ? 'rgba(100,116,139,0.18)' : '#F8FAFC'}
-            iconColor="#64748B"
             label={t('profile.privacyPolicy')}
             themeColors={colors}
             isDark={isDark}
@@ -761,7 +747,7 @@ export default function SettingsScreen() {
 
             {/* Title row */}
             <View style={[s.modalIconRow, { flexDirection: 'row', gap: 10 }]}>
-              <Clock size={20} color="#3B82F6" strokeWidth={1.8} />
+              <Clock size={20} color={colors.accent} strokeWidth={1.8} />
               <Text style={[s.modalTitle, { color: colors.textPrimary }]}>
                 {t('profile.notificationTime')}
               </Text>
@@ -775,7 +761,7 @@ export default function SettingsScreen() {
                 onChange={setPickerHour}
                 textColor={colors.textPrimary}
                 mutedColor={isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)'}
-                accentColor="#3B82F6"
+                accentColor={colors.accent}
               />
               <Text style={[s.timeColon, { color: colors.textPrimary }]}>:</Text>
               <TimeSpinner
@@ -784,7 +770,7 @@ export default function SettingsScreen() {
                 onChange={setPickerMinute}
                 textColor={colors.textPrimary}
                 mutedColor={isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)'}
-                accentColor="#3B82F6"
+                accentColor={colors.accent}
               />
             </View>
 
@@ -798,7 +784,7 @@ export default function SettingsScreen() {
               </Pressable>
               <Pressable
                 onPress={confirmTimePicker}
-                style={[s.modalBtn, { backgroundColor: '#3B82F6' }]}
+                style={[s.modalBtn, { backgroundColor: colors.accent }]}
               >
                 <Text style={[s.modalBtnText, { color: '#FFFFFF' }]}>{t('common.done')}</Text>
               </Pressable>
