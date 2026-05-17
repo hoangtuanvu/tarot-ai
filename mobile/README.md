@@ -1,4 +1,4 @@
-# Healing Tarot — Mobile App
+# HealinhLinh — Mobile App
 
 React Native + Expo mobile app for iOS (Android coming in Phase 2).
 

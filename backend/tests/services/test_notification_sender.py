@@ -238,36 +238,44 @@ async def test_morning_dedup_resets_next_day():
         mock_dispatch.assert_called_once()
 
 
-# ── Evening reminder payload tests ────────────────────────────────────────────
+# ── Evening reminder tests ─────────────────────────────────────────────────────
 
 
 @pytest.mark.asyncio
-async def test_evening_payload_specifies_missing_steps():
-    """Body text must reflect how many wellness activities are still missing today.
-    When all 3 are skipped the text says 'chưa bắt đầu'.
-    When 1–2 are skipped it counts 'Còn N bước'.
-    / Body thông báo tối phải phản ánh đúng số bước còn thiếu."""
+async def test_evening_sends_single_fixed_notification():
+    """Evening reminder must send exactly 1 notification with a fixed message to all
+    enabled users — no per-user activity checks, no dynamic body.
+    / Nhắc nhở tối phải gửi đúng 1 notification cố định cho mọi người dùng đã bật —
+    không kiểm tra hoạt động từng người, không có body động."""
+    from unittest.mock import MagicMock
+    setting = MagicMock()
+    setting.user_id = 42
+    token = _make_token()
+    db = _make_db([setting], [token])
 
-    # Reproduce the body-building logic from send_evening_reminders directly
-    # (no DB mock needed — we just exercise the string logic).
-    def build_evening_body(missing_count: int) -> str:
-        return (
-            "Hôm nay bạn chưa bắt đầu hành trình chữa lành. Chỉ cần 5 phút thôi!"
-            if missing_count >= 3
-            else f"Còn {missing_count} bước nữa để hoàn thành hành trình hôm nay ✨"
-        )
+    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch:
+        from app.services.notification_sender import send_evening_reminders, EVENING_TITLE, EVENING_BODY
+        await send_evening_reminders(db)
+        mock_dispatch.assert_called_once()
+        _, _, title, body, data = mock_dispatch.call_args.args
+        assert title == EVENING_TITLE
+        assert body == EVENING_BODY
+        assert data.get("screen") == "home"
 
-    # All 3 missing
-    body_all = build_evening_body(3)
-    assert "chưa bắt đầu" in body_all
 
-    # 2 missing
-    body_two = build_evening_body(2)
-    assert "Còn 2 bước" in body_two
+@pytest.mark.asyncio
+async def test_evening_skips_user_with_no_tokens():
+    """User with evening_reminder_enabled but no registered tokens must not trigger dispatch.
+    / Người dùng bật nhắc nhở tối nhưng không có token thì không gửi."""
+    from unittest.mock import MagicMock
+    setting = MagicMock()
+    setting.user_id = 7
+    db = _make_db([setting], [])  # empty token list
 
-    # 1 missing
-    body_one = build_evening_body(1)
-    assert "Còn 1 bước" in body_one
+    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch:
+        from app.services.notification_sender import send_evening_reminders
+        await send_evening_reminders(db)
+        mock_dispatch.assert_not_called()
 
 
 @pytest.mark.asyncio

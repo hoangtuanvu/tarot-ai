@@ -41,7 +41,7 @@ const googleIosUrlScheme =
   process.env.GOOGLE_IOS_URL_SCHEME?.trim() || getIosUrlScheme(googleIosClientId);
 
 const config: ExpoConfig = {
-  name: 'Healing Tarot',
+  name: 'HealingLinh',
   slug: 'tarot-ai',
   version: '1.0.0',
   orientation: 'portrait',
@@ -61,14 +61,14 @@ const config: ExpoConfig = {
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
       NSPhotoLibraryUsageDescription:
-        'Allow Healing Tarot to access your photo library to set a profile picture. / Cho phép Healing Tarot truy cập thư viện ảnh để đặt ảnh hồ sơ.',
+        'Allow HealingLinh to access your photo library to set a profile picture. / Cho phép HealingLinh truy cập thư viện ảnh để đặt ảnh hồ sơ.',
       NSCameraUsageDescription:
-        'Allow Healing Tarot to take a photo for your profile picture. / Cho phép Healing Tarot chụp ảnh cho hồ sơ của bạn.',
+        'Allow HealingLinh to take a photo for your profile picture. / Cho phép HealingLinh chụp ảnh cho hồ sơ của bạn.',
     },
   },
   android: {
     adaptiveIcon: {
-      backgroundColor: '#1a1025',
+      backgroundColor: '#1A0A38',
     },
     package: 'com.healinglinh.tarot',
   },
@@ -87,9 +87,9 @@ const config: ExpoConfig = {
       'expo-image-picker',
       {
         photosPermission:
-          'Allow Healing Tarot to access your photos to set a profile picture. / Cho phép Healing Tarot truy cập ảnh để đặt ảnh hồ sơ.',
+          'Allow HealinhLinh to access your photos to set a profile picture. / Cho phép HealinhLinh truy cập ảnh để đặt ảnh hồ sơ.',
         cameraPermission:
-          'Allow Healing Tarot to use your camera to take a profile photo. / Cho phép Healing Tarot dùng camera để chụp ảnh hồ sơ.',
+          'Allow HealinhLinh to use your camera to take a profile photo. / Cho phép HealinhLinh dùng camera để chụp ảnh hồ sơ.',
       },
     ],
     [

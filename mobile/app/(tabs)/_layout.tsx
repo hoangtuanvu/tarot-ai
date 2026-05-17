@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { View, StyleSheet, TouchableOpacity, Platform, Animated, Easing } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform, Animated, Easing } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import * as Haptics from 'expo-haptics';
@@ -7,7 +7,7 @@ import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../../constants/ThemeContext';
 import { AccentGradient } from '../../constants/theme';
-import { Home, Moon, Sparkle, Sparkles, User, type LucideIcon } from 'lucide-react-native';
+import { Home, Moon, Sparkle, User, type LucideIcon } from 'lucide-react-native';
 
 function TabIcon({ Icon, focused }: { Icon: LucideIcon; focused: boolean }) {
   const { colors } = useTheme();
@@ -93,7 +93,7 @@ function TarotPillIcon({ focused }: { focused: boolean }) {
           end={{ x: 1, y: 1 }}
           style={[styles.tarotPill, { shadowColor: colors.accent }]}
         >
-          <Sparkles color="#FFFFFF" size={20} strokeWidth={2.1} />
+          <Text style={styles.tarotEmoji}>🔮</Text>
         </LinearGradient>
       ) : (
         <View
@@ -106,7 +106,7 @@ function TarotPillIcon({ focused }: { focused: boolean }) {
             },
           ]}
         >
-          <Sparkles color={colors.textMuted} size={20} strokeWidth={1.8} />
+          <Text style={styles.tarotEmoji}>🔮</Text>
         </View>
       )}
     </View>
@@ -246,5 +246,9 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
     elevation: 7,
+  },
+  tarotEmoji: {
+    fontSize: 20,
+    lineHeight: 24,
   },
 });

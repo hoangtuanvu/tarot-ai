@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -19,7 +19,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 
 import { GradientScreen } from '../../components/GradientScreen';
 import { AdBanner } from '../../components/AdBanner';
@@ -160,6 +160,7 @@ export default function GratitudeScreen() {
   const queryClient = useQueryClient();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { prefillPrompt } = useLocalSearchParams<{ prefillPrompt?: string }>();
 
   const locale = useMemo(() => (i18n.language === 'vi' ? 'vi-VN' : 'en-US'), [i18n.language]);
 
@@ -175,6 +176,23 @@ export default function GratitudeScreen() {
   const [savedEntry, setSavedEntry] = useState<{ emoji: string; gratitude_text: string; mood_tag?: string | null } | null>(null);
   const [isFocused, setIsFocused] = useState(false);
   const [detailEntry, setDetailEntry] = useState<GratitudeEntry | null>(null);
+
+  // Handle prefill from cosmos/other screens — skip landing and jump to writing space
+  useFocusEffect(
+    useCallback(() => {
+      if (prefillPrompt?.trim()) {
+        let decoded = prefillPrompt.trim();
+        try { decoded = decodeURIComponent(decoded); } catch {}
+        setPreFillPrompt(decoded);
+        setGratitudeText(''); // clear any previous text so user starts fresh with the new question
+        setShowLanding(false);
+        setShowPauseMoment(false);
+        setShowWritingSpace(true);
+        setShowAffirmation(false);
+        setShowCompletion(false);
+      }
+    }, [prefillPrompt]),
+  );
 
   const breathingScale = useRef(new Animated.Value(1)).current;
 
@@ -194,6 +212,13 @@ export default function GratitudeScreen() {
     queryFn: () => gratitudeApi.getPrompts(i18n.language),
     staleTime: 5 * 60 * 1000,
   });
+
+  // Pull today's cosmos gratitude question from the shared TanStack Query cache
+  // (populated by the cosmos tab — no extra network request).
+  const cosmosCache = queryClient.getQueryData<{ today_reading?: { day_journal_prompt?: string | null } } | null>(
+    ['numerologyFull', i18n.language]
+  );
+  const cosmosGratitudePrompt: string | null = cosmosCache?.today_reading?.day_journal_prompt ?? null;
 
   const createMutation = useMutation({
     mutationFn: (payload: { emoji: string; gratitude_text: string; mood_tag?: string }) => gratitudeApi.create(payload),
@@ -359,13 +384,6 @@ export default function GratitudeScreen() {
     setShowLanding(true);
   };
 
-  // Pre-fill text area when writing space opens with a suggested prompt
-  useEffect(() => {
-    if (showWritingSpace && preFillPrompt && !gratitudeText) {
-      setGratitudeText(preFillPrompt);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showWritingSpace]);
 
   const breathingScaleOuter = breathingScale.interpolate({ inputRange: [1, 1.28], outputRange: [1.18, 1.46] });
   const breathingScaleOutermost = breathingScale.interpolate({ inputRange: [1, 1.28], outputRange: [1.36, 1.64] });
@@ -456,15 +474,17 @@ export default function GratitudeScreen() {
                 </View>
               </BlurView>
 
-              {/* ── AI Prompt Chip ── */}
-              {promptsQuery.data?.prompts[0] ? (
+              {/* ── Prompt Chip: cosmos question takes priority, else AI prompt ── */}
+              {(cosmosGratitudePrompt || promptsQuery.data?.prompts[0]) ? (
                 <Pressable
                   style={[s.promptChip, {
                     backgroundColor: isDark ? 'rgba(236,140,174,0.10)' : 'rgba(255,240,248,0.85)',
                     borderColor: isDark ? 'rgba(236,140,174,0.20)' : 'rgba(236,140,174,0.35)',
                   }]}
                   onPress={() => {
-                    setPreFillPrompt(promptsQuery.data!.prompts[0] ?? null);
+                    const prompt = cosmosGratitudePrompt ?? promptsQuery.data?.prompts[0] ?? null;
+                    setPreFillPrompt(prompt);
+                    setGratitudeText(''); // clear any previous text when switching prompts
                     handleStartDirect();
                   }}
                   accessibilityRole="button"
@@ -474,7 +494,7 @@ export default function GratitudeScreen() {
                     {t('gratitude.writing.aiPromptHint')}
                   </Text>
                   <Text style={[s.promptChipContent, { color: colors.textSecondary }]} numberOfLines={2}>
-                    {promptsQuery.data.prompts[0]}
+                    {cosmosGratitudePrompt ?? promptsQuery.data?.prompts[0]}
                   </Text>
                 </Pressable>
               ) : null}
@@ -632,9 +652,15 @@ export default function GratitudeScreen() {
           <ScrollView contentContainerStyle={s.modalInner} keyboardShouldPersistTaps="handled">
             {/* Mood tag row */}
             <View style={s.moodRow}>
-              <Text style={[s.moodPromptLabel, { color: colors.textMuted }]}>
-                {t('gratitude.writing.moodPrompt')}
-              </Text>
+              {(preFillPrompt ?? cosmosGratitudePrompt) ? (
+                <Text style={[s.moodPromptLabel, { color: colors.goldAccent ?? colors.textMuted, fontSize: 13, textTransform: 'none', letterSpacing: 0, fontFamily: 'PlusJakartaSans_500Medium' }]}>
+                  ✨ {preFillPrompt ?? cosmosGratitudePrompt}
+                </Text>
+              ) : (
+                <Text style={[s.moodPromptLabel, { color: colors.textMuted }]}>
+                  {t('gratitude.writing.moodPrompt')}
+                </Text>
+              )}
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.moodScroll}>
                 {MOOD_TAGS.map((m) => {
                   const isSelected = selectedMood === m.key;
@@ -661,12 +687,6 @@ export default function GratitudeScreen() {
                 })}
               </ScrollView>
             </View>
-
-            <Text style={[s.modalHint, { color: colors.textMuted }]}>
-              {writingCount > 0
-                ? t('gratitude.writing.characterCounter', { count: writingCount })
-                : t('gratitude.writing.characterHint')}
-            </Text>
 
             <View style={[s.textAreaCard, {
               backgroundColor: colors.inputBg,

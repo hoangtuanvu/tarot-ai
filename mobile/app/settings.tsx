@@ -14,14 +14,13 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   ScrollView,
-  FlatList,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
-import { Globe, Palette, Bell, MessageSquare, Shield, LogOut, ChevronRight, Clock, Moon, Trash2, UserCircle2 } from 'lucide-react-native';
+import { Globe, Palette, Bell, MessageSquare, Shield, LogOut, ChevronRight, Clock, Moon, Trash2, UserCircle2, ChevronUp, ChevronDown } from 'lucide-react-native';
 import * as Notifications from 'expo-notifications';
-import { LinearGradient } from 'expo-linear-gradient';
 import { GradientScreen } from '../components/GradientScreen';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { AppearanceSheet } from '../components/AppearanceSheet';
@@ -148,108 +147,92 @@ function SettingsRow({
   );
 }
 
-// ─── Drum-roll wheel picker (Apple Clock style) ──────────────────────────────
-const WHEEL_ITEM_H = 52;
-const WHEEL_VISIBLE = 5; // items visible at once; centre item = selected
-const WHEEL_H = WHEEL_ITEM_H * WHEEL_VISIBLE; // 260 pt
-// Smaller loops — FlatList virtualizes so the full array is never rendered at once.
-const HOUR_LOOP = 10;   // 24 × 10 = 240 items
-const MINUTE_LOOP = 5;  // 60 × 5  = 300 items
-
-const hourWheelItems = Array.from({ length: 24 * HOUR_LOOP }, (_, i) =>
-  String(i % 24).padStart(2, '0')
-);
-const minuteWheelItems = Array.from({ length: 60 * MINUTE_LOOP }, (_, i) =>
-  String(i % 60).padStart(2, '0')
-);
-
-function WheelPicker({
-  items,
-  initialIndex,
-  onSelect,
-  bgColor,
+// ─── Simple +/- time spinner ─────────────────────────────────────────────────
+function TimeSpinner({
+  value,
+  max,
+  onChange,
   textColor,
-  highlightColor,
+  mutedColor,
+  accentColor,
 }: {
-  items: string[];
-  initialIndex: number;
-  onSelect: (index: number) => void;
-  bgColor: string;  // solid hex e.g. '#FFFFFF'
+  value: number;
+  max: number;
+  onChange: (next: number) => void;
   textColor: string;
-  highlightColor: string;
+  mutedColor: string;
+  accentColor: string;
 }) {
-  // FlatList ref — virtualizes rendering so only ~7 items exist in the view tree.
-  const listRef = useRef<FlatList<string>>(null);
+  const [draft, setDraft] = useState<string | null>(null);
+  const inputRef = useRef<TextInput>(null);
 
-  useEffect(() => {
-    // scrollToOffset with getItemLayout is O(1) — no layout traversal needed.
-    const t = setTimeout(() => {
-      listRef.current?.scrollToOffset({ offset: initialIndex * WHEEL_ITEM_H, animated: false });
-    }, 80);
-    return () => clearTimeout(t);
-  }, []);
+  const increment = () => onChange((value + 1) > max ? 0 : value + 1);
+  const decrement = () => onChange((value - 1) < 0 ? max : value - 1);
 
-  const snap = (y: number) => {
-    const idx = Math.round(y / WHEEL_ITEM_H);
-    const clamped = Math.max(0, Math.min(idx, items.length - 1));
-    listRef.current?.scrollToOffset({ offset: clamped * WHEEL_ITEM_H, animated: true });
-    onSelect(clamped);
+  const handleFocus = () => setDraft('');
+
+  const handleChangeText = (text: string) => {
+    const digits = text.replace(/\D/g, '');
+    setDraft(digits);
+    if (digits.length >= 2) {
+      const num = Math.min(parseInt(digits.slice(0, 2), 10), max);
+      onChange(num);
+      setDraft(null);
+      inputRef.current?.blur();
+    }
   };
 
-  const fadeOut = bgColor + '00'; // #RRGGBB → #RRGGBBAA (transparent)
+  const handleBlur = () => {
+    if (draft !== null && draft.length > 0) {
+      const num = Math.min(parseInt(draft, 10), max);
+      onChange(isNaN(num) ? 0 : num);
+    }
+    setDraft(null);
+  };
+
+  const displayValue = draft !== null ? draft : String(value).padStart(2, '0');
 
   return (
-    <View style={{ width: 88, height: WHEEL_H, overflow: 'hidden' }}>
-      {/* Selection highlight sits behind the text */}
-      <View
-        pointerEvents="none"
+    <View style={{ alignItems: 'center', gap: 6 }}>
+      <Pressable
+        onPress={increment}
+        hitSlop={10}
+        style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1, padding: 8 })}
+        accessibilityRole="button"
+      >
+        <ChevronUp size={26} color={accentColor} strokeWidth={2.5} />
+      </Pressable>
+      <TextInput
+        ref={inputRef}
+        value={displayValue}
+        onFocus={handleFocus}
+        onChangeText={handleChangeText}
+        onBlur={handleBlur}
+        keyboardType="number-pad"
+        maxLength={2}
+        selectTextOnFocus
         style={{
-          position: 'absolute',
-          top: WHEEL_ITEM_H * 2,
-          left: 4,
-          right: 4,
-          height: WHEEL_ITEM_H,
-          backgroundColor: highlightColor,
-          borderRadius: 14,
+          width: 72,
+          height: 64,
+          borderRadius: 16,
+          backgroundColor: mutedColor,
+          textAlign: 'center',
+          fontSize: 36,
+          fontFamily: 'PlusJakartaSans_700Bold',
+          color: textColor,
+          letterSpacing: 1,
+          padding: 0,
+          includeFontPadding: false,
         }}
       />
-      {/* FlatList virtualizes: only renders visible items + a small buffer.
-          getItemLayout makes scrollToOffset O(1) — critical for large lists. */}
-      <FlatList
-        ref={listRef}
-        data={items}
-        keyExtractor={(_, i) => String(i)}
-        renderItem={({ item }) => (
-          <View style={{ height: WHEEL_ITEM_H, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontSize: 26, fontFamily: 'PlusJakartaSans_700Bold', color: textColor, letterSpacing: 1 }}>
-              {item}
-            </Text>
-          </View>
-        )}
-        getItemLayout={(_, index) => ({
-          length: WHEEL_ITEM_H,
-          // offset = top-padding + items before this one
-          offset: WHEEL_ITEM_H * 2 + index * WHEEL_ITEM_H,
-          index,
-        })}
-        showsVerticalScrollIndicator={false}
-        snapToInterval={WHEEL_ITEM_H}
-        decelerationRate="fast"
-        contentContainerStyle={{ paddingVertical: WHEEL_ITEM_H * 2 }}
-        onMomentumScrollEnd={(e) => snap(e.nativeEvent.contentOffset.y)}
-        onScrollEndDrag={(e) => snap(e.nativeEvent.contentOffset.y)}
-        nestedScrollEnabled
-        windowSize={3}
-        maxToRenderPerBatch={8}
-      />
-      {/* Top fade — overlays non-selected rows */}
-      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: WHEEL_ITEM_H * 2 + 4 }}>
-        <LinearGradient colors={[bgColor, fadeOut]} style={{ flex: 1 }} />
-      </View>
-      {/* Bottom fade */}
-      <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: WHEEL_ITEM_H * 2 + 4 }}>
-        <LinearGradient colors={[fadeOut, bgColor]} style={{ flex: 1 }} />
-      </View>
+      <Pressable
+        onPress={decrement}
+        hitSlop={10}
+        style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1, padding: 8 })}
+        accessibilityRole="button"
+      >
+        <ChevronDown size={26} color={accentColor} strokeWidth={2.5} />
+      </Pressable>
     </View>
   );
 }
@@ -262,6 +245,7 @@ export default function SettingsScreen() {
   const isLocalAccount = !user?.auth_provider || user.auth_provider === 'email';
   const { language, setLanguage } = useSettingsStore();
   const queryClient = useQueryClient();
+  const { bottom: safeBottom } = useSafeAreaInsets();
 
   const [notificationsEnabled, setNotificationsEnabled] = useState<boolean | null>(null);
   const [appearanceVisible, setAppearanceVisible] = useState(false);
@@ -271,8 +255,8 @@ export default function SettingsScreen() {
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [testingPush, setTestingPush] = useState(false);
   const [timePickerVisible, setTimePickerVisible] = useState(false);
-  const [pickerHour, setPickerHour] = useState(6);    // actual hour  0-23
-  const [pickerMinute, setPickerMinute] = useState(30); // actual minute 0 | 30
+  const [pickerHour, setPickerHour] = useState(6);    // actual hour 0-23
+  const [pickerMinute, setPickerMinute] = useState(30); // actual minute 0-59
 
   // API-backed notification settings
   const [morningTime, setMorningTime] = useState('06:30');
@@ -467,7 +451,7 @@ export default function SettingsScreen() {
     const h = parseInt(parts[0] ?? '6', 10);
     const m = parseInt(parts[1] ?? '30', 10);
     setPickerHour(!isNaN(h) && h >= 0 && h <= 23 ? h : 6);
-    setPickerMinute(!isNaN(m) && m >= 15 ? 30 : 0);
+    setPickerMinute(!isNaN(m) && m >= 0 && m <= 59 ? m : 0);
     setTimePickerVisible(true);
   };
 
@@ -751,45 +735,56 @@ export default function SettingsScreen() {
         </KeyboardAvoidingView>
       </Modal>
 
-      {/* Morning Time Picker Modal — Apple Clock drum-roll style */}
+      {/* Morning Time Picker Modal — simple +/- spinner */}
       <Modal
         visible={timePickerVisible}
         transparent
-        animationType="fade"
+        animationType="slide"
         onRequestClose={() => setTimePickerVisible(false)}
       >
         <Pressable style={s.modalOverlay} onPress={() => setTimePickerVisible(false)}>
-          <Pressable style={[s.modalCard, { backgroundColor: colors.modalBg, borderColor: isDark ? 'rgba(255,255,255,0.12)' : colors.border }]} onPress={() => {}}>
-            {/* Icon + title */}
-            <View style={s.modalIconRow}>
-              <View style={[s.modalIconBadge, { backgroundColor: isDark ? 'rgba(96,165,250,0.18)' : '#EFF6FF' }]}>
-                <Clock size={22} color="#3B82F6" strokeWidth={1.8} />
-              </View>
+          <Pressable
+            onPress={(e) => e.stopPropagation()}
+            style={[
+              s.modalCard,
+              {
+                backgroundColor: colors.modalBg,
+                borderColor: isDark ? 'rgba(255,255,255,0.12)' : colors.border,
+                paddingBottom: safeBottom + 24,
+              },
+            ]}
+          >
+            {/* Drag handle */}
+            <View style={s.sheetHandleArea}>
+              <View style={[s.sheetHandle, { backgroundColor: isDark ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.18)' }]} />
             </View>
-            <Text style={[s.modalTitle, { color: colors.textPrimary }]}>
-              {t('profile.notificationTime')}
-            </Text>
 
-            {/* Drum-roll wheels */}
-            <View style={s.wheelRow}>
-              <WheelPicker
-                key={`h-${timePickerVisible}`}
-                items={hourWheelItems}
-                initialIndex={pickerHour + 24 * (HOUR_LOOP / 2)}
-                onSelect={(idx) => setPickerHour(idx % 24)}
-                bgColor={colors.modalBg}
+            {/* Title row */}
+            <View style={[s.modalIconRow, { flexDirection: 'row', gap: 10 }]}>
+              <Clock size={20} color="#3B82F6" strokeWidth={1.8} />
+              <Text style={[s.modalTitle, { color: colors.textPrimary }]}>
+                {t('profile.notificationTime')}
+              </Text>
+            </View>
+
+            {/* Spinners */}
+            <View style={s.timeSpinnerRow}>
+              <TimeSpinner
+                value={pickerHour}
+                max={23}
+                onChange={setPickerHour}
                 textColor={colors.textPrimary}
-                highlightColor={isDark ? 'rgba(59,130,246,0.18)' : 'rgba(59,130,246,0.11)'}
+                mutedColor={isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)'}
+                accentColor="#3B82F6"
               />
-              <Text style={[s.wheelColon, { color: colors.textPrimary }]}>:</Text>
-              <WheelPicker
-                key={`m-${timePickerVisible}`}
-                items={minuteWheelItems}
-                initialIndex={pickerMinute + 60 * Math.floor(MINUTE_LOOP / 2)}
-                onSelect={(idx) => setPickerMinute(idx % 60)}
-                bgColor={colors.modalBg}
+              <Text style={[s.timeColon, { color: colors.textPrimary }]}>:</Text>
+              <TimeSpinner
+                value={pickerMinute}
+                max={59}
+                onChange={setPickerMinute}
                 textColor={colors.textPrimary}
-                highlightColor={isDark ? 'rgba(59,130,246,0.18)' : 'rgba(59,130,246,0.11)'}
+                mutedColor={isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)'}
+                accentColor="#3B82F6"
               />
             </View>
 
@@ -879,20 +874,33 @@ const s = StyleSheet.create({
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.55)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
+    justifyContent: 'flex-end',
   },
   modalCard: {
     width: '100%',
-    maxWidth: 380,
-    borderRadius: 20,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
     borderWidth: 1,
-    padding: 24,
+    borderBottomWidth: 0,
+    paddingHorizontal: 24,
+    paddingTop: 8,
     gap: 12,
+  },
+  sheetHandleArea: {
+    alignItems: 'center',
+    paddingTop: 12,
+    paddingBottom: 16,
+  },
+  sheetHandle: {
+    width: 40,
+    height: 4,
+    borderRadius: 2,
   },
   modalIconRow: {
     alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: 4,
   },
   modalIconBadge: {
@@ -942,18 +950,17 @@ const s = StyleSheet.create({
     fontSize: 14,
     fontFamily: 'PlusJakartaSans_600SemiBold',
   },
-  // Drum-roll wheel picker
-  wheelRow: {
+  // Time spinner
+  timeSpinnerRow: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
-    gap: 2,
-    paddingVertical: 4,
+    gap: 8,
+    paddingVertical: 8,
   },
-  wheelColon: {
-    fontSize: 30,
+  timeColon: {
+    fontSize: 36,
     fontFamily: 'PlusJakartaSans_700Bold',
     marginBottom: 4,
-    marginHorizontal: 2,
   },
 });

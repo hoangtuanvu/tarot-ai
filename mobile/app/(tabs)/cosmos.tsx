@@ -3,6 +3,7 @@ import {
   Animated,
   KeyboardAvoidingView,
   Modal,
+  PanResponder,
   Platform,
   Pressable,
   ScrollView,
@@ -317,9 +318,21 @@ function CosmosMain({ profile, reading, language, gradient, onRecalculate }: Cos
 
   const dayContent = getNumberContent(reading.personal_day_number, language);
 
-  const goJournal = () => {
+  const goJournal = (prompt?: string) => {
     analytics.cosmosJournalBridgePressed();
-    router.push('/(tabs)/journal');
+    if (prompt?.trim()) {
+      router.push({ pathname: '/(tabs)/journal', params: { prefillPrompt: prompt.trim() } });
+    } else {
+      router.push('/(tabs)/journal');
+    }
+  };
+
+  const goGratitude = (prompt?: string) => {
+    if (prompt?.trim()) {
+      router.push({ pathname: '/(tabs)/gratitude', params: { prefillPrompt: prompt.trim() } });
+    } else {
+      router.push('/(tabs)/gratitude');
+    }
   };
 
   const goTarot = () => {
@@ -437,12 +450,13 @@ function CosmosMain({ profile, reading, language, gradient, onRecalculate }: Cos
             headingColor={colors.textPrimary}
             borderColor={colors.border}
           />
-          <View style={styles.chipRow}>
+          <View style={{ gap: Spacing.sm }}>
             {reading.day_journal_prompt ? (
               <Pressable
-                onPress={goJournal}
+                onPress={() => goGratitude(reading.day_journal_prompt!)}
+                accessibilityRole="button"
                 style={({ pressed }) => [
-                  styles.chip,
+                  styles.actionBox,
                   {
                     backgroundColor: colors.goldLight,
                     borderColor: colors.goldBorder,
@@ -450,8 +464,14 @@ function CosmosMain({ profile, reading, language, gradient, onRecalculate }: Cos
                   },
                 ]}
               >
-                <Text style={[styles.chipText, { color: colors.goldAccent }]}>
-                  {t('cosmos.chips.journalPrompt')}
+                <Text style={[styles.actionLabel, { color: colors.goldAccent }]}>
+                  {t('cosmos.chips.journalPrompt')} ✏️
+                </Text>
+                <Text style={[styles.body, { color: colors.textPrimary }]}>
+                  {reading.day_journal_prompt}
+                </Text>
+                <Text style={[styles.chipText, { color: colors.goldAccent, marginTop: 4 }]}>
+                  ✨ {t('cosmos.chips.gratitudePrompt')} →
                 </Text>
               </Pressable>
             ) : null}
@@ -488,22 +508,8 @@ function CosmosMain({ profile, reading, language, gradient, onRecalculate }: Cos
                 </Text>
               </Pressable>
             ) : null}
+            
           </View>
-          {reading.day_primary_action ? (
-            <View
-              style={[
-                styles.actionBox,
-                { backgroundColor: colors.goldLight, borderColor: colors.goldBorder },
-              ]}
-            >
-              <Text style={[styles.actionLabel, { color: colors.goldAccent }]}>
-                {t('cosmos.chips.primaryAction')}
-              </Text>
-              <Text style={[styles.body, { color: colors.textPrimary }]}>
-                {reading.day_primary_action}
-              </Text>
-            </View>
-          ) : null}
         </HealingCard>
 
         {/* This Month */}
@@ -529,42 +535,45 @@ function CosmosMain({ profile, reading, language, gradient, onRecalculate }: Cos
               {reading.month_journal_prompts.map((prompt, idx) => (
                 <Pressable
                   key={idx}
-                  onPress={goJournal}
+                  onPress={() => goGratitude(prompt)}
+                  accessibilityRole="button"
                   style={({ pressed }) => [
-                    styles.promptRow,
-                    {
-                      borderColor: colors.border,
-                      opacity: pressed ? 0.7 : 1,
-                    },
+                    styles.promptCard,
+                    { borderColor: colors.border, opacity: pressed ? 0.75 : 1 },
                   ]}
                 >
                   <Text style={[styles.body, { color: colors.textSecondary }]}>
-                    · {prompt}
+                    {prompt}
+                  </Text>
+                  <Text style={[styles.promptActionText, { color: colors.goldAccent, marginTop: 6 }]}>
+                    ✨ {t('cosmos.chips.gratitudePrompt')} →
                   </Text>
                 </Pressable>
               ))}
             </View>
           ) : null}
           {reading.month_tarot_suggestion ? (
-            <View style={styles.subBlock}>
-              <Text style={[styles.subHeader, { color: colors.textPrimary }]}>
-                {t('cosmos.monthTarot')}
+            <Pressable
+              onPress={goTarot}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                styles.promptCard,
+                {
+                  borderColor: colors.border,
+                  opacity: pressed ? 0.7 : 1,
+                },
+              ]}
+            >
+              <Text style={[styles.actionLabel, { color: colors.goldAccent }]}>
+                {t('bridge.numerologyToTarot.eyebrow')}
               </Text>
-              <Pressable
-                onPress={goTarot}
-                style={({ pressed }) => [
-                  styles.promptRow,
-                  {
-                    borderColor: colors.border,
-                    opacity: pressed ? 0.7 : 1,
-                  },
-                ]}
-              >
-                <Text style={[styles.body, { color: colors.textSecondary }]}>
-                  {reading.month_tarot_suggestion}
-                </Text>
-              </Pressable>
-            </View>
+              <Text style={[styles.body, { color: colors.textSecondary }]}>
+                {reading.month_tarot_suggestion}
+              </Text>
+              <Text style={[styles.chipText, { color: colors.goldAccent, marginTop: 4 }]}>
+                {t('bridge.numerologyToTarot.cta')} →
+              </Text>
+            </Pressable>
           ) : null}
         </CollapsibleCard>
 
@@ -1210,9 +1219,45 @@ function NumberDetailSheet({ number, language, onClose }: NumberDetailSheetProps
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { bottom: safeBottom } = useSafeAreaInsets();
+  const router = useRouter();
   const visible = number !== null;
   const content: NumerologyNumberContent | null =
     number !== null ? getNumberContent(number, language) : null;
+
+  // Swipe-down to dismiss — claim touch immediately on the handle area
+  const panY = useRef(new Animated.Value(0)).current;
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onPanResponderMove: (_, gs) => {
+        if (gs.dy > 0) panY.setValue(gs.dy);
+      },
+      onPanResponderRelease: (_, gs) => {
+        if (gs.dy > 80) {
+          panY.setValue(0);
+          onClose();
+        } else {
+          Animated.spring(panY, { toValue: 0, useNativeDriver: true }).start();
+        }
+      },
+    }),
+  ).current;
+
+  const goJournalFromDetail = useCallback(
+    (prompt: string) => {
+      onClose();
+      router.push({ pathname: '/(tabs)/journal', params: { prefillPrompt: prompt } });
+    },
+    [onClose, router],
+  );
+
+  const goGratitudeFromDetail = useCallback(
+    (prompt: string) => {
+      onClose();
+      router.push({ pathname: '/(tabs)/gratitude', params: { prefillPrompt: prompt } });
+    },
+    [onClose, router],
+  );
 
   return (
     <Modal
@@ -1224,14 +1269,17 @@ function NumberDetailSheet({ number, language, onClose }: NumberDetailSheetProps
       <View style={styles.modalBackdrop}>
         {/* Tap-to-dismiss backdrop sits behind the sheet */}
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
-        {/* Sheet is a plain View — Pressable wrapper blocks scroll gestures */}
-        <View
+        {/* Sheet is an Animated.View for swipe-down gesture */}
+        <Animated.View
           style={[
             styles.detailSheet,
-            { backgroundColor: colors.modalBg, borderColor: colors.border },
+            { backgroundColor: colors.modalBg, borderColor: colors.border, transform: [{ translateY: panY }] },
           ]}
         >
-          <View style={styles.detailHandle} />
+          {/* Drag handle — pan responder attached here */}
+          <View {...panResponder.panHandlers} style={styles.detailHandleArea}>
+            <View style={[styles.detailHandle, { backgroundColor: colors.border }]} />
+          </View>
           {content ? (
             <ScrollView
               style={{ flex: 1 }}
@@ -1296,10 +1344,11 @@ function NumberDetailSheet({ number, language, onClose }: NumberDetailSheetProps
                 items={content.journalPrompts}
                 colors={colors}
                 accent={colors.accent}
+                onPressGratitude={goGratitudeFromDetail}
               />
             </ScrollView>
           ) : null}
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );
@@ -1310,9 +1359,12 @@ interface DetailListProps {
   items: string[];
   colors: ReturnType<typeof useTheme>['colors'];
   accent: string;
+  onPressJournal?: (item: string) => void;
+  onPressGratitude?: (item: string) => void;
 }
 
-function DetailList({ title, items, colors, accent }: DetailListProps) {
+function DetailList({ title, items, colors, accent, onPressJournal, onPressGratitude }: DetailListProps) {
+  const { t } = useTranslation();
   if (!items?.length) return null;
   return (
     <View style={styles.detailBlock}>
@@ -1320,9 +1372,22 @@ function DetailList({ title, items, colors, accent }: DetailListProps) {
       {items.map((item, idx) => (
         <View key={idx} style={styles.detailListRow}>
           <Text style={[styles.bullet, { color: accent }]}>•</Text>
-          <Text style={[styles.body, { color: colors.textSecondary, flex: 1 }]}>
-            {item}
-          </Text>
+          <View style={{ flex: 1 }}>
+            {onPressGratitude ? (
+              <Pressable
+                onPress={() => onPressGratitude(item)}
+                accessibilityRole="button"
+                style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}
+              >
+                <Text style={[styles.body, { color: colors.textSecondary }]}>{item}</Text>
+                <Text style={[styles.promptActionText, { color: colors.goldAccent, marginTop: 4 }]}>
+                  ✨ {t('cosmos.chips.gratitudePrompt')} →
+                </Text>
+              </Pressable>
+            ) : (
+              <Text style={[styles.body, { color: colors.textSecondary }]}>{item}</Text>
+            )}
+          </View>
         </View>
       ))}
     </View>
@@ -1629,6 +1694,27 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.sm,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
+  promptCard: {
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    gap: 8,
+  },
+  promptActionRow: {
+    flexDirection: 'row',
+    gap: 8,
+    flexWrap: 'wrap',
+  },
+  promptActionChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: Radius.sm,
+    borderWidth: 1,
+  },
+  promptActionText: {
+    fontSize: FontSizes.caption,
+    fontWeight: '600',
+  },
   sectionHeader: {
     fontSize: FontSizes.titleSm,
     fontWeight: '600',
@@ -1682,13 +1768,16 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     paddingTop: Spacing.md,
   },
+  detailHandleArea: {
+    alignItems: 'center',
+    paddingTop: 12,
+    paddingBottom: 16,
+  },
   detailHandle: {
-    width: 36,
+    width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: 'rgba(0,0,0,0.18)',
     alignSelf: 'center',
-    marginBottom: Spacing.sm,
   },
   editSheet: {
     borderTopLeftRadius: Radius.xl,

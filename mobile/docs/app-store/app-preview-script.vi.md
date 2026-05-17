@@ -43,12 +43,12 @@ Objective: Show core user journey quickly and clearly.
 
 - Visual: Profile/settings and clean app logo ending frame.
 - On-screen text:
-  - Healing Tarot
+  - HealinhLinh
   - Nhật ký, Tarot, Thần số học
 
 ## Voice-over (optional)
 
-Healing Tarot giúp bạn viết nhật ký cảm xúc, soi chiếu bằng Tarot, và nhận gợi ý thần số học mỗi ngày. Nhẹ nhàng, riêng tư, và dễ duy trì.
+HealinhLinh giúp bạn viết nhật ký cảm xúc, soi chiếu bằng Tarot, và nhận gợi ý thần số học mỗi ngày. Nhẹ nhàng, riêng tư, và dễ duy trì.
 
 ## Export checklist
 

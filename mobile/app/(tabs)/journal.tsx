@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 
 import { EmotionChip } from '../../components/EmotionChip';
 import { GradientScreen } from '../../components/GradientScreen';
@@ -151,6 +152,7 @@ export default function JournalScreen() {
   const { colors, gradients, isDark } = useTheme();
   const queryClient = useQueryClient();
   const insets = useSafeAreaInsets();
+  const { prefillPrompt } = useLocalSearchParams<{ prefillPrompt?: string }>();
 
   const [selectedEmotion, setSelectedEmotion] = useState<JournalEmotion | null>(null);
   const [isReflectionVisible, setIsReflectionVisible] = useState(false);
@@ -162,8 +164,21 @@ export default function JournalScreen() {
   const [expandedEntry, setExpandedEntry] = useState<JournalEntry | null>(null);
   const bounceValue = useRef(new Animated.Value(0)).current;
   const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Holds a prefill note text that should be applied on the next reflection open
+  const prefillNoteRef = useRef<string>('');
   const AnimatedView = Animated.View;
   const AnimatedText = Animated.Text;
+
+  // Apply prefill from cosmos/other screens on focus
+  useFocusEffect(
+    useCallback(() => {
+      if (prefillPrompt?.trim()) {
+        let decoded = prefillPrompt.trim();
+        try { decoded = decodeURIComponent(decoded); } catch {}
+        prefillNoteRef.current = decoded;
+      }
+    }, [prefillPrompt]),
+  );
 
   const listQuery = useQuery<JournalListResponse>({
     queryKey: JOURNAL_QUERY_KEY,
@@ -176,7 +191,10 @@ export default function JournalScreen() {
   }, []);
 
   const resetReflectionInputs = () => {
-    setNoteText('');
+    // Consume any pending prefill from cosmos navigation; clear after first use
+    const pending = prefillNoteRef.current;
+    prefillNoteRef.current = '';
+    setNoteText(pending || '');
   };
 
   const openReflectionForEmotion = (emotion: JournalEmotion) => {

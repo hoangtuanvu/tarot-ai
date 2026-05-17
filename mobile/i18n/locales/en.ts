@@ -400,11 +400,13 @@ export default {
       personality: 'Personality',
     },
     chips: {
-      journalPrompt: 'Journal prompt',
+      journalPrompt: 'Gratitude question',
       tarotQuestion: 'Tarot question',
       primaryAction: 'Today\'s practice',
+      gratitudePrompt: 'Gratitude',
+      writeJournal: 'Journal',
     },
-    monthPrompts: 'Journal prompts this month',
+    monthPrompts: 'Gratitude prompts this month',
     monthTarot: 'Tarot suggestion',
     bornOn: 'Born {{date}}',
     editProfile: 'Edit profile',
@@ -428,7 +430,7 @@ export default {
       strengths: 'Strengths',
       challenges: 'Challenges',
       affirmations: 'Affirmations',
-      journalPrompts: 'Journal prompts',
+      journalPrompts: 'Gratitude prompts',
       close: 'Close',
     },
     edit: {
@@ -740,7 +742,7 @@ export default {
 
   // Auth
   login: {
-    title: 'Healing Tarot',
+    title: 'HealinhLinh',
     subtitle: 'Your daily companion for self-discovery and reflection',
     continueWithGoogle: 'Continue with Google',
     continueWithApple: 'Continue with Apple',

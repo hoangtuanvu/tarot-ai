@@ -1,6 +1,6 @@
-# Healing Tarot — Mobile Deployment Guide
+# HealinhLinh — Mobile Deployment Guide
 
-Hướng dẫn đầy đủ để build, test và đưa app **Healing Tarot** lên App Store (iOS).  
+Hướng dẫn đầy đủ để build, test và đưa app **HealinhLinh** lên App Store (iOS).  
 Cập nhật: May 2026 — phản ánh cấu hình thực tế của repo.
 
 ---
@@ -9,7 +9,7 @@ Cập nhật: May 2026 — phản ánh cấu hình thực tế của repo.
 
 | Thông tin | Giá trị |
 |---|---|
-| App name | Healing Tarot |
+| App name | HealinhLinh |
 | Bundle ID (iOS & Android) | `com.healinglinh.tarot` |
 | API backend (production) | `https://healinglinh.life:8443` |
 | Privacy Policy URL | `https://healinglinh.life/privacy` |
@@ -130,9 +130,9 @@ Before archiving, bump in **two places** so the App Store accepts the upload: / 
 
 ### Q9. Internal TestFlight test / Test nội bộ TestFlight
 
-1. App Store Connect → My Apps → Healing Tarot → **TestFlight** tab.
+1. App Store Connect → My Apps → HealinhLinh → **TestFlight** tab.
 2. **Internal Testing** → add your Apple ID as a tester. / Thêm chính bạn vào Internal Testing.
-3. Install **TestFlight** app on the iPhone → sign in with the same Apple ID → install Healing Tarot from there.
+3. Install **TestFlight** app on the iPhone → sign in with the same Apple ID → install HealinhLinh from there.
 4. Run the full Q6 smoke test again on the TestFlight build. / Chạy lại checklist Q6 trên build TestFlight.
 
 ### Q10. External TestFlight + Store submission / TestFlight external + nộp Store
@@ -321,7 +321,7 @@ Nếu vẫn thấy lệch sau khi build lại, kiểm tra `mobile/ios/HealingTar
 
 ### A2. App Store Connect — Tạo app record
 1. Vào https://appstoreconnect.apple.com → My Apps → **+** → New App.
-2. Platform: iOS. Name: **Healing Tarot**. Bundle ID: `com.healinglinh.tarot`. SKU: `healing-tarot-ios`. Language: English.
+2. Platform: iOS. Name: **HealinhLinh**. Bundle ID: `com.healinglinh.tarot`. SKU: `healing-tarot-ios`. Language: English.
 3. Ghi lại **Apple ID** (numeric) của app — đã là `6766048466`.
 
 ### A3. Kích hoạt capabilities trong Apple Developer Portal
@@ -371,7 +371,7 @@ ADMOB_ANDROID_APP_ID=<điền ID thật từ AdMob console>
 > **Lưu ý:** `eas.json` đã có `EXPO_PUBLIC_API_BASE_URL` và `GOOGLE_IOS_CLIENT_ID` cho từng profile. Biến trong `eas.json` sẽ override `.env.production` khi build qua EAS.
 
 ### B2. AdMob — điền ID thật (BLOCKER)
-1. Vào https://admob.google.com → Apps → chọn app Android "Healing Tarot".
+1. Vào https://admob.google.com → Apps → chọn app Android "HealinhLinh".
 2. Sao chép App ID dạng `ca-app-pub-XXXXXXXXXXXXXXXX~XXXXXXXXXX`.
 3. Cập nhật `eas.json` → `build.production.env.ADMOB_ANDROID_APP_ID`.
 4. iOS App ID `ca-app-pub-2697033536882620~2184328710` trong `eas.json` — xác nhận đây là ID production thật, không phải test ID.
@@ -552,12 +552,12 @@ Sau khi upload, ASC có thể hỏi về mã hóa.
 
 ## Phase F — App Store Metadata
 
-Vào ASC → **Healing Tarot** → **+ Version 1.0** (hoặc version hiện tại).
+Vào ASC → **HealinhLinh** → **+ Version 1.0** (hoặc version hiện tại).
 
 ### F1. Thông tin cơ bản
 | Field | EN | VI |
 |---|---|---|
-| Name (30 chars) | Healing Tarot | Healing Tarot |
+| Name (30 chars) | HealinhLinh | HealinhLinh |
 | Subtitle (30 chars) | Tarot, Journal & Guidance | Bài Tarot, Nhật Ký & Dẫn Lối |
 | Promotional Text (170 chars) | Daily healing through tarot wisdom, journaling, and numerology. | Mỗi ngày chữa lành qua tarot, nhật ký và thần số học. |
 

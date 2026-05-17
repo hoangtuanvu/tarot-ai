@@ -52,14 +52,14 @@ _CODE_STYLE = (
 def _html_card(greeting: str, intro: str, code: str, expire_note: str, ignore_note: str) -> str:
     return f"""
 <div style="{_CARD_STYLE}">
-  <h2 style="font-size:22px;margin-bottom:8px;color:#8479C8;">Healing Tarot ✨</h2>
+  <h2 style="font-size:22px;margin-bottom:8px;color:#8479C8;">HealinhLinh ✨</h2>
   <p style="margin:0 0 20px;">{greeting}</p>
   <p style="margin:0 0 12px;">{intro}</p>
   <div style="{_CODE_STYLE}">{code}</div>
   <p style="font-size:13px;color:#7A7090;margin:0 0 8px;">{expire_note}</p>
   <p style="font-size:13px;color:#7A7090;margin:0;">{ignore_note}</p>
   <hr style="margin:28px 0;border:none;border-top:1px solid #E0D8F5;"/>
-  <p style="font-size:12px;color:#A094C0;text-align:center;">Healing Tarot · healinglinh.life</p>
+  <p style="font-size:12px;color:#A094C0;text-align:center;">HealinhLinh · healinglinh.life</p>
 </div>"""
 
 
@@ -67,13 +67,13 @@ def _otp_content(code: str, name: str | None, lang: str) -> tuple[str, str, str]
     """Return (subject, plain_body, html_body) for the OTP email."""
     if lang == "en":
         greeting = f"Hello {name}," if name else "Hello,"
-        subject = f"Healing Tarot — Verification code: {code}"
+        subject = f"HealinhLinh — Verification code: {code}"
         plain = (
             f"{greeting}\n\n"
-            f"Your Healing Tarot verification code is: {code}\n\n"
+            f"Your HealinhLinh verification code is: {code}\n\n"
             "This code expires in 10 minutes. If you did not request it, "
             "you can safely ignore this email.\n\n"
-            "— Healing Tarot"
+            "— HealinhLinh"
         )
         html = _html_card(
             greeting,
@@ -84,13 +84,13 @@ def _otp_content(code: str, name: str | None, lang: str) -> tuple[str, str, str]
         )
     else:
         greeting = f"Xin chào {name}," if name else "Xin chào,"
-        subject = f"Healing Tarot — Mã xác minh: {code}"
+        subject = f"HealinhLinh — Mã xác minh: {code}"
         plain = (
             f"{greeting}\n\n"
-            f"Mã xác minh Healing Tarot của bạn là: {code}\n\n"
+            f"Mã xác minh HealinhLinh của bạn là: {code}\n\n"
             "Mã có hiệu lực trong 10 phút. Nếu bạn không yêu cầu mã này, "
             "vui lòng bỏ qua email này.\n\n"
-            "— Healing Tarot"
+            "— HealinhLinh"
         )
         html = _html_card(
             greeting,
@@ -106,13 +106,13 @@ def _reset_content(code: str, name: str | None, lang: str) -> tuple[str, str, st
     """Return (subject, plain_body, html_body) for the password-reset email."""
     if lang == "en":
         greeting = f"Hello {name}," if name else "Hello,"
-        subject = f"Healing Tarot — Password reset code: {code}"
+        subject = f"HealinhLinh — Password reset code: {code}"
         plain = (
             f"{greeting}\n\n"
-            f"Your Healing Tarot password reset code: {code}\n\n"
+            f"Your HealinhLinh password reset code: {code}\n\n"
             "This code expires in 10 minutes. If you did not request a password "
             "reset, please ignore this email.\n\n"
-            "— Healing Tarot"
+            "— HealinhLinh"
         )
         html = _html_card(
             greeting,
@@ -123,13 +123,13 @@ def _reset_content(code: str, name: str | None, lang: str) -> tuple[str, str, st
         )
     else:
         greeting = f"Xin chào {name}," if name else "Xin chào,"
-        subject = f"Healing Tarot — Đặt lại mật khẩu: {code}"
+        subject = f"HealinhLinh — Đặt lại mật khẩu: {code}"
         plain = (
             f"{greeting}\n\n"
-            f"Mã đặt lại mật khẩu Healing Tarot của bạn: {code}\n\n"
+            f"Mã đặt lại mật khẩu HealinhLinh của bạn: {code}\n\n"
             "Mã có hiệu lực trong 10 phút. Nếu bạn không yêu cầu đặt lại mật khẩu, "
             "vui lòng bỏ qua email này.\n\n"
-            "— Healing Tarot"
+            "— HealinhLinh"
         )
         html = _html_card(
             greeting,

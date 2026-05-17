@@ -1,6 +1,6 @@
-# Healing Tarot — Deployment Guide
+# HealinhLinh — Deployment Guide
 
-Complete deployment guide for the Healing Tarot platform (backend + frontend + mobile).
+Complete deployment guide for the HealinhLinh platform (backend + frontend + mobile).
 
 ## Architecture Overview
 
@@ -85,7 +85,7 @@ POSTGRES_DB=tarot_db
 
 # API Configuration
 API_V1_STR=/api/v1/tarot-ai
-PROJECT_NAME=Healing Tarot API
+PROJECT_NAME=HealinhLinh API
 ALLOWED_ORIGINS=https://healingtarot.app,https://www.healingtarot.app
 
 # Security

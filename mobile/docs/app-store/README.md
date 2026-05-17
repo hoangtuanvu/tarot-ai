@@ -1,6 +1,6 @@
 # App Store Assets Kit
 
-This kit helps you produce App Store screenshots and App Preview videos for Healing Tarot with consistent messaging in Vietnamese and English.
+This kit helps you produce App Store screenshots and App Preview videos for HealinhLinh with consistent messaging in Vietnamese and English.
 
 ## Files in this folder
 

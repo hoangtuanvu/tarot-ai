@@ -139,11 +139,14 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     // so the deep link survives the login redirect.
     // / App đang đóng khi user nhấn notification: lưu screen, để auth effect navigate sau.
     Notifications.getLastNotificationResponseAsync().then((response) => {
-      const screen = response?.notification.request.content.data?.screen as string | undefined;
+      const data = response?.notification.request.content.data;
+      console.log('[push] cold-launch data:', data);
+      const screen = data?.screen as string | undefined;
       if (!screen) return;
       if (authReadyRef.current) {
         // Auth already resolved before this async resolved — navigate now.
         const route = resolveNotificationRoute(screen);
+        console.log('[push] cold-launch → push route:', route);
         if (route) router.push(route as never);
       } else {
         // Auth still pending — store for the auth-resolution effect.
@@ -155,9 +158,12 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     // User is authenticated at this point so navigate immediately.
     // / App đang chạy khi user nhấn notification: navigate ngay lập tức.
     const notifSubscription = Notifications.addNotificationResponseReceivedListener((response) => {
-      const screen = response.notification.request.content.data?.screen as string | undefined;
+      const data = response.notification.request.content.data;
+      console.log('[push] tap data:', data);
+      const screen = data?.screen as string | undefined;
       if (!screen) return;
       const route = resolveNotificationRoute(screen);
+      console.log('[push] tap → push route:', route);
       if (route) router.push(route as never);
     });
 

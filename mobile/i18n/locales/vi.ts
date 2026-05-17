@@ -397,11 +397,13 @@ export default {
       personality: 'Nhân cách',
     },
     chips: {
-      journalPrompt: 'Câu hỏi nhật ký',
+      journalPrompt: 'Câu hỏi Biết ơn',
       tarotQuestion: 'Câu hỏi Tarot',
       primaryAction: 'Thực hành hôm nay',
+      gratitudePrompt: 'Biết ơn',
+      writeJournal: 'Nhật ký',
     },
-    monthPrompts: 'Câu hỏi nhật ký tháng này',
+    monthPrompts: 'Câu hỏi Biết ơn tháng này',
     monthTarot: 'Gợi ý Tarot',
     bornOn: 'Ngày sinh {{date}}',
     editProfile: 'Chỉnh sửa hồ sơ',
@@ -425,7 +427,7 @@ export default {
       strengths: 'Điểm mạnh',
       challenges: 'Thử thách',
       affirmations: 'Lời khẳng định',
-      journalPrompts: 'Câu hỏi nhật ký',
+      journalPrompts: 'Câu hỏi Biết ơn',
       close: 'Đóng',
     },
     edit: {
@@ -735,7 +737,7 @@ export default {
   },
 
   login: {
-    title: 'Healing Tarot',
+    title: 'HealinhLinh',
     subtitle: 'Người bạn đồng hành mỗi ngày để khám phá bản thân và suy ngẫm',
     continueWithGoogle: 'Tiếp tục với Google',
     continueWithApple: 'Tiếp tục với Apple',

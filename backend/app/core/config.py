@@ -78,7 +78,7 @@ class Settings(BaseSettings):
     SMTP_PORT: int = 587
     SMTP_USER: str = ""
     SMTP_PASSWORD: str = ""
-    SMTP_FROM: str = "Healing Tarot <no-reply@healinglinh.life>"
+    SMTP_FROM: str = "HealinhLinh <no-reply@healinglinh.life>"
     SMTP_USE_TLS: bool = True
 
     # ── Native Push Notifications (no Expo required) ──────────────────────

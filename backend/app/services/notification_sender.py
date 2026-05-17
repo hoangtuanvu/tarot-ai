@@ -11,18 +11,15 @@ Required env vars:
 
 import asyncio
 import json
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from functools import lru_cache
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from loguru import logger
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_, func
+from sqlalchemy import select, and_
 
 from app.models.push_token import PushNotificationToken
 from app.models.user_settings import UserSettings
-from app.models.journal import JournalEntry
-from app.models.gratitude import GratitudeEntry
-from app.models.reading import Reading
 from app.core.config import settings
 
 BATCH_SIZE = 100
@@ -267,6 +264,30 @@ async def _dispatch_and_cleanup(
 
 # ── Public API ────────────────────────────────────────────────────────────────
 
+def _unique_by_token(
+    rows: list["PushNotificationToken"],
+) -> list["PushNotificationToken"]:
+    """Return rows deduplicated by ``device_token``.
+
+    The DB schema lets one user own multiple rows (different ``device_id``)
+    — e.g. after reinstalling the app, a fresh ``device_id`` is generated
+    client-side but APNs may return the same ``device_token``. Sending to
+    every row in that case produces duplicate notifications on the same
+    device. Keeping only the first row per unique token fixes this without
+    touching the DB; stale rows are eventually purged by ``_dispatch_and_cleanup``.
+
+    / Loại trùng theo ``device_token``: cùng một máy có thể có nhiều row với
+    ``device_id`` khác nhau (do user cài lại app sinh device_id mới) nhưng
+    APNs token thì giống nhau → gửi 2 lần sẽ bị trùng notification.
+    """
+    seen: set[str] = set()
+    unique: list["PushNotificationToken"] = []
+    for r in rows:
+        if r.device_token in seen:
+            continue
+        seen.add(r.device_token)
+        unique.append(r)
+    return unique
 
 async def send_push_notification(
     tokens: list[str],
@@ -341,6 +362,7 @@ async def send_morning_notifications(
             rows = token_result.scalars().all()
             if not rows:
                 continue
+            unique_rows = _unique_by_token(rows)
 
             tasks = [
                 _dispatch_and_cleanup(
@@ -350,7 +372,7 @@ async def send_morning_notifications(
                     {"screen": "insights"},
                     db,
                 )
-                for row in rows
+                for row in unique_rows
             ]
             await asyncio.gather(*tasks, return_exceptions=True)
 
@@ -363,12 +385,17 @@ async def send_morning_notifications(
             )
 
 
-async def send_evening_reminders(db: AsyncSession) -> None:
-    """Send evening reminder to users who haven't completed all 3 features today."""
-    today = date.today()
-    today_start = datetime(today.year, today.month, today.day, 0, 0, 0)
-    today_end = datetime(today.year, today.month, today.day, 23, 59, 59)
+EVENING_TITLE = "🌙 Nhắc nhở buổi tối"
+EVENING_BODY = "Dành 5 phút để nhìn lại hành trình chữa lành hôm nay của bạn 🌸"
 
+
+async def send_evening_reminders(db: AsyncSession) -> None:
+    """Send a single fixed evening reminder to all users who have it enabled.
+
+    No per-user activity checks — one consistent notification for everyone.
+    / Gửi 1 thông báo tối cố định cho tất cả người dùng đã bật tính năng này.
+    Không kiểm tra hoạt động của từng người — 1 nội dung nhất quán cho tất cả.
+    """
     result = await db.execute(
         select(UserSettings).where(
             and_(
@@ -381,60 +408,6 @@ async def send_evening_reminders(db: AsyncSession) -> None:
 
     for user_setting in settings_list:
         try:
-            missing = []
-
-            j_count = (
-                await db.execute(
-                    select(func.count(JournalEntry.id)).where(
-                        and_(
-                            JournalEntry.user_id == user_setting.user_id,
-                            JournalEntry.timestamp >= today_start,
-                            JournalEntry.timestamp <= today_end,
-                        )
-                    )
-                )
-            ).scalar() or 0
-            if j_count == 0:
-                missing.append("journal")
-
-            g_count = (
-                await db.execute(
-                    select(func.count(GratitudeEntry.id)).where(
-                        and_(
-                            GratitudeEntry.user_id == user_setting.user_id,
-                            GratitudeEntry.timestamp >= today_start,
-                            GratitudeEntry.timestamp <= today_end,
-                        )
-                    )
-                )
-            ).scalar() or 0
-            if g_count == 0:
-                missing.append("gratitude")
-
-            r_count = (
-                await db.execute(
-                    select(func.count(Reading.id)).where(
-                        and_(
-                            Reading.user_id == user_setting.user_id,
-                            Reading.created_at >= today_start,
-                            Reading.created_at <= today_end,
-                        )
-                    )
-                )
-            ).scalar() or 0
-            if r_count == 0:
-                missing.append("tarot")
-
-            if not missing:
-                continue
-
-            missing_count = len(missing)
-            body = (
-                "Hôm nay bạn chưa bắt đầu hành trình chữa lành. Chỉ cần 5 phút thôi!"
-                if missing_count >= 3
-                else f"Còn {missing_count} bước nữa để hoàn thành hành trình hôm nay ✨"
-            )
-
             token_result = await db.execute(
                 select(PushNotificationToken).where(
                     PushNotificationToken.user_id == user_setting.user_id
@@ -443,16 +416,17 @@ async def send_evening_reminders(db: AsyncSession) -> None:
             rows = token_result.scalars().all()
             if not rows:
                 continue
+            unique_rows = _unique_by_token(rows)
 
             tasks = [
                 _dispatch_and_cleanup(
                     row,
-                    "🌙 Nhắc nhở buổi tối",
-                    body,
+                    EVENING_TITLE,
+                    EVENING_BODY,
                     {"screen": "home"},
                     db,
                 )
-                for row in rows
+                for row in unique_rows
             ]
             await asyncio.gather(*tasks, return_exceptions=True)
             await db.commit()  # persist any stale-token deletions
@@ -479,6 +453,7 @@ async def send_weekly_insights_notification(db: AsyncSession) -> None:
             rows = token_result.scalars().all()
             if not rows:
                 continue
+            unique_rows = _unique_by_token(rows)
 
             tasks = [
                 _dispatch_and_cleanup(
@@ -488,7 +463,7 @@ async def send_weekly_insights_notification(db: AsyncSession) -> None:
                     {"screen": "insights"},
                     db,
                 )
-                for row in rows
+                for row in unique_rows
             ]
             await asyncio.gather(*tasks, return_exceptions=True)
             await db.commit()  # persist any stale-token deletions

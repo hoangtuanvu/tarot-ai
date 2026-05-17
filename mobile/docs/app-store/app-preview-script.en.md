@@ -43,12 +43,12 @@ Objective: Show core user journey quickly and clearly.
 
 - Visual: Profile/settings and clean app logo ending frame.
 - On-screen text:
-  - Healing Tarot
+  - HealinhLinh
   - Journal, Tarot, Numerology
 
 ## Voice-over (optional)
 
-Healing Tarot helps you journal emotions, reflect with Tarot, and receive daily numerology guidance. Gentle, private, and easy to keep.
+HealinhLinh helps you journal emotions, reflect with Tarot, and receive daily numerology guidance. Gentle, private, and easy to keep.
 
 ## Export checklist
 

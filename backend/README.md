@@ -1,4 +1,4 @@
-# Healing Tarot — Backend API
+# HealinhLinh — Backend API
 
 FastAPI backend with PostgreSQL, AI-powered tarot readings, and OAuth authentication.
 
@@ -130,7 +130,7 @@ DATABASE_URL=postgresql+asyncpg://tarot:tarot@localhost:5432/tarot_db
 
 # API Configuration
 API_V1_STR=/api/v1/tarot-ai
-PROJECT_NAME=Healing Tarot API
+PROJECT_NAME=HealinhLinh API
 ALLOWED_ORIGINS=http://localhost:3000,http://localhost:8081
 
 # Security

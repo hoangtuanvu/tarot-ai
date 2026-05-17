@@ -1,10 +1,10 @@
-# Healing Tarot — Platform Repository
+# HealinhLinh — Platform Repository
 
 AI-powered tarot reading and spiritual wellness platform with web and mobile apps.
 
 ## Overview
 
-Healing Tarot provides personalized tarot readings with AI interpretation, journaling, gratitude practices, and community features. Built with modern tech stacks optimized for performance and user experience.
+HealinhLinh provides personalized tarot readings with AI interpretation, journaling, gratitude practices, and community features. Built with modern tech stacks optimized for performance and user experience.
 
 ### Platform Components
 

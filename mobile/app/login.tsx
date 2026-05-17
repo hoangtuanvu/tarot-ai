@@ -1,5 +1,5 @@
 /**
- * login.tsx — Healing Tarot · Auth screen v2 (Modern Celestial)
+ * login.tsx — HealinhLinh · Auth screen v2 (Modern Celestial)
  *
  * Design highlights:
  *  • Full-bleed welcome hero with decorative star glyphs + brand orb
