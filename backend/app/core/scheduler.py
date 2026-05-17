@@ -45,16 +45,16 @@ def create_scheduler() -> AsyncIOScheduler:
     # whose configured time ends in ":30" (e.g. "06:30") are notified on time.
     # send_morning_notifications() checks both hour AND minute before sending,
     # so running twice per hour does NOT cause double-sends.
-    # misfire_grace_time=0 → skip replays on server restart to prevent duplicate sends;
-    # the DB-level morning_notified_date guard provides a second safety net.
+    # misfire_grace_time=1 → any job that fires >1 s late (e.g. after restart) is
+    # skipped; the DB-level morning_notified_date guard is the primary safety net.
     # / Chạy mỗi 30 phút để hỗ trợ giờ có phút :30 (vd "06:30"); hàm gửi sẽ kiểm tra
-    # cả giờ lẫn phút nên không gửi trùng. misfire_grace_time=0 tránh replay khi restart.
+    # cả giờ lẫn phút nên không gửi trùng. misfire_grace_time=1 tránh replay khi restart.
     scheduler.add_job(
         _run_morning_notifications,
         trigger=CronTrigger(minute="0,30"),  # top and half of every hour
         id="morning_notifications",
         replace_existing=True,
-        misfire_grace_time=0,  # skip replays — DB guard is the safety net
+        misfire_grace_time=1,  # 1 s → any restart replay is skipped; DB guard is the safety net
     )
 
     # Evening reminders: 14:00 UTC = 21:00 Vietnam time
