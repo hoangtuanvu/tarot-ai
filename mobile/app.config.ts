@@ -51,7 +51,7 @@ const config: ExpoConfig = {
   splash: {
     image: './assets/splash.png',
     resizeMode: 'contain',
-    backgroundColor: '#1a1025',
+    backgroundColor: '#1C3A47',  // dark teal-blue — matches new icon gradient top
   },
   ios: {
     supportsTablet: true,
@@ -68,7 +68,8 @@ const config: ExpoConfig = {
   },
   android: {
     adaptiveIcon: {
-      backgroundColor: '#1A0A38',
+      foregroundImage: './assets/adaptive-icon.png',
+      backgroundColor: '#1C3A47',  // dark teal-blue — matches new icon
     },
     package: 'com.healinglinh.tarot',
   },
