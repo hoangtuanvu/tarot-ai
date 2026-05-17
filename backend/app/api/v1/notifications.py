@@ -120,7 +120,11 @@ async def send_test_push_notification(
                 row,
                 "🧪 Test thông báo / Test Notification",
                 "Hệ thống thông báo đang hoạt động! / Push system is working!",
-                {"screen": "home"},
+                # `type` is the primary routing key on the frontend.
+                # `screen` is kept for backward-compat with older app builds.
+                # / `type` là key chính để route phía frontend.
+                # `screen` giữ lại cho app version cũ.
+                {"type": "test", "screen": "home"},
                 db,
             )
             for row in rows

@@ -369,7 +369,11 @@ async def send_morning_notifications(
                     row,
                     "🌅 Lá bài hôm nay của bạn",
                     "Hãy mở app để xem thông điệp cho ngày hôm nay",
-                    {"screen": "insights"},
+                    # `type` is the primary routing key on the frontend.
+                    # `screen` is kept for backward-compat with older app builds.
+                    # / `type` là key chính để route phía frontend.
+                    # `screen` giữ lại cho app version cũ.
+                    {"type": "morning_insight", "screen": "insights"},
                     db,
                 )
                 for row in unique_rows
@@ -423,7 +427,11 @@ async def send_evening_reminders(db: AsyncSession) -> None:
                     row,
                     EVENING_TITLE,
                     EVENING_BODY,
-                    {"screen": "home"},
+                    # `type` is the primary routing key on the frontend.
+                    # `screen` is kept for backward-compat with older app builds.
+                    # / `type` là key chính để route phía frontend.
+                    # `screen` giữ lại cho app version cũ.
+                    {"type": "evening_reminder", "screen": "reflect"},
                     db,
                 )
                 for row in unique_rows
@@ -460,7 +468,11 @@ async def send_weekly_insights_notification(db: AsyncSession) -> None:
                     row,
                     "🌟 Tổng kết tuần của bạn đã sẵn sàng",
                     "Xem lại hành trình chữa lành của bạn trong tuần qua",
-                    {"screen": "insights"},
+                    # `type` is the primary routing key on the frontend.
+                    # `screen` is kept for backward-compat with older app builds.
+                    # / `type` là key chính để route phía frontend.
+                    # `screen` giữ lại cho app version cũ.
+                    {"type": "weekly_insight", "screen": "insights"},
                     db,
                 )
                 for row in unique_rows

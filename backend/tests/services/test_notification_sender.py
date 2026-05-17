@@ -146,6 +146,9 @@ async def test_morning_sends_at_configured_hour_and_minute():
         await send_morning_notifications(db, utc_now=utc_2330)
         mock_dispatch.assert_called_once()
         _, _, title, _, data = mock_dispatch.call_args.args
+        # `type` is the new primary routing key; `screen` kept for backward-compat.
+        # / `type` là key chính mới; `screen` giữ lại cho backward-compat.
+        assert data["type"] == "morning_insight"
         assert data["screen"] == "insights"
         assert "Lá bài" in title
 
@@ -260,7 +263,11 @@ async def test_evening_sends_single_fixed_notification():
         _, _, title, body, data = mock_dispatch.call_args.args
         assert title == EVENING_TITLE
         assert body == EVENING_BODY
-        assert data.get("screen") == "home"
+        # `type` is the new primary routing key; `screen` kept for backward-compat.
+        # Evening notification now routes to 'reflect' screen for healing journal.
+        # / `type` là key chính mới; evening route sang màn hình phản ánh 'reflect'.
+        assert data.get("type") == "evening_reminder"
+        assert data.get("screen") == "reflect"
 
 
 @pytest.mark.asyncio
@@ -287,3 +294,74 @@ async def test_send_batches_tokens_of_100():
         from app.services.notification_sender import send_push_notification
         await send_push_notification(tokens, "Tiêu đề", "Nội dung", {}, platform="ios")
         assert mock_apns.call_count == 150
+
+
+# ── Typed notification payload tests ─────────────────────────────────────────
+
+
+@pytest.mark.asyncio
+async def test_morning_payload_has_type_field():
+    """send_morning_notifications must include type='morning_insight' in the data payload.
+    This is the primary routing key on the frontend (notificationRouter.ts).
+    / send_morning_notifications phải có type='morning_insight' trong data payload —
+    đây là key chính để route phía frontend (notificationRouter.ts)."""
+    utc_2330 = datetime(2026, 5, 13, 23, 30, 0, tzinfo=timezone.utc)  # 06:30 VN
+    setting = _make_settings(morning_hour=6, morning_minute=30, tz="Asia/Ho_Chi_Minh")
+    token = _make_token()
+    db = _make_db([setting], [token])
+
+    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch:
+        from app.services.notification_sender import send_morning_notifications
+        await send_morning_notifications(db, utc_now=utc_2330)
+        mock_dispatch.assert_called_once()
+        _, _, _, _, data = mock_dispatch.call_args.args
+        assert data["type"] == "morning_insight", (
+            "Frontend notificationRouter.ts routes 'morning_insight' → /insights. "
+            "Missing type breaks notification deep link."
+        )
+        # Backward-compat: older app builds still need 'screen'.
+        # / App version cũ vẫn cần 'screen' để không bị broken.
+        assert data["screen"] == "insights"
+
+
+@pytest.mark.asyncio
+async def test_evening_payload_has_type_field():
+    """send_evening_reminders must include type='evening_reminder' in the data payload.
+    Route: evening_reminder → /(tabs)/reflect (healing journal screen).
+    / send_evening_reminders phải có type='evening_reminder' trong data payload.
+    Route: evening_reminder → /(tabs)/reflect (màn hình nhật ký chữa lành)."""
+    from unittest.mock import MagicMock
+    setting = MagicMock()
+    setting.user_id = 99
+    token = _make_token()
+    db = _make_db([setting], [token])
+
+    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch:
+        from app.services.notification_sender import send_evening_reminders
+        await send_evening_reminders(db)
+        mock_dispatch.assert_called_once()
+        _, _, _, _, data = mock_dispatch.call_args.args
+        assert data["type"] == "evening_reminder", (
+            "Frontend notificationRouter.ts routes 'evening_reminder' → /(tabs)/reflect. "
+            "Missing type breaks notification deep link."
+        )
+        assert data["screen"] == "reflect"
+
+
+@pytest.mark.asyncio
+async def test_weekly_insight_payload_has_type_field():
+    """send_weekly_insights_notification must include type='weekly_insight' in data.
+    / send_weekly_insights_notification phải có type='weekly_insight' trong data."""
+    from unittest.mock import MagicMock
+    setting = MagicMock()
+    setting.user_id = 55
+    token = _make_token()
+    db = _make_db([setting], [token])
+
+    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch:
+        from app.services.notification_sender import send_weekly_insights_notification
+        await send_weekly_insights_notification(db)
+        mock_dispatch.assert_called_once()
+        _, _, _, _, data = mock_dispatch.call_args.args
+        assert data["type"] == "weekly_insight"
+        assert data["screen"] == "insights"
