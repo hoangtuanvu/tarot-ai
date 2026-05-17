@@ -98,12 +98,18 @@ async def test_send_push_notification_morning_data_payload():
 # ── Timezone-aware morning notification tests ─────────────────────────────────
 
 
-def _make_settings(user_id=1, morning_hour=8, tz="Asia/Ho_Chi_Minh"):
-    """Helper: build a minimal UserSettings mock."""
+def _make_settings(user_id=1, morning_hour=6, morning_minute=30, tz="Asia/Ho_Chi_Minh",
+                   morning_notified_date=None):
+    """Helper: build a minimal UserSettings mock.
+    Defaults to 06:30 Asia/Ho_Chi_Minh to match the production default.
+    / Mặc định 06:30 Asia/Ho_Chi_Minh khớp với giá trị default của production.
+    """
     m = MagicMock()
     m.user_id = user_id
     m.timezone = tz
     m.get_morning_hour.return_value = morning_hour
+    m.get_morning_minute.return_value = morning_minute
+    m.morning_notified_date = morning_notified_date
     return m
 
 
@@ -126,18 +132,18 @@ def _make_db(settings_rows, token_rows):
 
 
 @pytest.mark.asyncio
-async def test_morning_sends_at_configured_hour():
-    """User configured 08:00 Asia/Ho_Chi_Minh (UTC+7).
-    At 01:00 UTC (== 08:00 VN) the notification MUST be dispatched.
-    / Khi đúng giờ sáng đã cài đặt, notification phải được gửi."""
-    utc_01 = datetime(2026, 5, 14, 1, 0, 0, tzinfo=timezone.utc)  # 08:00 VN
-    setting = _make_settings(morning_hour=8, tz="Asia/Ho_Chi_Minh")
+async def test_morning_sends_at_configured_hour_and_minute():
+    """User configured 06:30 Asia/Ho_Chi_Minh (UTC+7).
+    At 23:30 UTC the day before (== 06:30 VN) the notification MUST be dispatched.
+    / Khi đúng giờ VÀ phút cài đặt (23:30 UTC = 06:30 VN), phải gửi thông báo."""
+    utc_2330 = datetime(2026, 5, 13, 23, 30, 0, tzinfo=timezone.utc)  # 06:30 VN (May 14)
+    setting = _make_settings(morning_hour=6, morning_minute=30, tz="Asia/Ho_Chi_Minh")
     token = _make_token()
     db = _make_db([setting], [token])
 
     with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch:
         from app.services.notification_sender import send_morning_notifications
-        await send_morning_notifications(db, utc_now=utc_01)
+        await send_morning_notifications(db, utc_now=utc_2330)
         mock_dispatch.assert_called_once()
         _, _, title, _, data = mock_dispatch.call_args.args
         assert data["screen"] == "insights"
@@ -146,17 +152,17 @@ async def test_morning_sends_at_configured_hour():
 
 @pytest.mark.asyncio
 async def test_morning_skips_user_outside_configured_hour():
-    """User configured 08:00 Asia/Ho_Chi_Minh.
-    At 02:00 UTC (== 09:00 VN) the notification must NOT be sent.
+    """User configured 06:30 Asia/Ho_Chi_Minh.
+    At 00:00 UTC (== 07:00 VN) the notification must NOT be sent.
     / Ngoài giờ cài đặt, không được gửi thông báo."""
-    utc_02 = datetime(2026, 5, 14, 2, 0, 0, tzinfo=timezone.utc)  # 09:00 VN
-    setting = _make_settings(morning_hour=8, tz="Asia/Ho_Chi_Minh")
+    utc_0000 = datetime(2026, 5, 14, 0, 0, 0, tzinfo=timezone.utc)  # 07:00 VN
+    setting = _make_settings(morning_hour=6, morning_minute=30, tz="Asia/Ho_Chi_Minh")
     token = _make_token()
     db = _make_db([setting], [token])
 
     with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch:
         from app.services.notification_sender import send_morning_notifications
-        await send_morning_notifications(db, utc_now=utc_02)
+        await send_morning_notifications(db, utc_now=utc_0000)
         mock_dispatch.assert_not_called()
 
 
@@ -164,14 +170,72 @@ async def test_morning_skips_user_outside_configured_hour():
 async def test_morning_skips_user_with_no_tokens():
     """User is enabled but has no registered push tokens — no dispatch should happen.
     / Người dùng không có token thì không gửi."""
-    utc_01 = datetime(2026, 5, 14, 1, 0, 0, tzinfo=timezone.utc)
-    setting = _make_settings(morning_hour=8)
+    utc_2330 = datetime(2026, 5, 13, 23, 30, 0, tzinfo=timezone.utc)  # 06:30 VN
+    setting = _make_settings(morning_hour=6, morning_minute=30)
     db = _make_db([setting], [])  # empty token list
 
     with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch:
         from app.services.notification_sender import send_morning_notifications
-        await send_morning_notifications(db, utc_now=utc_01)
+        await send_morning_notifications(db, utc_now=utc_2330)
         mock_dispatch.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_morning_skips_wrong_minute():
+    """Scheduler fires at :00 but user is configured for :30 — must NOT send.
+    / Scheduler chạy lúc :00 nhưng user cài :30 — không được gửi."""
+    utc_2300 = datetime(2026, 5, 13, 23, 0, 0, tzinfo=timezone.utc)   # 06:00 VN (not 06:30)
+    setting = _make_settings(morning_hour=6, morning_minute=30, tz="Asia/Ho_Chi_Minh")
+    token = _make_token()
+    db = _make_db([setting], [token])
+
+    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch:
+        from app.services.notification_sender import send_morning_notifications
+        await send_morning_notifications(db, utc_now=utc_2300)
+        mock_dispatch.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_morning_dedup_prevents_second_send_same_day():
+    """If morning_notified_date already equals today's local date, no notification
+    must be dispatched — prevents duplicates on scheduler misfire replay.
+    / Nếu morning_notified_date đã là hôm nay, không được gửi lại — tránh trùng."""
+    from datetime import date
+    utc_2330 = datetime(2026, 5, 13, 23, 30, 0, tzinfo=timezone.utc)  # 06:30 VN May 14
+    local_today = date(2026, 5, 14)  # VN local date at that UTC time
+
+    setting = _make_settings(
+        morning_hour=6, morning_minute=30, tz="Asia/Ho_Chi_Minh",
+        morning_notified_date=local_today,  # already sent today
+    )
+    token = _make_token()
+    db = _make_db([setting], [token])
+
+    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch:
+        from app.services.notification_sender import send_morning_notifications
+        await send_morning_notifications(db, utc_now=utc_2330)
+        mock_dispatch.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_morning_dedup_resets_next_day():
+    """morning_notified_date from yesterday must NOT block today's notification.
+    / Ngày gửi hôm qua không được chặn thông báo hôm nay."""
+    from datetime import date
+    utc_2330 = datetime(2026, 5, 14, 23, 30, 0, tzinfo=timezone.utc)  # 06:30 VN May 15
+    yesterday = date(2026, 5, 14)  # VN local date was sent yesterday
+
+    setting = _make_settings(
+        morning_hour=6, morning_minute=30, tz="Asia/Ho_Chi_Minh",
+        morning_notified_date=yesterday,  # sent yesterday, not today
+    )
+    token = _make_token()
+    db = _make_db([setting], [token])
+
+    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch:
+        from app.services.notification_sender import send_morning_notifications
+        await send_morning_notifications(db, utc_now=utc_2330)
+        mock_dispatch.assert_called_once()
 
 
 # ── Evening reminder payload tests ────────────────────────────────────────────

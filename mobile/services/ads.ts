@@ -10,11 +10,13 @@
  * EN: Must be called after auth state is resolved (see app/_layout.tsx).
  * VI: Phải được gọi sau khi kiểm tra auth xong (xem app/_layout.tsx).
  */
-import MobileAds, {
+import {
+  MobileAds,
   AdsConsent,
   AdsConsentDebugGeography,
   AdsConsentStatus,
-} from 'react-native-google-mobile-ads';
+  adsAvailable,
+} from './googleMobileAds';
 
 let _initialized = false;
 
@@ -26,7 +28,7 @@ let _initialized = false;
  * VI: Consent phải hoàn tất trước khi tải bất kỳ quảng cáo nào.
  */
 export async function initAds(): Promise<void> {
-  if (_initialized) return;
+  if (!adsAvailable || _initialized) return;
 
   try {
     const consentInfo = await AdsConsent.requestInfoUpdate({

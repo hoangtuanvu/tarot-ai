@@ -16,7 +16,7 @@ import { useEffect, useRef, useCallback } from 'react';
 import {
   InterstitialAd,
   AdEventType,
-} from 'react-native-google-mobile-ads';
+} from '../services/googleMobileAds';
 import { INTERSTITIAL_UNIT_ID } from '../constants/adUnits';
 import { useAds } from './useAds';
 

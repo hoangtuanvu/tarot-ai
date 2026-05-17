@@ -3735,7 +3735,7 @@ db-1        | 2025-10-30 02:07:19.962 UTC [23825] FATAL:  database "tarot" does 
 db-1        | 2025-10-30 02:07:30.074 UTC [23833] FATAL:  database "tarot" does not exist
 db-1        | 2025-10-30 02:07:40.167 UTC [23841] FATAL:  database "tarot" does not exist
 db-1        | 2025-10-30 02:07:50.289 UTC [23849] FATAL:  database "tarot" does not exist
-db-1        | 2025-10-30 02:08:00.382 UTC [23857] FATAL:  database "tarot" does not exist
+db-1        | 2025-10-30 02:06:30.382 UTC [23857] FATAL:  database "tarot" does not exist
 db-1        | 2025-10-30 02:08:10.504 UTC [23865] FATAL:  database "tarot" does not exist
 db-1        | 2025-10-30 02:08:20.609 UTC [23874] FATAL:  database "tarot" does not exist
 db-1        | 2025-10-30 02:08:30.712 UTC [23882] FATAL:  database "tarot" does not exist
@@ -4448,7 +4448,7 @@ db-1        | 2025-10-30 04:07:19.705 UTC [29642] FATAL:  database "tarot" does 
 db-1        | 2025-10-30 04:07:29.787 UTC [29650] FATAL:  database "tarot" does not exist
 db-1        | 2025-10-30 04:07:39.869 UTC [29658] FATAL:  database "tarot" does not exist
 db-1        | 2025-10-30 04:07:49.949 UTC [29666] FATAL:  database "tarot" does not exist
-db-1        | 2025-10-30 04:08:00.037 UTC [29674] FATAL:  database "tarot" does not exist
+db-1        | 2025-10-30 04:06:30.037 UTC [29674] FATAL:  database "tarot" does not exist
 db-1        | 2025-10-30 04:08:10.136 UTC [29682] FATAL:  database "tarot" does not exist
 db-1        | 2025-10-30 04:08:20.234 UTC [29691] FATAL:  database "tarot" does not exist
 db-1        | 2025-10-30 04:08:30.313 UTC [29699] FATAL:  database "tarot" does not exist

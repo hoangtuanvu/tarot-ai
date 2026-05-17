@@ -16,7 +16,7 @@ import {
   RewardedAd,
   RewardedAdEventType,
   AdEventType,
-} from 'react-native-google-mobile-ads';
+} from '../services/googleMobileAds';
 import { REWARDED_UNIT_ID } from '../constants/adUnits';
 import { useAds } from './useAds';
 

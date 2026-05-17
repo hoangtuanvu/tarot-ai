@@ -19,7 +19,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import {
   BannerAd,
   BannerAdSize,
-} from 'react-native-google-mobile-ads';
+} from '../services/googleMobileAds';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BANNER_UNIT_ID } from '../constants/adUnits';
 import { useAds } from '../hooks/useAds';

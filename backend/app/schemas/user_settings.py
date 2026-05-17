@@ -29,7 +29,7 @@ class UserSettingsUpdate(BaseModel):
         if v is None:
             return v
         if not re.match(r"^\d{2}:\d{2}$", v):
-            raise ValueError("Time must be in HH:MM format (e.g. '08:00')")
+            raise ValueError("Time must be in HH:MM format (e.g. '06:30')")
         hour, minute = int(v[:2]), int(v[3:])
         if not (0 <= hour <= 23 and 0 <= minute <= 59):
             raise ValueError("Invalid time: hour must be 0-23, minute must be 0-59")

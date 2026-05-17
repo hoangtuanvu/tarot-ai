@@ -285,10 +285,17 @@ async def send_push_notification(
 async def send_morning_notifications(
     db: AsyncSession, utc_now: datetime | None = None
 ) -> None:
-    """Send morning card-of-day notification to users whose configured local hour
-    matches the current UTC time.  The scheduler fires this every hour; the
-    timezone check here ensures each user receives exactly one notification per day
-    at their preferred time.
+    """Send morning card-of-day notification to users whose configured local time
+    (hour AND minute) matches the current UTC time.
+
+    The scheduler fires every 30 minutes (:00 and :30); this function checks both
+    hour and minute so only users whose exact configured time matches receive a push.
+    A DB-level ``morning_notified_date`` guard prevents duplicates if the scheduler
+    replays a job after a server restart.
+
+    / Gửi thông báo buổi sáng cho người dùng có giờ cài đặt (cả giờ lẫn phút) khớp
+    với giờ UTC hiện tại. Cột morning_notified_date ngăn gửi trùng khi scheduler
+    chạy lại sau restart.
     """
     now_utc = utc_now or datetime.now(tz=timezone.utc)
 
@@ -299,15 +306,31 @@ async def send_morning_notifications(
 
     for user_setting in settings_list:
         try:
-            # Only dispatch when current UTC maps to the user's configured morning hour
-            # in their local timezone (e.g. 01:00 UTC == 08:00 Asia/Ho_Chi_Minh).
             try:
                 tz = ZoneInfo(user_setting.timezone or "Asia/Ho_Chi_Minh")
             except ZoneInfoNotFoundError:
                 tz = ZoneInfo("Asia/Ho_Chi_Minh")
 
-            local_hour = now_utc.astimezone(tz).hour
+            local_now = now_utc.astimezone(tz)
+            local_hour = local_now.hour
+            local_minute = local_now.minute
+
+            # Guard 1 — time match: both hour and minute must match the configured time.
+            # / Kiểm tra giờ VÀ phút khớp với giờ đã cài đặt.
             if local_hour != user_setting.get_morning_hour():
+                continue
+            if local_minute != user_setting.get_morning_minute():
+                continue
+
+            # Guard 2 — date dedup: skip if already sent today (local date).
+            # Prevents duplicate sends on scheduler misfire replay after server restart.
+            # / Bỏ qua nếu đã gửi hôm nay, tránh gửi trùng khi server restart.
+            local_today = local_now.date()
+            if user_setting.morning_notified_date == local_today:
+                logger.debug(
+                    f"Morning notification already sent today for user {user_setting.user_id} "
+                    f"({local_today}) — skipping duplicate."
+                )
                 continue
 
             token_result = await db.execute(
@@ -330,7 +353,10 @@ async def send_morning_notifications(
                 for row in rows
             ]
             await asyncio.gather(*tasks, return_exceptions=True)
-            await db.commit()  # persist any stale-token deletions
+
+            # Mark as sent for today before committing so the guard is durable.
+            user_setting.morning_notified_date = local_today
+            await db.commit()  # persist date guard + any stale-token deletions
         except Exception as e:
             logger.error(
                 f"Morning notification failed for user {user_setting.user_id}: {e}"

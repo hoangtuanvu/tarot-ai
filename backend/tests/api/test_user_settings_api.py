@@ -19,7 +19,7 @@ def make_fake_settings(**kwargs) -> MagicMock:
     m = MagicMock()
     m.id = kwargs.get("id", 1)
     m.user_id = kwargs.get("user_id", 42)
-    m.notification_morning_time = kwargs.get("notification_morning_time", "08:00")
+    m.notification_morning_time = kwargs.get("notification_morning_time", "06:30")
     m.timezone = kwargs.get("timezone", "Asia/Ho_Chi_Minh")
     m.evening_reminder_enabled = kwargs.get("evening_reminder_enabled", True)
     m.notifications_enabled = kwargs.get("notifications_enabled", True)
@@ -68,7 +68,7 @@ def test_get_settings_returns_200():
     assert response.status_code == 200
     data = response.json()
     assert data["user_id"] == 42
-    assert data["notification_morning_time"] == "08:00"
+    assert data["notification_morning_time"] == "06:30"
     assert data["timezone"] == "Asia/Ho_Chi_Minh"
 
 

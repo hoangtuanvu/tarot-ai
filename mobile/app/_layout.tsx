@@ -69,11 +69,39 @@ async function registerForPushNotifications(): Promise<void> {
 
 const INSIGHT_SPLASH_KEY = 'insight_splash_shown_date';
 
+/**
+ * Map a backend notification `screen` value to an expo-router path.
+ * Keep in sync with notification_sender.py data payloads.
+ * / Ánh xạ giá trị `screen` từ backend sang đường dẫn expo-router.
+ */
+function resolveNotificationRoute(screen: string): string | null {
+  switch (screen) {
+    case 'insights':  return '/insights';
+    case 'home':      return '/(tabs)/home';
+    case 'tarot':     return '/(tabs)/tarot';
+    case 'journal':   return '/(tabs)/journal';
+    case 'gratitude': return '/(tabs)/gratitude';
+    case 'reflect':   return '/(tabs)/reflect';
+    default:          return null;
+  }
+}
+
 function AuthGate({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, loadStoredAuth } = useAuthStore();
   const { loadSettings } = useSettingsStore();
   const [checking, setChecking] = useState(true);
   const { colors } = useTheme();
+
+  // Holds the `screen` value from a cold-launch notification tap.
+  // Navigation must be deferred until auth has resolved to prevent the deep
+  // link being clobbered by the login redirect.
+  // / Lưu giá trị `screen` khi app mở từ notification (cold launch).
+  // Phải chờ auth xong mới navigate để tránh bị redirect về /login mất deep link.
+  const pendingNotifScreenRef = React.useRef<string | null>(null);
+  // Flipped to true once checking=false && isAuthenticated — lets the async
+  // getLastNotificationResponseAsync callback navigate immediately if it
+  // resolves after auth has already completed.
+  const authReadyRef = React.useRef(false);
 
   useEffect(() => {
     Promise.all([loadStoredAuth(), loadSettings()])
@@ -82,9 +110,20 @@ function AuthGate({ children }: { children: React.ReactNode }) {
       .finally(() => setChecking(false));
   }, []);
 
+  // Auth resolution: redirect to login OR navigate to pending deep link.
   useEffect(() => {
-    if (!checking && !isAuthenticated) {
+    if (checking) return;
+    if (!isAuthenticated) {
       router.replace('/login');
+      return;
+    }
+    // User is authenticated — flush any pending cold-launch deep link.
+    authReadyRef.current = true;
+    const pending = pendingNotifScreenRef.current;
+    if (pending) {
+      pendingNotifScreenRef.current = null;
+      const route = resolveNotificationRoute(pending);
+      if (route) router.push(route as never);
     }
   }, [checking, isAuthenticated]);
 
@@ -95,22 +134,31 @@ function AuthGate({ children }: { children: React.ReactNode }) {
 
   // Notification tap routing
   useEffect(() => {
+    // Cold-launch case: app was closed when user tapped the notification.
+    // Store the screen and let the auth-resolution effect handle navigation
+    // so the deep link survives the login redirect.
+    // / App đang đóng khi user nhấn notification: lưu screen, để auth effect navigate sau.
     Notifications.getLastNotificationResponseAsync().then((response) => {
-      const screen = response?.notification.request.content.data?.screen;
-      if (screen === 'insights') {
-        router.push('/insights');
-      } else if (screen === 'home') {
-        router.push('/(tabs)/home');
+      const screen = response?.notification.request.content.data?.screen as string | undefined;
+      if (!screen) return;
+      if (authReadyRef.current) {
+        // Auth already resolved before this async resolved — navigate now.
+        const route = resolveNotificationRoute(screen);
+        if (route) router.push(route as never);
+      } else {
+        // Auth still pending — store for the auth-resolution effect.
+        pendingNotifScreenRef.current = screen;
       }
     });
 
+    // Foreground / background case: app is already running.
+    // User is authenticated at this point so navigate immediately.
+    // / App đang chạy khi user nhấn notification: navigate ngay lập tức.
     const notifSubscription = Notifications.addNotificationResponseReceivedListener((response) => {
-      const screen = response.notification.request.content.data?.screen;
-      if (screen === 'insights') {
-        router.push('/insights');
-      } else if (screen === 'home') {
-        router.push('/(tabs)/home');
-      }
+      const screen = response.notification.request.content.data?.screen as string | undefined;
+      if (!screen) return;
+      const route = resolveNotificationRoute(screen);
+      if (route) router.push(route as never);
     });
 
     return () => notifSubscription.remove();

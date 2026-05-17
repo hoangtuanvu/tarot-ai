@@ -163,7 +163,7 @@ export default function SettingsScreen() {
   const [testingPush, setTestingPush] = useState(false);
 
   // API-backed notification settings
-  const [morningTime, setMorningTime] = useState('08:00');
+  const [morningTime, setMorningTime] = useState('06:30');
   const [eveningEnabled, setEveningEnabled] = useState(true);
   const [notificationsEnabledSetting, setNotificationsEnabledSetting] = useState(true);
 
@@ -174,7 +174,7 @@ export default function SettingsScreen() {
 
   useEffect(() => {
     if (settingsQuery.data) {
-      setMorningTime(settingsQuery.data.notification_morning_time ?? '08:00');
+      setMorningTime(settingsQuery.data.notification_morning_time ?? '06:30');
       setEveningEnabled(settingsQuery.data.evening_reminder_enabled ?? true);
       setNotificationsEnabledSetting(settingsQuery.data.notifications_enabled ?? true);
     }
@@ -353,7 +353,7 @@ export default function SettingsScreen() {
   const handleMorningTimeBlur = () => {
     const valid = /^\d{2}:\d{2}$/.test(morningTime);
     if (!valid) {
-      setMorningTime('08:00');
+      setMorningTime('06:30');
       return;
     }
     saveMutation.mutate({ notification_morning_time: morningTime });
@@ -473,7 +473,7 @@ export default function SettingsScreen() {
                   value={morningTime}
                   onChangeText={setMorningTime}
                   onBlur={handleMorningTimeBlur}
-                  placeholder="08:00"
+                  placeholder="06:30"
                   keyboardType="numbers-and-punctuation"
                   maxLength={5}
                   style={[
@@ -509,16 +509,6 @@ export default function SettingsScreen() {
                 onPress={handleEveningReminderToggle}
                 showToggle
                 toggleValue={eveningEnabled}
-              />
-              <SettingsRow
-                icon={Bell}
-                iconBg={isDark ? 'rgba(245,158,11,0.18)' : '#FEF3C7'}
-                iconColor="#F59E0B"
-                label={testingPush ? t('common.loading') : t('profile.testNotification')}
-                themeColors={colors}
-                isDark={isDark}
-                onPress={testingPush ? undefined : handleTestNotification}
-                isLast
               />
             </>
           ) : null}

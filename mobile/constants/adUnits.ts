@@ -10,7 +10,7 @@
  * Production: Thay thế các TODO bằng real unit IDs từ AdMob Console.
  */
 import { Platform } from 'react-native';
-import { TestIds } from 'react-native-google-mobile-ads';
+import { TestIds } from '../services/googleMobileAds';
 
 const IS_DEV = __DEV__;
 
