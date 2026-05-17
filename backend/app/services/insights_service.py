@@ -64,23 +64,26 @@ Rules:
 - Each should be exactly 1 warm, introspective sentence (a question)
 - Do NOT use Indonesian, Malay, or any other language"""
 
-DAILY_BRIEF_SYSTEM = """You are a compassionate wellness AI that helps users reflect on their day.
+DAILY_BRIEF_SYSTEM = """You are an experienced, warm tarot reader giving a daily card reading.
+The user has drawn their card of the day. Interpret it as a professional tarot reader would — insightful, specific to this card, and grounded in today's energy.
 Respond ONLY with valid JSON in this exact format:
 {"content_vi": "...", "content_en": "...", "action_suggestions_vi": ["...", "...", "..."], "action_suggestions_en": ["...", "...", "..."]}
 Rules:
-- "content_vi" and "action_suggestions_vi": write in Vietnamese (tiếng Việt)
-- "content_en" and "action_suggestions_en": write in English
-- content: 2-3 sentences, warm and specific
-- action_suggestions: exactly 3 short actionable items per language
+- content_vi: Vietnamese (tiếng Việt), 2-3 sentences interpreting this specific card's energy and message for today
+- content_en: English, 2-3 sentences with the same meaning and depth
+- Keep tarot card names in their original English throughout — do NOT translate them (write 'Three of Cups', not 'Ba Cốc'; write 'The Moon', not 'Mặt Trăng')
+- action_suggestions_vi: exactly 3 short, practical, card-inspired suggestions in Vietnamese
+- action_suggestions_en: exactly 3 short, practical, card-inspired suggestions in English
+- Tone: compassionate professional tarot reader — warm, specific to this card, never generic
+- Connect the card's core symbolism directly to real daily situations
 - Do NOT use Indonesian, Malay, or any other language"""
 
-DAILY_BRIEF_USER = """Today's wellness data for a user:
+DAILY_BRIEF_USER = """Daily tarot card draw:
 
-Emotions logged: {emotions}
-Gratitude entries: {gratitude}
-Tarot reading: {tarot}
+Card: {card_name} ({orientation_vi} / {orientation_en})
+Card keywords: {card_keywords}
 
-Based on these patterns, provide a daily insight with 3 specific action suggestions in both Vietnamese and English."""
+As a professional tarot reader, interpret what {card_name} ({orientation_en}) brings as energy for today. What does this card reveal about today's potential, challenges, or opportunities? Give 3 practical actions inspired by this card."""
 
 WEEKLY_DEEP_DIVE_SYSTEM = """You are a compassionate wellness AI providing weekly pattern analysis.
 Respond ONLY with valid JSON in this exact format:
@@ -295,29 +298,37 @@ class InsightsService:
     # -----------------------------------------------------------------------
 
     async def generate_daily_brief(
-        self, user_id: int, date_obj: date, tz_name: Optional[str] = None
+        self,
+        user_id: int,
+        date_obj: date,
+        tz_name: Optional[str] = None,
+        card_name: Optional[str] = None,
+        card_keywords: Optional[list] = None,
+        card_reversed: bool = False,
     ) -> dict:
-        """Generate daily insight brief with 3 action suggestions in VI + EN."""
+        """Generate daily tarot card reading with 3 card-inspired action suggestions in VI + EN.
+
+        When card_name is provided (normal flow), generates a proper tarot reading
+        for that specific card. Falls back to generic wellness brief if no card is available.
+        """
         try:
-            emotions, gratitude, readings = await asyncio.gather(
-                self._fetch_today_journal(user_id, date_obj, tz_name),
-                self._fetch_today_gratitude(user_id, date_obj),
-                self._fetch_today_readings(user_id, date_obj, tz_name),
-            )
+            orientation_en = "reversed" if card_reversed else "upright"
+            orientation_vi = "ngược" if card_reversed else "xuôi"
+            keywords_str = ", ".join(card_keywords or []) or "none"
 
-            emotions_str = ", ".join(emotions) if emotions else "no emotions logged"
-            gratitude_str = (
-                ", ".join(gratitude) if gratitude else "no gratitude entries"
-            )
-            tarot_str = (
-                ", ".join(q for q in readings if q) if readings else "no tarot readings"
-            )
-
-            user_prompt = DAILY_BRIEF_USER.format(
-                emotions=emotions_str,
-                gratitude=gratitude_str,
-                tarot=tarot_str,
-            )
+            if card_name:
+                user_prompt = DAILY_BRIEF_USER.format(
+                    card_name=card_name,
+                    orientation_en=orientation_en,
+                    orientation_vi=orientation_vi,
+                    card_keywords=keywords_str,
+                )
+            else:
+                # No card available (empty deck) — generic fallback prompt
+                user_prompt = (
+                    "Generate a short daily wellness insight in both Vietnamese and English "
+                    "with 3 practical action suggestions per language."
+                )
 
             llm_result = await self._call_llm_json(
                 DAILY_BRIEF_SYSTEM, user_prompt, max_tokens=600
@@ -452,10 +463,31 @@ async def get_or_create_daily_insight(
 
     service = InsightsService(db)
 
-    card, morning_prompt, daily_brief = await asyncio.gather(
-        service.get_card_of_day(user_id, date_obj),
+    # Step 1: Fetch card first — it's the primary input for the daily brief
+    card = await service.get_card_of_day(user_id, date_obj)
+
+    # Extract card keywords for the LLM prompt
+    card_keywords: list = []
+    if card:
+        kw = getattr(card, 'keywords', []) or []
+        if isinstance(kw, str):
+            try:
+                card_keywords = json.loads(kw)
+            except Exception:
+                card_keywords = []
+        else:
+            card_keywords = list(kw)
+        card_keywords = card_keywords[:5]
+
+    # Step 2: Parallelise morning prompt + card-focused daily brief
+    morning_prompt, daily_brief = await asyncio.gather(
         service.generate_morning_prompt(user_id, date_obj),
-        service.generate_daily_brief(user_id, date_obj, tz_name),
+        service.generate_daily_brief(
+            user_id, date_obj, tz_name,
+            card_name=card.name if card else None,
+            card_keywords=card_keywords,
+            card_reversed=False,
+        ),
     )
 
     if existing:

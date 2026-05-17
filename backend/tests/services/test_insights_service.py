@@ -113,7 +113,6 @@ async def test_generate_morning_prompt_returns_bilingual(mock_db):
 async def test_generate_daily_brief_returns_content_and_3_actions(mock_db):
     """Daily brief returns content + exactly 3 action suggestions in both languages."""
     service = InsightsService(mock_db)
-    mock_db.execute.return_value = _scalars_result([])
 
     llm_response = {
         "content_vi": "Nội dung tiếng Việt hôm nay.",
@@ -122,7 +121,9 @@ async def test_generate_daily_brief_returns_content_and_3_actions(mock_db):
         "action_suggestions_en": ["Action 1", "Action 2", "Action 3"],
     }
     with patch.object(service, "_call_llm_json", new=AsyncMock(return_value=llm_response)):
-        result = await service.generate_daily_brief(1, date(2026, 4, 30))
+        result = await service.generate_daily_brief(
+            1, date(2026, 4, 30), card_name="Three of Cups", card_keywords=["joy", "celebration"]
+        )
 
     assert "content_vi" in result
     assert "content_en" in result
@@ -131,9 +132,8 @@ async def test_generate_daily_brief_returns_content_and_3_actions(mock_db):
 
 
 async def test_generate_daily_brief_graceful_on_empty_data(mock_db):
-    """Daily brief returns valid fallback dict when user has no data and LLM fails."""
+    """Daily brief returns valid fallback dict when LLM fails (no card provided)."""
     service = InsightsService(mock_db)
-    mock_db.execute.return_value = _scalars_result([])
 
     with patch.object(service, "_call_llm_json", new=AsyncMock(return_value=None)):
         result = await service.generate_daily_brief(1, date(2026, 4, 30))
@@ -144,6 +144,38 @@ async def test_generate_daily_brief_graceful_on_empty_data(mock_db):
     assert "action_suggestions_en" in result
     assert len(result["action_suggestions_vi"]) == 3
     assert len(result["action_suggestions_en"]) == 3
+
+
+async def test_generate_daily_brief_uses_card_for_tarot_reading(mock_db):
+    """Daily brief with a card uses it as the primary reading input."""
+    service = InsightsService(mock_db)
+
+    captured_user_prompts = []
+
+    async def capture_llm(system, user, *args, **kwargs):
+        captured_user_prompts.append(user)
+        return {
+            "content_vi": "Three of Cups mang năng lượng vui vẻ.",
+            "content_en": "Three of Cups brings joyful energy.",
+            "action_suggestions_vi": ["Gợi ý 1", "Gợi ý 2", "Gợi ý 3"],
+            "action_suggestions_en": ["Action 1", "Action 2", "Action 3"],
+        }
+
+    with patch.object(service, "_call_llm_json", new=capture_llm):
+        result = await service.generate_daily_brief(
+            1,
+            date(2026, 4, 30),
+            card_name="Three of Cups",
+            card_keywords=["joy", "celebration", "friendship"],
+            card_reversed=False,
+        )
+
+    assert len(captured_user_prompts) == 1
+    prompt = captured_user_prompts[0]
+    assert "Three of Cups" in prompt
+    assert "upright" in prompt
+    assert "joy" in prompt
+    assert result["content_vi"] == "Three of Cups mang năng lượng vui vẻ."
 
 
 # ---------------------------------------------------------------------------

@@ -77,14 +77,17 @@ Rules:
 - Keep tarot card names in their original English — do NOT translate card names (e.g. write 'The Moon', not 'Mặt Trăng')
 - Do NOT use Indonesian, Malay, or any other language"""
 
-_WEEKLY_SYSTEM = """You are a compassionate wellness AI providing weekly pattern analysis.
+_WEEKLY_SYSTEM = """You are a compassionate tarot reader and wellness guide giving a weekly reflection.
 Respond ONLY with valid JSON:
 {"content_vi": "...", "content_en": "...", "action_suggestions_vi": ["...", "...", "..."], "action_suggestions_en": ["...", "...", "..."]}
 Rules:
-- content_vi and action_suggestions_vi: Vietnamese (tiếng Việt)
-- content_en and action_suggestions_en: English
-- content: 2-3 sentences summarising patterns; if tarot cards were drawn, weave them naturally into the story
-- action_suggestions: exactly 3 short items per language
+- content_vi: Vietnamese (tiếng Việt), 2-3 sentences telling a warm, flowing story of this week's emotional journey
+- content_en: English, 2-3 sentences with the same depth and narrative warmth
+- Write a FLOWING NARRATIVE about the week's emotional themes and growth — NOT a card listing
+- If referencing tarot cards, always keep their original English names (e.g. 'Nine of Wands', not 'Chín Gậy'; 'The Empress', not 'Nữ Hoàng') and weave them as symbolic themes in the story, never as a checklist
+- action_suggestions: exactly 3 forward-looking suggestions for the week ahead per language — practical and encouraging
+- Tone: warm, personal — like a trusted friend reflecting WITH you on your week
+- Do NOT enumerate cards (no 'Card 1… Card 2…', no listing card names in sequence)
 - Do NOT use Indonesian, Malay, or any other language"""
 
 _PATTERNS_SYSTEM = """You are a compassionate wellness AI providing 30-day pattern insights.
@@ -455,10 +458,13 @@ class IntelligenceService:
 
         user_prompt = (
             f"Weekly period: {week_start.isoformat()} to {week_end.isoformat()}\n"
-            f"Top emotions: {top_3_str}\n"
+            f"Dominant emotions: {top_3_str}\n"
             f"Gratitude themes: {mood_str}\n"
-            f"Tarot questions: {tarot_str}\n"
-            f"Cards drawn this week: {cards_str}"
+            f"Tarot questions asked: {tarot_str}\n"
+            f"Cards drawn this week: {cards_str}\n\n"
+            f"Write a warm narrative reflection on this week's emotional journey. "
+            f"Focus on feelings and inner themes — weave the tarot symbolism naturally if relevant, "
+            f"but do not list the cards."
         )
 
         result = await self._call_llm_json(_WEEKLY_SYSTEM, user_prompt, max_tokens=700)
