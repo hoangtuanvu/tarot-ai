@@ -469,7 +469,8 @@ class AgentService:
         ]
 
         try:
-            cutoff = datetime.now(timezone.utc) - timedelta(days=30)
+            # Use offset-naive UTC to match timezone-naive created_at columns in DB
+            cutoff = datetime.utcnow() - timedelta(days=30)
 
             # ── Recent reading questions ──────────────────────────────────
             r_readings = await db.execute(
@@ -606,6 +607,19 @@ class AgentService:
                 }
                 logger.debug(f"Using known spread_id: {spread_id}")
 
+            # ⚠️  spread_id given but unknown — log and fall back to default
+            elif spread_id and spread_id not in self.spread_index:
+                logger.warning(
+                    f"spread_id '{spread_id}' not found in index; falling back to 'three-card'"
+                )
+                s = self.spread_index["three-card"]
+                spread_used = {
+                    "id": s["id"],
+                    "name": s["name"],
+                    "description": s["description"],
+                    "positions": s["positions"],
+                }
+
             # ✅ FALLBACK: If spread_object provided, validate and use it
             elif spread_object:
                 validated = self._validate_and_normalize_spread(spread_object)
@@ -708,15 +722,18 @@ class AgentService:
             f"User {user_id} revealing card {session_card_id} in session {session_id}"
         )
 
+        # Validate session/card before entering the try block so KeyError
+        # propagates as 404, not a logged ERROR in the generic except handler.
+        session = self._sessions.get(session_id)
+        if not session:
+            logger.warning(f"Session {session_id} not found (may have expired after restart)")
+            raise KeyError("Session not found")
+
+        card = session.get(session_card_id)
+        if not card:
+            raise KeyError("Card not found in session")
+
         try:
-            session = self._sessions.get(session_id)
-            if not session:
-                raise KeyError("Session not found")
-
-            card = session.get(session_card_id)
-            if not card:
-                raise KeyError("Card not found in session")
-
             # ✅ Generate content only if empty
             if not card.content:
                 logger.debug(f"Generating content for card {session_card_id}")

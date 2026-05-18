@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, Query, Depends
 from datetime import datetime, timedelta, timezone
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, and_
+from sqlalchemy import select, func, and_, delete, update
 from sqlalchemy.orm import joinedload
 from typing import Optional
 from loguru import logger
@@ -228,6 +228,16 @@ async def delete_reading(entry_id: int, db: AsyncSession = Depends(get_db)):
 
         if not db_entry:
             raise HTTPException(status_code=404, detail="Reading not found")
+
+        # Delete associated cards first (FK: reading_cards.reading_id → readings.id)
+        await db.execute(delete(ReadingCard).where(ReadingCard.reading_id == entry_id))
+
+        # Orphan any clarification-round child readings to avoid self-ref FK violation
+        await db.execute(
+            update(Reading)
+            .where(Reading.parent_reading_id == entry_id)
+            .values(parent_reading_id=None)
+        )
 
         await db.delete(db_entry)
         await db.commit()

@@ -205,12 +205,8 @@ export default function ProfileEditScreen() {
             : t('profile.editProfileAuthEmail');
 
     const AuthIcon = isGoogleUser ? Shield : isAppleUser ? Shield : Mail;
-    const authIconColor = isGoogleUser ? '#4285F4' : isAppleUser ? (isDark ? '#F5F5F5' : '#1A1A1A') : colors.accent;
-    const authIconBg = isGoogleUser
-        ? isDark ? 'rgba(66,133,244,0.18)' : 'rgba(66,133,244,0.10)'
-        : isAppleUser
-            ? isDark ? 'rgba(255,255,255,0.12)' : 'rgba(26,26,26,0.08)'
-            : isDark ? colors.accentLight : colors.accentSubtle;
+    const authIconColor = colors.accent;
+    const authIconBg = isDark ? colors.accentLight : colors.accentSubtle;
 
     return (
         <GradientScreen colors={gradients.profile}>
