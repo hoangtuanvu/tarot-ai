@@ -1,8 +1,9 @@
-import { FileText, Globe, Mail, AlertTriangle } from 'lucide-react';
+import { FileText, Mail } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { LegalHeader, LegalHero, LegalFooter, LegalContentShell, SectionWrapper } from './LegalShared';
+import { LegalHeader, LegalHero, LegalFooter, LegalContentShell, SectionWrapper, Globe } from './LegalShared';
+import { AlertTriangle } from 'lucide-react';
 
 interface Disclaimer { title: string; body: string; }
 interface Section {
@@ -27,15 +28,20 @@ export default function TermsPage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const ACCENT = '#0EA5E9';
+
   return (
-    <div className="min-h-dvh flex flex-col bg-[#F9FAFB]">
+    <div className="min-h-dvh flex flex-col" style={{ background: '#FAFAF9' }}>
       <LegalHeader backLabel={t('common.back')} />
 
       <LegalHero
-        icon={<FileText className="w-8 h-8 text-[#4B5563]" />}
+        icon={<FileText />}
         title={t('terms.title')}
         subtitle={t('terms.subtitle')}
         lastUpdated={t('common.lastUpdated')}
+        accentColor={ACCENT}
+        gradientFrom="rgba(14,165,233,0.07)"
+        gradientTo="rgba(6,214,160,0.05)"
       />
 
       <main className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 py-6 pb-16" id="main-content">
@@ -48,42 +54,51 @@ export default function TermsPage() {
                 key={i}
                 number={i + 1}
                 heading={section.heading}
-                accentHex="#9CA3AF"
+                accentHex={ACCENT}
               >
-                {/* Disclaimer callout (Tarot/Numerology section) — uses AlertTriangle SVG */}
+                {/* Disclaimer callout — amber warning */}
                 {section.disclaimer && (
-                  <div className="rounded-2xl border border-amber-200 overflow-hidden">
-                    <div className="flex items-center gap-2.5 px-4 py-3 bg-amber-50 border-b border-amber-200">
-                      <div className="w-7 h-7 rounded-lg bg-amber-100 flex items-center justify-center flex-shrink-0">
-                        <AlertTriangle className="w-4 h-4 text-amber-600" />
+                  <div className="rounded-xl overflow-hidden" style={{ border: '1px solid rgba(245,158,11,0.3)' }}>
+                    <div
+                      className="flex items-center gap-2.5 px-4 py-3"
+                      style={{ background: 'rgba(245,158,11,0.08)', borderBottom: '1px solid rgba(245,158,11,0.2)' }}
+                    >
+                      <div
+                        className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
+                        style={{ background: 'rgba(245,158,11,0.15)' }}
+                      >
+                        <AlertTriangle className="w-4 h-4" style={{ color: '#D97706' }} />
                       </div>
-                      <p className="text-sm font-bold text-[#374151]">
+                      <p className="text-sm font-bold" style={{ color: '#92400E' }}>
                         {section.disclaimer.title.replace(/^⚠️\s*/, '')}
                       </p>
                     </div>
-                    <div className="px-4 py-3 bg-amber-50/60">
-                      <p className="text-[14px] text-[#374151] leading-relaxed">{section.disclaimer.body}</p>
+                    <div className="px-4 py-3" style={{ background: 'rgba(245,158,11,0.04)' }}>
+                      <p className="text-[14px] leading-relaxed" style={{ color: '#78350F' }}>{section.disclaimer.body}</p>
                     </div>
                   </div>
                 )}
 
                 {/* Body */}
                 {section.body && !isLast && (
-                  <p className="text-[15px] text-[#374151] leading-[1.75] max-w-[65ch]">{section.body}</p>
+                  <p className="text-[15px] leading-[1.75] max-w-[65ch]" style={{ color: '#374151' }}>{section.body}</p>
                 )}
 
                 {/* Intro */}
                 {section.intro && (
-                  <p className="text-[15px] text-[#374151] leading-[1.75] max-w-[65ch]">{section.intro}</p>
+                  <p className="text-[15px] leading-[1.75] max-w-[65ch]" style={{ color: '#374151' }}>{section.intro}</p>
                 )}
 
                 {/* List */}
                 {section.items && (
                   <ul className="space-y-2.5" role="list">
                     {section.items.map((item, j) => (
-                      <li key={j} className="flex gap-2.5 text-[14px] text-[#374151]">
-                        <span className="w-5 h-5 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] flex items-center justify-center flex-shrink-0 mt-0.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#6B7280]" />
+                      <li key={j} className="flex gap-2.5 text-[14px]" style={{ color: '#374151' }}>
+                        <span
+                          className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
+                          style={{ background: `${ACCENT}12`, border: `1.5px solid ${ACCENT}25` }}
+                        >
+                          <span className="w-1.5 h-1.5 rounded-full" style={{ background: ACCENT }} />
                         </span>
                         <span className="leading-relaxed max-w-[58ch]">{item}</span>
                       </li>
@@ -94,12 +109,24 @@ export default function TermsPage() {
                 {/* Last section contact */}
                 {isLast && (
                   <div className="space-y-3">
-                    <p className="text-[15px] text-[#374151] leading-[1.75] max-w-[65ch]">{section.body}</p>
-                    <div className="bg-[#F9FAFB] rounded-2xl border border-[#E5E7EB] p-5 space-y-2">
-                      <p className="font-bold text-[#1E0B3E] text-sm">Healinglinh.life</p>
+                    <p className="text-[15px] leading-[1.75] max-w-[65ch]" style={{ color: '#374151' }}>{section.body}</p>
+                    <div
+                      className="rounded-2xl p-5 space-y-3"
+                      style={{ background: `${ACCENT}06`, border: `1px solid ${ACCENT}18` }}
+                    >
+                      <div className="flex items-center gap-2">
+                        <div
+                          className="w-6 h-6 rounded-lg flex items-center justify-center"
+                          style={{ background: 'linear-gradient(135deg, #9D4EDD 0%, #06D6A0 100%)' }}
+                        >
+                          <span className="text-white text-[10px]">✦</span>
+                        </div>
+                        <p className="font-bold text-sm" style={{ color: '#1A1A2E' }}>Healinglinh.life</p>
+                      </div>
                       <a
                         href="mailto:support@healinglinh.life"
-                        className="inline-flex items-center gap-2 text-sm text-[#111827] hover:text-[#111827] transition-colors group"
+                        className="inline-flex items-center gap-2 text-sm transition-colors group"
+                        style={{ color: ACCENT }}
                       >
                         <Mail className="w-4 h-4 flex-shrink-0" />
                         <span className="group-hover:underline underline-offset-2">support@healinglinh.life</span>
@@ -109,7 +136,8 @@ export default function TermsPage() {
                         href="https://healinglinh.life"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 text-sm text-[#111827] hover:text-[#111827] transition-colors group"
+                        className="inline-flex items-center gap-2 text-sm transition-colors group"
+                        style={{ color: ACCENT }}
                       >
                         <Globe className="w-4 h-4 flex-shrink-0" />
                         <span className="group-hover:underline underline-offset-2">healinglinh.life</span>

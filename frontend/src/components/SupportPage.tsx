@@ -61,15 +61,20 @@ export default function SupportPage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const ACCENT = '#10B981';
+
   return (
-    <div className="min-h-dvh flex flex-col bg-[#F9FAFB]">
+    <div className="min-h-dvh flex flex-col" style={{ background: '#FAFAF9' }}>
       <LegalHeader backLabel={t('common.back')} />
 
       <LegalHero
-        icon={<HeartHandshake className="w-8 h-8 text-[#4B5563]" />}
+        icon={<HeartHandshake />}
         title={t('support.title')}
         subtitle={t('support.subtitle')}
         lastUpdated=""
+        accentColor={ACCENT}
+        gradientFrom="rgba(16,185,129,0.07)"
+        gradientTo="rgba(6,214,160,0.05)"
       />
 
       <main className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 py-6 pb-16" id="main-content">
@@ -83,6 +88,7 @@ export default function SupportPage() {
             label={t('support.email.label')}
             value={t('support.email.address')}
             note={t('support.email.note')}
+            accentColor={ACCENT}
           />
           <ContactCard
             href="https://www.facebook.com/healinglinh.life"
@@ -91,21 +97,29 @@ export default function SupportPage() {
             value={t('support.facebook.name')}
             note={t('support.facebook.note')}
             external
+            accentColor="#1877F2"
           />
         </section>
 
         {/* ── iOS App banner ── */}
-        <div className="rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] p-5 mb-8 flex items-center gap-4">
-          {/* Icon */}
-          <div className="w-14 h-14 rounded-2xl bg-white border border-[#E5E7EB] flex items-center justify-center flex-shrink-0">
-            <Smartphone className="w-7 h-7 text-[#4B5563]" />
+        <div
+          className="rounded-2xl p-5 mb-8 flex items-center gap-4"
+          style={{ background: 'linear-gradient(135deg, rgba(16,185,129,0.06) 0%, rgba(6,214,160,0.08) 100%)', border: '1px solid rgba(16,185,129,0.18)' }}
+        >
+          <div
+            className="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0"
+            style={{ background: 'linear-gradient(135deg, #10B981 0%, #06D6A0 100%)', boxShadow: '0 4px 16px rgba(16,185,129,0.3)' }}
+          >
+            <Smartphone className="w-7 h-7 text-white" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-bold text-[#111827] text-[15px]">{t('support.app.title')}</p>
-            <p className="text-[#6B7280] text-sm mt-1 leading-snug">{t('support.app.desc')}</p>
+            <p className="font-bold text-[15px]" style={{ color: '#1A1A2E' }}>{t('support.app.title')}</p>
+            <p className="text-sm mt-1 leading-snug" style={{ color: '#6B7280' }}>{t('support.app.desc')}</p>
           </div>
-          {/* Coming soon badge */}
-          <span className="flex-shrink-0 bg-white text-[#6B7280] text-[11px] font-semibold px-3 py-1 rounded-full border border-[#E5E7EB] uppercase tracking-wide">
+          <span
+            className="flex-shrink-0 text-[11px] font-semibold px-3 py-1 rounded-full uppercase tracking-wide"
+            style={{ background: 'rgba(16,185,129,0.12)', color: '#059669', border: '1px solid rgba(16,185,129,0.2)' }}
+          >
             Soon
           </span>
         </div>
@@ -113,9 +127,14 @@ export default function SupportPage() {
         {/* ── FAQ ── */}
         <section aria-label="FAQ" className="mb-8">
           <div className="flex items-center gap-3 mb-5">
-            <div className="h-px flex-1 bg-[#E5E7EB]" />
-            <h2 className="text-base font-bold text-[#1E0B3E] px-1 flex-shrink-0">{t('support.faqTitle')}</h2>
-            <div className="h-px flex-1 bg-[#E5E7EB]" />
+            <div className="h-px flex-1" style={{ background: 'rgba(16,185,129,0.2)' }} />
+            <h2
+              className="text-base font-bold px-1 flex-shrink-0"
+              style={{ color: '#1A1A2E' }}
+            >
+              {t('support.faqTitle')}
+            </h2>
+            <div className="h-px flex-1" style={{ background: 'rgba(16,185,129,0.2)' }} />
           </div>
           <div className="space-y-2">
             {Array.isArray(faqs) && faqs.map((faq, i) => (
@@ -125,16 +144,23 @@ export default function SupportPage() {
         </section>
 
         {/* ── CTA ── */}
-        <div className="text-center bg-white rounded-2xl border border-[#EDE8F8] shadow-sm p-8">
-          <div className="w-12 h-12 rounded-2xl bg-[#F3F4F6] border border-[#E5E7EB] flex items-center justify-center mx-auto mb-4">
-            <Mail className="w-5 h-5 text-[#4B5563]" />
+        <div
+          className="text-center rounded-2xl p-8"
+          style={{ background: 'linear-gradient(135deg, rgba(16,185,129,0.06) 0%, rgba(157,78,221,0.05) 100%)', border: '1px solid rgba(16,185,129,0.15)' }}
+        >
+          <div
+            className="w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-4"
+            style={{ background: 'linear-gradient(135deg, #10B981 0%, #06D6A0 100%)', boxShadow: '0 4px 16px rgba(16,185,129,0.25)' }}
+          >
+            <Mail className="w-5 h-5 text-white" />
           </div>
-          <p className="font-bold text-[#1E0B3E] text-base mb-2">{t('support.notFound')}</p>
-          <p className="text-[14px] text-[#64748B] leading-relaxed">
+          <p className="font-bold text-base mb-2" style={{ color: '#1A1A2E' }}>{t('support.notFound')}</p>
+          <p className="text-[14px] leading-relaxed" style={{ color: '#64748B' }}>
             {t('support.notFoundDesc')}{' '}
             <a
               href="mailto:support@healinglinh.life"
-              className="text-[#111827] font-semibold hover:text-[#111827] hover:underline underline-offset-2 transition-colors"
+              className="font-semibold hover:underline underline-offset-2 transition-colors"
+              style={{ color: ACCENT }}
             >
               support@healinglinh.life
             </a>
