@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { RotateCcw, Share2, Sparkles } from 'lucide-react-native';
+import { RotateCcw, Share2 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -356,7 +356,7 @@ export default function ResultScreen() {
         if (allCardsRevealed && hasLiveSession && !hasFinalGuidance && !isGuidanceLoading) {
             handleFinalizeReading();
         }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [allCardsRevealed]);
 
     // Track tarot_reading_completed once when AI guidance becomes available
@@ -372,8 +372,8 @@ export default function ResultScreen() {
         const isFollowUp = Boolean(readingData?.session_id && readingData?.reading_id);
 
         analytics.tarotReadingCompleted(spreadType, cardCount, readingId, isFollowUp);
-    // hasFinalGuidance changes at most twice; guidance/readingData are stable
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // hasFinalGuidance changes at most twice; guidance/readingData are stable
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [hasFinalGuidance]);
 
     useEffect(() => {
@@ -701,7 +701,7 @@ export default function ResultScreen() {
 
                         {hasFinalGuidance && (guidance?.recommendations?.length ?? 0) > 0 ? (
                             <LinearGradient
-                            colors={isDark ? ['rgba(20,60,60,0.65)', 'rgba(13,40,40,0.55)'] : ['rgba(61,139,139,0.18)', 'rgba(106,196,196,0.22)']}
+                                colors={isDark ? ['rgba(20,60,60,0.65)', 'rgba(13,40,40,0.55)'] : ['rgba(61,139,139,0.18)', 'rgba(106,196,196,0.22)']}
                                 start={{ x: 0, y: 0 }}
                                 end={{ x: 1, y: 1 }}
                                 style={s.guidanceCard}
@@ -766,7 +766,7 @@ export default function ResultScreen() {
                             </LinearGradient>
                         ) : null} */}
 
-                        {hasFinalGuidance && (clarifyQuestions.length > 0 || clarifySpreads.length > 0) ? (
+                        {hasFinalGuidance && clarifyQuestions.length > 0 ? (
                             <HealingCard style={[s.detailCard, { backgroundColor: colors.cardBg, borderColor: colors.border }]}>
                                 <LinearGradient
                                     colors={isDark ? ['#2A1810', '#1A1208'] : ['#FFE6D8', '#FFF4E8']}
@@ -775,75 +775,42 @@ export default function ResultScreen() {
                                     style={s.detailCardHero}
                                 >
                                     <Text style={[s.detailCardTitle, { color: colors.textPrimary }]}>{t('tarot.askMoreTitle')}</Text>
-                                    <Text style={[s.detailCardSubtitle, { color: colors.accent }]}>{t('tarot.askMoreSubtitle')}</Text>
                                 </LinearGradient>
-                                {clarifyQuestions.length > 0 ? (
-                                    <>
-                                        <Text style={[s.detailTitle, { color: colors.textPrimary }]}>{t('tarot.suggestedQuestions')}</Text>
-                                        <View style={s.chipWrap}>
-                                            {clarifyQuestions.map((question) => {
-                                                const selected = selectedClarifyQuestion === question;
-                                                return (
-                                                    <TouchableOpacity
-                                                        key={question}
-                                                        style={[
-                                                            s.chip,
-                                                            {
-                                                                backgroundColor: selected ? colors.accentSubtle : colors.cardBg,
-                                                                borderColor: selected ? colors.accent : colors.border,
-                                                            },
-                                                        ]}
-                                                        onPress={() => setSelectedClarifyQuestion(question)}
-                                                        activeOpacity={0.85}
-                                                    >
-                                                        <Text style={[s.chipText, { color: colors.textPrimary }]}>{question}</Text>
-                                                    </TouchableOpacity>
-                                                );
-                                            })}
-                                        </View>
-                                    </>
+
+                                {/* Selected question displayed prominently */}
+                                {selectedClarifyQuestion ? (
+                                    <View style={[s.askMoreSelectedWrap, { borderColor: colors.accentLight, borderLeftColor: colors.accent, backgroundColor: colors.accentSubtle }]}>
+                                        <Text style={[s.askMoreSelectedText, { color: colors.textPrimary }]}>"{selectedClarifyQuestion}"</Text>
+                                    </View>
                                 ) : null}
 
-                                {clarifySpreads.length > 0 ? (
-                                    <>
-                                        <Text style={[s.detailTitle, { color: colors.textPrimary }]}>{t('tarot.suggestedClarifySpreads')}</Text>
-                                        {clarifySpreads.map((spread, spreadIdx) => {
-                                            const selected = spread.id === selectedClarifySpreadId;
-                                            return (
+                                {/* Alternate question chips to swap */}
+                                {clarifyQuestions.filter((q) => q !== selectedClarifyQuestion).length > 0 ? (
+                                    <View style={s.chipWrap}>
+                                        {clarifyQuestions
+                                            .filter((q) => q !== selectedClarifyQuestion)
+                                            .map((question) => (
                                                 <TouchableOpacity
-                                                    key={`${spread.id}-${spreadIdx}`}
-                                                    style={[
-                                                        s.suggestionCard,
-                                                        {
-                                                            borderColor: selected ? colors.accent : colors.border,
-                                                            backgroundColor: selected ? colors.accentSubtle : colors.cardBg,
-                                                        },
-                                                    ]}
-                                                    onPress={() => setSelectedClarifySpreadId(spread.id)}
-                                                    activeOpacity={0.86}
+                                                    key={question}
+                                                    style={[s.chip, { borderColor: colors.border, backgroundColor: colors.cardBg }]}
+                                                    onPress={() => setSelectedClarifyQuestion(question)}
+                                                    activeOpacity={0.85}
                                                 >
-                                                    <Text style={[s.suggestionName, { color: colors.textPrimary }]}>{spread.name}</Text>
-                                                    <Text style={[s.suggestionBody, { color: colors.accentDark }]}>{spread.description}</Text>
-                                                    {spread.reason ? (
-                                                        <Text style={[s.suggestionReason, { color: colors.accent }]}>
-                                                            {t('tarot.spreadReason', { reason: spread.reason })}
-                                                        </Text>
-                                                    ) : null}
+                                                    <Text style={[s.chipText, { color: colors.textMuted }]}>{question}</Text>
                                                 </TouchableOpacity>
-                                            );
-                                        })}
-
-                                        <HealingButton
-                                            title={t('tarot.startClarification')}
-                                            variant="secondary"
-                                            onPress={() => clarifyMutation.mutate()}
-                                            loading={clarifyMutation.isPending}
-                                            disabled={!selectedClarifyQuestion || !selectedClarifySpreadId || clarifyMutation.isPending}
-                                            style={s.clarifyPrimaryBtn}
-                                            textStyle={s.clarifyPrimaryBtnText}
-                                        />
-                                    </>
+                                            ))}
+                                    </View>
                                 ) : null}
+
+                                <HealingButton
+                                    title={t('tarot.askMoreBtn')}
+                                    variant="secondary"
+                                    onPress={() => clarifyMutation.mutate()}
+                                    loading={clarifyMutation.isPending}
+                                    disabled={!selectedClarifyQuestion || clarifyMutation.isPending}
+                                    style={s.clarifyPrimaryBtn}
+                                    textStyle={s.clarifyPrimaryBtnText}
+                                />
                             </HealingCard>
                         ) : null}
 
@@ -1252,5 +1219,18 @@ const s = StyleSheet.create({
     clarifyPrimaryBtnText: {
         color: '#FFFFFF',
         fontFamily: 'PlusJakartaSans_700Bold',
+    },
+    askMoreSelectedWrap: {
+        borderRadius: 12,
+        borderWidth: 1,
+        borderLeftWidth: 3,
+        paddingVertical: 12,
+        paddingHorizontal: 14,
+    },
+    askMoreSelectedText: {
+        fontSize: 14,
+        lineHeight: 22,
+        fontStyle: 'italic',
+        fontFamily: 'Lora_400Regular',
     },
 });

@@ -920,12 +920,20 @@ class AgentService:
                 if reading_id:
                     reading = await db.get(Reading, reading_id)
                     if reading:
+                        if session_lang == "en":
+                            rec_header = "Recommendations"
+                            cau_header = "Cautions"
+                            eng_header = "Energy Alignment"
+                        else:
+                            rec_header = "Khuyến nghị"
+                            cau_header = "Lưu ý"
+                            eng_header = "Năng lượng"
                         reading.reading_text = (
-                            f"Recommendations:\n"
+                            f"{rec_header}:\n"
                             + "\n".join(f"- {r}" for r in recommendations)
-                            + f"\n\nCautions:\n"
+                            + f"\n\n{cau_header}:\n"
                             + "\n".join(f"- {c}" for c in cautions)
-                            + f"\n\nEnergy Alignment:\n{energy_alignment}"
+                            + f"\n\n{eng_header}:\n{energy_alignment}"
                         )
                         await db.commit()
             except Exception as e:

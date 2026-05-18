@@ -22,7 +22,7 @@
     "placeholder": "Ví dụ: Tôi nên làm gì tiếp theo với công việc hiện tại?",
     "characterHint": "Viết câu hỏi của bạn",
     "characterCounter": "{{count}}/1000 ký tự",
-    "requiredAsk":"Nhập câu hỏi để tiếp tục",
+    "requiredAsk": "Nhập câu hỏi để tiếp tục",
     "good": "✓ Tốt",
     "clear": "Xóa",
     "suggestions": "💭 Gợi ý câu hỏi:",
@@ -164,6 +164,10 @@
     "error": "Có lỗi xảy ra",
     "success": "Thành công!",
     "followUpReading": "Reading làm rõ",
-    "previousQuestion": "🔮 Câu hỏi gốc"
+    "previousQuestion": "🔮 Câu hỏi gốc",
+    "notFound": "Bài đọc không tồn tại",
+    "loadingError": "Lỗi khi tải bài đọc",
+    "backButton": "← Quay lại",
+    "noCards": "Không có lá bài nào"
   }
 }

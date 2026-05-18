@@ -22,7 +22,7 @@
     "placeholder": "Example: What should I do next with my current job?",
     "characterHint": "Write your question",
     "characterCounter": "{{count}}/1000 characters",
-    "requiredAsk":"Enter a question to continue",
+    "requiredAsk": "Enter a question to continue",
     "good": "✓ Good",
     "clear": "Clear",
     "suggestions": "💭 Suggested questions:",
@@ -164,6 +164,10 @@
     "error": "Error occurred",
     "success": "Success!",
     "followUpReading": "Clarifying Reading",
-    "previousQuestion": "🔮 Original question"
+    "previousQuestion": "🔮 Original question",
+    "notFound": "Reading not found",
+    "loadingError": "Failed to load reading",
+    "backButton": "← Back",
+    "noCards": "No cards found"
   }
 }

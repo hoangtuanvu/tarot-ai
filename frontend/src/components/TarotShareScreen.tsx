@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { MarkdownContent } from './MarkdownContent';
 import { Share2, Sparkles } from 'lucide-react';
 import { ShareDialog } from './ShareDialog';
-import { useTarotI18n } from '../hooks/useTarotI18n';
+import { useTranslation } from 'react-i18next';
 
 interface TarotShareScreenProps {
     shareToken: string;
@@ -25,10 +25,12 @@ interface SharedReading {
     reading_text: string;
     cards: Card[];
     is_shared: boolean;
+    language?: string;
 }
 
 export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) {
-  const i18n = useTarotI18n();
+    const [readingLanguage, setReadingLanguage] = useState<string>('vi');
+    const { t } = useTranslation('tarot', { lng: readingLanguage });
     const [reading, setReading] = useState<SharedReading | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -42,15 +44,19 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
                 const res = await fetch(`${API_BASE}/api/v1/tarot-ai/readings/share/${shareToken}`);
 
                 if (!res.ok) {
-                    throw new Error('Không tìm thấy bài đọc');
+                    throw new Error('notFound');
                 }
 
                 const data = await res.json();
+                // Set language to match the reading's original language so UI labels
+                // are consistent with AI-generated content (both in same language)
+                setReadingLanguage(data.language || 'vi');
                 console.log('Shared reading data:', data);
                 console.log('Cards with images:', data.cards?.map((c: Card) => ({ name: c.name, image_url: c.image_url })));
                 setReading(data);
             } catch (e) {
-                setError(e instanceof Error ? e.message : 'Lỗi khi tải bài đọc');
+                const msg = e instanceof Error ? e.message : 'loadingError';
+                setError(msg === 'notFound' ? 'notFound' : 'loadingError');
             } finally {
                 setLoading(false);
             }
@@ -93,7 +99,7 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
     if (loading) {
         return (
             <div className="flex items-center justify-center min-h-screen" style={{ background: '#F9F5F1' }}>
-                <p style={{ color: '#7A7A7A' }}> {i18n.messages.loading} </p>
+                <p style={{ color: '#7A7A7A' }}> {t('messages.loading')} </p>
             </div>
         );
     }
@@ -101,10 +107,10 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
     if (error || !reading) {
         return (
             <div className="flex flex-col items-center justify-center min-h-screen gap-4" style={{ background: '#F9F5F1' }}>
-                <p style={{ color: '#FF6B6B', fontSize: '1rem' }}>❌ {error || 'Bài đọc không tồn tại'}</p>
+                <p style={{ color: '#FF6B6B', fontSize: '1rem' }}>❌ {t(`messages.${error || 'notFound'}`)}</p>
                 {onBack && (
                     <button onClick={onBack} style={{ color: '#747474', cursor: 'pointer' }}>
-                        ← Quay lại
+                        {t('messages.backButton')}
                     </button>
                 )}
             </div>
@@ -121,7 +127,7 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
                     <div className="flex items-center gap-2 flex-1">
                         <Sparkles className="w-5 h-5" style={{ color: '#8B7AA8' }} />
                         <h1 style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '1.5rem', color: '#2D2438', margin: 0, fontWeight: 600 }}>
-                            {i18n.share.cardTitle}
+                            {t('share.cardTitle')}
                         </h1>
                     </div>
                     <div className="flex gap-2">
@@ -150,7 +156,7 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
                                 fontWeight: 500,
                                 fontFamily: 'DM Sans, sans-serif'
                             }}>
-                                {i18n.share.shareApp}
+                                {t('share.shareApp')}
                             </span>
                         </button>
                     </div>
@@ -162,8 +168,8 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
                 open={shareDialogOpen}
                 onOpenChange={setShareDialogOpen}
                 shareUrl={window.location.href}
-                title="Kết quả trải bài Tarot"
-                text={reading?.question || 'Kết quả trải bài Tarot'}
+                title={t('share.cardTitle')}
+                text={reading?.question || t('share.cardTitle')}
             />
 
             {/* Content - Match ProfileScreen modal layout */}
@@ -183,7 +189,7 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
                         textTransform: 'uppercase',
                         letterSpacing: '0.05em'
                     }}>
-                        {i18n.messages.previousQuestion}
+                        {t('messages.previousQuestion')}
                     </p>
                     <p style={{
                         color: '#2D2438',
@@ -208,7 +214,7 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
                         color: '#A0A0A0',
                         marginTop: '4px'
                     }}>
-                        {new Date(reading.created_at).toLocaleDateString('vi-VN', {
+                        {new Date(reading.created_at).toLocaleDateString(readingLanguage === 'en' ? 'en-US' : 'vi-VN', {
                             weekday: 'long',
                             year: 'numeric',
                             month: 'long',
@@ -252,7 +258,7 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
                                                 }}
                                             >
                                                 ✨ {card.position}
-                                                {card.reversed && ` ${i18n.card.reversed}`}
+                                                {card.reversed && ` ${t('card.reversed')}`}
                                             </span>
                                         </div>
 
@@ -345,7 +351,7 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
                                                     fontStyle: 'italic',
                                                 }}
                                             >
-                                                {i18n.card.healingMessage}
+                                                {t('card.healingMessage')}
                                             </p>
                                         </div>
                                     </div>
@@ -353,7 +359,7 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
                             </div>
                         ))
                     ) : (
-                        <p style={{ color: '#7A7A7A', textAlign: 'center' }}>Không có lá bài nào</p>
+                        <p style={{ color: '#7A7A7A', textAlign: 'center' }}>{t('messages.noCards')}</p>
                     )}
                 </div>
 
@@ -374,7 +380,7 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
                             letterSpacing: '0.05em',
                             fontWeight: 600
                         }}>
-                            {i18n.share.recommendations}
+                            {t('share.recommendations')}
                         </p>
                         <ul style={{ paddingLeft: '16px' }}>
                             {recommendations.map((rec, idx) => (
@@ -408,7 +414,7 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
                             letterSpacing: '0.05em',
                             fontWeight: 600
                         }}>
-                            {i18n.share.cautions}
+                            {t('share.cautions')}
                         </p>
                         <ul style={{ paddingLeft: '16px' }}>
                             {cautions.map((cau, idx) => (
@@ -442,7 +448,7 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
                             letterSpacing: '0.05em',
                             fontWeight: 600
                         }}>
-                            {i18n.share.energy}
+                            {t('share.energy')}
                         </p>
                         <p style={{
                             fontSize: '0.875rem',
@@ -462,7 +468,7 @@ export function TarotShareScreen({ shareToken, onBack }: TarotShareScreenProps) 
                         color: '#7A7A7A',
                         fontStyle: 'italic'
                     }}>
-                        {i18n.share.shared_by}
+                        {t('share.shared_by')}
                     </p>
                 </div>
             </div>

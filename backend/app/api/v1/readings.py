@@ -21,6 +21,7 @@ from app.db.models import get_db
 from app.core.security import get_current_user_id
 from app.core.config import settings
 from app.api.v1.agent import _normalize_card_image_url
+from app.utils.language_detection import detect_language
 
 router = APIRouter()
 
@@ -155,7 +156,11 @@ async def get_readings(
         today_result = await db.execute(today_query)
         today_count = today_result.scalar() or 0
 
-        return {"entries": entry_dicts, "total": len(entries), "today_count": today_count}
+        return {
+            "entries": entry_dicts,
+            "total": len(entries),
+            "today_count": today_count,
+        }
     except Exception as e:
         logger.error(f"Error fetching readings: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -597,8 +602,15 @@ async def get_shared_reading(
         share.view_count = (share.view_count or 0) + 1
         await db.commit()
 
+        # Detect reading language from question text (fallback: vi)
+        try:
+            reading_language = detect_language(reading.question or "")
+        except Exception:
+            reading_language = "vi"
+
         logger.info(
-            f"Shared reading retrieved: {reading.id}, views: {share.view_count}, cards: {len(formatted_cards)}"
+            f"Shared reading retrieved: {reading.id}, views: {share.view_count}, "
+            f"cards: {len(formatted_cards)}, language: {reading_language}"
         )
 
         return SharedReadingResponse(
@@ -609,6 +621,7 @@ async def get_shared_reading(
             reading_text=reading.reading_text or "",
             cards=formatted_cards,
             is_shared=True,
+            language=reading_language,
         )
     except HTTPException:
         raise

@@ -26,6 +26,7 @@ class SharedReadingResponse(BaseModel):
     reading_text: str
     cards: List[CardInfo] = []
     is_shared: bool = True
+    language: str = "vi"
 
     class Config:
         from_attributes = True
