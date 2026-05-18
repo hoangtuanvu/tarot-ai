@@ -1,5 +1,7 @@
 import { Shield, Lock, Globe, Mail } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { LegalHeader, LegalHero, LegalFooter, LegalContentShell, SectionWrapper } from './LegalShared';
 
 interface Subsection { title: string; body: string; }
@@ -13,8 +15,20 @@ interface Section {
 }
 
 export default function PrivacyPage() {
-  const { t } = useTranslation('legal');
+  const { t, i18n } = useTranslation('legal');
+  const [searchParams] = useSearchParams();
   const sections = t('privacy.sections', { returnObjects: true }) as Section[];
+
+  // Apply language from URL param so share links and mobile deep links
+  // always render in the correct language regardless of browser history
+  useEffect(() => {
+    const lang = searchParams.get('lang');
+    if (lang === 'en' || lang === 'vi') {
+      i18n.changeLanguage(lang);
+      localStorage.setItem('language', lang);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="min-h-dvh flex flex-col bg-[#F9FAFB]">

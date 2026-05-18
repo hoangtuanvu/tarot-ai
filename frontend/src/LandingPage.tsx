@@ -6,10 +6,11 @@ import { useNavigate } from 'react-router-dom';
 import { FloatingElements } from './components/FloatingElements';
 import { ImageWithFallback } from './components/figma/ImageWithFallback';
 import { useLandingPageI18n } from './hooks/useLandingPageI18n';
-import i18n from 'i18next';
+import { useTranslation } from 'react-i18next';
 
 export default function App() {
   const i18n = useLandingPageI18n();
+  const { i18n: i18nInst } = useTranslation();
   const [openFAQ, setOpenFAQ] = useState<number | null>(null);
   const [email, setEmail] = useState('');
   const navigate = useNavigate();
@@ -978,9 +979,9 @@ export default function App() {
               <p className="text-sm text-[#64748B]">{i18n.footer.copyright}</p>
               <div className="flex items-center gap-6 text-sm text-[#64748B]">
                 <div className="flex items-center gap-4">
-                  <a href="/privacy" className="hover:text-[#9D4EDD] transition-colors">{i18n.footer.legal.privacy}</a>
-                  <a href="/terms" className="hover:text-[#9D4EDD] transition-colors">{i18n.footer.legal.terms}</a>
-                  <a href="/support" className="hover:text-[#9D4EDD] transition-colors">{i18n.footer.legal.support}</a>
+                  <a href={`/privacy?lang=${i18nInst.language}`} className="hover:text-[#9D4EDD] transition-colors">{i18n.footer.legal.privacy}</a>
+                  <a href={`/terms?lang=${i18nInst.language}`} className="hover:text-[#9D4EDD] transition-colors">{i18n.footer.legal.terms}</a>
+                  <a href={`/support?lang=${i18nInst.language}`} className="hover:text-[#9D4EDD] transition-colors">{i18n.footer.legal.support}</a>
                 </div>
                 <div className="flex items-center gap-4">
                   <span>{i18n.footer.madeWith}</span>

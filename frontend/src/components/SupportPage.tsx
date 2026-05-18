@@ -1,6 +1,7 @@
 import { HeartHandshake, Mail, MessageCircle, Smartphone, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { LegalHeader, LegalHero, LegalFooter, LegalContentShell, ContactCard } from './LegalShared';
 
 interface FAQ { q: string; a: string; }
@@ -47,8 +48,18 @@ function FAQItem({ faq, index }: { faq: FAQ; index: number }) {
 }
 
 export default function SupportPage() {
-  const { t } = useTranslation('legal');
+  const { t, i18n } = useTranslation('legal');
+  const [searchParams] = useSearchParams();
   const faqs = t('support.faqs', { returnObjects: true }) as FAQ[];
+
+  useEffect(() => {
+    const lang = searchParams.get('lang');
+    if (lang === 'en' || lang === 'vi') {
+      i18n.changeLanguage(lang);
+      localStorage.setItem('language', lang);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="min-h-dvh flex flex-col bg-[#F9FAFB]">

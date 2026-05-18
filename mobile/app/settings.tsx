@@ -318,7 +318,8 @@ export default function SettingsScreen() {
   };
 
   const handlePrivacyPolicy = () => {
-    Linking.openURL('https://healinglinh.life/privacy').catch(() => { });
+    const lang = language === 'en' ? 'en' : 'vi';
+    Linking.openURL(`https://healinglinh.life/privacy?lang=${lang}`).catch(() => { });
   };
 
   const handleDeleteAccountPress = () => {
