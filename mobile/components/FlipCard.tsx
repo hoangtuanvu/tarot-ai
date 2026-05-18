@@ -44,7 +44,7 @@ function TarotCardBack({ positionLabel }: TarotCardBackProps) {
 
   return (
     <LinearGradient
-      colors={isDark ? ['#1A1030', '#2D2348', '#5D4E75'] : ['#5D4E75', '#8B7AA8', '#C5B8E0']}
+      colors={isDark ? ['#0D1A1A', '#1A3535', '#2D6868'] : ['#1E5C5C', '#3D8B8B', '#6AC4C4']}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={back.container}
@@ -64,12 +64,12 @@ const back = StyleSheet.create({
   container: {
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(197,184,224,0.35)',
+    borderColor: 'rgba(61,139,139,0.35)',
     minHeight: 180,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    shadowColor: 'rgba(93,78,117,0.4)',
+    shadowColor: 'rgba(61,139,139,0.4)',
     shadowOpacity: 1,
     shadowRadius: 20,
     shadowOffset: { width: 0, height: 4 },
@@ -91,7 +91,7 @@ const back = StyleSheet.create({
 });
 
 // ── Loading overlay (orbiting particles) ──────────────────────────────────────
-function LoadingOverlay() {  const { t } = useTranslation();  const rotAnim = useRef(new RNAnimated.Value(0)).current;
+function LoadingOverlay() {  const { t } = useTranslation();  const { isDark } = useTheme();  const rotAnim = useRef(new RNAnimated.Value(0)).current;
   const pulseAnim = useRef(new RNAnimated.Value(1)).current;
 
   useEffect(() => {
@@ -121,7 +121,7 @@ function LoadingOverlay() {  const { t } = useTranslation();  const rotAnim = us
   ];
 
   return (
-    <View style={ov.container}>
+    <View style={[ov.container, { backgroundColor: isDark ? 'rgba(13,26,26,0.96)' : 'rgba(209,235,235,0.96)' }]}>
       <View style={ov.inner}>
         <RNAnimated.View style={[{ width: SIZE, height: SIZE }, { transform: [{ rotate: spin }] }]}>
           {particles.map(({ angle, emoji }) => {
@@ -135,7 +135,7 @@ function LoadingOverlay() {  const { t } = useTranslation();  const rotAnim = us
         </RNAnimated.View>
         <RNAnimated.Text style={[ov.centerEmoji, { transform: [{ scale: pulseAnim }] }]}>🔮</RNAnimated.Text>
       </View>
-      <Text style={ov.text}>{t('tarot.exploring')}</Text>
+      <Text style={[ov.text, { color: isDark ? '#6AC4C4' : '#1E5C5C' }]}>{t('tarot.exploring')}</Text>
     </View>
   );
 }
@@ -146,7 +146,6 @@ const ov = StyleSheet.create({
     zIndex: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(230,223,239,0.95)',
     borderRadius: 20,
     gap: 8,
   },
@@ -155,7 +154,6 @@ const ov = StyleSheet.create({
   centerEmoji: { position: 'absolute', fontSize: 22 },
   text: {
     fontSize: 11,
-    color: '#5D4E75',
     fontStyle: 'italic',
     fontFamily: 'PlusJakartaSans_400Regular',
   },

@@ -89,12 +89,12 @@ export const SpreadListCard = React.memo(function SpreadListCard({
         {spread.badge ? (
           <View style={s.badgeWrap}>
             <LinearGradient
-              colors={['#D4C5E8', '#B8E5E8']}
+              colors={['#A8D9D9', '#B8E5E8']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={s.badgePill}
             >
-              <Text style={s.badgeText}>{spread.badge}</Text>
+              <Text style={[s.badgeText, { color: colors.accentDark }]}>{spread.badge}</Text>
             </LinearGradient>
           </View>
         ) : null}

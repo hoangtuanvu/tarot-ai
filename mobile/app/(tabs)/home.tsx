@@ -268,7 +268,7 @@ export default function HomeScreen() {
               colors={isDark ? ['#1C2030', '#151A28'] as const : ['rgba(255,255,255,0.95)', 'rgba(240,245,255,0.90)'] as const}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
-              style={[s.milestoneCard, { borderColor: isDark ? 'rgba(162,152,210,0.22)' : 'rgba(132,121,200,0.18)' }]}
+              style={[s.milestoneCard, { borderColor: isDark ? colors.accentLight : 'rgba(61,139,139,0.15)' }]}
             >
               <Text style={{ fontSize: 18, fontWeight: '700', color: textPrimary, marginBottom: 6 }}>
                 {t('bridge.streakMilestone.title', { count: pendingStreakMilestone })}

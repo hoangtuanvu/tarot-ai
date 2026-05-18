@@ -712,8 +712,8 @@ export default function ReflectScreen() {
                     title={t('journal.saveEntry')}
                     variant="secondary"
                     style={[s.modalButton, s.saveButton, {
-                      backgroundColor: selectedEmotion ? `${emotionColor(selectedEmotion.key)}30` : (isDark ? 'rgba(164,158,224,0.20)' : '#E6DFEF'),
-                      borderColor: selectedEmotion ? `${emotionColor(selectedEmotion.key)}50` : (isDark ? 'rgba(164,158,224,0.30)' : '#E6DFEF'),
+                      backgroundColor: selectedEmotion ? `${emotionColor(selectedEmotion.key)}30` : colors.accentSubtle,
+                      borderColor: selectedEmotion ? `${emotionColor(selectedEmotion.key)}50` : colors.accentLight,
                     }]}
                     textStyle={[s.saveButtonText, { color: selectedEmotion ? emotionColor(selectedEmotion.key) : (isDark ? colors.accent : '#747474') }]}
                     loading={createMutation.isPending}

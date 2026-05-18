@@ -107,8 +107,8 @@ export default function RandomDrawScreen() {
         <GradientScreen colors={gradients.tarot}>
             <ScreenHeader
                 title={t('tarot.drawRandomTitle')}
-                titleColor={isDark ? colors.textPrimary : '#2D2438'}
-                iconColor={isDark ? colors.accent : '#5D4E75'}
+                titleColor={colors.textPrimary}
+                iconColor={colors.accent}
                 titleFontFamily="Lora_600SemiBold"
             />
             <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
@@ -116,19 +116,19 @@ export default function RandomDrawScreen() {
                 {question ? (
                     <View style={s.questionWrap}>
                         <Text style={s.questionGlyph}>✨</Text>
-                        <Text style={[s.questionText, { color: isDark ? colors.textSecondary : '#5D4E75' }]}>"{question}"</Text>
+                        <Text style={[s.questionText, { color: colors.textMuted }]}>"{question}"</Text>
                     </View>
                 ) : null}
 
                 {/* Section header */}
-                <Text style={[s.sectionTitle, { color: isDark ? colors.accent : '#8B7AA8' }]}>{t('tarot.universeSuggests')}</Text>
+                <Text style={[s.sectionTitle, { color: colors.accent }]}>{t('tarot.universeSuggests')}</Text>
 
                 {/* AI-suggested spread cards */}
                 <View style={s.options}>
                     {spreads.map((spread, spreadIdx) => (
                         <TouchableOpacity
                             key={`${spread.id}-${spreadIdx}`}
-                            style={[s.optCard, { backgroundColor: colors.cardBg, borderColor: isDark ? colors.border : 'rgba(212,197,232,0.40)' }]}
+                            style={[s.optCard, { backgroundColor: colors.cardBg, borderColor: isDark ? colors.border : colors.accentLight }]}
                             onPress={() => {
                                 if (!readingMutation.isPending) {
                                     readingMutation.mutate(spread);
@@ -139,22 +139,22 @@ export default function RandomDrawScreen() {
                         >
                             <View style={s.optHeader}>
                                 <Text style={[s.optLabel, { color: colors.textPrimary }]}>{spread.name}</Text>
-                                <Text style={s.optArrow}>›</Text>
+                                <Text style={[s.optArrow, { color: colors.accent }]}>›</Text>
                             </View>
 
                             {spread.description ? (
-                                <Text style={[s.optDesc, { color: isDark ? colors.textSecondary : '#5D4E75' }]}>{spread.description}</Text>
+                                <Text style={[s.optDesc, { color: colors.textMuted }]}>{spread.description}</Text>
                             ) : null}
 
                             {spread.reason ? (
-                                <Text style={s.optReason}>{t('tarot.spreadReason', { reason: spread.reason })}</Text>
+                                <Text style={[s.optReason, { color: colors.accent }]}>{t('tarot.spreadReason', { reason: spread.reason })}</Text>
                             ) : null}
 
                             {/* Card slot previews */}
                             <View style={s.slotsRow}>
                                 {spread.positions.map((_, i) => (
-                                    <View key={i} style={[s.slot, { backgroundColor: isDark ? 'rgba(100,80,140,0.25)' : 'rgba(212,197,232,0.45)' }]}>
-                                        <Text style={s.slotNum}>{i + 1}</Text>
+                                    <View key={i} style={[s.slot, { backgroundColor: colors.accentLight }]}>
+                                        <Text style={[s.slotNum, { color: colors.textMuted }]}>{i + 1}</Text>
                                     </View>
                                 ))}
                             </View>
@@ -199,7 +199,7 @@ const s = StyleSheet.create({
         paddingVertical: 18,
         paddingHorizontal: 18,
         gap: 10,
-        shadowColor: '#8B7AA8',
+        shadowColor: 'rgba(0,0,0,0.08)',
         shadowOpacity: 0.08,
         shadowRadius: 12,
         shadowOffset: { width: 0, height: 4 },
@@ -251,7 +251,7 @@ const s = StyleSheet.create({
     },
     slotNum: {
         fontSize: 11,
-        color: '#8B7AA8',
+        color: '#525252',
         fontFamily: 'PlusJakartaSans_600SemiBold',
     },
 });

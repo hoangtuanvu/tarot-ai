@@ -543,7 +543,7 @@ export default function ResultScreen() {
                                 <Text style={[s.questionCardLabel, { color: colors.textMuted }]}>{t('tarot.yourQuestionLabel')}</Text>
                                 <Text style={[s.questionCardText, { color: isDark ? colors.textSecondary : '#4A4A4A' }]}>{readingData.question}</Text>
                                 {visibleCards.length > 0 ? (
-                                    <View style={s.questionCardCountPill}>
+                                    <View style={[s.questionCardCountPill, { backgroundColor: colors.accentSubtle, borderColor: colors.accentLight }]}>
                                         <Text style={[s.questionCardCount, { color: colors.accent }]}>
                                             {t('tarot.cardCountLabel', { count: visibleCards.length })}
                                         </Text>
@@ -565,7 +565,7 @@ export default function ResultScreen() {
                                         {allCardsRevealed ? t('tarot.completeHint') : t('tarot.swipeNextHint')}
                                     </Text>
                                 </View>
-                                <View style={s.progressTrack}>
+                                <View style={[s.progressTrack, { backgroundColor: colors.accentSubtle }]}>
                                     <LinearGradient
                                         colors={[colors.accentTeal, colors.accent]}
                                         start={{ x: 0, y: 0 }}
@@ -616,12 +616,12 @@ export default function ResultScreen() {
                                         >
                                             <View style={s.stageHeaderRow}>
                                                 <LinearGradient
-                                                    colors={['rgba(162,152,210,0.35)', 'rgba(106,196,196,0.35)']}
+                                                    colors={['rgba(61,139,139,0.22)', 'rgba(106,196,196,0.30)']}
                                                     start={{ x: 0, y: 0 }}
                                                     end={{ x: 1, y: 0 }}
                                                     style={s.posBadge}
                                                 >
-                                                    <Text style={[s.posBadgeText, { color: isDark ? colors.textPrimary : '#6458A0' }]}>✨ {card.position || t('tarot.positionDefault', { n: idx + 1 })}</Text>
+                                                    <Text style={[s.posBadgeText, { color: colors.accent }]}>✨ {card.position || t('tarot.positionDefault', { n: idx + 1 })}</Text>
                                                 </LinearGradient>
                                                 {isRevealed && isReversed ? <Text style={[s.reversedBadge, isDark && { color: '#F8C9C0', backgroundColor: 'rgba(140,55,55,0.38)', borderColor: 'rgba(200,100,100,0.22)' }]}>{t('tarot.reversedShort')}</Text> : null}
                                             </View>
@@ -701,12 +701,12 @@ export default function ResultScreen() {
 
                         {hasFinalGuidance && (guidance?.recommendations?.length ?? 0) > 0 ? (
                             <LinearGradient
-                                colors={isDark ? ['rgba(90,70,140,0.65)', 'rgba(65,52,110,0.55)'] : ['rgba(162,152,210,0.40)', 'rgba(196,182,230,0.55)']}
+                            colors={isDark ? ['rgba(20,60,60,0.65)', 'rgba(13,40,40,0.55)'] : ['rgba(61,139,139,0.18)', 'rgba(106,196,196,0.22)']}
                                 start={{ x: 0, y: 0 }}
                                 end={{ x: 1, y: 1 }}
                                 style={s.guidanceCard}
                             >
-                                <Text style={[s.sectionTitle, { color: isDark ? colors.textPrimary : '#2D2438' }]}>{t('tarot.recommendations')}</Text>
+                                <Text style={[s.sectionTitle, { color: colors.textPrimary }]}>{t('tarot.recommendations')}</Text>
                                 {guidance?.recommendations.map((item, index) => (
                                     <View key={`${item}-${index}`} style={[s.adviceItem, { backgroundColor: isDark ? 'rgba(74,222,128,0.07)' : 'rgba(22,163,74,0.06)', borderLeftWidth: 3, borderLeftColor: isDark ? '#4ADE80' : '#16A34A' }]}>
                                         <Text style={[s.adviceMark, { color: isDark ? '#4ADE80' : '#16A34A' }]}>✓</Text>
@@ -775,7 +775,7 @@ export default function ResultScreen() {
                                     style={s.detailCardHero}
                                 >
                                     <Text style={[s.detailCardTitle, { color: colors.textPrimary }]}>{t('tarot.askMoreTitle')}</Text>
-                                    <Text style={[s.detailCardSubtitle, { color: isDark ? colors.accent : '#6458A0' }]}>{t('tarot.askMoreSubtitle')}</Text>
+                                    <Text style={[s.detailCardSubtitle, { color: colors.accent }]}>{t('tarot.askMoreSubtitle')}</Text>
                                 </LinearGradient>
                                 {clarifyQuestions.length > 0 ? (
                                     <>
@@ -789,7 +789,7 @@ export default function ResultScreen() {
                                                         style={[
                                                             s.chip,
                                                             {
-                                                                backgroundColor: selected ? 'rgba(230,223,239,0.42)' : colors.cardBg,
+                                                                backgroundColor: selected ? colors.accentSubtle : colors.cardBg,
                                                                 borderColor: selected ? colors.accent : colors.border,
                                                             },
                                                         ]}
@@ -816,7 +816,7 @@ export default function ResultScreen() {
                                                         s.suggestionCard,
                                                         {
                                                             borderColor: selected ? colors.accent : colors.border,
-                                                            backgroundColor: selected ? 'rgba(230,223,239,0.42)' : colors.cardBg,
+                                                            backgroundColor: selected ? colors.accentSubtle : colors.cardBg,
                                                         },
                                                     ]}
                                                     onPress={() => setSelectedClarifySpreadId(spread.id)}
@@ -868,7 +868,7 @@ export default function ResultScreen() {
                                     end={{ x: 1, y: 1 }}
                                     style={s.detailCardHero}
                                 >
-                                    <Text style={[s.detailCardSubtitle, { color: isDark ? colors.accent : '#6458A0' }]}>
+                                    <Text style={[s.detailCardSubtitle, { color: colors.accent }]}>
                                         {t('bridge.tarotToJournal.eyebrow')}
                                     </Text>
                                     <Text style={[s.detailCardTitle, { color: colors.textPrimary }]}>
@@ -905,16 +905,16 @@ export default function ResultScreen() {
                                 onPress={() => shareMutation.mutate()}
                                 loading={shareMutation.isPending}
                                 disabled={!hasFinalGuidance || !(guidance?.reading_id ?? readingData?.reading_id)}
-                                leftSlot={<Share2 size={15} color="#4F6580" />}
+                                leftSlot={<Share2 size={15} color={colors.textMuted} />}
                                 style={[s.actionBtn, s.secondaryActionBtn, { backgroundColor: colors.cardBg }]}
-                                textStyle={s.secondaryActionText}
+                                textStyle={[s.secondaryActionText, { color: colors.textMuted }]}
                             />
                             <HealingButton
                                 title={t('tarot.newReading')}
                                 variant="secondary"
                                 onPress={async () => { await showInterstitial(); router.dismissAll(); }}
                                 leftSlot={<RotateCcw size={15} color={colors.textPrimary} />}
-                                style={[s.actionBtn, s.ghostActionBtn, { backgroundColor: isDark ? 'rgba(164,158,224,0.12)' : 'rgba(244,239,250,0.9)' }]}
+                                style={[s.actionBtn, s.ghostActionBtn, { backgroundColor: isDark ? colors.accentSubtle : 'rgba(234,245,245,0.9)' }]}
                                 textStyle={[s.ghostActionText, { color: colors.textPrimary }]}
                             />
                         </View>
@@ -931,16 +931,16 @@ export default function ResultScreen() {
                                 onPress={() => shareMutation.mutate()}
                                 loading={shareMutation.isPending}
                                 disabled
-                                leftSlot={<Share2 size={15} color="#4F6580" />}
+                                leftSlot={<Share2 size={15} color={colors.textMuted} />}
                                 style={[s.actionBtn, s.secondaryActionBtn, { backgroundColor: colors.cardBg }]}
-                                textStyle={s.secondaryActionText}
+                                textStyle={[s.secondaryActionText, { color: colors.textMuted }]}
                             />
                             <HealingButton
                                 title={t('tarot.newReading')}
                                 variant="secondary"
                                 onPress={async () => { await showInterstitial(); router.dismissAll(); }}
                                 leftSlot={<RotateCcw size={15} color={colors.textPrimary} />}
-                                style={[s.actionBtn, s.ghostActionBtn, { backgroundColor: isDark ? 'rgba(164,158,224,0.12)' : 'rgba(244,239,250,0.9)' }]}
+                                style={[s.actionBtn, s.ghostActionBtn, { backgroundColor: isDark ? colors.accentSubtle : 'rgba(234,245,245,0.9)' }]}
                                 textStyle={[s.ghostActionText, { color: colors.textPrimary }]}
                             />
                         </View>
@@ -974,9 +974,9 @@ const s = StyleSheet.create({
         paddingHorizontal: 10,
         paddingVertical: 4,
         borderRadius: 99,
-        backgroundColor: 'rgba(162,152,210,0.15)',
+        backgroundColor: 'rgba(61,139,139,0.10)',
         borderWidth: 1,
-        borderColor: 'rgba(162,152,210,0.35)',
+        borderColor: 'rgba(61,139,139,0.25)',
     },
     questionCardCount: {
         fontSize: 12,
@@ -1007,7 +1007,7 @@ const s = StyleSheet.create({
     progressTrack: {
         height: 12,
         borderRadius: 999,
-        backgroundColor: 'rgba(162,152,210,0.14)',
+        backgroundColor: 'rgba(61,139,139,0.10)',
         overflow: 'hidden',
     },
     progressFill: {
