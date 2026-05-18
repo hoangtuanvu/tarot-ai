@@ -1,6 +1,7 @@
 import { Sparkles, BookOpen, Stars, Heart, ArrowRight, CheckCircle2, TrendingUp, Users, ChevronDown, Search, Calendar, Zap, Shield, PlayCircle, Download, Mail, Lock, Globe, Smartphone, ChevronRight, Award, Star, Facebook, Music } from 'lucide-react';
 import { SEOHead } from './components/SEOHead';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
+import { LanguageSuggestionBanner } from './components/LanguageSuggestionBanner';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FloatingElements } from './components/FloatingElements';
@@ -58,6 +59,7 @@ export default function App() {
     <>
       <SEOHead />
       <div className="min-h-screen bg-[#FAFAFF] overflow-hidden">
+        <LanguageSuggestionBanner />
 
         {/* Top Banner - Mobile-Optimized */}
         <div className="bg-gradient-to-r from-[#9D4EDD] via-[#7B2CBF] to-[#9D4EDD] text-white py-3 px-4 text-center">
@@ -440,6 +442,63 @@ export default function App() {
                   <ArrowRight className="w-5 h-5" />
                 </button>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Daily Journey Section */}
+        <section className="px-4 py-20 md:py-32 bg-gradient-to-b from-[#F5F3FF] to-[#F0FDFA] relative overflow-hidden">
+          <div className="absolute top-0 left-1/4 w-64 h-64 bg-[#9D4EDD]/8 rounded-full blur-3xl" />
+          <div className="absolute bottom-0 right-1/4 w-64 h-64 bg-[#06D6A0]/8 rounded-full blur-3xl" />
+          <div className="max-w-5xl mx-auto relative z-10">
+            <div className="text-center mb-16">
+              <div className="inline-block px-4 py-2 mb-6 rounded-full bg-gradient-to-r from-[#9D4EDD]/10 to-[#06D6A0]/10 border border-[#9D4EDD]/20">
+                <span className="text-sm font-semibold text-[#9D4EDD]">{i18n.dailyJourney.badge}</span>
+              </div>
+              <h2 className="mb-4 text-[#2D1B4E]" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: '700' }}>
+                {i18n.dailyJourney.title}
+              </h2>
+              <p className="max-w-2xl mx-auto text-[#64748B]" style={{ fontSize: '1.0625rem', lineHeight: '1.7' }}>
+                {i18n.dailyJourney.subtitle}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-6">
+              {i18n.dailyJourney.steps.map((step, idx) => {
+                const stepColors = [
+                  { bg: 'from-[#FF6B9D]/10 to-[#FF6B9D]/5', border: 'border-[#FF6B9D]/20', chip: 'bg-[#FF6B9D] text-white', icon: <Heart className="w-8 h-8 text-[#FF6B9D]" /> },
+                  { bg: 'from-[#9D4EDD]/10 to-[#9D4EDD]/5', border: 'border-[#9D4EDD]/20', chip: 'bg-[#9D4EDD] text-white', icon: <BookOpen className="w-8 h-8 text-[#9D4EDD]" /> },
+                  { bg: 'from-[#06D6A0]/10 to-[#06D6A0]/5', border: 'border-[#06D6A0]/20', chip: 'bg-[#06D6A0] text-white', icon: <Sparkles className="w-8 h-8 text-[#06D6A0]" /> },
+                ];
+                const color = stepColors[idx % stepColors.length];
+                return (
+                  <div key={idx} className={`relative p-8 rounded-3xl bg-gradient-to-br ${color.bg} border ${color.border} text-center`}>
+                    {idx < i18n.dailyJourney.steps.length - 1 && (
+                      <div className="hidden md:block absolute -right-4 top-1/2 -translate-y-1/2 z-10">
+                        <ArrowRight className="w-6 h-6 text-[#9D4EDD]/40" />
+                      </div>
+                    )}
+                    <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-white shadow-sm flex items-center justify-center">
+                      {color.icon}
+                    </div>
+                    <div className={`inline-block px-3 py-1 mb-3 rounded-full text-xs font-bold ${color.chip}`}>
+                      {step.label}
+                    </div>
+                    <h3 className="text-xl font-bold text-[#2D1B4E] mb-3">{step.title}</h3>
+                    <p className="text-[#64748B] leading-relaxed" style={{ fontSize: '0.9375rem' }}>{step.description}</p>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="text-center mt-12">
+              <button
+                onClick={() => handleNavigateToApp('/')}
+                className="px-8 py-4 rounded-xl bg-gradient-to-r from-[#9D4EDD] to-[#7B2CBF] text-white font-bold shadow-lg hover:shadow-xl hover:scale-105 transition-all flex items-center gap-2 mx-auto"
+              >
+                {i18n.dailyJourney.cta}
+                <ArrowRight className="w-5 h-5" />
+              </button>
             </div>
           </div>
         </section>
@@ -868,6 +927,55 @@ export default function App() {
           </div>
         </section>
 
+        {/* Mobile App Section */}
+        <section className="px-4 py-20 md:py-32 relative overflow-hidden" style={{ background: 'linear-gradient(to bottom, #1A1A2E, #2D1B4E)' }}>
+          <div className="absolute top-0 right-0 w-80 h-80 bg-[#9D4EDD]/15 rounded-full blur-3xl" />
+          <div className="absolute bottom-0 left-0 w-80 h-80 bg-[#06D6A0]/10 rounded-full blur-3xl" />
+          <div className="max-w-5xl mx-auto relative z-10">
+            <div className="flex flex-col md:flex-row items-center gap-12 md:gap-20">
+              {/* App icon */}
+              <div className="flex-shrink-0">
+                <div className="w-40 h-40 md:w-52 md:h-52 rounded-[32px] overflow-hidden shadow-2xl shadow-[#9D4EDD]/30 border-2 border-white/10">
+                  <img src="/app-icon.png" alt="Healinglinh.life app" className="w-full h-full object-cover" />
+                </div>
+              </div>
+              {/* Content */}
+              <div className="flex-1 text-center md:text-left">
+                <div className="inline-block px-4 py-2 mb-6 rounded-full bg-[#9D4EDD]/20 border border-[#9D4EDD]/30">
+                  <span className="text-sm font-semibold text-white">{i18n.mobileApp.badge}</span>
+                </div>
+                <h2 className="mb-4 text-white" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: '700' }}>
+                  {i18n.mobileApp.title}
+                </h2>
+                <p className="mb-8 text-white/70" style={{ fontSize: '1.0625rem', lineHeight: '1.7' }}>
+                  {i18n.mobileApp.subtitle}
+                </p>
+                <ul className="space-y-3 mb-10">
+                  {Array.isArray(i18n.mobileApp.features) && i18n.mobileApp.features.map((feat, i) => (
+                    <li key={i} className="flex items-center gap-3 text-white justify-center md:justify-start">
+                      <CheckCircle2 className="w-5 h-5 text-[#06D6A0] flex-shrink-0" strokeWidth={2.5} />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                  <div className="flex items-center gap-3 px-6 py-3 rounded-xl bg-white/10 border border-white/20 cursor-default">
+                    <Smartphone className="w-5 h-5 text-[#06D6A0]" />
+                    <span className="text-white font-semibold text-sm">{i18n.mobileApp.appStore}</span>
+                  </div>
+                  <button
+                    onClick={() => handleNavigateToApp('/')}
+                    className="flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#9D4EDD] to-[#7B2CBF] text-white font-bold hover:shadow-lg hover:scale-105 transition-all"
+                  >
+                    <Globe className="w-5 h-5" />
+                    {i18n.mobileApp.alreadyWeb}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Final CTA - High urgency */}
         <section id="cta" className="px-4 py-20 md:py-32 bg-gradient-to-b from-[#FAFAFF] to-white">
           <div className="max-w-5xl mx-auto">
@@ -945,9 +1053,7 @@ export default function App() {
               {/* Brand */}
               <div className="md:col-span-2">
                 <div className="flex items-center gap-2 mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#9D4EDD] to-[#7B2CBF] flex items-center justify-center">
-                    <Sparkles className="w-6 h-6 text-white" strokeWidth={2.5} />
-                  </div>
+                  <img src="/app-icon.png" alt="Healinglinh.life" className="w-10 h-10 rounded-xl object-cover" />
                   <span className="font-bold text-[#2D1B4E]" style={{ fontSize: '1.25rem' }}>Healinglinh.life</span>
                 </div>
                 <p className="text-[#64748B] mb-6 leading-relaxed" dangerouslySetInnerHTML={renderHTML(i18n.footer.brand.description)} />

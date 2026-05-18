@@ -65,6 +65,27 @@ export function useLandingPageI18n() {
       items: t('solution.items', { returnObjects: true }) as string[],
       cta: t('solution.cta'),
     },
+    dailyJourney: {
+      badge: t('dailyJourney.badge'),
+      title: t('dailyJourney.title'),
+      subtitle: t('dailyJourney.subtitle'),
+      steps: t('dailyJourney.steps', { returnObjects: true }) as Array<{
+        emoji: string;
+        label: string;
+        title: string;
+        description: string;
+      }>,
+      cta: t('dailyJourney.cta'),
+    },
+    mobileApp: {
+      badge: t('mobileApp.badge'),
+      title: t('mobileApp.title'),
+      subtitle: t('mobileApp.subtitle'),
+      features: t('mobileApp.features', { returnObjects: true }) as string[],
+      appStore: t('mobileApp.appStore'),
+      notify: t('mobileApp.notify'),
+      alreadyWeb: t('mobileApp.alreadyWeb'),
+    },
     features: {
       badge: t('features.badge'),
       title: t('features.title'),

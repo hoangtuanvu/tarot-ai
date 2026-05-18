@@ -65,6 +65,32 @@
     ],
     "cta": "Dùng thử ngay - Miễn phí"
   },
+  "dailyJourney": {
+    "badge": "Tính năng cốt lõi",
+    "title": "Hành trình chữa lành mỗi ngày",
+    "subtitle": "Ba bước đơn giản giúp bạn kết nối với bản thân, mỗi ngày chỉ 10 phút.",
+    "steps": [
+      {
+        "emoji": "🌙",
+        "label": "Feel",
+        "title": "Cảm nhận",
+        "description": "Chọn tâm trạng hôm nay. Tarot và nhật ký sẽ được cá nhân hóa theo cảm xúc của bạn."
+      },
+      {
+        "emoji": "🔮",
+        "label": "Heal",
+        "title": "Chữa lành",
+        "description": "Rút bài Tarot trực giác + viết nhật ký tâm hồn. Giải phóng cảm xúc và tìm lại cân bằng."
+      },
+      {
+        "emoji": "✨",
+        "label": "Reflect",
+        "title": "Phản chiếu",
+        "description": "Ghi lại những điều biết ơn. AI Insights tóm tắt hành trình và gợi ý cho ngày mai."
+      }
+    ],
+    "cta": "Bắt đầu hành trình hôm nay"
+  },
   "features": {
     "badge": "Ba công cụ mạnh mẽ",
     "title": "Mọi thứ bạn cần để chữa lành,<br />trong một nơi",
@@ -180,9 +206,9 @@
         "Có"
       ],
       [
-        "Bảo mật & ẩn danh",
-        "Không cần tài khoản",
-        "Cần đăng nhập",
+        "Bảo mật dữ liệu",
+        "Mã hóa SSL, đăng nhập Google",
+        "Có",
         "Thu thập dữ liệu người dùng"
       ]
     ],
@@ -217,7 +243,7 @@
       },
       {
         "q": "Dữ liệu nhật ký của tôi có an toàn không?",
-        "a": "Hoàn toàn an toàn. Bạn không cần đăng nhập hay cung cấp email, vì vậy dữ liệu của bạn không gắn với bất kỳ danh tính nào. Nội dung nhật ký được lưu trên trình duyệt của bạn và không bị đọc, thu thập hay gửi đến bất kỳ máy chủ nào. Healinglinh.life đặt sự riêng tư lên hàng đầu."
+        "a": "Hoàn toàn an toàn. Bạn đăng nhập bằng Google để bảo vệ dữ liệu cá nhân của mình. Nội dung nhật ký và lịch sử Tarot được mã hóa SSL và chỉ bạn mới có thể xem – không ai khác, kể cả chúng tôi. Healinglinh.life đặt sự riêng tư lên hàng đầu."
       },
       {
         "q": "Tarot trên Healinglinh.life có đáng tin không?",
@@ -229,7 +255,7 @@
       },
       {
         "q": "Healinglinh.life khác gì so với các app nhật ký khác?",
-        "a": "Khác biệt lớn nhất là Healinglinh.life kết hợp cả ba yếu tố: nhật ký, Tarot và thần số học. Thay vì dùng 3 app khác nhau, bạn có thể trải nghiệm tất cả trong một nơi – nhẹ nhàng, nhanh, miễn phí và không cần tài khoản. Thiết kế tối giản giúp bạn tập trung vào cảm xúc mà không bị phân tâm."
+        "a": "Khác biệt lớn nhất là Healinglinh.life kết hợp cả ba yếu tố: nhật ký, Tarot và thần số học theo một Hành Trình Mỗi Ngày (Feel → Heal → Reflect). Thay vì dùng 3 app khác nhau, bạn có thể trải nghiệm tất cả trong một nơi – nhẹ nhàng, nhanh và hoàn toàn miễn phí. AI Insights hàng ngày giúp bạn nhìn lại bản thân và tạo thói quen chăm sóc tâm hồn bền vững."
       }
     ]
   },
@@ -275,6 +301,20 @@
         "text": "Mình dạy học trò về mindfulness nhưng quên chăm sóc bản thân. App này nhắc mình dành thời gian cho chính mình. Giờ journaling là phần không thể thiếu sau mỗi buổi yoga."
       }
     ]
+  },
+  "mobileApp": {
+    "badge": "Sắp ra mắt",
+    "title": "Mang bình yên theo bên mình",
+    "subtitle": "Healinglinh.life sắp có mặt trên iOS. Viết nhật ký, rút Tarot và nhận AI Insights ngay trên điện thoại – mọi lúc, mọi nơi.",
+    "features": [
+      "Trải nghiệm native mượt mà",
+      "Nhắc nhở hàng ngày thông minh",
+      "Hoạt động offline",
+      "Đồng bộ dữ liệu với web app"
+    ],
+    "appStore": "App Store – Sắp ra mắt",
+    "notify": "Thông báo khi ra mắt",
+    "alreadyWeb": "Dùng ngay trên web"
   },
   "finalCta": {
     "badge": "🔥 68+ người đăng ký trong 24h qua",

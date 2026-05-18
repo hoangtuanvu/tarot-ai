@@ -65,6 +65,32 @@
     ],
     "cta": "Try now - Free"
   },
+  "dailyJourney": {
+    "badge": "Core feature",
+    "title": "Your daily healing journey",
+    "subtitle": "Three simple steps to connect with yourself – just 10 minutes a day.",
+    "steps": [
+      {
+        "emoji": "🌙",
+        "label": "Feel",
+        "title": "Feel",
+        "description": "Choose your mood for the day. Tarot and journaling are personalized to match how you feel right now."
+      },
+      {
+        "emoji": "🔮",
+        "label": "Heal",
+        "title": "Heal",
+        "description": "Draw an intuitive Tarot card + write in your soul journal. Release emotions and find your balance."
+      },
+      {
+        "emoji": "✨",
+        "label": "Reflect",
+        "title": "Reflect",
+        "description": "Log your gratitude. AI Insights summarize your journey and suggest prompts for tomorrow."
+      }
+    ],
+    "cta": "Start your journey today"
+  },
   "features": {
     "badge": "Three powerful tools",
     "title": "Everything you need for healing,<br />in one place",
@@ -180,9 +206,9 @@
         "Yes"
       ],
       [
-        "Security & privacy",
-        "No account needed",
-        "Login required",
+        "Data security",
+        "SSL encrypted, Google sign-in",
+        "Yes",
         "Collects user data"
       ]
     ],
@@ -217,7 +243,7 @@
       },
       {
         "q": "Is my journal data safe?",
-        "a": "Absolutely safe. You don't need to login or provide email, so your data isn't linked to any identity. Journal content is stored in your browser and is not read, collected, or sent to any server. Healinglinh.life puts privacy first."
+        "a": "Absolutely safe. You sign in with Google to protect your personal data. Your journal entries and Tarot history are SSL-encrypted and only you can view them – no one else, not even us. Healinglinh.life puts privacy first."
       },
       {
         "q": "Is Tarot on Healinglinh.life reliable?",
@@ -229,7 +255,7 @@
       },
       {
         "q": "What makes Healinglinh.life different from other journal apps?",
-        "a": "The biggest difference is Healinglinh.life combines all three elements: journal, Tarot, and numerology. Instead of using 3 different apps, you can experience everything in one place – gentle, fast, free, and no account needed. Minimalist design helps you focus on emotions without distraction."
+        "a": "The biggest difference is Healinglinh.life combines all three elements: journal, Tarot, and numerology through a Daily Journey system (Feel → Heal → Reflect). Instead of using 3 different apps, you experience everything in one place – gentle, fast, and completely free. Daily AI Insights help you reflect on yourself and build lasting self-care habits."
       }
     ]
   },
@@ -275,6 +301,20 @@
         "text": "I teach students about mindfulness but forget to care for myself. This app reminds me to make time for myself. Now journaling is an essential part after every yoga session."
       }
     ]
+  },
+  "mobileApp": {
+    "badge": "Coming soon",
+    "title": "Carry your peace everywhere",
+    "subtitle": "Healinglinh.life is coming to iOS. Journal, draw Tarot, and receive AI Insights right on your phone – anytime, anywhere.",
+    "features": [
+      "Smooth native experience",
+      "Smart daily reminders",
+      "Offline access",
+      "Syncs with your web account"
+    ],
+    "appStore": "App Store – Coming soon",
+    "notify": "Notify me at launch",
+    "alreadyWeb": "Use now on web"
   },
   "finalCta": {
     "badge": "🔥 68+ people signed up in the last 24 hours",

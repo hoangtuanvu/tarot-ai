@@ -83,6 +83,8 @@ i18n
   .init({
     resources,
     fallbackLng: 'vi',
+    supportedLngs: ['vi', 'en'],
+    nonExplicitSupportedLngs: true, // vi-VN matches vi, en-US matches en
     defaultNS: 'common',
     interpolation: {
       escapeValue: false, // React already escapes values
@@ -90,6 +92,7 @@ i18n
     detection: {
       order: ['localStorage', 'navigator'],
       caches: ['localStorage'],
+      lookupLocalStorage: 'i18nextLng',
     },
   });
 
