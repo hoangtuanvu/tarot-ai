@@ -81,6 +81,10 @@ class Settings(BaseSettings):
     SMTP_FROM: str = "HealinhLinh <no-reply@healinglinh.life>"
     SMTP_USE_TLS: bool = True   # STARTTLS on port 587 (default)
     SMTP_USE_SSL: bool = False  # Implicit SSL on port 465 — set True + port 465 as alternative
+    # Resend (https://resend.com) — HTTPS-based transport, preferred over raw SMTP.
+    # When set, Resend is used as the primary transport and SMTP is skipped.
+    # Free tier: 3 000 emails/month.  Get a key at https://resend.com/api-keys
+    RESEND_API_KEY: str = ""
 
     # ── Native Push Notifications (no Expo required) ──────────────────────
     # iOS APNs — token-based auth (p8 key, no expiry)

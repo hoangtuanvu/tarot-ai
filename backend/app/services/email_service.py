@@ -1,8 +1,9 @@
 """Lightweight email transport for transactional auth emails.
 
-Uses SMTP settings from app.core.config.settings (Pydantic Settings).
-Falls back to logging when SMTP is not configured — keeps local dev
-friction low while remaining trivially upgradeable to SES / SendGrid.
+Transport priority:
+  1. Resend API  — HTTPS/443, no firewall issues.  Set RESEND_API_KEY in .env.
+  2. SMTP        — port 587 (STARTTLS) or 465 (SSL).  Fallback when Resend not configured.
+  3. Dev log     — prints the code when neither is configured (local dev only).
 
 Language support: callers pass ``lang='en'`` or ``lang='vi'``.
 The backend reads the ``Accept-Language`` request header (set by the
@@ -14,13 +15,45 @@ from __future__ import annotations
 import smtplib
 from email.message import EmailMessage
 
+import httpx
 from loguru import logger
 
 from app.core.config import settings
 
+_RESEND_URL = "https://api.resend.com/emails"
+
+
+def _resend_configured() -> bool:
+    return bool(settings.RESEND_API_KEY)
+
 
 def _smtp_configured() -> bool:
     return bool(settings.SMTP_HOST and settings.SMTP_USER and settings.SMTP_PASSWORD)
+
+
+async def _send_via_resend(
+    to: str, subject: str, body_plain: str, body_html: str | None = None
+) -> None:
+    """Send via Resend API over HTTPS — works even when SMTP ports are blocked."""
+    payload: dict = {
+        "from": settings.SMTP_FROM,
+        "to": [to],
+        "subject": subject,
+        "text": body_plain,
+    }
+    if body_html:
+        payload["html"] = body_html
+
+    async with httpx.AsyncClient(timeout=15) as client:
+        resp = await client.post(
+            _RESEND_URL,
+            headers={"Authorization": f"Bearer {settings.RESEND_API_KEY}"},
+            json=payload,
+        )
+    if resp.status_code not in (200, 201):
+        raise RuntimeError(
+            f"Resend API error {resp.status_code}: {resp.text}"
+        )
 
 
 def _send_via_smtp(to: str, subject: str, body_plain: str, body_html: str | None = None) -> None:
@@ -44,6 +77,24 @@ def _send_via_smtp(to: str, subject: str, body_plain: str, body_html: str | None
                 s.starttls()
             s.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
             s.send_message(msg)
+
+
+async def _dispatch(
+    to: str, subject: str, body_plain: str, body_html: str | None, label: str
+) -> None:
+    """Route to Resend → SMTP → dev-log, in that priority order."""
+    if _resend_configured():
+        await _send_via_resend(to, subject, body_plain, body_html)
+        logger.info(f"[email_service] {label} sent via Resend to {to}")
+        return
+
+    if _smtp_configured():
+        _send_via_smtp(to, subject, body_plain, body_html)
+        logger.info(f"[email_service] {label} sent via SMTP to {to}")
+        return
+
+    # Dev / CI fallback — no credentials configured.
+    logger.info(f"[email_service] (dev) {label} for {to}: code is in the OTP fields")
 
 
 _CARD_STYLE = (
@@ -153,14 +204,8 @@ async def send_otp_email(
 ) -> None:
     """Send the 6-digit verification code to a newly registered user."""
     subject, plain, html = _otp_content(code, name, lang)
-
-    if not _smtp_configured():
-        logger.info(f"[email_service] (dev) OTP for {to}: {code}")
-        return
-
     try:
-        _send_via_smtp(to, subject, plain, html)
-        logger.info(f"[email_service] OTP email sent to {to} (lang={lang})")
+        await _dispatch(to, subject, plain, html, "OTP email")
     except Exception as exc:
         logger.error(f"[email_service] Failed to send OTP email to {to}: {exc}")
         raise
@@ -170,14 +215,11 @@ async def send_password_reset_email(
     to: str, code: str, name: str | None = None, lang: str = "vi"
 ) -> None:
     subject, plain, html = _reset_content(code, name, lang)
-
-    if not _smtp_configured():
-        logger.info(f"[email_service] (dev) password reset code for {to}: {code}")
-        return
-
     try:
-        _send_via_smtp(to, subject, plain, html)
-        logger.info(f"[email_service] Password reset email sent to {to} (lang={lang})")
+        await _dispatch(to, subject, plain, html, "password reset email")
+    except Exception as exc:
+        logger.error(f"[email_service] Failed to send reset email to {to}: {exc}")
+        raise
     except Exception as exc:
         logger.error(f"[email_service] Failed to send reset email to {to}: {exc}")
         raise
