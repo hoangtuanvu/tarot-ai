@@ -32,11 +32,18 @@ def _send_via_smtp(to: str, subject: str, body_plain: str, body_html: str | None
     if body_html:
         msg.add_alternative(body_html, subtype="html")
 
-    with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=15) as s:
-        if settings.SMTP_USE_TLS:
-            s.starttls()
-        s.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
-        s.send_message(msg)
+    if settings.SMTP_USE_SSL:
+        # Implicit SSL (port 465) — wraps the connection in TLS from the start.
+        with smtplib.SMTP_SSL(settings.SMTP_HOST, settings.SMTP_PORT, timeout=15) as s:
+            s.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
+            s.send_message(msg)
+    else:
+        # STARTTLS (port 587, default) — upgrades plain connection to TLS.
+        with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=15) as s:
+            if settings.SMTP_USE_TLS:
+                s.starttls()
+            s.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
+            s.send_message(msg)
 
 
 _CARD_STYLE = (

@@ -394,6 +394,74 @@ docker compose run --rm backend alembic history
 docker compose run --rm backend alembic stamp head
 ```
 
+### Email / SMTP: `[Errno 101] Network unreachable`
+
+**Symptom:** `Failed to send OTP email … [Errno 101] Network unreachable` in backend logs.
+
+**Root cause:** Docker's bridge network loses its outbound NAT (MASQUERADE) iptables rule,
+usually because UFW was enabled or reloaded *after* Docker was started.
+
+#### Step 1 — Diagnose connectivity from inside the container
+
+```bash
+# Can the backend container reach the internet at all?
+docker exec tarot_backend ping -c 3 8.8.8.8
+
+# Can it resolve + connect to Gmail SMTP?
+docker exec tarot_backend python3 -c \
+  "import smtplib; s = smtplib.SMTP('smtp.gmail.com', 587, timeout=10); print('OK'); s.quit()"
+```
+
+#### Step 2 — Fix UFW + Docker conflict (most common cause on Ubuntu/Debian VPS)
+
+```bash
+# 1. Allow forwarding in UFW
+sudo sed -i 's/DEFAULT_FORWARD_POLICY="DROP"/DEFAULT_FORWARD_POLICY="ACCEPT"/' /etc/default/ufw
+
+# 2. Allow traffic originating from Docker bridge subnets
+sudo ufw allow from 172.16.0.0/12 to any
+sudo ufw reload
+
+# 3. Ensure IP forwarding is on in the kernel
+sudo sysctl -w net.ipv4.ip_forward=1
+echo "net.ipv4.ip_forward=1" | sudo tee -a /etc/sysctl.conf
+
+# 4. Restart Docker so it regenerates its iptables MASQUERADE rules
+sudo systemctl restart docker
+
+# 5. Bring containers back up
+cd /path/to/tarot-ai
+docker compose -f docker-compose-prod.yml up -d
+```
+
+#### Step 3 — Verify SMTP connectivity and test email
+
+```bash
+docker exec tarot_backend python3 -c "
+import smtplib, os
+from app.core.config import settings
+with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=15) as s:
+    s.starttls()
+    s.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
+    print('SMTP login OK')
+"
+```
+
+#### Alternative: switch to port 465 (implicit SSL)
+
+If port 587 (STARTTLS) remains blocked by the hosting provider's firewall, switch to
+port 465 with implicit SSL by updating `backend/.env.prod`:
+
+```env
+SMTP_PORT=465
+SMTP_USE_SSL=True
+SMTP_USE_TLS=False   # Not used when SMTP_USE_SSL=True
+```
+
+Then restart: `docker compose -f docker-compose-prod.yml restart backend`
+
+---
+
 ### Mobile App Review Rejection
 
 See [mobile/DEPLOYMENT.md#troubleshooting](./mobile/DEPLOYMENT.md#troubleshooting) for mobile-specific issues.

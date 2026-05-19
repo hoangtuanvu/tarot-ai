@@ -79,7 +79,8 @@ class Settings(BaseSettings):
     SMTP_USER: str = ""
     SMTP_PASSWORD: str = ""
     SMTP_FROM: str = "HealinhLinh <no-reply@healinglinh.life>"
-    SMTP_USE_TLS: bool = True
+    SMTP_USE_TLS: bool = True   # STARTTLS on port 587 (default)
+    SMTP_USE_SSL: bool = False  # Implicit SSL on port 465 — set True + port 465 as alternative
 
     # ── Native Push Notifications (no Expo required) ──────────────────────
     # iOS APNs — token-based auth (p8 key, no expiry)

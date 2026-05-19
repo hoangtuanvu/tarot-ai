@@ -17,6 +17,11 @@ services:
         condition: service_healthy
     networks:
       - tarot-network
+    # Explicit Google DNS so SMTP / external calls resolve even when host DNS
+    # is not forwarded into the bridge network (common UFW + Docker conflict).
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
     environment:
       - DATABASE_URL=postgresql+asyncpg://tarot:tarot@db:5432/tarot_db
 
@@ -84,3 +89,8 @@ volumes:
 networks:
   tarot-network:
     driver: bridge
+    driver_opts:
+      # Ensure outbound NAT (MASQUERADE) is always active for this bridge.
+      # Prevents the UFW + Docker iptables conflict that blocks SMTP / external calls.
+      com.docker.network.bridge.enable_ip_masquerade: "true"
+      com.docker.network.bridge.enable_icc: "true"
