@@ -627,6 +627,7 @@ export default {
       alerts: 'Thông Báo',
       support: 'Hỗ Trợ',
       about: 'Thông Tin Ứng Dụng',
+      tarot: 'Tarot',
     },
     privacyPolicy: 'Chính Sách Bảo Mật',
     dashboard: {
@@ -734,6 +735,12 @@ export default {
     timezone: 'Múi giờ',
     saveSettings: 'Lưu cài đặt',
     settingsSaved: 'Đã lưu cài đặt',
+    autoAdvanceLabel: 'Tự động chuyển lá',
+    autoAdvanceDescription: 'Tự động vuốt sang lá tiếp theo sau khi lật',
+    autoAdvanceDuration: 'Thời gian chờ',
+    autoAdvanceDurationValue: '{{seconds}}s',
+    autoAdvanceDurationUnit: 'giây',
+    autoAdvanceDurationPickerTitle: 'Đặt thời gian chờ',
   },
 
   login: {

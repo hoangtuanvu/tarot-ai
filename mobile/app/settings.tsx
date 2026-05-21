@@ -19,7 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
-import { Globe, Palette, Bell, MessageSquare, Shield, LogOut, ChevronRight, Clock, Moon, Trash2, UserCircle2, ChevronUp, ChevronDown } from 'lucide-react-native';
+import { Globe, Palette, Bell, MessageSquare, Shield, LogOut, ChevronRight, Clock, Moon, Trash2, UserCircle2, ChevronUp, ChevronDown, Timer } from 'lucide-react-native';
 import * as Notifications from 'expo-notifications';
 import { GradientScreen } from '../components/GradientScreen';
 import { ScreenHeader } from '../components/ScreenHeader';
@@ -243,7 +243,7 @@ export default function SettingsScreen() {
   const { colors, gradients, mode, isDark } = useTheme();
   const { logout, deleteAccount, user } = useAuthStore();
   const isLocalAccount = !user?.auth_provider || user.auth_provider === 'email';
-  const { language, setLanguage } = useSettingsStore();
+  const { language, setLanguage, autoAdvanceEnabled, autoAdvanceDuration, setAutoAdvanceEnabled, setAutoAdvanceDuration } = useSettingsStore();
   const queryClient = useQueryClient();
   const { bottom: safeBottom } = useSafeAreaInsets();
 
@@ -257,6 +257,8 @@ export default function SettingsScreen() {
   const [timePickerVisible, setTimePickerVisible] = useState(false);
   const [pickerHour, setPickerHour] = useState(6);    // actual hour 0-23
   const [pickerMinute, setPickerMinute] = useState(30); // actual minute 0-59
+  const [durationPickerVisible, setDurationPickerVisible] = useState(false);
+  const [pickerDuration, setPickerDuration] = useState(autoAdvanceDuration);
 
   // API-backed notification settings
   const [morningTime, setMorningTime] = useState('06:30');
@@ -463,6 +465,16 @@ export default function SettingsScreen() {
     setTimePickerVisible(false);
   };
 
+  const openDurationPicker = () => {
+    setPickerDuration(autoAdvanceDuration);
+    setDurationPickerVisible(true);
+  };
+
+  const confirmDurationPicker = () => {
+    setAutoAdvanceDuration(pickerDuration);
+    setDurationPickerVisible(false);
+  };
+
   const cardBg = isDark ? 'rgba(26,26,30,0.9)' : colors.cardBg;
   const cardBorder = isDark ? 'rgba(255,255,255,0.10)' : colors.border;
 
@@ -519,6 +531,48 @@ export default function SettingsScreen() {
             onPress={() => setAppearanceVisible(true)}
             isLast
           />
+        </View>
+
+        {/* Tarot */}
+        <Text style={[s.groupLabel, { color: colors.textMuted }]}>
+          {t('profile.settingGroups.tarot')}
+        </Text>
+        <View style={[s.card, { backgroundColor: cardBg, borderColor: cardBorder }]}>
+          <SettingsRow
+            icon={Timer}
+            label={t('profile.autoAdvanceLabel')}
+            description={t('profile.autoAdvanceDescription')}
+            themeColors={colors}
+            isDark={isDark}
+            onPress={() => setAutoAdvanceEnabled(!autoAdvanceEnabled)}
+            showToggle
+            toggleValue={autoAdvanceEnabled}
+            isLast={!autoAdvanceEnabled}
+          />
+          {autoAdvanceEnabled ? (
+            <>
+              <View
+                style={[
+                  s.divider,
+                  {
+                    backgroundColor: isDark
+                      ? 'rgba(255,255,255,0.07)'
+                      : 'rgba(0,0,0,0.06)',
+                    marginLeft: 0,
+                  },
+                ]}
+              />
+              <SettingsRow
+                icon={Clock}
+                label={t('profile.autoAdvanceDuration')}
+                value={t('profile.autoAdvanceDurationValue', { seconds: autoAdvanceDuration })}
+                themeColors={colors}
+                isDark={isDark}
+                onPress={openDurationPicker}
+                isLast
+              />
+            </>
+          ) : null}
         </View>
 
         {/* Alerts */}
@@ -785,6 +839,65 @@ export default function SettingsScreen() {
               </Pressable>
               <Pressable
                 onPress={confirmTimePicker}
+                style={[s.modalBtn, { backgroundColor: colors.accent }]}
+              >
+                <Text style={[s.modalBtnText, { color: '#FFFFFF' }]}>{t('common.done')}</Text>
+              </Pressable>
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
+
+      {/* Auto-Advance Duration Picker Modal */}
+      <Modal
+        visible={durationPickerVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setDurationPickerVisible(false)}
+      >
+        <Pressable style={s.modalOverlay} onPress={() => setDurationPickerVisible(false)}>
+          <Pressable
+            onPress={(e) => e.stopPropagation()}
+            style={[
+              s.modalCard,
+              {
+                backgroundColor: colors.modalBg,
+                borderColor: isDark ? 'rgba(255,255,255,0.12)' : colors.border,
+                paddingBottom: safeBottom + 24,
+              },
+            ]}
+          >
+            <View style={s.sheetHandleArea}>
+              <View style={[s.sheetHandle, { backgroundColor: isDark ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.18)' }]} />
+            </View>
+            <View style={[s.modalIconRow, { flexDirection: 'row', gap: 10 }]}>
+              <Timer size={20} color={colors.accent} strokeWidth={1.8} />
+              <Text style={[s.modalTitle, { color: colors.textPrimary }]}>
+                {t('profile.autoAdvanceDurationPickerTitle')}
+              </Text>
+            </View>
+            <View style={[s.timeSpinnerRow, { justifyContent: 'center', gap: 16 }]}>
+              <TimeSpinner
+                value={pickerDuration}
+                max={60}
+                onChange={setPickerDuration}
+                textColor={colors.textPrimary}
+                mutedColor={isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)'}
+                accentColor={colors.accent}
+              />
+              <Text style={[s.timeColon, { color: colors.textMuted, fontSize: 16, alignSelf: 'center', marginTop: 0 }]}>
+                {t('profile.autoAdvanceDurationUnit')}
+              </Text>
+            </View>
+            <View style={s.modalButtons}>
+              <Pressable
+                onPress={() => setDurationPickerVisible(false)}
+                style={[s.modalBtn, s.modalBtnCancel, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)' }]}
+              >
+                <Text style={[s.modalBtnText, { color: colors.textPrimary }]}>{t('common.cancel')}</Text>
+              </Pressable>
+              <Pressable
+                onPress={confirmDurationPicker}
                 style={[s.modalBtn, { backgroundColor: colors.accent }]}
               >
                 <Text style={[s.modalBtnText, { color: '#FFFFFF' }]}>{t('common.done')}</Text>

@@ -631,6 +631,7 @@ export default {
       alerts: 'Alerts',
       support: 'Support',
       about: 'About',
+      tarot: 'Tarot',
     },
     privacyPolicy: 'Privacy Policy',
     dashboard: {
@@ -738,6 +739,12 @@ export default {
     timezone: 'Timezone',
     saveSettings: 'Save Settings',
     settingsSaved: 'Settings Saved',
+    autoAdvanceLabel: 'Auto-advance cards',
+    autoAdvanceDescription: 'Automatically scroll to the next card after revealing',
+    autoAdvanceDuration: 'Auto-advance delay',
+    autoAdvanceDurationValue: '{{seconds}}s',
+    autoAdvanceDurationUnit: 'seconds',
+    autoAdvanceDurationPickerTitle: 'Set delay',
   },
 
   // Auth

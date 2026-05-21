@@ -33,6 +33,7 @@ import {
 } from '../../services/api';
 import { isRequestTimeoutError, withTimeout } from '../../utils/requestTimeout';
 import { useJourneyStore } from '../../store/journeyStore';
+import { useSettingsStore } from '../../store/settingsStore';
 import { analytics } from '../../services/analytics';
 import { useInterstitialAd } from '../../hooks/useInterstitialAd';
 
@@ -88,7 +89,6 @@ function resolveCardImageUrl(imageUrl?: string): string | undefined {
     return `${API_BASE_URL}/${imageUrl}`;
 }
 
-const AUTO_ADVANCE_DELAY_MS = 10000;
 const REQUEST_TIMEOUT_MS = 18000;
 
 function buildInitialRevealedCardKeys(cards: ResultCard[], sessionId?: string): Set<string> {
@@ -119,6 +119,9 @@ export default function ResultScreen() {
     const { colors, gradients, isDark } = useTheme();
     const { show: showInterstitial } = useInterstitialAd();
     const markJourneyComplete = useJourneyStore((s) => s.markComplete);
+    const autoAdvanceEnabled = useSettingsStore((s) => s.autoAdvanceEnabled);
+    const autoAdvanceDuration = useSettingsStore((s) => s.autoAdvanceDuration);
+    const autoAdvanceDelayMs = autoAdvanceDuration * 1000;
     const queryClient = useQueryClient();
     const { data: dataStr } = useLocalSearchParams<{ data: string }>();
     const slideWidth = Math.max(280, Dimensions.get('window').width - 40);
@@ -201,13 +204,17 @@ export default function ResultScreen() {
     };
 
     const scheduleAutoAdvance = (fromIndex: number) => {
+        if (!autoAdvanceEnabled) {
+            return;
+        }
+
         const nextIndex = Math.min(fromIndex + 1, Math.max(visibleCards.length - 1, 0));
         if (nextIndex === fromIndex) {
             return;
         }
 
         clearAutoAdvance();
-        setAutoAdvanceNotice(t('tarot.autoAdvanceNotice', { seconds: AUTO_ADVANCE_DELAY_MS / 1000 }));
+        setAutoAdvanceNotice(t('tarot.autoAdvanceNotice', { seconds: autoAdvanceDuration }));
 
         if (isJestRuntime()) {
             return;
@@ -217,7 +224,7 @@ export default function ResultScreen() {
             cardsPagerRef.current?.scrollTo({ x: nextIndex * slideWidth, animated: true });
             setAutoAdvanceNotice(null);
             autoAdvanceTimerRef.current = null;
-        }, AUTO_ADVANCE_DELAY_MS);
+        }, autoAdvanceDelayMs);
     };
 
     const handleCardFlip = async (card: ResultCard, index: number) => {
