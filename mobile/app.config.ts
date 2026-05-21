@@ -43,7 +43,7 @@ const googleIosUrlScheme =
 const config: ExpoConfig = {
   name: 'HealingLinh',
   slug: 'tarot-ai',
-  version: '1.0.0',
+  version: '1.0.1',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
@@ -57,7 +57,7 @@ const config: ExpoConfig = {
     supportsTablet: true,
     bundleIdentifier: 'com.healinglinh.tarot',
     usesAppleSignIn: true,
-    buildNumber: '1',
+    buildNumber: '2',
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
       NSPhotoLibraryUsageDescription:

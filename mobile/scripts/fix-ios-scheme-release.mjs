@@ -20,7 +20,7 @@ import process from 'node:process';
 
 const schemePath = resolve(
   process.cwd(),
-  'ios/HealingTarot.xcodeproj/xcshareddata/xcschemes/HealingTarot.xcscheme',
+  'ios/HealingLinh.xcodeproj/xcshareddata/xcschemes/HealingLinh.xcscheme',
 );
 
 if (!existsSync(schemePath)) {
@@ -43,4 +43,4 @@ if (updated === raw) {
 }
 
 writeFileSync(schemePath, updated, 'utf8');
-console.log('[fix-ios-scheme-release] LaunchAction flipped Debug → Release in HealingTarot.xcscheme');
+console.log('[fix-ios-scheme-release] LaunchAction flipped Debug → Release in HealingLinh.xcscheme');
