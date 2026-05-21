@@ -20,10 +20,11 @@ import { isRequestTimeoutError, withTimeout } from '../../utils/requestTimeout';
 const REQUEST_TIMEOUT_MS = 18000;
 
 export default function RandomDrawScreen() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { gradients, colors, isDark } = useTheme();
     const { question: questionParam } = useLocalSearchParams<{ question: string }>();
     const question = questionParam ?? '';
+    const lang = i18n.language.startsWith('vi') ? 'vi' : 'en';
     const [spreads, setSpreads] = useState<SuggestedSpread[]>([]);
 
     const fallbackSpreads = useMemo<SuggestedSpread[]>(
@@ -36,7 +37,7 @@ export default function RandomDrawScreen() {
     );
 
     const suggestMutation = useMutation({
-        mutationFn: () => withTimeout(agentApi.suggestSpreads(question), REQUEST_TIMEOUT_MS),
+        mutationFn: () => withTimeout(agentApi.suggestSpreads(question, lang), REQUEST_TIMEOUT_MS),
         onSuccess: (data) => {
             setSpreads(data?.spreads?.length ? data.spreads : fallbackSpreads);
         },
@@ -58,6 +59,7 @@ export default function RandomDrawScreen() {
                         description: spread.description,
                         positions: spread.positions,
                     },
+                    lang,
                 }),
                 REQUEST_TIMEOUT_MS,
             ),

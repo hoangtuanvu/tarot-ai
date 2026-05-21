@@ -114,7 +114,8 @@ function isJestRuntime(): boolean {
 }
 
 export default function ResultScreen() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const lang = i18n.language.startsWith('vi') ? 'vi' : 'en';
     const { colors, gradients, isDark } = useTheme();
     const { show: showInterstitial } = useInterstitialAd();
     const markJourneyComplete = useJourneyStore((s) => s.markComplete);
@@ -496,6 +497,7 @@ export default function ResultScreen() {
                             positions: selectedClarifySpread.positions,
                         }
                         : undefined,
+                    lang,
                 }),
                 REQUEST_TIMEOUT_MS,
             );

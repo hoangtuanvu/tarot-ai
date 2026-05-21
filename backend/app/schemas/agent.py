@@ -8,6 +8,7 @@ class QuestionRequest(BaseModel):
     deck_id: int
     spread_id: Optional[str] = None
     spread_object: Optional[dict] = None
+    lang: Optional[str] = None
 
     @field_validator("spread_id", mode="before")
     @classmethod
@@ -59,6 +60,7 @@ class SuggestedSpread(BaseModel):
 
 class SuggestSpreadsRequest(BaseModel):
     question: str
+    lang: Optional[str] = None
 
 
 class SuggestSpreadsResponse(BaseModel):

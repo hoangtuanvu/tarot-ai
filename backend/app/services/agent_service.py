@@ -364,7 +364,7 @@ class AgentService:
     # --------------------------
     # Public API: suggest_spreads
     # --------------------------
-    async def suggest_spreads(self, question: str, max_spreads: int = 3) -> List[dict]:
+    async def suggest_spreads(self, question: str, max_spreads: int = 3, lang: Optional[str] = None) -> List[dict]:
         """
         Suggest spreads with detected language.
         """
@@ -374,8 +374,13 @@ class AgentService:
                 logger.warning("Empty question provided")
                 return [self.spread_index["three-card"]]
 
-            # Detect language using rules
-            detected_lang = detect_language(question)
+            # Use explicit lang if provided; otherwise detect from question text
+            if lang and lang in ("vi", "en", "es", "fr", "zh", "ja", "ko"):
+                detected_lang = lang
+                logger.info(f"suggest_spreads language (explicit): {detected_lang}")
+            else:
+                detected_lang = detect_language(question)
+                logger.info(f"suggest_spreads language (detected): {detected_lang}")
             lang_instruction = get_language_instruction(detected_lang)
 
             logger.info(f"Question language: {detected_lang}")
@@ -580,14 +585,19 @@ class AgentService:
         reversed_probability: float = 0.25,
         seed: Optional[int] = None,
         user_id: Optional[int] = None,
+        lang: Optional[str] = None,
     ) -> Tuple[str, List[_SessionCard], dict]:
         """
         Create cards with language detection and caching.
         """
         try:
-            # Detect and cache language
-            detected_lang = detect_language(question)
-            logger.info(f"Session language: {detected_lang}")
+            # Use explicit lang if provided; otherwise detect from question text
+            if lang and lang in ("vi", "en", "es", "fr", "zh", "ja", "ko"):
+                detected_lang = lang
+                logger.info(f"Session language (explicit): {detected_lang}")
+            else:
+                detected_lang = detect_language(question)
+                logger.info(f"Session language (detected): {detected_lang}")
 
             res = await db.execute(select(Card).where(Card.deck_id == deck_id))
             deck_cards: List[Card] = list(res.scalars().all())
@@ -607,18 +617,38 @@ class AgentService:
                 }
                 logger.debug(f"Using known spread_id: {spread_id}")
 
-            # ⚠️  spread_id given but unknown — log and fall back to default
+            # ⚠️  spread_id given but unknown — prefer spread_object if provided
             elif spread_id and spread_id not in self.spread_index:
-                logger.warning(
-                    f"spread_id '{spread_id}' not found in index; falling back to 'three-card'"
-                )
-                s = self.spread_index["three-card"]
-                spread_used = {
-                    "id": s["id"],
-                    "name": s["name"],
-                    "description": s["description"],
-                    "positions": s["positions"],
-                }
+                if spread_object:
+                    # Unknown spread_id but spread_object is present — AI custom spread
+                    validated = self._validate_and_normalize_spread(spread_object)
+                    if validated:
+                        spread_used = validated
+                        logger.debug(
+                            f"spread_id '{spread_id}' not in index; using spread_object: {validated['id']}"
+                        )
+                    else:
+                        logger.warning(
+                            f"spread_id '{spread_id}' unknown and spread_object invalid; falling back to 'three-card'"
+                        )
+                        s = self.spread_index["three-card"]
+                        spread_used = {
+                            "id": s["id"],
+                            "name": s["name"],
+                            "description": s["description"],
+                            "positions": s["positions"],
+                        }
+                else:
+                    logger.warning(
+                        f"spread_id '{spread_id}' not found in index; falling back to 'three-card'"
+                    )
+                    s = self.spread_index["three-card"]
+                    spread_used = {
+                        "id": s["id"],
+                        "name": s["name"],
+                        "description": s["description"],
+                        "positions": s["positions"],
+                    }
 
             # ✅ FALLBACK: If spread_object provided, validate and use it
             elif spread_object:

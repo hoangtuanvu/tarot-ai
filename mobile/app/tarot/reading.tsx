@@ -37,12 +37,13 @@ const SPREAD_LABELS: Record<string, string> = {
 };
 
 export default function ReadingScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { gradients, colors, isDark } = useTheme();
   const { spread, question: questionParam } = useLocalSearchParams<{
     spread: string;
     question: string;
   }>();
+  const lang = i18n.language.startsWith('vi') ? 'vi' : 'en';
   const [question, setQuestion] = useState(questionParam ?? '');
   const [suggestedSpreads, setSuggestedSpreads] = useState<SuggestedSpread[]>([]);
   const [selectedSpreadId, setSelectedSpreadId] = useState<string | null>(null);
@@ -55,7 +56,7 @@ export default function ReadingScreen() {
   };
 
   const suggestionMutation = useMutation({
-    mutationFn: () => withTimeout(agentApi.suggestSpreads(trimmedQuestion), REQUEST_TIMEOUT_MS),
+    mutationFn: () => withTimeout(agentApi.suggestSpreads(trimmedQuestion, lang), REQUEST_TIMEOUT_MS),
     onSuccess: (data) => {
       const spreads = data?.spreads ?? [];
       setSuggestedSpreads(spreads);
@@ -93,6 +94,7 @@ export default function ReadingScreen() {
               positions: selectedSpread.positions,
             }
             : undefined,
+          lang,
         }),
         REQUEST_TIMEOUT_MS,
       );

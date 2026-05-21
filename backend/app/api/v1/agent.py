@@ -125,7 +125,7 @@ async def suggest_spreads(
     Uses LLM to analyze the question and recommend spreads.
     """
     try:
-        spreads = await agent_service.suggest_spreads(req.question)
+        spreads = await agent_service.suggest_spreads(req.question, lang=req.lang)
         spread_list = [
             SuggestedSpread(
                 id=s["id"],
@@ -209,6 +209,7 @@ async def create_cards(
             spread_id=req.spread_id,
             spread_object=req.spread_object,
             user_id=user_id,
+            lang=req.lang,
         )
 
         previews = [
@@ -400,6 +401,7 @@ async def create_clarification_reading(
             spread_id=spread_id,
             spread_object=spread_object,
             user_id=user_id,
+            lang=req.lang,
         )
 
         # Get the reading just created and update it

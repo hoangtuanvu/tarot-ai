@@ -71,6 +71,7 @@ export function buildAgentQueryPayload(data: {
   spread_id?: string;
   deck_id?: number;
   spread_object?: SpreadObjectPayload;
+  lang?: string;
 }) {
   const spreadId = data.spread_id ?? (data.spread ? LEGACY_SPREAD_TO_ID[data.spread] ?? data.spread : 'single-card');
 
@@ -79,6 +80,7 @@ export function buildAgentQueryPayload(data: {
     deck_id: data.deck_id ?? DEFAULT_DECK_ID,
     spread_id: spreadId,
     ...(data.spread_object ? { spread_object: data.spread_object } : {}),
+    ...(data.lang ? { lang: data.lang } : {}),
   };
 }
 
@@ -88,6 +90,7 @@ export function buildClarificationPayload(data: {
   spread_id?: string;
   deck_id?: number;
   spread_object?: SpreadObjectPayload;
+  lang?: string;
 }) {
   return buildAgentQueryPayload(data);
 }
@@ -507,8 +510,8 @@ export const readingsApi = {
 // ── Agent API (AI) ────────────────────────────────────────────────────────────
 
 export const agentApi = {
-  suggestSpreads: async (question: string): Promise<SuggestSpreadsResponse> => {
-    const response = await api.post(`${API_PREFIX}/agent/suggest-spreads`, { question });
+  suggestSpreads: async (question: string, lang?: string): Promise<SuggestSpreadsResponse> => {
+    const response = await api.post(`${API_PREFIX}/agent/suggest-spreads`, { question, ...(lang ? { lang } : {}) });
     return response.data;
   },
 
@@ -518,6 +521,7 @@ export const agentApi = {
     spread_id?: string;
     deck_id?: number;
     spread_object?: SpreadObjectPayload;
+    lang?: string;
   }) => {
     const response = await api.post(`${API_PREFIX}/agent/query`, buildAgentQueryPayload(data));
     return response.data;
@@ -562,6 +566,7 @@ export const agentApi = {
       spread_id?: string;
       deck_id?: number;
       spread_object?: SpreadObjectPayload;
+      lang?: string;
     },
   ) => {
     const response = await api.post(
