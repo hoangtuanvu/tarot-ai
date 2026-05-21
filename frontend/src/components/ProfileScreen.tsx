@@ -86,6 +86,8 @@ const [selectedFilter, setSelectedFilter] = useState<'emotion' | 'tarot' | 'grat
 const [feedbackDialogOpen, setFeedbackDialogOpen] = useState(false);
 const [shareDialogOpen, setShareDialogOpen] = useState(false);
 const [shareUrl, setShareUrl] = useState('');
+const [isLoggingOut, setIsLoggingOut] = useState(false);
+const [showAccountMenu, setShowAccountMenu] = useState(false);
 const formatDate = (dateStr: string): string => formatDateRelative(dateStr);
 const today = getTodayString();
 const { t } = useTranslation(['profile', 'feedback', 'googleLogin', 'shareDialog', 'common']);
@@ -1020,10 +1022,10 @@ return (
                   }}
                 >
                   <div className="flex items-center gap-3">
-                    {userData.avatar && (
+                    {userData!.avatar && (
                       <img
-                        src={userData.avatar}
-                        alt={userData.name}
+                        src={userData!.avatar}
+                        alt={userData!.name}
                         className="w-12 h-12 rounded-full object-cover"
                         style={{ border: '2px solid white' }}
                       />
@@ -1034,7 +1036,7 @@ return (
                         color: '#4A4A4A',
                         fontWeight: 700
                       }}>
-                        {userData.name}
+                        {userData!.name}
                       </p>
                       <p style={{
                         fontSize: '0.75rem',
@@ -1043,7 +1045,7 @@ return (
                         textOverflow: 'ellipsis',
                         whiteSpace: 'nowrap'
                       }}>
-                        {userData.email}
+                        {userData!.email}
                       </p>
                     </div>
                   </div>

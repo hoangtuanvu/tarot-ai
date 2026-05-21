@@ -915,7 +915,7 @@ export default function App() {
                       <div>
                         <div className="flex items-center gap-2">
                           <p className="text-[#2D1B4E] font-bold">{review.name}</p>
-                          <CheckCircle2 className="w-4 h-4 text-[#06D6A0]" title="Verified user" />
+                          <CheckCircle2 className="w-4 h-4 text-[#06D6A0]" aria-label="Verified user" />
                         </div>
                         <p className="text-sm text-[#64748B]">{review.role} • {review.time}</p>
                       </div>

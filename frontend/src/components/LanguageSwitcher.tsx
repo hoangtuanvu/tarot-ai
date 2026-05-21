@@ -9,9 +9,10 @@ const LANGUAGES = [
 
 interface LanguageSwitcherProps {
   variant?: 'light' | 'dark';
+  className?: string;
 }
 
-export function LanguageSwitcher({ variant = 'light' }: LanguageSwitcherProps) {
+export function LanguageSwitcher({ variant = 'light', className }: LanguageSwitcherProps) {
   const { i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const currentLang = LANGUAGES.find(lang => lang.code === i18n.language) || LANGUAGES[0];
@@ -62,7 +63,7 @@ export function LanguageSwitcher({ variant = 'light' }: LanguageSwitcherProps) {
   };
 
   return (
-    <div className="relative">
+    <div className={`relative${className ? ` ${className}` : ''}`}>
       {/* Trigger Button - Adaptive to background */}
       <button
         onClick={() => setIsOpen(!isOpen)}
