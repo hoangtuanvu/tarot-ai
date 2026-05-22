@@ -83,18 +83,18 @@
         "description": "Rút bài Tarot trực giác + viết nhật ký tâm hồn. Giải phóng cảm xúc và tìm lại cân bằng."
       },
       {
-        "emoji": "✨",
-        "label": "Reflect",
-        "title": "Phản chiếu",
-        "description": "Ghi lại những điều biết ơn. AI Insights tóm tắt hành trình và gợi ý cho ngày mai."
+        "emoji": "🌸",
+        "label": "Biết ơn",
+        "title": "Biết ơn",
+        "description": "Thở cùng bài tập thở có hướng dẫn, rồi ghi lại những điều bạn biết ơn. AI gợi ý prompt cá nhân hoá và theo dõi streak hàng ngày của bạn."
       }
     ],
     "cta": "Bắt đầu hành trình hôm nay"
   },
   "features": {
-    "badge": "Ba công cụ mạnh mẽ",
+    "badge": "Năm tính năng mạnh mẽ",
     "title": "Mọi thứ bạn cần để chữa lành,<br />trong một nơi",
-    "subtitle": "Không cần cài 3 app riêng biệt. Healinglinh.life tích hợp tất cả.",
+    "subtitle": "Nhật ký, Tarot, Biết ơn, Thần số học và Bài viết chữa lành – tất cả tích hợp trong một ứng dụng miễn phí.",
     "journal": {
       "badge": "Phổ biến",
       "title": "🌸 Nhật ký tâm hồn – Viết để chữa lành",
@@ -118,9 +118,9 @@
       "benefits": {
         "title": "✨ Bạn nhận được:",
         "items": [
-          "Rút bài không giới hạn",
-          "5+ spread layouts khác nhau",
-          "Lưu lịch sử readings"
+          "5 kiểu trải bài: Đơn, 3 lá, 5 lá, Sáng tỏ & Hành động",
+          "AI gợi ý câu hỏi cá nhân hoá cho mỗi lần rút bài",
+          "Lưu và xem lại toàn bộ lịch sử readings"
         ]
       },
       "cta": "Rút bài ngay"
@@ -128,18 +128,33 @@
     "numerology": {
       "title": "🌿 Thần số học – Hiểu năng lượng bẩm sinh của bạn",
       "preview": "Khám phá <strong>năng lượng hàng ngày</strong> và hiểu rõ bản thân qua con số định mệnh.",
-      "description": "<strong>Thần số học (numerology)</strong> giúp bạn khám phá những con số mang dấu ấn cá nhân như <strong>số chủ đạo (Life Path Number)</strong>, năng lượng ngày sinh, điểm mạnh và bài học tâm linh. Healinglinh.life hướng dẫn cách tính dễ hiểu, giải thích rõ ràng và phù hợp người mới bắt đầu. Từ đó bạn có cái nhìn sâu sắc hơn về bản thân, hiểu lý do của những cảm xúc hoặc hành vi, và tìm đúng hướng phát triển mà bản thân thấy thoải mái nhất.",
+      "description": "<strong>Cosmos (Thần số học)</strong> khám phá bốn con số cốt lõi của bạn: <strong>Số chủ đạo, Số định mệnh, Số linh hồn và Số cá tính</strong>. Nhận đọc năng lượng cá nhân theo ngày, tháng và năm để mỗi sáng bạn biết mình đang mang năng lượng gì. <strong>Máy tính tương hợp linh hồn</strong> tính toán sự kết nối giữa bạn và người khác – tính năng độc quyền mà chưa app nào tại Việt Nam có.",
       "benefits": {
         "title": "✨ Bạn nhận được:",
         "items": [
-          "Phân tích số chủ đạo",
-          "Dự báo năng lượng hàng ngày",
-          "Kiểm tra tương hợp"
+          "Số chủ đạo, Định mệnh, Linh hồn & Cá tính",
+          "Năng lượng cá nhân theo ngày / tháng / năm",
+          "Máy tính tương hợp linh hồn"
         ]
       },
       "cta": "Khám phá ngay"
     },
-    "mainCta": "Dùng thử cả 3 tính năng miễn phí"
+    "gratitude": {
+      "badge": "Chỉ có trên Mobile",
+      "title": "🌬️ Nhật ký Biết ơn – Thở & Cảm ơn",
+      "preview": "Bài tập <strong>thở có hướng dẫn</strong> kết hợp viết nhật ký biết ơn giúp mỗi ngày kết thúc nhẹ nhàng hơn.",
+      "description": "Tính năng Biết ơn trong HealingLinh không chỉ là viết – nó bắt đầu bằng bài tập thở hoạt hình dịu nhẹ giúp hệ thần kinh của bạn bình tĩnh lại trước khi cầm bút. AI sau đó gợi ý những prompt biết ơn cá nhân hoá dựa trên tâm trạng của bạn, giúp bạn nhận ra những khoảnh khắc đẹp nhỏ bé mà bạn có thể đã bỏ qua. Theo dõi streak và chọn từ 5 mood tag (Biết ơn, Bình yên, Vui vẻ, Suy ngẫm, Hy vọng) để xây dựng thói quen tích cực bền vững.",
+      "benefits": {
+        "title": "✨ Bạn nhận được:",
+        "items": [
+          "Bài tập thở hoạt hình (hít vào / giữ / thở ra)",
+          "AI gợi ý prompt biết ơn cá nhân hoá",
+          "Theo dõi streak + 5 mood tag"
+        ]
+      },
+      "cta": "Bắt đầu thực hành biết ơn"
+    },
+    "mainCta": "Dùng thử cả 5 tính năng miễn phí"
   },
   "howItWorks": {
     "badge": "Đơn giản như 1-2-3",
@@ -255,7 +270,7 @@
       },
       {
         "q": "Healinglinh.life khác gì so với các app nhật ký khác?",
-        "a": "Khác biệt lớn nhất là Healinglinh.life kết hợp cả ba yếu tố: nhật ký, Tarot và thần số học theo một Hành Trình Mỗi Ngày (Feel → Heal → Reflect). Thay vì dùng 3 app khác nhau, bạn có thể trải nghiệm tất cả trong một nơi – nhẹ nhàng, nhanh và hoàn toàn miễn phí. AI Insights hàng ngày giúp bạn nhìn lại bản thân và tạo thói quen chăm sóc tâm hồn bền vững."
+        "a": "Điểm khác biệt lớn nhất là HealingLinh tích hợp năm tính năng: Nhật ký tâm hồn, Tarot, Thực hành Biết ơn, Cosmos Thần số học và bài viết Góc Bình Yên – thông qua hành trình Daily Journey đơn giản (Cảm nhận → Tarot → Biết ơn). Thay vì dùng 3 app riêng biệt, bạn trải nghiệm tất cả trong một nơi – nhẹ nhàng, nhanh và hoàn toàn miễn phí. AI Insights hàng ngày giúp bạn xây dựng thói quen tự chăm sóc bền lâu."
       }
     ]
   },
@@ -305,12 +320,13 @@
   "mobileApp": {
     "badge": "Đã có mặt trên App Store",
     "title": "Mang bình yên theo bên mình",
-    "subtitle": "HealingLinh đã có mặt trên iOS! Viết nhật ký, rút Tarot và nhận AI Insights ngay trên điện thoại – mọi lúc, mọi nơi.",
+    "subtitle": "HealingLinh cho iOS mang trọn bộ công cụ chữa lành vào túi của bạn – năm tính năng, một ứng dụng thiết kế đẹp.",
     "features": [
-      "Trải nghiệm native mượt mà",
-      "Nhắc nhở hàng ngày thông minh",
-      "Hoạt động offline",
-      "Đồng bộ dữ liệu với web app"
+      "🌸 Nhật ký tâm hồn – viết cảm xúc có hướng dẫn với 12 mood check-in",
+      "🔮 Tarot – 5 kiểu trải bài với giải nghĩa AI cá nhân hoá",
+      "🌬️ Biết ơn – bài tập thở, AI gợi ý prompt & theo dõi streak hàng ngày",
+      "✨ Cosmos – đọc thần số học & máy tính tương hợp linh hồn",
+      "📖 Góc Bình Yên – bài viết chữa lành & hướng dẫn mindfulness"
     ],
     "appStore": "App Store",
     "appStoreBanner": "HealingLinh đã có trên App Store!",

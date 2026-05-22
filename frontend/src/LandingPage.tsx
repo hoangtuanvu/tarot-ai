@@ -366,6 +366,23 @@ export default function App() {
                             </div>
                           </div>
                         </div>
+                        {/* Gratitude Card */}
+                        <div className="p-4 rounded-2xl bg-gradient-to-br from-[#EC8CAE]/10 to-white border-2 border-[#EC8CAE]/30 shadow-lg">
+                          <div className="flex items-center gap-3 mb-3">
+                            <Heart className="w-5 h-5 text-[#EC8CAE]" />
+                            <p className="text-xs font-semibold text-[#2D1B4E]">{i18n.t('hero.mockup.gratitude', "Today's Gratitude")}</p>
+                          </div>
+                          <div className="flex gap-2 mb-2">
+                            {['🌸', '☀️', '💚'].map((e, i) => (
+                              <div key={i} className={`w-10 h-10 rounded-full flex items-center justify-center text-lg ${i === 0 ? 'bg-[#EC8CAE]/20 scale-110' : 'bg-[#F5F3FF]'}`}>{e}</div>
+                            ))}
+                          </div>
+                          <div className="mt-2 p-2 rounded-lg bg-[#EC8CAE]/10">
+                            <div className="h-1.5 bg-[#EC8CAE]/20 rounded mb-1" />
+                            <div className="h-1.5 bg-[#EC8CAE]/20 rounded w-3/4" />
+                          </div>
+                        </div>
+
                       </div>
 
                       {/* Bottom notch */}
@@ -566,7 +583,7 @@ export default function App() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-8 md:gap-8">
               {/* Feature 1 - Journal */}
               <article onClick={() => handleNavigateToApp('/biet-on')} role="button" className="group relative p-8 md:p-10 rounded-[32px] bg-white border-3 border-[#FF6B9D]/20 shadow-xl hover:shadow-2xl hover:-translate-y-2 hover:border-[#FF6B9D]/40 transition-all duration-500 cursor-pointer">
                 <div className="absolute -top-3 -right-3 px-3 py-1 rounded-full bg-[#FF6B9D] text-white text-xs font-bold shadow-lg">
@@ -613,7 +630,7 @@ export default function App() {
               </article>
 
               {/* Feature 2 - Tarot */}
-              <article onClick={() => handleNavigateToApp('/tarot')} role="button" className="group relative p-8 md:p-10 rounded-[32px] bg-gradient-to-br from-[#9D4EDD]/5 to-white border-3 border-[#9D4EDD]/30 shadow-2xl hover:shadow-[#9D4EDD]/20 hover:-translate-y-3 hover:border-[#9D4EDD]/50 transition-all duration-500 md:-mt-6 cursor-pointer">
+              <article onClick={() => handleNavigateToApp('/tarot')} role="button" className="group relative p-8 md:p-10 rounded-[32px] bg-gradient-to-br from-[#9D4EDD]/5 to-white border-3 border-[#9D4EDD]/30 shadow-2xl hover:shadow-[#9D4EDD]/20 hover:-translate-y-3 hover:border-[#9D4EDD]/50 transition-all duration-500 cursor-pointer">
                 <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-5 py-1.5 rounded-full bg-gradient-to-r from-[#9D4EDD] to-[#7B2CBF] text-xs font-bold text-white shadow-lg">
                   {i18n.features.tarot.badge}
                 </div>
@@ -696,6 +713,50 @@ export default function App() {
                   {i18n.features.numerology.cta}
                   <ArrowRight className="w-4 h-4" />
                 </a>
+              </article>
+
+              {/* Feature 4 - Gratitude */}
+              <article className="group relative p-8 md:p-10 rounded-[32px] bg-white border-3 border-[#EC8CAE]/20 shadow-xl hover:shadow-2xl hover:-translate-y-2 hover:border-[#EC8CAE]/40 transition-all duration-500">
+                <div className="absolute -top-3 -right-3 px-3 py-1 rounded-full bg-[#EC8CAE] text-white text-xs font-bold shadow-lg">
+                  {i18n.features.gratitude.badge}
+                </div>
+
+                <div className="mb-6 rounded-2xl overflow-hidden shadow-lg">
+                  <ImageWithFallback
+                    src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixlib=rb-4.1.0&q=80&w=1080"
+                    alt="Peaceful gratitude journaling"
+                    className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+
+                <div className="w-16 h-16 mb-6 rounded-2xl bg-gradient-to-br from-[#EC8CAE] to-[#d4739a] flex items-center justify-center shadow-xl shadow-[#EC8CAE]/30 group-hover:scale-110 transition-transform">
+                  <Heart className="w-8 h-8 text-white" strokeWidth={2} />
+                </div>
+
+                <h3 className="mb-3 text-[#2D1B4E]" style={{ fontSize: '1.625rem', fontWeight: '700' }}>
+                  {i18n.features.gratitude.title}
+                </h3>
+
+                <p className="mb-4 text-[#64748B]" style={{ lineHeight: '1.7' }} dangerouslySetInnerHTML={renderHTML(i18n.features.gratitude.preview)} />
+
+                <p className="mb-6 text-[#64748B] leading-relaxed" style={{ fontSize: '0.9375rem' }} dangerouslySetInnerHTML={renderHTML(i18n.features.gratitude.description)} />
+
+                <div className="mb-6 p-4 rounded-xl bg-[#EC8CAE]/5 border border-[#EC8CAE]/20">
+                  <p className="text-sm text-[#2D1B4E] font-semibold mb-2">{i18n.features.gratitude.benefits.title}</p>
+                  <ul className="space-y-2 text-sm text-[#64748B]">
+                    {i18n.features.gratitude.benefits.items.map((item, idx) => (
+                      <li key={idx} className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-[#EC8CAE] flex-shrink-0" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <span className="inline-flex items-center gap-2 text-[#EC8CAE] font-bold">
+                  {i18n.features.gratitude.cta}
+                  <ArrowRight className="w-4 h-4" />
+                </span>
               </article>
             </div>
 
@@ -975,22 +1036,22 @@ export default function App() {
         </section>
 
         {/* Mobile App Section */}
-        <section className="px-4 py-20 md:py-32 relative overflow-hidden" style={{ background: 'linear-gradient(to bottom, #1A1A2E, #2D1B4E)' }}>
-          <div className="absolute top-0 right-0 w-80 h-80 bg-[#9D4EDD]/15 rounded-full blur-3xl" />
-          <div className="absolute bottom-0 left-0 w-80 h-80 bg-[#06D6A0]/10 rounded-full blur-3xl" />
+        <section className="px-4 py-20 md:py-32 relative overflow-hidden" style={{ background: 'linear-gradient(to bottom, #0D2626, #1a3a3a)' }}>
+          <div className="absolute top-0 right-0 w-80 h-80 bg-[#3D8B8B]/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-0 left-0 w-80 h-80 bg-[#6AC4C4]/10 rounded-full blur-3xl" />
           <div className="max-w-5xl mx-auto relative z-10">
             <div className="flex flex-col md:flex-row items-center gap-12 md:gap-20">
               {/* App icon */}
               <div className="flex-shrink-0">
-                <div className="w-40 h-40 md:w-52 md:h-52 rounded-[32px] overflow-hidden shadow-2xl shadow-[#9D4EDD]/30 border-2 border-white/10">
+                <div className="w-40 h-40 md:w-52 md:h-52 rounded-[32px] overflow-hidden shadow-2xl shadow-[#3D8B8B]/30 border-2 border-white/10">
                   <img src="/app-icon.png" alt="Healinglinh.life app" className="w-full h-full object-cover" />
                 </div>
               </div>
               {/* Content */}
               <div className="flex-1 text-center md:text-left">
-                <div className="inline-flex items-center gap-2 px-4 py-2 mb-6 rounded-full bg-[#06D6A0]/20 border border-[#06D6A0]/40">
-                  <span className="w-2 h-2 rounded-full bg-[#06D6A0] animate-pulse flex-shrink-0" />
-                  <span className="text-sm font-semibold text-[#06D6A0]">{i18n.mobileApp.badge}</span>
+                <div className="inline-flex items-center gap-2 px-4 py-2 mb-6 rounded-full bg-[#3D8B8B]/20 border border-[#3D8B8B]/40">
+                  <span className="w-2 h-2 rounded-full bg-[#6AC4C4] animate-pulse flex-shrink-0" />
+                  <span className="text-sm font-semibold text-[#6AC4C4]">{i18n.mobileApp.badge}</span>
                 </div>
                 <h2 className="mb-4 text-white" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: '700' }}>
                   {i18n.mobileApp.title}
@@ -1001,7 +1062,7 @@ export default function App() {
                 <ul className="space-y-3 mb-10">
                   {Array.isArray(i18n.mobileApp.features) && i18n.mobileApp.features.map((feat, i) => (
                     <li key={i} className="flex items-center gap-3 text-white justify-center md:justify-start">
-                      <CheckCircle2 className="w-5 h-5 text-[#06D6A0] flex-shrink-0" strokeWidth={2.5} />
+                      <CheckCircle2 className="w-5 h-5 text-[#6AC4C4] flex-shrink-0" strokeWidth={2.5} />
                       <span>{feat}</span>
                     </li>
                   ))}

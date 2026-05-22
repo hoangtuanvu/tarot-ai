@@ -83,18 +83,18 @@
         "description": "Draw an intuitive Tarot card + write in your soul journal. Release emotions and find your balance."
       },
       {
-        "emoji": "✨",
-        "label": "Reflect",
-        "title": "Reflect",
-        "description": "Log your gratitude. AI Insights summarize your journey and suggest prompts for tomorrow."
+        "emoji": "🌸",
+        "label": "Gratitude",
+        "title": "Gratitude",
+        "description": "Take a guided breath, then log what you're grateful for. AI suggests personalized prompts and tracks your daily streak."
       }
     ],
     "cta": "Start your journey today"
   },
   "features": {
-    "badge": "Three powerful tools",
+    "badge": "Five powerful features",
     "title": "Everything you need for healing,<br />in one place",
-    "subtitle": "No need to install 3 separate apps. Healinglinh.life integrates everything.",
+    "subtitle": "Journal, Tarot, Gratitude, Numerology and Healing Articles – all integrated in one gentle, free app.",
     "journal": {
       "badge": "Popular",
       "title": "🌸 Soul Journal – Write to heal",
@@ -118,9 +118,9 @@
       "benefits": {
         "title": "✨ What you get:",
         "items": [
-          "Unlimited card draws",
-          "5+ different spread layouts",
-          "Save reading history"
+          "5 spreads: Single, 3-Card, 5-Card, Clarity & Action",
+          "AI-powered question suggestions for deeper reflection",
+          "Save & review full reading history"
         ]
       },
       "cta": "Draw cards now"
@@ -128,18 +128,33 @@
     "numerology": {
       "title": "🌿 Numerology – Understand your innate energy",
       "preview": "Discover <strong>daily energy</strong> and understand yourself through destiny numbers.",
-      "description": "<strong>Numerology</strong> helps you discover personal signature numbers like <strong>Life Path Number</strong>, birth energy, strengths, and spiritual lessons. Healinglinh.life guides you with easy-to-understand calculations, clear explanations suitable for beginners. From there you gain deeper self-insight, understand reasons for emotions or behaviors, and find the right development path that feels most comfortable.",
+      "description": "<strong>Cosmos (Numerology)</strong> reveals your four core numbers: <strong>Life Path, Destiny, Soul, and Personality</strong>. Get your personal day, month and year energy readings so every morning you know what energy to work with. The <strong>Compatibility Calculator</strong> computes the soul connection between you and another person – a unique insight no other app in Vietnam offers.",
       "benefits": {
         "title": "✨ What you get:",
         "items": [
-          "Life path number analysis",
-          "Daily energy forecast",
-          "Compatibility check"
+          "Life Path, Destiny, Soul & Personality numbers",
+          "Daily personal energy (day / month / year)",
+          "Soul compatibility calculator"
         ]
       },
       "cta": "Discover now"
     },
-    "mainCta": "Try all 3 features free"
+    "gratitude": {
+      "badge": "Mobile exclusive",
+      "title": "🌬️ Gratitude Journal – Breathe & Give Thanks",
+      "preview": "A <strong>guided breathing exercise</strong> followed by gratitude journaling to end every day feeling lighter.",
+      "description": "The Gratitude feature in HealingLinh goes deeper than writing – it opens with a soothing animated breathing exercise that calms your nervous system before you put pen to page. AI then suggests personalized prompts based on your mood, helping you notice the small beautiful moments you might have missed. Track your streak, choose from 5 mood tags (Grateful, Peaceful, Joyful, Reflective, Hopeful) and build a lasting positivity practice.",
+      "benefits": {
+        "title": "✨ What you get:",
+        "items": [
+          "Guided breathing animation (inhale / hold / exhale)",
+          "AI-suggested personalized gratitude prompts",
+          "Streak tracking + 5 mood tags"
+        ]
+      },
+      "cta": "Start gratitude practice"
+    },
+    "mainCta": "Try all 5 features free"
   },
   "howItWorks": {
     "badge": "Simple as 1-2-3",
@@ -255,7 +270,7 @@
       },
       {
         "q": "What makes Healinglinh.life different from other journal apps?",
-        "a": "The biggest difference is Healinglinh.life combines all three elements: journal, Tarot, and numerology through a Daily Journey system (Feel → Heal → Reflect). Instead of using 3 different apps, you experience everything in one place – gentle, fast, and completely free. Daily AI Insights help you reflect on yourself and build lasting self-care habits."
+        "a": "The biggest difference is HealingLinh combines five features: Soul Journal, Tarot, Gratitude practice, Cosmos Numerology, and Calm Corner articles – through a simple Daily Journey (Feel → Tarot → Gratitude). Instead of using 3 different apps, you experience everything in one place – gentle, fast, and completely free. Daily AI Insights help you build lasting self-care habits."
       }
     ]
   },
@@ -305,12 +320,13 @@
   "mobileApp": {
     "badge": "Now on App Store",
     "title": "Carry your peace everywhere",
-    "subtitle": "HealingLinh is now available on iOS! Journal, draw Tarot, and receive AI Insights right on your phone – anytime, anywhere.",
+    "subtitle": "HealingLinh for iOS brings the complete healing toolkit to your pocket – five features, one beautifully designed app.",
     "features": [
-      "Smooth native experience",
-      "Smart daily reminders",
-      "Offline access",
-      "Syncs with your web account"
+      "🌸 Soul Journal – guided emotional writing with 12 mood check-ins",
+      "🔮 Tarot – 5 spreads with personalized AI interpretations",
+      "🌬️ Gratitude – breathing exercise, AI prompts & daily streak",
+      "✨ Cosmos – numerology readings & soul compatibility calculator",
+      "📖 Calm Corner – curated healing articles & mindfulness guides"
     ],
     "appStore": "App Store",
     "appStoreBanner": "HealingLinh is on the App Store!",

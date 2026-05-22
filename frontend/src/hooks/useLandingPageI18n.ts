@@ -125,6 +125,17 @@ export function useLandingPageI18n() {
         },
         cta: t('features.numerology.cta'),
       },
+      gratitude: {
+        badge: t('features.gratitude.badge'),
+        title: t('features.gratitude.title'),
+        preview: t('features.gratitude.preview'),
+        description: t('features.gratitude.description'),
+        benefits: {
+          title: t('features.gratitude.benefits.title'),
+          items: t('features.gratitude.benefits.items', { returnObjects: true }) as string[],
+        },
+        cta: t('features.gratitude.cta'),
+      },
       mainCta: t('features.mainCta'),
     },
     howItWorks: {
