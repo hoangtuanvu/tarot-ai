@@ -102,9 +102,13 @@ export default function SupportPage() {
         </section>
 
         {/* ── iOS App banner ── */}
-        <div
-          className="rounded-2xl p-5 mb-8 flex items-center gap-4"
-          style={{ background: 'linear-gradient(135deg, rgba(16,185,129,0.06) 0%, rgba(6,214,160,0.08) 100%)', border: '1px solid rgba(16,185,129,0.18)' }}
+        <a
+          href="https://apps.apple.com/us/app/healinglinh/id6766048466"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-2xl p-5 mb-8 flex items-center gap-4 hover:opacity-90 transition-opacity"
+          style={{ background: 'linear-gradient(135deg, rgba(16,185,129,0.06) 0%, rgba(6,214,160,0.08) 100%)', border: '1px solid rgba(16,185,129,0.18)', display: 'flex', textDecoration: 'none' }}
+          aria-label={t('support.app.title')}
         >
           <div
             className="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0"
@@ -120,9 +124,9 @@ export default function SupportPage() {
             className="flex-shrink-0 text-[11px] font-semibold px-3 py-1 rounded-full uppercase tracking-wide"
             style={{ background: 'rgba(16,185,129,0.12)', color: '#059669', border: '1px solid rgba(16,185,129,0.2)' }}
           >
-            Soon
+            App Store
           </span>
-        </div>
+        </a>
 
         {/* ── FAQ ── */}
         <section aria-label="FAQ" className="mb-8">

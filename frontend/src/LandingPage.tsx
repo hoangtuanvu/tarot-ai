@@ -9,6 +9,9 @@ import { ImageWithFallback } from './components/figma/ImageWithFallback';
 import { useLandingPageI18n } from './hooks/useLandingPageI18n';
 import { useTranslation } from 'react-i18next';
 
+// App Store URL — never put this in i18n to avoid URL mangling by interpolation
+const APP_STORE_URL = 'https://apps.apple.com/us/app/healinglinh/id6766048466';
+
 export default function App() {
   const i18n = useLandingPageI18n();
   const { i18n: i18nInst } = useTranslation();
@@ -112,6 +115,36 @@ export default function App() {
           </div>
         </div>
 
+        {/* App Store Download Strip — prominent, just below announcement banner */}
+        <a
+          href={APP_STORE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block w-full group"
+          aria-label={i18n.mobileApp.appStoreBanner}
+          style={{ textDecoration: 'none' }}
+        >
+          <div className="flex items-center justify-between gap-3 px-4 py-3 sm:py-3.5 bg-gradient-to-r from-[#0D0D0D] via-[#1a1a1a] to-[#0D0D0D] group-hover:from-[#1a1a1a] group-hover:to-[#1a1a1a] transition-colors">
+            {/* Left: Apple + text */}
+            <div className="flex items-center gap-3 min-w-0">
+              <svg className="w-6 h-6 sm:w-7 sm:h-7 text-white flex-shrink-0" viewBox="0 0 814 1000" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76 0-103.7 40.8-165.9 40.8s-105-57.8-155.5-127.4C46 790.7 0 663 0 541.8c0-207.9 133.1-318 264.3-318 66.9 0 122.6 43.4 162.7 43.4 37.5 0 104.8-46 179.2-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/>
+              </svg>
+              <div className="min-w-0">
+                <p className="text-white font-bold text-sm sm:text-base leading-tight truncate">
+                  {i18n.mobileApp.appStoreBanner}
+                </p>
+                <p className="text-white/60 text-[11px] sm:text-xs leading-tight">
+                  {i18n.mobileApp.appStoreBannerSub}
+                </p>
+              </div>
+            </div>
+            {/* Right: CTA button */}
+            <span className="flex-shrink-0 px-4 py-1.5 rounded-full bg-white text-black font-bold text-xs sm:text-sm group-hover:bg-[#f0f0f0] transition-colors whitespace-nowrap">
+              {i18n.mobileApp.appStoreCta} ↗
+            </span>
+          </div>
+        </a>
 
         {/* Hero Section - Optimized for Conversion */}
         <section className="relative min-h-[650px] md:min-h-[750px] flex items-center px-4 py-16 md:py-24 bg-gradient-to-br from-[#F5F3FF] via-[#FAFAFF] to-[#F0FDFA]">
@@ -234,13 +267,27 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Demo Video CTA - Visual proof */}
-                <button onClick={() => handleNavigateToApp('/')} className="mt-8 group flex items-center gap-3 px-6 py-3 rounded-full bg-white/90 backdrop-blur-sm border-2 border-[#E8E4F3] hover:border-[#9D4EDD] hover:shadow-lg transition-all">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#9D4EDD] to-[#7B2CBF] flex items-center justify-center">
-                    <PlayCircle className="w-6 h-6 text-white" />
-                  </div>
-                  <span className="text-[#2D1B4E] font-semibold">{i18n.hero.demo}</span>
-                </button>
+                {/* Demo Video CTA + App Store - Visual proof */}
+                <div className="mt-8 flex flex-wrap justify-center lg:justify-start gap-4">
+                  <button onClick={() => handleNavigateToApp('/')} className="group flex items-center gap-3 px-6 py-3 rounded-full bg-white/90 backdrop-blur-sm border-2 border-[#E8E4F3] hover:border-[#9D4EDD] hover:shadow-lg transition-all">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#9D4EDD] to-[#7B2CBF] flex items-center justify-center">
+                      <PlayCircle className="w-6 h-6 text-white" />
+                    </div>
+                    <span className="text-[#2D1B4E] font-semibold">{i18n.hero.demo}</span>
+                  </button>
+                  <a
+                    href={APP_STORE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center gap-3 px-5 py-3 rounded-full bg-[#2D1B4E] border-2 border-[#2D1B4E] hover:bg-black hover:shadow-lg transition-all"
+                    aria-label="Download HealingLinh on the App Store"
+                  >
+                    <svg className="w-5 h-5 text-white flex-shrink-0" viewBox="0 0 814 1000" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                      <path d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76 0-103.7 40.8-165.9 40.8s-105-57.8-155.5-127.4C46 790.7 0 663 0 541.8c0-207.9 133.1-318 264.3-318 66.9 0 122.6 43.4 162.7 43.4 37.5 0 104.8-46 179.2-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/>
+                    </svg>
+                    <span className="text-white font-semibold text-sm">App Store</span>
+                  </a>
+                </div>
               </div>
 
               {/* Right Column: App Mockup - VISUAL PROOF */}
@@ -941,8 +988,9 @@ export default function App() {
               </div>
               {/* Content */}
               <div className="flex-1 text-center md:text-left">
-                <div className="inline-block px-4 py-2 mb-6 rounded-full bg-[#9D4EDD]/20 border border-[#9D4EDD]/30">
-                  <span className="text-sm font-semibold text-white">{i18n.mobileApp.badge}</span>
+                <div className="inline-flex items-center gap-2 px-4 py-2 mb-6 rounded-full bg-[#06D6A0]/20 border border-[#06D6A0]/40">
+                  <span className="w-2 h-2 rounded-full bg-[#06D6A0] animate-pulse flex-shrink-0" />
+                  <span className="text-sm font-semibold text-[#06D6A0]">{i18n.mobileApp.badge}</span>
                 </div>
                 <h2 className="mb-4 text-white" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: '700' }}>
                   {i18n.mobileApp.title}
@@ -959,10 +1007,22 @@ export default function App() {
                   ))}
                 </ul>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
-                  <div className="flex items-center gap-3 px-6 py-3 rounded-xl bg-white/10 border border-white/20 cursor-default">
-                    <Smartphone className="w-5 h-5 text-[#06D6A0]" />
-                    <span className="text-white font-semibold text-sm">{i18n.mobileApp.appStore}</span>
-                  </div>
+                  <a
+                    href={APP_STORE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center gap-3 px-5 py-3 rounded-xl bg-black border border-white/20 hover:bg-[#1a1a1a] hover:shadow-xl hover:scale-105 active:scale-95 transition-all"
+                    aria-label="Download HealingLinh on the App Store"
+                  >
+                    {/* Apple logo */}
+                    <svg className="w-7 h-7 text-white flex-shrink-0" viewBox="0 0 814 1000" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                      <path d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76 0-103.7 40.8-165.9 40.8s-105-57.8-155.5-127.4C46 790.7 0 663 0 541.8c0-207.9 133.1-318 264.3-318 66.9 0 122.6 43.4 162.7 43.4 37.5 0 104.8-46 179.2-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/>
+                    </svg>
+                    <div className="text-left">
+                      <p className="text-white/70 text-[10px] leading-tight uppercase tracking-wider">Download on the</p>
+                      <p className="text-white font-semibold text-base leading-tight">{i18n.mobileApp.appStore}</p>
+                    </div>
+                  </a>
                   <button
                     onClick={() => handleNavigateToApp('/')}
                     className="flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#9D4EDD] to-[#7B2CBF] text-white font-bold hover:shadow-lg hover:scale-105 transition-all"

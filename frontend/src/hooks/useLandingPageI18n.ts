@@ -85,6 +85,9 @@ export function useLandingPageI18n() {
       appStore: t('mobileApp.appStore'),
       notify: t('mobileApp.notify'),
       alreadyWeb: t('mobileApp.alreadyWeb'),
+      appStoreBanner: t('mobileApp.appStoreBanner'),
+      appStoreBannerSub: t('mobileApp.appStoreBannerSub'),
+      appStoreCta: t('mobileApp.appStoreCta'),
     },
     features: {
       badge: t('features.badge'),

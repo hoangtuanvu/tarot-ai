@@ -303,16 +303,19 @@
     ]
   },
   "mobileApp": {
-    "badge": "Sắp ra mắt",
+    "badge": "Đã có mặt trên App Store",
     "title": "Mang bình yên theo bên mình",
-    "subtitle": "Healinglinh.life sắp có mặt trên iOS. Viết nhật ký, rút Tarot và nhận AI Insights ngay trên điện thoại – mọi lúc, mọi nơi.",
+    "subtitle": "HealingLinh đã có mặt trên iOS! Viết nhật ký, rút Tarot và nhận AI Insights ngay trên điện thoại – mọi lúc, mọi nơi.",
     "features": [
       "Trải nghiệm native mượt mà",
       "Nhắc nhở hàng ngày thông minh",
       "Hoạt động offline",
       "Đồng bộ dữ liệu với web app"
     ],
-    "appStore": "App Store – Sắp ra mắt",
+    "appStore": "App Store",
+    "appStoreBanner": "HealingLinh đã có trên App Store!",
+    "appStoreBannerSub": "Tải miễn phí cho iPhone • Đánh giá 4.9★",
+    "appStoreCta": "Tải Miễn Phí",
     "notify": "Thông báo khi ra mắt",
     "alreadyWeb": "Dùng ngay trên web"
   },

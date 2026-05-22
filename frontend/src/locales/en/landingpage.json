@@ -303,16 +303,19 @@
     ]
   },
   "mobileApp": {
-    "badge": "Coming soon",
+    "badge": "Now on App Store",
     "title": "Carry your peace everywhere",
-    "subtitle": "Healinglinh.life is coming to iOS. Journal, draw Tarot, and receive AI Insights right on your phone – anytime, anywhere.",
+    "subtitle": "HealingLinh is now available on iOS! Journal, draw Tarot, and receive AI Insights right on your phone – anytime, anywhere.",
     "features": [
       "Smooth native experience",
       "Smart daily reminders",
       "Offline access",
       "Syncs with your web account"
     ],
-    "appStore": "App Store – Coming soon",
+    "appStore": "App Store",
+    "appStoreBanner": "HealingLinh is on the App Store!",
+    "appStoreBannerSub": "Download free for iPhone \u2022 4.9\u2605 Rated",
+    "appStoreCta": "Download Free",
     "notify": "Notify me at launch",
     "alreadyWeb": "Use now on web"
   },
