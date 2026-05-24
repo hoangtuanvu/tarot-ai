@@ -96,6 +96,43 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   // / Đánh dấu auth đã xong — cho phép cold-launch callback navigate ngay.
   const authReadyRef = React.useRef(false);
 
+  // Tracks notification request identifiers already routed in this session so
+  // the same tap is never processed twice — guards against the case where
+  // `getLastNotificationResponseAsync` (cold-launch) AND the foreground
+  // listener both fire for a single tap.
+  // / Lưu các identifier đã xử lý — tránh route trùng khi cả cold-launch
+  // callback và listener foreground đều fire cho cùng 1 lần nhấn.
+  const handledNotifIdsRef = React.useRef<Set<string>>(new Set());
+
+  /**
+   * Route a notification tap, or defer it until auth is ready. Dedupes by
+   * notification request identifier so the same tap is processed exactly once.
+   *
+   * / Điều hướng theo notification, hoặc hoãn đến khi auth xong. Khử trùng
+   * theo identifier để mỗi lần nhấn chỉ xử lý đúng 1 lần.
+   */
+  const handleNotificationTap = React.useCallback(
+    (identifier: string | undefined, payload: NotificationPayload) => {
+      if (identifier) {
+        if (handledNotifIdsRef.current.has(identifier)) return;
+        handledNotifIdsRef.current.add(identifier);
+      }
+      if (!payload.type && !payload.screen) return;
+      // Mark session as notification-launched so the insight splash is suppressed.
+      // / Đánh dấu session mở từ notification — ngăn insight splash cướp navigation.
+      notificationLaunchedRef.current = true;
+      if (authReadyRef.current) {
+        const route = resolveNotificationLink(payload);
+        if (route) router.push(route as never);
+      } else {
+        // Auth still pending — store for the auth-resolution effect to flush.
+        // / Auth chưa xong — lưu lại, effect dưới sẽ navigate sau.
+        pendingNotifDataRef.current = payload;
+      }
+    },
+    [],
+  );
+
   // True whenever the current app session was triggered by a notification tap
   // (cold-launch OR background→foreground resume).
   // Used to suppress the daily insight splash so it does not fight with the
@@ -136,71 +173,64 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   // Notification tap routing
   useEffect(() => {
     // Cold-launch case: app was closed when user tapped the notification.
-    // Build the full typed payload and defer navigation until auth resolves.
-    // / App đang đóng khi user nhấn notification: build payload, chờ auth xong mới navigate.
+    // Build the full typed payload and route via the shared handler, which
+    // either navigates immediately (auth ready) or defers (auth pending).
+    // / App đang đóng khi user nhấn notification: build payload, dùng handler
+    // chung để navigate ngay hoặc hoãn đến khi auth xong.
     Notifications.getLastNotificationResponseAsync().then((response) => {
-      const rawData = response?.notification.request.content.data;
+      if (!response) return;
+      const rawData = response.notification.request.content.data;
       console.log('[push] cold-launch data:', rawData);
       if (!rawData) return;
-      const payload: NotificationPayload = {
+      handleNotificationTap(response.notification.request.identifier, {
         type:   rawData.type   as string            | undefined,
         screen: rawData.screen as string            | undefined,
         params: rawData.params as NotificationParams | undefined,
-      };
-      if (!payload.type && !payload.screen) return;
-      // Mark session as notification-launched so the insight splash is suppressed.
-      // / Đánh dấu session mở từ notification — ngăn insight splash cướp navigation.
-      notificationLaunchedRef.current = true;
-      if (authReadyRef.current) {
-        // Auth already resolved before this async resolved — navigate now.
-        const route = resolveNotificationLink(payload);
-        console.log('[push] cold-launch → push route:', route);
-        if (route) router.push(route as never);
-      } else {
-        // Auth still pending — store for the auth-resolution effect.
-        pendingNotifDataRef.current = payload;
-      }
+      });
     });
 
-    // Foreground / background case: app is already running.
-    // User is authenticated at this point so navigate immediately.
-    // / App đang chạy (foreground/background) khi user nhấn notification: navigate ngay.
+    // Foreground / background case: app is already running when user taps.
+    // Goes through the same dedup + auth-defer pipeline so a tap that fires
+    // before auth resolves is not lost to the /login redirect, and so a
+    // duplicate event for the same notification is ignored.
+    // / Khi app đang chạy: dùng chung pipeline khử trùng + hoãn theo auth.
     const notifSubscription = Notifications.addNotificationResponseReceivedListener((response) => {
       const rawData = response.notification.request.content.data;
       console.log('[push] tap data:', rawData);
-      const payload: NotificationPayload = {
+      handleNotificationTap(response.notification.request.identifier, {
         type:   rawData?.type   as string            | undefined,
         screen: rawData?.screen as string            | undefined,
         params: rawData?.params as NotificationParams | undefined,
-      };
-      if (!payload.type && !payload.screen) return;
-      // Mark session as notification-launched so the insight splash is suppressed.
-      // / Đánh dấu session resume từ notification — ngăn insight splash cướp navigation.
-      notificationLaunchedRef.current = true;
-      const route = resolveNotificationLink(payload);
-      console.log('[push] tap → push route:', route);
-      if (route) router.push(route as never);
+      });
     });
 
     return () => notifSubscription.remove();
-  }, []);
+  }, [handleNotificationTap]);
 
   // Daily insight splash — once per day, authenticated users only
   useEffect(() => {
     if (!isAuthenticated) return;
 
     const checkAndShowInsightSplash = async () => {
-      // If this session was opened via a notification tap, the notification's
-      // own deep link already handles routing — skip the splash to avoid a
-      // double-push and the race condition that caused the redirect bug.
-      // / Nếu session được mở từ notification, deep link của notification đã xử lý
-      // routing — bỏ qua splash để tránh double-push và race condition.
+      // Guard 1 (sync): bail immediately if this session was notification-launched.
+      // / Kiểm tra trước (sync): thoát ngay nếu session mở từ notification.
       if (notificationLaunchedRef.current) return;
       try {
         const today = new Date().toISOString().slice(0, 10);
         const lastShown = await AsyncStorage.getItem(INSIGHT_SPLASH_KEY);
+        // Guard 2 (post-await): the notification tap event may have arrived during
+        // the async gap above — re-check so we don't push /insights over the deep link.
+        // This is the main remaining race: AppState 'active' fires before the
+        // notification tap event reaches JS; getItem resolves while the tap is
+        // in-flight; without this re-check the splash would override the deep link.
+        // / Kiểm tra lại sau await: sự kiện tap notification có thể đến trong khoảng
+        // async trên — nếu đến rồi thì không push /insights đè lên deep link.
+        if (notificationLaunchedRef.current) return;
         if (lastShown === today) return;
         await AsyncStorage.setItem(INSIGHT_SPLASH_KEY, today);
+        // Guard 3 (post-await): same reasoning — covers the setItem async gap.
+        // / Kiểm tra lần 3 sau setItem: cùng lý do như trên.
+        if (notificationLaunchedRef.current) return;
         router.push('/insights');
       } catch {
         // Never crash on this optional feature

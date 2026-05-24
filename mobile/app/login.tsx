@@ -864,61 +864,7 @@ export default function LoginScreen() {
                     { backgroundColor: cardBg, borderColor: cardBorder },
                   ]}
                 >
-                  <HealingButton
-                    title={t('login.signUpWithEmail')}
-                    variant="primary"
-                    size="md"
-                    onPress={() => transitionTo('signup-email')}
-                    leftSlot={
-                      <Mail size={17} color="#fff" strokeWidth={2} />
-                    }
-                  />
-
-                  {/* Divider */}
-                  <View style={s.divRow}>
-                    <View
-                      style={[s.divLine, { backgroundColor: dividerColor }]}
-                    />
-                    <Text
-                      style={[s.divText, { color: colors.textMuted }]}
-                    >
-                      {t('login.orDivider')}
-                    </Text>
-                    <View
-                      style={[s.divLine, { backgroundColor: dividerColor }]}
-                    />
-                  </View>
-
-                  {/* Apple button — iOS only, custom Pressable so text follows app language */}
-                  {AppleAuth ? (
-                    <Pressable
-                      onPress={handleAppleLogin}
-                      disabled={isLoading}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('login.continueWithApple')}
-                      style={({ pressed }) => [
-                        s.appleBtn,
-                        {
-                          backgroundColor: isDark ? '#FFFFFF' : '#000000',
-                          opacity: pressed ? 0.82 : 1,
-                        },
-                      ]}
-                    >
-                      <Svg
-                        width={19}
-                        height={19}
-                        viewBox="0 0 24 24"
-                        fill={isDark ? '#000000' : '#FFFFFF'}
-                      >
-                        <Path d="M14.94 5.19A4.38 4.38 0 0 0 16 2a4.44 4.44 0 0 0-3 1.52 4.17 4.17 0 0 0-1 3.09 3.69 3.69 0 0 0 2.94-1.42zM17.46 12.63a4.51 4.51 0 0 1 2.16-3.81 4.66 4.66 0 0 0-3.66-2c-1.56-.16-3 .91-3.83.91s-2-.89-3.3-.87a4.92 4.92 0 0 0-4.14 2.53C2.64 12.38 4 17.33 6 20.58c.94 1.6 2 3.44 3.5 3.38 1.4-.06 1.91-.9 3.58-.9s2.14.9 3.59.84 2.5-1.64 3.42-3.28A10.67 10.67 0 0 0 22 17a4.44 4.44 0 0 1-4.54-4.37z" />
-                      </Svg>
-                      <Text style={[s.appleLabel, { color: isDark ? '#000000' : '#FFFFFF' }]}>
-                        {t('login.continueWithApple')}
-                      </Text>
-                    </Pressable>
-                  ) : null}
-
-                  {/* Google button */}
+                  {/* Google button — primary CTA (top slot) */}
                   <Pressable
                     onPress={handleGoogleLogin}
                     disabled={isLoading}
@@ -948,6 +894,60 @@ export default function LoginScreen() {
                       {t('login.continueWithGoogle')}
                     </Text>
                   </Pressable>
+
+                  {/* Apple button — iOS only */}
+                  {AppleAuth ? (
+                    <Pressable
+                      onPress={handleAppleLogin}
+                      disabled={isLoading}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('login.continueWithApple')}
+                      style={({ pressed }) => [
+                        s.appleBtn,
+                        {
+                          backgroundColor: isDark ? '#FFFFFF' : '#000000',
+                          opacity: pressed ? 0.82 : 1,
+                        },
+                      ]}
+                    >
+                      <Svg
+                        width={19}
+                        height={19}
+                        viewBox="0 0 24 24"
+                        fill={isDark ? '#000000' : '#FFFFFF'}
+                      >
+                        <Path d="M14.94 5.19A4.38 4.38 0 0 0 16 2a4.44 4.44 0 0 0-3 1.52 4.17 4.17 0 0 0-1 3.09 3.69 3.69 0 0 0 2.94-1.42zM17.46 12.63a4.51 4.51 0 0 1 2.16-3.81 4.66 4.66 0 0 0-3.66-2c-1.56-.16-3 .91-3.83.91s-2-.89-3.3-.87a4.92 4.92 0 0 0-4.14 2.53C2.64 12.38 4 17.33 6 20.58c.94 1.6 2 3.44 3.5 3.38 1.4-.06 1.91-.9 3.58-.9s2.14.9 3.59.84 2.5-1.64 3.42-3.28A10.67 10.67 0 0 0 22 17a4.44 4.44 0 0 1-4.54-4.37z" />
+                      </Svg>
+                      <Text style={[s.appleLabel, { color: isDark ? '#000000' : '#FFFFFF' }]}>
+                        {t('login.continueWithApple')}
+                      </Text>
+                    </Pressable>
+                  ) : null}
+
+                  {/* Divider */}
+                  <View style={s.divRow}>
+                    <View
+                      style={[s.divLine, { backgroundColor: dividerColor }]}
+                    />
+                    <Text
+                      style={[s.divText, { color: colors.textMuted }]}
+                    >
+                      {t('login.orDivider')}
+                    </Text>
+                    <View
+                      style={[s.divLine, { backgroundColor: dividerColor }]}
+                    />
+                  </View>
+
+                  <HealingButton
+                    title={t('login.signUpWithEmail')}
+                    variant="ghost"
+                    size="md"
+                    onPress={() => transitionTo('signup-email')}
+                    leftSlot={
+                      <Mail size={17} color={colors.textSecondary} strokeWidth={2} />
+                    }
+                  />
 
                   {/* Login link */}
                   <View style={s.alreadyRow}>

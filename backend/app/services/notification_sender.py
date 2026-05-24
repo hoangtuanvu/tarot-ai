@@ -11,16 +11,56 @@ Required env vars:
 
 import asyncio
 import json
+import re
 from datetime import datetime, timezone
 from functools import lru_cache
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from loguru import logger
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_
+from sqlalchemy import select, and_, update
 
 from app.models.push_token import PushNotificationToken
 from app.models.user_settings import UserSettings
 from app.core.config import settings
+
+
+# ── Bilingual helpers ─────────────────────────────────────────────────────────
+
+# Vietnamese timezones whose users should receive Vietnamese push copy.
+# All other timezones default to English.
+# / Múi giờ Việt Nam → gửi tiếng Việt; còn lại → tiếng Anh.
+_VI_TIMEZONES: frozenset[str] = frozenset({
+    "Asia/Ho_Chi_Minh",
+    "Asia/Saigon",
+    "Asia/Hanoi",
+})
+
+
+def _is_vietnamese_timezone(tz_name: str | None) -> bool:
+    return (tz_name or "Asia/Ho_Chi_Minh") in _VI_TIMEZONES
+
+
+def _summarize_message(text: str | None, max_chars: int = 140) -> str | None:
+    """Return the first sentence of *text*, truncated to *max_chars*.
+
+    Used to extract a 1-line summary of today's daily-card message so the
+    user can catch up at a glance from the notification banner.
+
+    / Lấy câu đầu tiên của *text*, cắt ngắn xuống *max_chars* ký tự — để
+    người dùng có thể "catchup nhanh" thông điệp hôm nay ngay từ notification.
+    """
+    if not text:
+        return None
+    cleaned = " ".join(text.split())
+    if not cleaned:
+        return None
+    # Take up to the first sentence boundary; fall back to the full string.
+    # / Cắt đến dấu câu đầu tiên; nếu không có thì giữ nguyên.
+    match = re.search(r"[.!?…](\s|$)", cleaned)
+    first = cleaned[: match.start() + 1] if match else cleaned
+    if len(first) > max_chars:
+        first = first[: max_chars - 1].rstrip() + "…"
+    return first
 
 BATCH_SIZE = 100
 
@@ -309,15 +349,25 @@ async def send_morning_notifications(
     """Send morning card-of-day notification to users whose configured local time
     (hour AND minute) matches the current UTC time.
 
-    The scheduler fires every 30 minutes (:00 and :30); this function checks both
-    hour and minute so only users whose exact configured time matches receive a push.
-    A DB-level ``morning_notified_date`` guard prevents duplicates if the scheduler
-    replays a job after a server restart.
+    The body includes a short summary of today's daily-card message so the
+    user can catch up at a glance without opening the app.
 
-    / Gửi thông báo buổi sáng cho người dùng có giờ cài đặt (cả giờ lẫn phút) khớp
-    với giờ UTC hiện tại. Cột morning_notified_date ngăn gửi trùng khi scheduler
-    chạy lại sau restart.
+    Duplicate guard is atomic: ``morning_notified_date`` is reserved via a
+    conditional ``UPDATE … WHERE morning_notified_date IS NULL OR != today``
+    *before* any push is dispatched, so concurrent scheduler runs can never
+    both pass the guard for the same user (defence in depth alongside
+    APScheduler's ``max_instances=1``).
+
+    / Gửi thông báo buổi sáng cho người dùng có giờ cài đặt (cả giờ lẫn phút)
+    khớp với UTC hiện tại. Phần body kèm 1 câu tóm tắt "thông điệp hôm nay"
+    để người dùng catchup nhanh. Khóa morning_notified_date được đặt trước
+    khi gửi (atomic UPDATE) để tránh gửi trùng kể cả khi scheduler chạy chồng.
     """
+    # Late import to avoid a circular dependency with insights_service which
+    # transitively imports notification helpers via app.models.
+    # / Import muộn để tránh circular import qua app.models.
+    from app.services.insights_service import get_or_create_daily_insight
+
     now_utc = utc_now or datetime.now(tz=timezone.utc)
 
     result = await db.execute(
@@ -343,11 +393,26 @@ async def send_morning_notifications(
             if local_minute != user_setting.get_morning_minute():
                 continue
 
-            # Guard 2 — date dedup: skip if already sent today (local date).
-            # Prevents duplicate sends on scheduler misfire replay after server restart.
-            # / Bỏ qua nếu đã gửi hôm nay, tránh gửi trùng khi server restart.
             local_today = local_now.date()
-            if user_setting.morning_notified_date == local_today:
+
+            # Guard 2 — atomic date dedup. Reserve today's slot via a
+            # conditional UPDATE; if 0 rows are affected, another concurrent
+            # run already sent today's notification and we skip.
+            # / Đặt khóa atomic: UPDATE có điều kiện. Nếu không có row nào
+            # bị update nghĩa là đã có job khác gửi rồi → bỏ qua.
+            reserve_stmt = (
+                update(UserSettings)
+                .where(
+                    UserSettings.id == user_setting.id,
+                    (UserSettings.morning_notified_date == None)  # noqa: E711
+                    | (UserSettings.morning_notified_date != local_today),
+                )
+                .values(morning_notified_date=local_today)
+                .execution_options(synchronize_session=False)
+            )
+            reserve_result = await db.execute(reserve_stmt)
+            await db.commit()
+            if reserve_result.rowcount == 0:
                 logger.debug(
                     f"Morning notification already sent today for user {user_setting.user_id} "
                     f"({local_today}) — skipping duplicate."
@@ -364,11 +429,39 @@ async def send_morning_notifications(
                 continue
             unique_rows = _unique_by_token(rows)
 
+            # Build the 1-sentence summary of today's daily-card message.
+            # Best-effort: failure here must not block the notification.
+            # / Lấy tóm tắt "thông điệp hôm nay"; nếu lỗi vẫn gửi notification mặc định.
+            summary_vi: str | None = None
+            summary_en: str | None = None
+            try:
+                insight = await get_or_create_daily_insight(
+                    user_id=user_setting.user_id,
+                    date_obj=local_today,
+                    insight_type="daily",
+                    db=db,
+                    tz_name=user_setting.timezone,
+                )
+                summary_vi = _summarize_message(insight.content_vi)
+                summary_en = _summarize_message(insight.content_en)
+            except Exception as exc:
+                logger.warning(
+                    f"Could not build morning summary for user {user_setting.user_id}: {exc}"
+                )
+
+            is_vi = _is_vietnamese_timezone(user_setting.timezone)
+            if is_vi:
+                title = "🌅 Lá bài hôm nay của bạn"
+                body = summary_vi or "Hãy mở app để xem thông điệp cho ngày hôm nay 🌸"
+            else:
+                title = "🌅 Your card for today"
+                body = summary_en or "Open the app to see today's message 🌸"
+
             tasks = [
                 _dispatch_and_cleanup(
                     row,
-                    "🌅 Lá bài hôm nay của bạn",
-                    "Hãy mở app để xem thông điệp cho ngày hôm nay",
+                    title,
+                    body,
                     # `type` is the primary routing key on the frontend.
                     # `screen` is kept for backward-compat with older app builds.
                     # / `type` là key chính để route phía frontend.
@@ -379,10 +472,7 @@ async def send_morning_notifications(
                 for row in unique_rows
             ]
             await asyncio.gather(*tasks, return_exceptions=True)
-
-            # Mark as sent for today before committing so the guard is durable.
-            user_setting.morning_notified_date = local_today
-            await db.commit()  # persist date guard + any stale-token deletions
+            await db.commit()  # persist any stale-token deletions
         except Exception as e:
             logger.error(
                 f"Morning notification failed for user {user_setting.user_id}: {e}"

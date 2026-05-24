@@ -120,15 +120,48 @@ def _make_token(device_token="abc123", platform="ios"):
     return m
 
 
-def _make_db(settings_rows, token_rows):
-    """Return an AsyncMock db that yields settings_rows then token_rows on consecutive execute calls."""
+def _make_db(settings_rows, token_rows, reserve_rowcount: int | None = None):
+    """Return an AsyncMock db that yields settings_rows, optionally a
+    reservation UPDATE result (rowcount=*reserve_rowcount*), then token_rows
+    on consecutive ``execute`` calls.
+
+    When ``reserve_rowcount`` is provided (morning path), the mock injects
+    an extra result for the atomic ``UPDATE user_settings ...`` that reserves
+    today's slot. Evening path leaves it ``None`` to keep the original
+    2-result sequence.
+
+    / Tr\u1ea3 v\u1ec1 AsyncMock db l\u1ea7n l\u01b0\u1ee3t tr\u1ea3 settings, (tu\u1ef3 ch\u1ecdn) k\u1ebft qu\u1ea3 UPDATE
+    \u0111\u1eb7t kh\u00f3a morning_notified_date, v\u00e0 token. Morning truy\u1ec1n reserve_rowcount;
+    evening b\u1ecf qua \u0111\u1ec3 gi\u1eef nguy\u00ean 2 k\u1ebft qu\u1ea3 nh\u01b0 c\u0169.
+    """
     db = AsyncMock()
     settings_result = MagicMock()
     settings_result.scalars.return_value.all.return_value = settings_rows
     token_result = MagicMock()
     token_result.scalars.return_value.all.return_value = token_rows
-    db.execute.side_effect = [settings_result, token_result]
+    if reserve_rowcount is None:
+        db.execute.side_effect = [settings_result, token_result]
+    else:
+        reserve_result = MagicMock()
+        reserve_result.rowcount = reserve_rowcount
+        db.execute.side_effect = [settings_result, reserve_result, token_result]
     return db
+
+
+def _patch_insight():
+    """Patch ``get_or_create_daily_insight`` to return a no-content stub so
+    morning tests don't need the full LLM/DB stack. Returns the patch object.
+
+    / Patch get_or_create_daily_insight về stub rỗng để test morning không
+    cần stack LLM/DB thật.
+    """
+    stub_insight = MagicMock()
+    stub_insight.content_vi = None
+    stub_insight.content_en = None
+    return patch(
+        "app.services.insights_service.get_or_create_daily_insight",
+        new=AsyncMock(return_value=stub_insight),
+    )
 
 
 @pytest.mark.asyncio
@@ -139,9 +172,9 @@ async def test_morning_sends_at_configured_hour_and_minute():
     utc_2330 = datetime(2026, 5, 13, 23, 30, 0, tzinfo=timezone.utc)  # 06:30 VN (May 14)
     setting = _make_settings(morning_hour=6, morning_minute=30, tz="Asia/Ho_Chi_Minh")
     token = _make_token()
-    db = _make_db([setting], [token])
+    db = _make_db([setting], [token], reserve_rowcount=1)
 
-    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch:
+    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch, _patch_insight():
         from app.services.notification_sender import send_morning_notifications
         await send_morning_notifications(db, utc_now=utc_2330)
         mock_dispatch.assert_called_once()
@@ -163,7 +196,7 @@ async def test_morning_skips_user_outside_configured_hour():
     token = _make_token()
     db = _make_db([setting], [token])
 
-    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch:
+    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch, _patch_insight():
         from app.services.notification_sender import send_morning_notifications
         await send_morning_notifications(db, utc_now=utc_0000)
         mock_dispatch.assert_not_called()
@@ -175,9 +208,9 @@ async def test_morning_skips_user_with_no_tokens():
     / Người dùng không có token thì không gửi."""
     utc_2330 = datetime(2026, 5, 13, 23, 30, 0, tzinfo=timezone.utc)  # 06:30 VN
     setting = _make_settings(morning_hour=6, morning_minute=30)
-    db = _make_db([setting], [])  # empty token list
+    db = _make_db([setting], [], reserve_rowcount=1)  # claim succeeds, then no tokens
 
-    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch:
+    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch, _patch_insight():
         from app.services.notification_sender import send_morning_notifications
         await send_morning_notifications(db, utc_now=utc_2330)
         mock_dispatch.assert_not_called()
@@ -192,7 +225,7 @@ async def test_morning_skips_wrong_minute():
     token = _make_token()
     db = _make_db([setting], [token])
 
-    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch:
+    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch, _patch_insight():
         from app.services.notification_sender import send_morning_notifications
         await send_morning_notifications(db, utc_now=utc_2300)
         mock_dispatch.assert_not_called()
@@ -212,9 +245,12 @@ async def test_morning_dedup_prevents_second_send_same_day():
         morning_notified_date=local_today,  # already sent today
     )
     token = _make_token()
-    db = _make_db([setting], [token])
+    # Atomic reservation now drives the dedup — UPDATE returns rowcount=0
+    # when another concurrent run already claimed today's slot.
+    # / Khử trùng giờ dùng atomic UPDATE — rowcount=0 = đã có job khác chiếm chỗ.
+    db = _make_db([setting], [token], reserve_rowcount=0)
 
-    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch:
+    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch, _patch_insight():
         from app.services.notification_sender import send_morning_notifications
         await send_morning_notifications(db, utc_now=utc_2330)
         mock_dispatch.assert_not_called()
@@ -233,9 +269,9 @@ async def test_morning_dedup_resets_next_day():
         morning_notified_date=yesterday,  # sent yesterday, not today
     )
     token = _make_token()
-    db = _make_db([setting], [token])
+    db = _make_db([setting], [token], reserve_rowcount=1)  # claim succeeds → should dispatch
 
-    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch:
+    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch, _patch_insight():
         from app.services.notification_sender import send_morning_notifications
         await send_morning_notifications(db, utc_now=utc_2330)
         mock_dispatch.assert_called_once()
@@ -308,9 +344,9 @@ async def test_morning_payload_has_type_field():
     utc_2330 = datetime(2026, 5, 13, 23, 30, 0, tzinfo=timezone.utc)  # 06:30 VN
     setting = _make_settings(morning_hour=6, morning_minute=30, tz="Asia/Ho_Chi_Minh")
     token = _make_token()
-    db = _make_db([setting], [token])
+    db = _make_db([setting], [token], reserve_rowcount=1)
 
-    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch:
+    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch, _patch_insight():
         from app.services.notification_sender import send_morning_notifications
         await send_morning_notifications(db, utc_now=utc_2330)
         mock_dispatch.assert_called_once()
