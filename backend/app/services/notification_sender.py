@@ -479,16 +479,25 @@ async def send_morning_notifications(
             )
 
 
-EVENING_TITLE = "🌙 Nhắc nhở buổi tối"
-EVENING_BODY = "Dành 5 phút để nhìn lại hành trình chữa lành hôm nay của bạn 🌸"
+EVENING_TITLE_VI = "🌙 Nhắc nhở buổi tối"
+EVENING_BODY_VI  = "Dành 5 phút để nhìn lại hành trình chữa lành hôm nay của bạn 🌸"
+
+EVENING_TITLE_EN = "🌙 Evening reflection"
+EVENING_BODY_EN  = "Take 5 minutes to reflect on your healing journey today 🌸"
+
+# Backward-compat aliases used by tests that were written against the old constants.
+EVENING_TITLE = EVENING_TITLE_VI
+EVENING_BODY  = EVENING_BODY_VI
 
 
 async def send_evening_reminders(db: AsyncSession) -> None:
     """Send a single fixed evening reminder to all users who have it enabled.
 
-    No per-user activity checks — one consistent notification for everyone.
-    / Gửi 1 thông báo tối cố định cho tất cả người dùng đã bật tính năng này.
-    Không kiểm tra hoạt động của từng người — 1 nội dung nhất quán cho tất cả.
+    Copy (title + body) is chosen per-user based on their configured timezone:
+    Vietnamese timezones receive Vietnamese text, all others receive English.
+
+    / Gửi nhắc nhở tối cho tất cả người dùng đã bật tính năng. Nội dung
+    (tiếng Việt / tiếng Anh) được chọn theo múi giờ của từng người dùng.
     """
     result = await db.execute(
         select(UserSettings).where(
@@ -512,11 +521,16 @@ async def send_evening_reminders(db: AsyncSession) -> None:
                 continue
             unique_rows = _unique_by_token(rows)
 
+            if _is_vietnamese_timezone(getattr(user_setting, "timezone", None)):
+                title, body = EVENING_TITLE_VI, EVENING_BODY_VI
+            else:
+                title, body = EVENING_TITLE_EN, EVENING_BODY_EN
+
             tasks = [
                 _dispatch_and_cleanup(
                     row,
-                    EVENING_TITLE,
-                    EVENING_BODY,
+                    title,
+                    body,
                     # `type` is the primary routing key on the frontend.
                     # `screen` is kept for backward-compat with older app builds.
                     # / `type` là key chính để route phía frontend.
@@ -534,8 +548,22 @@ async def send_evening_reminders(db: AsyncSession) -> None:
             )
 
 
+WEEKLY_TITLE_VI = "🌟 Tổng kết tuần của bạn đã sẵn sàng"
+WEEKLY_BODY_VI  = "Xem lại hành trình chữa lành của bạn trong tuần qua"
+
+WEEKLY_TITLE_EN = "🌟 Your weekly reflection is ready"
+WEEKLY_BODY_EN  = "Look back on your healing journey from the past week"
+
+
 async def send_weekly_insights_notification(db: AsyncSession) -> None:
-    """Send weekly deep-dive ready notification to all eligible users."""
+    """Send weekly deep-dive ready notification to all eligible users.
+
+    Copy (title + body) is chosen per-user based on their configured timezone:
+    Vietnamese timezones receive Vietnamese text, all others receive English.
+
+    / Gửi thông báo tổng kết tuần cho tất cả người dùng đủ điều kiện. Nội dung
+    (tiếng Việt / tiếng Anh) được chọn theo múi giờ của từng người dùng.
+    """
     result = await db.execute(
         select(UserSettings).where(UserSettings.notifications_enabled == True)
     )
@@ -553,11 +581,16 @@ async def send_weekly_insights_notification(db: AsyncSession) -> None:
                 continue
             unique_rows = _unique_by_token(rows)
 
+            if _is_vietnamese_timezone(getattr(user_setting, "timezone", None)):
+                title, body = WEEKLY_TITLE_VI, WEEKLY_BODY_VI
+            else:
+                title, body = WEEKLY_TITLE_EN, WEEKLY_BODY_EN
+
             tasks = [
                 _dispatch_and_cleanup(
                     row,
-                    "🌟 Tổng kết tuần của bạn đã sẵn sàng",
-                    "Xem lại hành trình chữa lành của bạn trong tuần qua",
+                    title,
+                    body,
                     # `type` is the primary routing key on the frontend.
                     # `screen` is kept for backward-compat with older app builds.
                     # / `type` là key chính để route phía frontend.

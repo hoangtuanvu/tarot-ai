@@ -281,27 +281,47 @@ async def test_morning_dedup_resets_next_day():
 
 
 @pytest.mark.asyncio
-async def test_evening_sends_single_fixed_notification():
-    """Evening reminder must send exactly 1 notification with a fixed message to all
-    enabled users — no per-user activity checks, no dynamic body.
-    / Nhắc nhở tối phải gửi đúng 1 notification cố định cho mọi người dùng đã bật —
-    không kiểm tra hoạt động từng người, không có body động."""
-    from unittest.mock import MagicMock
+async def test_evening_sends_vietnamese_for_vi_timezone():
+    """Vietnamese-timezone users must receive Vietnamese evening copy.
+    / Người dùng múi giờ Việt Nam phải nhận thông báo tối bằng tiếng Việt."""
     setting = MagicMock()
     setting.user_id = 42
+    setting.timezone = "Asia/Ho_Chi_Minh"
     token = _make_token()
     db = _make_db([setting], [token])
 
     with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch:
-        from app.services.notification_sender import send_evening_reminders, EVENING_TITLE, EVENING_BODY
+        from app.services.notification_sender import (
+            send_evening_reminders, EVENING_TITLE_VI, EVENING_BODY_VI,
+        )
         await send_evening_reminders(db)
         mock_dispatch.assert_called_once()
         _, _, title, body, data = mock_dispatch.call_args.args
-        assert title == EVENING_TITLE
-        assert body == EVENING_BODY
-        # `type` is the new primary routing key; `screen` kept for backward-compat.
-        # Evening notification now routes to 'reflect' screen for healing journal.
-        # / `type` là key chính mới; evening route sang màn hình phản ánh 'reflect'.
+        assert title == EVENING_TITLE_VI
+        assert body == EVENING_BODY_VI
+        assert data.get("type") == "evening_reminder"
+        assert data.get("screen") == "reflect"
+
+
+@pytest.mark.asyncio
+async def test_evening_sends_english_for_non_vi_timezone():
+    """Non-Vietnamese-timezone users must receive English evening copy.
+    / Người dùng múi giờ không phải Việt Nam phải nhận thông báo tối bằng tiếng Anh."""
+    setting = MagicMock()
+    setting.user_id = 43
+    setting.timezone = "America/New_York"
+    token = _make_token()
+    db = _make_db([setting], [token])
+
+    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch:
+        from app.services.notification_sender import (
+            send_evening_reminders, EVENING_TITLE_EN, EVENING_BODY_EN,
+        )
+        await send_evening_reminders(db)
+        mock_dispatch.assert_called_once()
+        _, _, title, body, data = mock_dispatch.call_args.args
+        assert title == EVENING_TITLE_EN
+        assert body == EVENING_BODY_EN
         assert data.get("type") == "evening_reminder"
         assert data.get("screen") == "reflect"
 
@@ -310,9 +330,9 @@ async def test_evening_sends_single_fixed_notification():
 async def test_evening_skips_user_with_no_tokens():
     """User with evening_reminder_enabled but no registered tokens must not trigger dispatch.
     / Người dùng bật nhắc nhở tối nhưng không có token thì không gửi."""
-    from unittest.mock import MagicMock
     setting = MagicMock()
     setting.user_id = 7
+    setting.timezone = "Asia/Ho_Chi_Minh"
     db = _make_db([setting], [])  # empty token list
 
     with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch:
@@ -366,9 +386,9 @@ async def test_evening_payload_has_type_field():
     Route: evening_reminder → /(tabs)/reflect (healing journal screen).
     / send_evening_reminders phải có type='evening_reminder' trong data payload.
     Route: evening_reminder → /(tabs)/reflect (màn hình nhật ký chữa lành)."""
-    from unittest.mock import MagicMock
     setting = MagicMock()
     setting.user_id = 99
+    setting.timezone = "Asia/Ho_Chi_Minh"
     token = _make_token()
     db = _make_db([setting], [token])
 
@@ -388,9 +408,9 @@ async def test_evening_payload_has_type_field():
 async def test_weekly_insight_payload_has_type_field():
     """send_weekly_insights_notification must include type='weekly_insight' in data.
     / send_weekly_insights_notification phải có type='weekly_insight' trong data."""
-    from unittest.mock import MagicMock
     setting = MagicMock()
     setting.user_id = 55
+    setting.timezone = "Asia/Ho_Chi_Minh"
     token = _make_token()
     db = _make_db([setting], [token])
 
@@ -401,3 +421,45 @@ async def test_weekly_insight_payload_has_type_field():
         _, _, _, _, data = mock_dispatch.call_args.args
         assert data["type"] == "weekly_insight"
         assert data["screen"] == "insights"
+
+
+@pytest.mark.asyncio
+async def test_weekly_sends_vietnamese_for_vi_timezone():
+    """Vietnamese-timezone users must receive Vietnamese weekly copy.
+    / Người dùng múi giờ Việt Nam phải nhận tổng kết tuần bằng tiếng Việt."""
+    setting = MagicMock()
+    setting.user_id = 56
+    setting.timezone = "Asia/Ho_Chi_Minh"
+    token = _make_token()
+    db = _make_db([setting], [token])
+
+    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch:
+        from app.services.notification_sender import (
+            send_weekly_insights_notification, WEEKLY_TITLE_VI, WEEKLY_BODY_VI,
+        )
+        await send_weekly_insights_notification(db)
+        mock_dispatch.assert_called_once()
+        _, _, title, body, _ = mock_dispatch.call_args.args
+        assert title == WEEKLY_TITLE_VI
+        assert body == WEEKLY_BODY_VI
+
+
+@pytest.mark.asyncio
+async def test_weekly_sends_english_for_non_vi_timezone():
+    """Non-Vietnamese-timezone users must receive English weekly copy.
+    / Người dùng múi giờ không phải Việt Nam phải nhận tổng kết tuần bằng tiếng Anh."""
+    setting = MagicMock()
+    setting.user_id = 57
+    setting.timezone = "Europe/London"
+    token = _make_token()
+    db = _make_db([setting], [token])
+
+    with patch(f"{MODULE}._dispatch", new=AsyncMock()) as mock_dispatch:
+        from app.services.notification_sender import (
+            send_weekly_insights_notification, WEEKLY_TITLE_EN, WEEKLY_BODY_EN,
+        )
+        await send_weekly_insights_notification(db)
+        mock_dispatch.assert_called_once()
+        _, _, title, body, _ = mock_dispatch.call_args.args
+        assert title == WEEKLY_TITLE_EN
+        assert body == WEEKLY_BODY_EN
