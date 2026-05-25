@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { apiClient } from '../../services/api';
 
 export interface JourneyState {
   feel: boolean;
@@ -8,77 +9,70 @@ export interface JourneyState {
 
 interface JourneyContextType {
   journeyProgress: JourneyState;
-  updateStep: (step: 'feel' | 'reflect' | 'heal', completed: boolean) => void;
+  updateStep: (step: 'feel' | 'reflect' | 'heal', completed: boolean) => Promise<void>;
   resetDaily: () => void;
   completedSteps: number;
 }
 
 const JourneyContext = createContext<JourneyContextType | undefined>(undefined);
 
+function todayString(): string {
+  return new Date().toISOString().split('T')[0];
+}
+
+const EMPTY: JourneyState = { feel: false, reflect: false, heal: false };
+
 export function JourneyProvider({ children }: { children: React.ReactNode }) {
-  const [journeyProgress, setJourneyProgress] = useState<JourneyState>({
-    feel: false,
-    reflect: false,
-    heal: false
-  });
+  const [journeyProgress, setJourneyProgress] = useState<JourneyState>(EMPTY);
 
-  // Load journey progress on mount
+  // Load journey progress on mount — server is the sole authoritative source.
+  // No localStorage fallback: the web app is always assumed to be online.
+  // / Tải tiến trình hành trình khi mount — server là nguồn duy nhất và chính xác.
+  // Không dùng localStorage fallback: web app luôn được giả định có kết nối mạng.
   useEffect(() => {
-    loadJourneyProgress();
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const data = await apiClient.get<{ date: string; feel: boolean; heal: boolean; reflect: boolean }>('/journey/today');
+        if (!cancelled) {
+          setJourneyProgress({ feel: data.feel, heal: data.heal, reflect: data.reflect });
+        }
+      } catch {
+        // Unauthenticated or server error — show empty state.
+        // / Chưa xác thực hoặc lỗi server — hiển thị trạng thái trống.
+        if (!cancelled) {
+          setJourneyProgress(EMPTY);
+        }
+      }
+    })();
+
+    return () => { cancelled = true; };
   }, []);
 
-  // Listen for storage changes from other tabs/windows
-  useEffect(() => {
-    const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === 'journeyProgress') {
-        loadJourneyProgress();
-      }
-    };
+  const updateStep = async (step: 'feel' | 'reflect' | 'heal', completed: boolean) => {
+    if (!completed) return; // Only support marking complete (not un-marking)
 
-    window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
-  }, []);
-
-  const loadJourneyProgress = () => {
-    const today = new Date().toISOString().split('T')[0];
-    const storedData = localStorage.getItem('journeyProgress');
-
-    if (storedData) {
-      const data = JSON.parse(storedData);
-      // Check if data is from today
-      if (data.date === today) {
-        setJourneyProgress(data.progress);
-        return;
-      }
-    }
-
-    // Reset for new day
-    const resetProgress = { feel: false, reflect: false, heal: false };
-    saveJourneyProgress(resetProgress);
-  };
-
-  const saveJourneyProgress = (progress: JourneyState) => {
-    const today = new Date().toISOString().split('T')[0];
-    localStorage.setItem('journeyProgress', JSON.stringify({
-      date: today,
-      progress,
-      lastUpdated: new Date().toISOString()
-    }));
-    
-    // Dispatch event for real-time updates
-    window.dispatchEvent(new CustomEvent('journeyProgressUpdated', { detail: progress }));
-  };
-
-  const updateStep = (step: 'feel' | 'reflect' | 'heal', completed: boolean) => {
-    const newProgress = { ...journeyProgress, [step]: completed };
+    // Optimistic in-memory update
+    // / Cập nhật tạm trong bộ nhớ
+    const newProgress = { ...journeyProgress, [step]: true };
     setJourneyProgress(newProgress);
-    saveJourneyProgress(newProgress);
+
+    // Sync to server (best-effort)
+    // / Đồng bộ lên server (cố gắng tốt nhất)
+    try {
+      const data = await apiClient.post<{ date: string; feel: boolean; heal: boolean; reflect: boolean }>(
+        `/journey/complete/${step}`,
+        {}
+      );
+      setJourneyProgress({ feel: data.feel, heal: data.heal, reflect: data.reflect });
+    } catch {
+      // Keep optimistic state if server unreachable
+    }
   };
 
   const resetDaily = () => {
-    const resetProgress = { feel: false, reflect: false, heal: false };
-    setJourneyProgress(resetProgress);
-    saveJourneyProgress(resetProgress);
+    setJourneyProgress(EMPTY);
   };
 
   const completedSteps = Object.values(journeyProgress).filter(Boolean).length;

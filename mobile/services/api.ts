@@ -984,6 +984,28 @@ export const streakApi = {
   },
 };
 
+// ── Journey API ───────────────────────────────────────────────────────────────
+
+export interface JourneyProgressData {
+  date: string;
+  feel: boolean;
+  heal: boolean;
+  reflect: boolean;
+  all_done: boolean;
+}
+
+export const journeyApi = {
+  getToday: async (): Promise<JourneyProgressData> => {
+    const response = await api.get(`${API_PREFIX}/journey/today`);
+    return response.data;
+  },
+
+  completeStep: async (step: 'feel' | 'heal' | 'reflect'): Promise<JourneyProgressData> => {
+    const response = await api.post(`${API_PREFIX}/journey/complete/${step}`);
+    return response.data;
+  },
+};
+
 // ── User Settings API ─────────────────────────────────────────────────────────
 
 export const userSettingsApi = {

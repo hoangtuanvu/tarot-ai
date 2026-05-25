@@ -1,14 +1,16 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { streakApi, insightsApi } from '../services/api';
+import { streakApi, insightsApi, journeyApi } from '../services/api';
 import type { Badge } from '../services/api';
 import { queryClient } from '../utils/queryClient';
 
 export type JourneyKey = 'feel' | 'heal' | 'reflect';
 
-interface PersistedJourney {
-  completedSteps: Record<JourneyKey, boolean>;
-  lastResetDate: string;
+// Only the all-complete trigger gate is persisted locally.
+// Journey step progress lives on the server — no local caching needed.
+// / Chỉ lưu cổng trigger all-complete cục bộ.
+// Các bước hành trình được lưu trên server — không cần cache cục bộ.
+interface PersistedTrigger {
   allCompleteTriggeredDate: string | null;
 }
 
@@ -25,13 +27,14 @@ interface JourneyState {
   reset: () => Promise<void>;
 }
 
-const STORAGE_KEY = 'journey_progress_v1';
+const STORAGE_KEY = 'journey_trigger_v2';
+const LEGACY_STORAGE_KEY = 'journey_progress_v1'; // cleaned up on first load
 
 function todayString(): string {
   return new Date().toISOString().split('T')[0];
 }
 
-function persist(data: PersistedJourney): Promise<void> {
+function persist(data: PersistedTrigger): Promise<void> {
   return AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
@@ -45,9 +48,29 @@ export const useJourneyStore = create<JourneyState>((set, get) => ({
   markComplete: async (step: JourneyKey) => {
     const today = todayString();
     const state = get();
+
+    // Optimistic in-memory update (no local cache — server is authoritative)
+    // / Cập nhật tạm trong bộ nhớ (không cache cục bộ — server là nguồn chính)
     const newSteps = { ...state.completedSteps, [step]: true };
-    await persist({ completedSteps: newSteps, lastResetDate: today, allCompleteTriggeredDate: state.allCompleteTriggeredDate });
     set({ completedSteps: newSteps, lastResetDate: today });
+
+    // Sync to server (authoritative source)
+    // / Đồng bộ lên server (nguồn chính xác)
+    try {
+      const serverData = await journeyApi.completeStep(step);
+      // Reconcile with server response
+      set({
+        completedSteps: {
+          feel: serverData.feel,
+          heal: serverData.heal,
+          reflect: serverData.reflect,
+        },
+        lastResetDate: serverData.date,
+      });
+    } catch {
+      // Keep optimistic state if offline — will resync on next loadJourney
+    }
+
     await get().triggerAllCompleteIfNeeded();
   },
 
@@ -60,7 +83,7 @@ export const useJourneyStore = create<JourneyState>((set, get) => ({
     if (state.allCompleteTriggeredDate === today) return;
 
     set({ allCompleteTriggeredDate: today });
-    await persist({ completedSteps: state.completedSteps, lastResetDate: state.lastResetDate, allCompleteTriggeredDate: today });
+    await persist({ allCompleteTriggeredDate: today });
 
     try {
       const [pingResult] = await Promise.all([
@@ -90,9 +113,9 @@ export const useJourneyStore = create<JourneyState>((set, get) => ({
       }
     } catch (e) {
       // Revert gate so it can retry on next call
+      // / Hoàn tác cổng để có thể thử lại lần sau
       set({ allCompleteTriggeredDate: null });
-      const s = get();
-      await persist({ completedSteps: s.completedSteps, lastResetDate: s.lastResetDate, allCompleteTriggeredDate: null });
+      await persist({ allCompleteTriggeredDate: null });
       console.error('Failed to trigger all-complete actions:', e);
     }
   },
@@ -103,28 +126,58 @@ export const useJourneyStore = create<JourneyState>((set, get) => ({
 
   loadJourney: async () => {
     const today = todayString();
-    const blank = { completedSteps: { feel: false, heal: false, reflect: false } as Record<JourneyKey, boolean>, lastResetDate: today, allCompleteTriggeredDate: null, newlyEarnedBadges: [] };
+
+    // One-time cleanup of the legacy cache key (journey_progress_v1).
+    // / Dọn dẹp một lần key cache cũ (journey_progress_v1).
+    AsyncStorage.removeItem(LEGACY_STORAGE_KEY).catch(() => {});
+
+    // Read only the all-complete trigger guard (local-only — not on server).
+    // / Chỉ đọc cổng trigger all-complete (chỉ cục bộ — không có trên server).
+    let localAllCompleteTriggeredDate: string | null = null;
     try {
       const raw = await AsyncStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        // No stored data — ensure in-memory state is clean (covers fresh install or post-delete/logout)
-        set(blank);
-        return;
-      }
-      const saved = JSON.parse(raw) as PersistedJourney;
-      if (saved.lastResetDate !== today) {
-        await AsyncStorage.removeItem(STORAGE_KEY);
-        set(blank);
-      } else {
-        set({ completedSteps: saved.completedSteps, lastResetDate: today, allCompleteTriggeredDate: saved.allCompleteTriggeredDate ?? null });
+      if (raw) {
+        const saved = JSON.parse(raw) as PersistedTrigger;
+        localAllCompleteTriggeredDate = saved.allCompleteTriggeredDate ?? null;
       }
     } catch {
-      // ignore — use defaults
+      // ignore
+    }
+
+    // Fetch from server (single authoritative source for step progress).
+    // / Lấy từ server (nguồn duy nhất và chính xác cho tiến trình các bước).
+    try {
+      const serverData = await journeyApi.getToday();
+      const steps = { feel: serverData.feel, heal: serverData.heal, reflect: serverData.reflect };
+      set({
+        completedSteps: steps,
+        lastResetDate: serverData.date,
+        allCompleteTriggeredDate: localAllCompleteTriggeredDate,
+      });
+
+      // If all steps are already done but the local trigger hasn't fired today,
+      // fire it now (handles the case where the user completed on another device).
+      // / Nếu tất cả các bước đã hoàn thành nhưng trigger cục bộ chưa chạy hôm nay,
+      // kích hoạt ngay (xử lý trường hợp hoàn thành trên thiết bị khác).
+      if (serverData.all_done && localAllCompleteTriggeredDate !== today) {
+        await get().triggerAllCompleteIfNeeded();
+      }
+      return;
+    } catch {
+      // Offline — show blank state. Steps will reload when connection returns.
+      // / Offline — hiển thị trạng thái trống. Các bước sẽ tải lại khi có mạng.
+      set({
+        completedSteps: { feel: false, heal: false, reflect: false },
+        lastResetDate: today,
+        allCompleteTriggeredDate: localAllCompleteTriggeredDate,
+      });
     }
   },
 
   reset: async () => {
     await AsyncStorage.removeItem(STORAGE_KEY);
+    AsyncStorage.removeItem(LEGACY_STORAGE_KEY).catch(() => {});
     set({ completedSteps: { feel: false, heal: false, reflect: false }, lastResetDate: todayString(), allCompleteTriggeredDate: null, newlyEarnedBadges: [] });
   },
 }));
+

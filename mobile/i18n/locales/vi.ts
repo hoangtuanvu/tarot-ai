@@ -1025,4 +1025,14 @@ export default {
     topCardReversed: '({{count}} lần ngược)',
     activeDays: 'Ngày hoạt động',
   },
+
+  appUpdate: {
+    forceTitle: 'Cần Cập Nhật',
+    forceBody: 'Phiên bản HealingLinh này không còn được hỗ trợ. Vui lòng cập nhật để tiếp tục hành trình chữa lành.',
+    forceButton: 'Cập Nhật Ngay',
+    softTitle: 'Có Phiên Bản Mới',
+    softBody: 'Cập nhật HealingLinh để trải nghiệm những cải tiến mới nhất.',
+    softUpdate: 'Cập nhật',
+    softLater: 'Để sau',
+  },
 } as const;

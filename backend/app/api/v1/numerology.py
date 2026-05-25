@@ -89,9 +89,17 @@ class CompatibilityCalculateRequest(BaseModel):
         ..., pattern="^(crush|partner|friend|family|colleague)$"
     )
     their_birth_date: date
-    language: Optional[str] = Field(
-        "vi", pattern="^(vi|en|es|fr|zh|ja|ko)$", description="UI language from i18n"
-    )
+    language: Optional[str] = Field("vi", description="UI language from i18n")
+
+    @field_validator("language", mode="before")
+    @classmethod
+    def normalize_language(cls, v: object) -> str:
+        """Normalize locale codes like 'en-US', 'zh-Hans' to base language codes."""
+        if not isinstance(v, str) or not v:
+            return "vi"
+        base = v.split("-")[0].lower()
+        supported = {"vi", "en", "es", "fr", "zh", "ja", "ko"}
+        return base if base in supported else "vi"
 
     @field_validator("their_birth_date")
     def validate_birth_date(cls, v):

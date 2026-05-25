@@ -35,6 +35,9 @@ import {
   Lora_600SemiBold,
   Lora_700Bold,
 } from '@expo-google-fonts/lora';
+import { useAppVersionCheck } from '../hooks/useAppVersionCheck';
+import { ForceUpdateModal } from '../components/ForceUpdateModal';
+import { SoftUpdateBanner } from '../components/SoftUpdateBanner';
 
 // Configure Google Sign-In if available (not available in Expo Go)
 try {
@@ -42,6 +45,20 @@ try {
 } catch (e) {
   console.warn('Google Sign-In configuration skipped:', e);
 }
+
+// Allow notifications to show a banner even when the app is in the foreground.
+// Without this handler, iOS silently drops foreground notifications and the
+// addNotificationResponseReceivedListener tap callback never fires.
+// / Cho phép hiển thị banner notification khi app đang mở ở foreground.
+// Không có handler này, iOS bỏ qua notification foreground và tap callback
+// không bao giờ được gọi.
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
 
 async function registerForPushNotifications(): Promise<void> {
   if (Platform.OS === 'web') return;
@@ -160,8 +177,16 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     const pending = pendingNotifDataRef.current;
     if (pending) {
       pendingNotifDataRef.current = null;
-      const route = resolveNotificationLink(pending);
-      if (route) router.push(route as never);
+      // Defer to the next event-loop tick so the initial navigation
+      // (index.tsx <Redirect href="/(tabs)/home">) has fully committed before
+      // we push the deep-link screen.  Without this, router.push can race
+      // with the replace() inside <Redirect> and be overwritten.
+      // / Trì hoãn sang tick tiếp theo để <Redirect> ở index.tsx hoàn thành
+      // trước khi push màn deep link — tránh bị replace() ghi đè.
+      setTimeout(() => {
+        const route = resolveNotificationLink(pending);
+        if (route) router.push(route as never);
+      }, 0);
     }
   }, [checking, isAuthenticated]);
 
@@ -307,6 +332,15 @@ export default function RootLayout() {
     Lora_700Bold,
   });
 
+  // Check server-configured version gates.
+  // forceUpdate → block the app entirely (non-dismissable modal).
+  // softUpdate  → show a dismissable banner at the top of the screen.
+  // Runs in parallel with font loading so it doesn't add to startup time.
+  // / Kiểm tra gate phiên bản từ server.
+  // forceUpdate → chặn app (modal bắt buộc). softUpdate → banner gợi ý.
+  // Chạy song song với tải font để không tăng thời gian khởi động.
+  const { forceUpdate, softUpdate, storeUrl, checking: versionChecking } = useAppVersionCheck();
+
   useEffect(() => {
     if (fontError) {
       console.warn('Custom fonts failed to load. Falling back to system fonts.', fontError);
@@ -321,6 +355,16 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
           <ThemedStatusBar />
+          {/* Force-update gate: shown before AuthGate so even unauthenticated
+              users are blocked.  Checks skip until versionChecking=false to
+              avoid a flash of the modal before the server responds.
+              / Gate bắt buộc cập nhật: hiện trước AuthGate, kể cả người dùng
+              chưa đăng nhập.  Chờ versionChecking=false để tránh flash modal. */}
+          {!versionChecking && (
+            <ForceUpdateModal visible={forceUpdate} storeUrl={storeUrl} />
+          )}
+          {/* Soft-update banner: overlays the full app UI but is dismissable. */}
+          <SoftUpdateBanner visible={!versionChecking && softUpdate} storeUrl={storeUrl} />
           <AuthGate>
             <ThemedStack />
           </AuthGate>

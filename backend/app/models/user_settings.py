@@ -18,6 +18,13 @@ class UserSettings(Base):
     # Used to prevent duplicate sends (e.g. on scheduler misfire replay after restart).
     morning_notified_date = Column(Date, nullable=True)
 
+    # Daily journey progress (3-step: feel → heal → reflect).
+    # Resets automatically when journey_date differs from today.
+    journey_date = Column(Date, nullable=True)
+    journey_feel_done = Column(Boolean, default=False, nullable=False, server_default="false")
+    journey_heal_done = Column(Boolean, default=False, nullable=False, server_default="false")
+    journey_reflect_done = Column(Boolean, default=False, nullable=False, server_default="false")
+
     def get_morning_hour(self) -> int:
         try:
             hour = int((self.notification_morning_time or "06:30").split(":")[0])

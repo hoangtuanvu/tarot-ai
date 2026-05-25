@@ -26,6 +26,8 @@ from app.api.v1.streaks import router as streaks_router
 from app.api.v1.user_settings import router as user_settings_router
 from app.api.v1.intelligence import router as intelligence_router
 from app.api.v1.users import router as users_router
+from app.api.v1.app_version import router as app_version_router
+from app.api.v1.journey import router as journey_router
 # from app.api.v1.community import router as community_router  # Disabled - replaced by Numerology
 from app.core.config import settings
 from app.core.logger import configure_logging
@@ -182,6 +184,12 @@ app.include_router(streaks_router, prefix=f"{settings.API_V1_STR}/streaks", tags
 app.include_router(user_settings_router, prefix=f"{settings.API_V1_STR}/settings", tags=["settings"])
 app.include_router(intelligence_router, prefix=f"{settings.API_V1_STR}/intelligence", tags=["intelligence"])
 app.include_router(users_router, prefix=f"{settings.API_V1_STR}/users", tags=["users"])
+app.include_router(
+    app_version_router,
+    prefix=f"{settings.API_V1_STR}/app-version",
+    tags=["app-version"],
+)
+app.include_router(journey_router, prefix=f"{settings.API_V1_STR}/journey", tags=["journey"])
 # Community router disabled - replaced by Numerology feature
 # app.include_router(
 #     community_router, prefix=f"{settings.API_V1_STR}/community", tags=["community"]

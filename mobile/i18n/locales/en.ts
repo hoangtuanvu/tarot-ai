@@ -1032,4 +1032,14 @@ export default {
     topCardReversed: '({{count}} reversed)',
     activeDays: 'Active days',
   },
+
+  appUpdate: {
+    forceTitle: 'Update Required',
+    forceBody: 'This version of HealingLinh is no longer supported. Please update to continue your healing journey.',
+    forceButton: 'Update Now',
+    softTitle: 'New Version Available',
+    softBody: 'Update HealingLinh to enjoy the latest improvements.',
+    softUpdate: 'Update',
+    softLater: 'Later',
+  },
 } as const;

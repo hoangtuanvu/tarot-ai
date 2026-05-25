@@ -261,6 +261,24 @@ export default function HomeScreen() {
           })}
         </View>
 
+        {/* ── Journey Completion Banner ───────────────────────────── */}
+        {showCompletionBanner && (
+          <Animated.View style={{ opacity: bannerAnim, transform: [{ scale: bannerAnim.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) }] }}>
+            <LinearGradient
+              colors={['#FBE7D5', '#E6DFEF', '#C9E5E9']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={s.completionBanner}
+            >
+              <Text style={{ fontSize: 14, color: '#4A4A4A', lineHeight: 22, textAlign: 'center' }}>
+                {isVi
+                  ? '✨ Tuyệt vời! Bạn đã hoàn thành hành trình hôm nay 🌿'
+                  : '✨ Amazing! You\'ve completed today\'s journey 🌿'}
+              </Text>
+            </LinearGradient>
+          </Animated.View>
+        )}
+
         {/* ── Streak Milestone Banner ─────────────────────────────── */}
         {pendingStreakMilestone !== null && (
           <View>

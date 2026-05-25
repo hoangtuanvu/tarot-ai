@@ -58,6 +58,17 @@ class Settings(BaseSettings):
     # Google Cloud Console → Credentials → iOS client.
     GOOGLE_IOS_CLIENT_ID: str = ""
     SECRET_KEY: str
+
+    # App version gate — used by GET /api/v1/app-version (public).
+    # RELEASED_VERSION = latest published version (soft-update prompt).
+    # APP_MINIMUM_VERSION = oldest acceptable version (force-update gate).
+    # APP_STORE_URL_IOS / APP_STORE_URL_ANDROID = deep links into stores.
+    # / Cổng kiểm soát phiên bản app — dùng bởi GET /api/v1/app-version (public).
+    # RELEASED_VERSION = phiên bản mới nhất (gợi ý cập nhật mềm).
+    # APP_MINIMUM_VERSION = phiên bản cũ nhất được chấp nhận (bắt buộc cập nhật).
+    APP_MINIMUM_VERSION: str = "1.0.0"
+    APP_STORE_URL_IOS: str = "https://apps.apple.com/app/healinglinh/id6766048466"
+    APP_STORE_URL_ANDROID: str = ""
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 30
 
