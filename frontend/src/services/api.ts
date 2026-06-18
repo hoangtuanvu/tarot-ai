@@ -255,8 +255,6 @@ class APIClient {
   private handleExpiredToken() {
     localStorage.removeItem(AUTH_TOKEN_KEY);
     localStorage.removeItem('user_data');
-    // Optionally redirect to login or reload
-    window.location.reload();
   }
 }
 

@@ -124,13 +124,11 @@ setIsLoggedIn(false);
 
 const validateAndSetAuth = async (token: string) => {
 try {
-// Try a simple authenticated request to validate token
 const res = await fetch(`${API_BASE}/api/v1/tarot-ai/journal/entries?days=1`, {
   headers: { 'Authorization': `Bearer ${token}` }
 });
 
 if (res.status === 401) {
-  // Token expired or invalid
   handleExpiredToken();
 } else if (res.ok) {
   setIsLoggedIn(true);
@@ -140,8 +138,8 @@ if (res.status === 401) {
   }
 }
 } catch (e) {
-console.error('Error validating token:', e);
-handleExpiredToken();
+// Network error — backend unreachable. Keep existing auth state, don't log out.
+console.warn('Token validation skipped (network error):', e);
 }
 };
 
@@ -151,8 +149,6 @@ localStorage.removeItem('user_data');
 setUserData(null);
 setIsLoggedIn(false);
 setAllEntries([]);
-// Optionally show a message
-alert(t('profile:messages.session_expired'));
 };
 
 // Load entries after auth state is determined
