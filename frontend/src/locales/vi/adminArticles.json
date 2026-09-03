@@ -4,6 +4,21 @@
     "description": "Tài khoản của bạn chưa có quyền quản trị bài viết.",
     "backHome": "Quay về trang chủ"
   },
+  "sidebar": {
+    "dashboard": "Tổng quan",
+    "articles": "Bài viết",
+    "backToSite": "Về trang chính"
+  },
+  "dashboard": {
+    "title": "Tổng quan",
+    "subtitle": "Thống kê nội dung bài viết",
+    "stats": {
+      "total": "Tổng số bài viết",
+      "published": "Đã xuất bản",
+      "draft": "Bản nháp",
+      "featured": "Nổi bật"
+    }
+  },
   "header": {
     "title": "Quản trị bài viết",
     "subtitle": "Tạo, chỉnh sửa và xuất bản nội dung song ngữ",

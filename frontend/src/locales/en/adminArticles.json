@@ -4,6 +4,21 @@
     "description": "Your account does not have article administration privileges.",
     "backHome": "Back to home"
   },
+  "sidebar": {
+    "dashboard": "Dashboard",
+    "articles": "Articles",
+    "backToSite": "Back to site"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "Overview of your article content",
+    "stats": {
+      "total": "Total articles",
+      "published": "Published",
+      "draft": "Drafts",
+      "featured": "Featured"
+    }
+  },
   "header": {
     "title": "Article Administration",
     "subtitle": "Create, edit, and publish bilingual content",
