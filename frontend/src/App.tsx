@@ -8,7 +8,10 @@ import { TarotScreen } from './components/TarotScreen';
 import { ProfileScreen } from './components/ProfileScreen';
 import { ArticlesScreen } from './components/ArticlesScreen';
 import { ArticleDetailScreen } from './components/ArticleDetailScreen';
-import { AdminArticlesScreen } from './components/AdminArticlesScreen';
+import { AdminLayout } from './components/admin/AdminLayout';
+import { AdminDashboard } from './components/admin/AdminDashboard';
+import { ArticleList } from './components/admin/ArticleList';
+import { ArticleEditor } from './components/admin/ArticleEditor';
 import { TarotShareScreen } from './components/TarotShareScreen';
 import { NumerologyShareScreen } from './components/NumerologyShareScreen';
 import { JourneyProvider } from './components/contexts/JourneyContext';
@@ -183,8 +186,30 @@ function AppContent() {
             onBack={() => navigate('/app/')}
           />
         );
+      case 'admin-dashboard':
+        return (
+          <AdminLayout onNavigate={handleNavigate} active="dashboard">
+            <AdminDashboard onNavigate={handleNavigate} />
+          </AdminLayout>
+        );
       case 'admin-articles':
-        return <AdminArticlesScreen onNavigate={handleNavigate} />;
+        return (
+          <AdminLayout onNavigate={handleNavigate} active="articles">
+            <ArticleList onNavigate={handleNavigate} />
+          </AdminLayout>
+        );
+      case 'admin-articles-new':
+        return (
+          <AdminLayout onNavigate={handleNavigate} active="articles">
+            <ArticleEditor mode="create" onNavigate={handleNavigate} />
+          </AdminLayout>
+        );
+      case 'admin-articles-edit':
+        return (
+          <AdminLayout onNavigate={handleNavigate} active="articles">
+            <ArticleEditor mode="edit" articleId={routeParams.id} onNavigate={handleNavigate} />
+          </AdminLayout>
+        );
       default:
         return <HomeScreen onNavigate={handleNavigate} />;
     }
