@@ -2008,6 +2008,25 @@
   --text-xs: .75rem;
 }
 
+.admin-shell {
+  --background: #f8f9fa;
+  --foreground: #1f2937;
+  --card: #ffffff;
+  --card-foreground: #1f2937;
+  --primary: #6d28d9;
+  --primary-foreground: #ffffff;
+  --muted: #f1f3f5;
+  --muted-foreground: #6b7280;
+  --border: #e5e7eb;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #374151;
+  --sidebar-primary: #6d28d9;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f1f3f5;
+  --sidebar-accent-foreground: #1f2937;
+  --sidebar-border: #e5e7eb;
+}
+
 .dark {
   --background: #2a2a2a;
   --foreground: #f9f5f1;
