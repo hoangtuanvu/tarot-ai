@@ -5,6 +5,17 @@ const API_URL = `${API_BASE}/api/v1/tarot-ai`;
 const AUTH_TOKEN_KEY = 'auth_token';
 
 /**
+ * FastAPI validation errors return `detail` as an array of objects (not a
+ * string). Reading that straight into React state and rendering `{error}`
+ * throws "Objects are not valid as a React child" and white-screens the UI.
+ * This normalizes any error shape to a safe string for display.
+ */
+export function extractErrorMessage(err: any, fallback: string): string {
+  const detail = err?.response?.data?.detail;
+  return typeof detail === 'string' ? detail : fallback;
+}
+
+/**
  * Resolve local asset paths (e.g. /uploads/... or /images/...) to an absolute
  * URL by prepending the API base. External URLs (http/https) are returned as-is.
  * This is needed in dev where Vite (port 3000) and FastAPI (port 6868) are
@@ -248,6 +259,9 @@ class APIClient {
     suggested_slug: string;
     read_time_minutes: number;
     suggested_cover_image_url?: string | null;
+    focus_keyword_vi?: string;
+    focus_keyword_en?: string;
+    suggested_tags?: string[];
   }> {
     return this.post('/admin/articles/generate', data);
   }

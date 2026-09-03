@@ -227,6 +227,21 @@ function AppContent() {
     );
   }
 
+  // The admin CMS shell (AdminLayout's fixed-position desktop sidebar) needs
+  // full viewport width to look like a real dashboard, not a phone-width
+  // column — bypass the 512px mobile-frame container used by the
+  // consumer-facing screens, same as the public share routes do.
+  if (currentRoute.startsWith('admin')) {
+    return (
+      <JourneyProvider>
+        <div className="min-h-screen w-full" style={{ background: '#F9F5F1' }}>
+          <Toaster />
+          {renderScreen()}
+        </div>
+      </JourneyProvider>
+    );
+  }
+
   return (
     <JourneyProvider>
       <div className="min-h-screen w-full" style={{ background: '#F9F5F1' }}>
@@ -262,7 +277,7 @@ function AppContent() {
             </div>
 
             {/* Bottom Nav - only show on main screens */}
-            {!showOnboarding && currentRoute !== 'bai-viet-detail' && currentRoute !== 'tarot-share' && currentRoute !== 'numerology-share' && currentRoute !== 'admin-articles' && (
+            {!showOnboarding && currentRoute !== 'bai-viet-detail' && currentRoute !== 'tarot-share' && currentRoute !== 'numerology-share' && !currentRoute.startsWith('admin') && (
               <BottomNav
                 currentTab={currentRoute}
                 onNavigate={handleNavigate}

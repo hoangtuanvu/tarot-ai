@@ -9,10 +9,11 @@ interface DashboardArticle {
   is_featured: boolean;
 }
 
-export function AdminDashboard({ onNavigate: _onNavigate }: { onNavigate: (screen: string, params?: any) => void }) {
+export function AdminDashboard({ onNavigate }: { onNavigate: (screen: string, params?: any) => void }) {
   const { t } = useTranslation('adminArticles');
   const [items, setItems] = useState<DashboardArticle[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -22,10 +23,15 @@ export function AdminDashboard({ onNavigate: _onNavigate }: { onNavigate: (scree
         setLoading(false);
       }
     }).catch(() => {
-      if (!cancelled) setLoading(false);
+      // Bug fix: a fetch error (401/500/network) was silently swallowed and
+      // looked identical to "zero articles". Surface it instead.
+      if (!cancelled) {
+        setError(t('messages.loadError'));
+        setLoading(false);
+      }
     });
     return () => { cancelled = true; };
-  }, []);
+  }, [t]);
 
   const total = items.length;
   const published = items.filter((a) => a.is_published).length;
@@ -44,9 +50,15 @@ export function AdminDashboard({ onNavigate: _onNavigate }: { onNavigate: (scree
       <h1 className="text-2xl font-semibold text-foreground">{t('dashboard.title')}</h1>
       <p className="text-muted-foreground mt-1">{t('dashboard.subtitle')}</p>
 
+      {error ? <p className="mt-4 text-sm" role="alert" style={{ color: '#C41E3A' }}>{error}</p> : null}
+
       <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((s) => (
-          <Card key={s.key}>
+          <Card
+            key={s.key}
+            className="cursor-pointer"
+            onClick={() => onNavigate('admin-articles')}
+          >
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">{s.label}</CardTitle>
             </CardHeader>

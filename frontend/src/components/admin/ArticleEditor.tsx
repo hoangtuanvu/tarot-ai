@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ImagePlus, Save, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { apiClient, resolveAssetUrl } from '../../services/api';
+import { apiClient, extractErrorMessage, resolveAssetUrl } from '../../services/api';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Switch } from '../ui/switch';
@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { Textarea } from '../ui/textarea';
 import { AdminArticle } from './ArticleList';
 import { AiGeneratedArticle, AiGeneratorPanel } from './AiGeneratorPanel';
+import { setHasUnsavedChanges } from './unsavedChanges';
 
 type ArticleFormState = Omit<AdminArticle, 'id'>;
 
@@ -34,7 +35,13 @@ const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function buildFormFromArticle(article: AdminArticle): ArticleFormState {
   const { id: _id, ...rest } = article;
-  return { ...rest, read_time_minutes: article.read_time_minutes ? String(article.read_time_minutes) : '' };
+  return {
+    ...rest,
+    read_time_minutes: article.read_time_minutes ? String(article.read_time_minutes) : '',
+    // The backend returns null for articles with no cover image; normalize
+    // to '' so the <Input value={...}> stays controlled.
+    cover_image_url: article.cover_image_url ?? '',
+  };
 }
 
 function normalizeSlug(value: string): string {
@@ -113,6 +120,13 @@ export function ArticleEditor({ mode, articleId, onNavigate }: { mode: 'create' 
     return () => window.removeEventListener('beforeunload', handler);
   }, [hasUnsavedChanges]);
 
+  // Bug fix: keep the shared unsaved-changes flag in sync so AdminLayout's
+  // sidebar navigation can also warn before discarding a dirty form.
+  useEffect(() => {
+    setHasUnsavedChanges(hasUnsavedChanges);
+    return () => setHasUnsavedChanges(false);
+  }, [hasUnsavedChanges]);
+
   const showFieldError = (field: keyof ArticleFormState) => Boolean(fieldErrors[field] && touched[field]);
 
   const updateField = (field: keyof ArticleFormState, value: string | boolean) => {
@@ -130,6 +144,7 @@ export function ArticleEditor({ mode, articleId, onNavigate }: { mode: 'create' 
   const handleAiApply = (result: AiGeneratedArticle) => {
     setForm((prev) => ({
       ...prev,
+      category: result.category || prev.category,
       title_vi: result.title_vi || prev.title_vi,
       title_en: result.title_en || prev.title_en,
       excerpt_vi: result.excerpt_vi || prev.excerpt_vi,
@@ -176,7 +191,7 @@ export function ArticleEditor({ mode, articleId, onNavigate }: { mode: 'create' 
       setBaselineForm(form);
       setSaveNotice(t('form.saved'));
     } catch (err: any) {
-      setError(err?.response?.data?.detail || t('messages.saveError'));
+      setError(extractErrorMessage(err, t('messages.saveError')));
     } finally {
       setSaving(false);
     }
@@ -191,7 +206,7 @@ export function ArticleEditor({ mode, articleId, onNavigate }: { mode: 'create' 
       await apiClient.adminDeleteArticle(selectedId);
       onNavigate('admin-articles');
     } catch (err: any) {
-      setError(err?.response?.data?.detail || t('messages.deleteError'));
+      setError(extractErrorMessage(err, t('messages.deleteError')));
     } finally {
       setSaving(false);
     }
@@ -204,7 +219,7 @@ export function ArticleEditor({ mode, articleId, onNavigate }: { mode: 'create' 
       const data = await apiClient.adminUploadArticleImage(file);
       setForm((prev) => ({ ...prev, cover_image_url: data.image_url }));
     } catch (err: any) {
-      setError(err?.response?.data?.detail || t('messages.uploadError'));
+      setError(extractErrorMessage(err, t('messages.uploadError')));
     }
   };
 
@@ -239,7 +254,9 @@ export function ArticleEditor({ mode, articleId, onNavigate }: { mode: 'create' 
             onChange={(e) => updateField('slug', e.target.value)}
             onBlur={() => { updateField('slug', normalizeSlug(form.slug)); markTouched('slug', validateDraft); }}
             aria-invalid={showFieldError('slug')}
+            aria-describedby="article-slug-hint"
           />
+          <p id="article-slug-hint" className="text-xs mt-1 text-muted-foreground">{t('form.slugHint')}</p>
           {showFieldError('slug') ? <p className="text-xs mt-1" style={{ color: '#B42318' }}>{fieldErrors.slug}</p> : null}
         </div>
         <div>

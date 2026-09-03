@@ -25,12 +25,12 @@ class ArticleUpsertRequest(BaseModel):
     category: str = Field(min_length=2, max_length=100)
     cover_image_url: Optional[str] = None
 
-    title_vi: str = Field(min_length=1, max_length=500)
-    title_en: str = Field(min_length=1, max_length=500)
-    excerpt_vi: str = Field(min_length=1)
-    excerpt_en: str = Field(min_length=1)
-    content_vi: str = Field(min_length=1)
-    content_en: str = Field(min_length=1)
+    title_vi: str = Field(default="", max_length=500)
+    title_en: str = Field(default="", max_length=500)
+    excerpt_vi: str = Field(default="")
+    excerpt_en: str = Field(default="")
+    content_vi: str = Field(default="")
+    content_en: str = Field(default="")
 
     read_time_minutes: Optional[int] = Field(default=None, ge=1, le=180)
     is_featured: bool = False

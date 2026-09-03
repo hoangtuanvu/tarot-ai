@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { apiClient, resolveAssetUrl } from '../../services/api';
+import { apiClient, extractErrorMessage, resolveAssetUrl } from '../../services/api';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
@@ -39,7 +39,7 @@ export function ArticleList({ onNavigate }: { onNavigate: (screen: string, param
       const data = await apiClient.adminListArticles();
       setItems(Array.isArray(data) ? data : []);
     } catch (err: any) {
-      setError(err?.response?.data?.detail || t('messages.loadError'));
+      setError(extractErrorMessage(err, t('messages.loadError')));
     } finally {
       setLoading(false);
     }

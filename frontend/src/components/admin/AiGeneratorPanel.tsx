@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { apiClient } from '../../services/api';
+import { apiClient, extractErrorMessage } from '../../services/api';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Textarea } from '../ui/textarea';
@@ -15,12 +15,19 @@ export interface AiGeneratedArticle {
   suggested_cover_image_url?: string | null;
   focus_keyword_vi?: string; focus_keyword_en?: string;
   suggested_tags?: string[];
+  category?: string;
 }
 
 const TEMPLATES = ['healing_guide', 'mindfulness_practice', 'self_care_ritual', 'tarot_reflection', 'emotional_awareness', 'breathing_exercise', 'journaling_prompt'] as const;
 const TONES = ['gentle', 'empowering', 'reflective', 'practical'] as const;
 const LENGTHS = ['short', 'medium', 'long'] as const;
 const LANGUAGES = ['both', 'vi', 'en'] as const;
+
+// SEO excerpt sweet-spot: 145-155 characters (green), otherwise amber.
+function isExcerptInSweetSpot(text: string): boolean {
+  const len = text.length;
+  return len >= 145 && len <= 155;
+}
 
 export function AiGeneratorPanel({ aiCategory, onApply }: { aiCategory: string; onApply: (result: AiGeneratedArticle) => void }) {
   const { t } = useTranslation('adminArticles');
@@ -47,7 +54,7 @@ export function AiGeneratorPanel({ aiCategory, onApply }: { aiCategory: string; 
       });
       setPreview(result);
     } catch (err: any) {
-      setError(err?.response?.data?.detail || t('ai.generateError'));
+      setError(extractErrorMessage(err, t('ai.generateError')));
     } finally {
       setGenerating(false);
     }
@@ -55,7 +62,7 @@ export function AiGeneratorPanel({ aiCategory, onApply }: { aiCategory: string; 
 
   const handleApply = () => {
     if (!preview) return;
-    onApply(preview);
+    onApply({ ...preview, category });
     setOpen(false);
     setPreview(null);
   };
@@ -148,6 +155,28 @@ export function AiGeneratorPanel({ aiCategory, onApply }: { aiCategory: string; 
                   {preview.suggested_tags.map((tag) => (
                     <span key={tag} className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">{tag}</span>
                   ))}
+                </div>
+              ) : null}
+
+              {(preview.focus_keyword_vi || preview.focus_keyword_en || preview.excerpt_vi || preview.excerpt_en) ? (
+                <div className="mx-3 mb-3 rounded-lg border p-2.5 space-y-1.5">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-primary">{t('ai.seoPanel')}</p>
+                  {preview.focus_keyword_vi ? (
+                    <p className="text-xs text-muted-foreground">{t('ai.seoFocusVi')}: <span className="text-foreground font-medium">{preview.focus_keyword_vi}</span></p>
+                  ) : null}
+                  {preview.focus_keyword_en ? (
+                    <p className="text-xs text-muted-foreground">{t('ai.seoFocusEn')}: <span className="text-foreground font-medium">{preview.focus_keyword_en}</span></p>
+                  ) : null}
+                  {preview.excerpt_vi ? (
+                    <p className="text-xs" style={{ color: isExcerptInSweetSpot(preview.excerpt_vi) ? '#2D8A4F' : '#8A5A00' }}>
+                      🇻🇳 {preview.excerpt_vi.length} {t('ai.seoChars')}
+                    </p>
+                  ) : null}
+                  {preview.excerpt_en ? (
+                    <p className="text-xs" style={{ color: isExcerptInSweetSpot(preview.excerpt_en) ? '#2D8A4F' : '#8A5A00' }}>
+                      🇬🇧 {preview.excerpt_en.length} {t('ai.seoChars')}
+                    </p>
+                  ) : null}
                 </div>
               ) : null}
 

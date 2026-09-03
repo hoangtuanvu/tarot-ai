@@ -14,6 +14,7 @@ import {
   SidebarTrigger,
 } from '../ui/sidebar';
 import { useIsAdmin } from './adminAuth';
+import { hasUnsavedChanges } from './unsavedChanges';
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -24,6 +25,14 @@ interface AdminLayoutProps {
 export function AdminLayout({ children, onNavigate, active }: AdminLayoutProps) {
   const { t } = useTranslation('adminArticles');
   const isAdmin = useIsAdmin();
+
+  // Bug fix: sidebar navigation bypassed ArticleEditor's unsaved-changes
+  // check entirely. Mirror the confirm that ArticleEditor's own back button
+  // already does, using the shared flag ArticleEditor keeps up to date.
+  const navigateWithConfirm = (screen: string, params?: any) => {
+    if (hasUnsavedChanges() && !window.confirm(t('form.discardConfirm'))) return;
+    onNavigate(screen, params);
+  };
 
   if (!isAdmin) {
     return (
@@ -52,13 +61,13 @@ export function AdminLayout({ children, onNavigate, active }: AdminLayoutProps) 
           <SidebarContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton isActive={active === 'dashboard'} onClick={() => onNavigate('admin-dashboard')}>
+                <SidebarMenuButton isActive={active === 'dashboard'} onClick={() => navigateWithConfirm('admin-dashboard')}>
                   <LayoutDashboard />
                   <span>{t('sidebar.dashboard')}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton isActive={active === 'articles'} onClick={() => onNavigate('admin-articles')}>
+                <SidebarMenuButton isActive={active === 'articles'} onClick={() => navigateWithConfirm('admin-articles')}>
                   <Newspaper />
                   <span>{t('sidebar.articles')}</span>
                 </SidebarMenuButton>
@@ -66,7 +75,7 @@ export function AdminLayout({ children, onNavigate, active }: AdminLayoutProps) 
             </SidebarMenu>
           </SidebarContent>
           <SidebarFooter className="px-3 py-3">
-            <SidebarMenuButton onClick={() => onNavigate('bai-viet')}>
+            <SidebarMenuButton onClick={() => navigateWithConfirm('bai-viet')}>
               <ArrowLeft />
               <span>{t('sidebar.backToSite')}</span>
             </SidebarMenuButton>
