@@ -11,7 +11,10 @@ export type RouteId =
     | 'numerology'
     | 'numerology-share'
     | 'saved-posts'
-    | 'admin-articles';
+    | 'admin-articles'
+    | 'admin-dashboard'
+    | 'admin-articles-new'
+    | 'admin-articles-edit';
 
 export interface RouteConfig {
     id: RouteId;
@@ -156,7 +159,7 @@ export const routes: Record<RouteId, RouteConfig> = {
     },
     'admin-articles': {
         id: 'admin-articles',
-        path: '/admin/articles',
+        path: '/admin/bai-viet',
         label: 'Quản trị bài viết',
         icon: '🛠️',
         color: '#E6DFEF',
@@ -164,6 +167,36 @@ export const routes: Record<RouteId, RouteConfig> = {
         category: 'detail',
         requiresAuth: true,
         description: 'Tạo và quản lý bài viết',
+    },
+    'admin-dashboard': {
+        id: 'admin-dashboard',
+        path: '/admin',
+        label: 'Admin Dashboard',
+        color: '#E6DFEF',
+        gradient: 'linear-gradient(135deg, #E6DFEF 0%, #F0EBF5 100%)',
+        category: 'util',
+        requiresAuth: true,
+        description: 'Article CMS dashboard',
+    },
+    'admin-articles-new': {
+        id: 'admin-articles-new',
+        path: '/admin/bai-viet/moi',
+        label: 'New Article',
+        color: '#E6DFEF',
+        gradient: 'linear-gradient(135deg, #E6DFEF 0%, #F0EBF5 100%)',
+        category: 'util',
+        requiresAuth: true,
+        description: 'Create a new article',
+    },
+    'admin-articles-edit': {
+        id: 'admin-articles-edit',
+        path: '/admin/bai-viet/:id/sua',
+        label: 'Edit Article',
+        color: '#E6DFEF',
+        gradient: 'linear-gradient(135deg, #E6DFEF 0%, #F0EBF5 100%)',
+        category: 'util',
+        requiresAuth: true,
+        description: 'Edit an existing article',
     },
 };
 
