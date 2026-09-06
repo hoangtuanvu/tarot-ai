@@ -10,13 +10,16 @@ import { useAffirmations } from '../hooks/useAffirmations';
 import { AccountMenu } from './AccountMenu';
 import { useAuth } from '../hooks/useAuth';
 import { GoogleLoginScreen } from './GoogleLoginScreen';
+import { apiClient } from '../services/api';
 
 interface HomeScreenProps {
 onNavigate: (screen: string, params?: any) => void;
 }
 
-// Healing content
-const healingContent = [
+// Fallback shown until the real articles load (or if the fetch fails) — kept
+// so the section never renders empty. Real data comes from GET /articles,
+// same endpoint ArticlesScreen uses ("View more"), so the two stay in sync.
+const fallbackHealingContent = [
 {
   id: "chua-lanh-cam-xuc-101",
   title: 'Chữa lành cảm xúc 101 – Bắt đầu từ hiểu mình, không phải quên đi nỗi đau',
@@ -87,6 +90,30 @@ const [showLoginScreen, setShowLoginScreen] = useState(false);
 const { t } = useTranslation('navigation');
 const { getTodayAffirmation } = useAffirmations();
 const { isLoggedIn, userData, logout, backup } = useAuth();
+const [healingContent, setHealingContent] = useState(fallbackHealingContent);
+
+useEffect(() => {
+  let cancelled = false;
+  const lang = localStorage.getItem('i18nextLng') === 'en' ? 'en' : 'vi';
+  apiClient.getArticles({ lang, limit: 6, offset: 0 }).then((response: any) => {
+    if (cancelled) return;
+    const items = Array.isArray(response?.items) ? response.items : [];
+    if (items.length === 0) return;
+    setHealingContent(items.map((item: any, index: number) => ({
+      id: item.slug,
+      title: item.title,
+      description: item.excerpt,
+      image: item.cover_image_url || `https://picsum.photos/seed/${item.slug}/640/360`,
+      tag: item.category,
+      category: item.category,
+      readTime: item.read_time_minutes ? `${item.read_time_minutes} phút` : '5 phút',
+      color: ['rgba(201, 229, 233, 0.3)', 'rgba(251, 231, 213, 0.3)', 'rgba(230, 223, 239, 0.3)'][index % 3],
+    })));
+  }).catch(() => {
+    // Keep the fallback content on failure — this section shouldn't block the Home screen.
+  });
+  return () => { cancelled = true; };
+}, []);
 
 useEffect(() => {
   // Get time-based greeting
