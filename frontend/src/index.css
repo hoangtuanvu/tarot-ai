@@ -2605,7 +2605,7 @@ html, body {
   outline: none;
 }
 .markdown-editor-prose p {
-  margin: 0 0 0.75rem;
+  margin: 0 0 1.25rem;
 }
 .markdown-editor-prose h2 {
   font-size: 1.25rem;

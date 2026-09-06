@@ -14,7 +14,7 @@ export function MarkdownContent({ content, className = '' }: MarkdownProps) {
                     fontSize: '0.875rem',
                     color: '#4A4A4A',
                     lineHeight: 1.6,
-                    marginBottom: '0.5rem',
+                    marginBottom: '1.25rem',
                 }}
             >
                 {children}

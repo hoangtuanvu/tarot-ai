@@ -70,7 +70,7 @@ export function MarkdownEditor({ value, onChange, onError, placeholder, minHeigh
       StarterKit,
       Link.configure({ openOnClick: false, autolink: true }),
       Image,
-      Markdown.configure({ html: false }),
+      Markdown.configure({ html: false, transformPastedText: true, transformCopiedText: true }),
       Placeholder.configure({ placeholder: placeholder || '' }),
     ],
     content: value,
@@ -117,8 +117,15 @@ export function MarkdownEditor({ value, onChange, onError, placeholder, minHeigh
   };
 
   return (
-    <div className="rounded-lg border bg-card overflow-hidden">
-      <div className="flex flex-wrap items-center gap-0.5 border-b bg-muted/40 px-2 py-1.5">
+    <div className="rounded-lg border bg-card">
+      {/* overflow-hidden is deliberately NOT on this wrapper — it silently
+          breaks position: sticky on the toolbar below for any descendant,
+          even without visible scrolling. Corners are rounded individually
+          on the toolbar/content pieces instead. */}
+      <div
+        className="flex flex-wrap items-center gap-0.5 border-b bg-muted px-2 py-1.5"
+        style={{ position: 'sticky', top: 60, zIndex: 5, borderRadius: 'var(--radius) var(--radius) 0 0' }}
+      >
         <ToolbarButton label="Bold" active={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()}>
           <Bold size={15} />
         </ToolbarButton>
