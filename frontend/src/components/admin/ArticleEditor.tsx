@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ImagePlus, Save, Trash2 } from 'lucide-react';
+import { ArrowLeft, Check, Copy, ImagePlus, Save, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { apiClient, extractErrorMessage, resolveAssetUrl } from '../../services/api';
@@ -10,7 +10,104 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { Textarea } from '../ui/textarea';
 import { AdminArticle } from './ArticleList';
 import { AiGeneratedArticle, AiGeneratorPanel } from './AiGeneratorPanel';
+import { MarkdownEditor } from './MarkdownEditor';
 import { setHasUnsavedChanges } from './unsavedChanges';
+
+function SectionCard({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-xl border bg-card p-5 mb-5">
+      <div className="mb-4">
+        <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+        {description ? <p className="text-xs text-muted-foreground mt-0.5">{description}</p> : null}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function CoverImageField({
+  value,
+  onChange,
+  onUpload,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  onUpload: (file: File | null) => void;
+}) {
+  const { t } = useTranslation('adminArticles');
+  const [copied, setCopied] = useState(false);
+  const resolved = resolveAssetUrl(value);
+
+  const handleCopy = async () => {
+    if (!value) return;
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Clipboard API can be unavailable (insecure context, permissions) — silently no-op.
+    }
+  };
+
+  return (
+    <div>
+      <div className="rounded-lg overflow-hidden bg-muted mb-3 mx-auto" style={{ aspectRatio: '16 / 9', maxWidth: 480, maxHeight: 270 }}>
+        {value ? (
+          <img
+            src={resolved}
+            alt={t('form.coverPreviewAlt')}
+            className="w-full h-full object-cover"
+            onError={(e) => { (e.currentTarget as HTMLImageElement).style.visibility = 'hidden'; }}
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">
+            {t('form.coverImage')}
+          </div>
+        )}
+      </div>
+      <div className="flex items-center gap-2">
+        <div
+          className="flex-1 min-w-0 truncate text-xs font-mono px-2.5 py-2 rounded-md bg-muted text-muted-foreground"
+          title={value || undefined}
+        >
+          {value || t('form.coverImageEmpty')}
+        </div>
+        {value ? (
+          <button
+            type="button"
+            onClick={handleCopy}
+            aria-label={t('form.copyUrl')}
+            title={t('form.copyUrl')}
+            className="w-8 h-8 shrink-0 rounded-md flex items-center justify-center bg-muted hover:bg-muted/70 text-foreground"
+          >
+            {copied ? <Check size={14} /> : <Copy size={14} />}
+          </button>
+        ) : null}
+        {value ? (
+          <button
+            type="button"
+            onClick={() => onChange('')}
+            aria-label={t('form.clearUrl')}
+            title={t('form.clearUrl')}
+            className="w-8 h-8 shrink-0 rounded-md flex items-center justify-center bg-muted hover:bg-muted/70 text-foreground"
+          >
+            <X size={14} />
+          </button>
+        ) : null}
+        <label className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-md cursor-pointer text-xs font-medium bg-muted hover:bg-muted/70 text-foreground">
+          <ImagePlus size={13} /> {t('form.uploadImage')}
+          <input type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => onUpload(e.target.files?.[0] ?? null)} />
+        </label>
+      </div>
+      <Input
+        className="mt-2 text-xs"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={t('form.coverImageUrlPlaceholder')}
+      />
+    </div>
+  );
+}
 
 type ArticleFormState = Omit<AdminArticle, 'id'>;
 
@@ -233,119 +330,129 @@ export function ArticleEditor({ mode, articleId, onNavigate }: { mode: 'create' 
   }
 
   return (
-    <div>
-      <div className="flex items-center gap-3 mb-6">
-        <button onClick={handleGoBack} aria-label={t('header.backToArticles')} className="w-9 h-9 rounded-full flex items-center justify-center bg-muted">
+    <div className="max-w-4xl mx-auto pb-10">
+      <div className="sticky top-0 z-10 -mx-1 px-1 py-3 mb-5 flex items-center gap-3 bg-background/95 backdrop-blur border-b">
+        <button onClick={handleGoBack} aria-label={t('header.backToArticles')} className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center bg-muted">
           <ArrowLeft size={16} />
         </button>
-        <h1 className="text-2xl font-semibold text-foreground">{selectedId ? form.title_vi || t('header.title') : t('list.new')}</h1>
+        <h1 className="flex-1 min-w-0 truncate text-xl font-semibold text-foreground">{selectedId ? form.title_vi || t('header.title') : t('list.new')}</h1>
+        {saveNotice ? <span className="hidden sm:inline text-xs" style={{ color: '#2D8A4F' }}>{saveNotice}</span> : null}
+        {selectedId ? (
+          <Button variant="destructive" size="sm" onClick={handleDelete} disabled={saving}>
+            <Trash2 size={14} className="mr-1.5" /> {t('form.delete')}
+          </Button>
+        ) : null}
+        <Button size="sm" onClick={handleSave} disabled={saving}>
+          <Save size={14} className="mr-1.5" /> {saving ? t('form.saving') : t('form.save')}
+        </Button>
       </div>
+
+      {hasUnsavedChanges ? <p className="mb-4 text-sm" style={{ color: '#8A5A00' }}>{t('form.unsavedWarning')}</p> : null}
+      {error ? <p className="mb-4 text-sm" role="alert" aria-live="assertive" style={{ color: '#C41E3A' }}>{error}</p> : null}
 
       <div className="mb-5">
         <AiGeneratorPanel aiCategory={form.category} onApply={handleAiApply} />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-        <div>
-          <label htmlFor="article-slug" className="text-sm font-semibold text-foreground">{t('form.slug')} <span style={{ color: '#B42318' }}>{t('form.required')}</span></label>
-          <Input
-            id="article-slug"
-            value={form.slug}
-            onChange={(e) => updateField('slug', e.target.value)}
-            onBlur={() => { updateField('slug', normalizeSlug(form.slug)); markTouched('slug', validateDraft); }}
-            aria-invalid={showFieldError('slug')}
-            aria-describedby="article-slug-hint"
-          />
-          <p id="article-slug-hint" className="text-xs mt-1 text-muted-foreground">{t('form.slugHint')}</p>
-          {showFieldError('slug') ? <p className="text-xs mt-1" style={{ color: '#B42318' }}>{fieldErrors.slug}</p> : null}
+      <SectionCard title={t('form.metaGroup')}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="article-slug" className="text-sm font-semibold text-foreground">{t('form.slug')} <span style={{ color: '#B42318' }}>{t('form.required')}</span></label>
+            <Input
+              id="article-slug"
+              value={form.slug}
+              onChange={(e) => updateField('slug', e.target.value)}
+              onBlur={() => { updateField('slug', normalizeSlug(form.slug)); markTouched('slug', validateDraft); }}
+              aria-invalid={showFieldError('slug')}
+              aria-describedby="article-slug-hint"
+            />
+            <p id="article-slug-hint" className="text-xs mt-1 text-muted-foreground">{t('form.slugHint')}</p>
+            {showFieldError('slug') ? <p className="text-xs mt-1" style={{ color: '#B42318' }}>{fieldErrors.slug}</p> : null}
+          </div>
+          <div>
+            <label htmlFor="article-category" className="text-sm font-semibold text-foreground">{t('form.category')} <span style={{ color: '#B42318' }}>{t('form.required')}</span></label>
+            <Input id="article-category" value={form.category} onChange={(e) => updateField('category', e.target.value)} onBlur={() => markTouched('category', validateDraft)} aria-invalid={showFieldError('category')} />
+            {showFieldError('category') ? <p className="text-xs mt-1" style={{ color: '#B42318' }}>{fieldErrors.category}</p> : null}
+          </div>
+          <div>
+            <label htmlFor="article-read-time" className="text-sm font-semibold text-foreground">{t('form.readTime')} <span className="text-muted-foreground">{t('form.optional')}</span></label>
+            <Input id="article-read-time" value={form.read_time_minutes} onChange={(e) => updateField('read_time_minutes', e.target.value)} onBlur={() => markTouched('read_time_minutes', validateDraft)} inputMode="numeric" aria-invalid={showFieldError('read_time_minutes')} />
+            {showFieldError('read_time_minutes') ? <p className="text-xs mt-1" style={{ color: '#B42318' }}>{fieldErrors.read_time_minutes}</p> : null}
+          </div>
         </div>
-        <div>
-          <label htmlFor="article-category" className="text-sm font-semibold text-foreground">{t('form.category')} <span style={{ color: '#B42318' }}>{t('form.required')}</span></label>
-          <Input id="article-category" value={form.category} onChange={(e) => updateField('category', e.target.value)} onBlur={() => markTouched('category', validateDraft)} aria-invalid={showFieldError('category')} />
-          {showFieldError('category') ? <p className="text-xs mt-1" style={{ color: '#B42318' }}>{fieldErrors.category}</p> : null}
+
+        <div className="flex flex-wrap items-center gap-6 mt-5 pt-4 border-t">
+          <label className="inline-flex items-center gap-2 text-sm font-medium text-foreground">
+            <Switch checked={form.is_featured} onCheckedChange={(v: boolean) => updateField('is_featured', v)} /> {t('form.featured')}
+          </label>
+          <label className="inline-flex items-center gap-2 text-sm font-medium text-foreground">
+            <Switch checked={form.is_published} onCheckedChange={(v: boolean) => updateField('is_published', v)} /> {t('form.published')}
+          </label>
         </div>
-        <div>
-          <label htmlFor="article-read-time" className="text-sm font-semibold text-foreground">{t('form.readTime')} <span className="text-muted-foreground">{t('form.optional')}</span></label>
-          <Input id="article-read-time" value={form.read_time_minutes} onChange={(e) => updateField('read_time_minutes', e.target.value)} onBlur={() => markTouched('read_time_minutes', validateDraft)} inputMode="numeric" aria-invalid={showFieldError('read_time_minutes')} />
-          {showFieldError('read_time_minutes') ? <p className="text-xs mt-1" style={{ color: '#B42318' }}>{fieldErrors.read_time_minutes}</p> : null}
-        </div>
-        <div>
-          <label htmlFor="article-cover-url" className="text-sm font-semibold text-foreground">{t('form.coverImage')} <span className="text-muted-foreground">{t('form.optional')}</span></label>
-          <Input id="article-cover-url" value={form.cover_image_url} onChange={(e) => updateField('cover_image_url', e.target.value)} />
-          {form.cover_image_url ? (
-            <img src={resolveAssetUrl(form.cover_image_url)} alt={t('form.coverPreviewAlt')} className="mt-2 rounded-lg object-cover w-full" style={{ maxHeight: 120 }} onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
-          ) : null}
-        </div>
-      </div>
+      </SectionCard>
 
-      <div className="flex flex-wrap items-center gap-6 mb-6">
-        <label className="inline-flex items-center gap-2 text-sm font-medium text-foreground">
-          <Switch checked={form.is_featured} onCheckedChange={(v: boolean) => updateField('is_featured', v)} /> {t('form.featured')}
-        </label>
-        <label className="inline-flex items-center gap-2 text-sm font-medium text-foreground">
-          <Switch checked={form.is_published} onCheckedChange={(v: boolean) => updateField('is_published', v)} /> {t('form.published')}
-        </label>
-        <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full cursor-pointer text-sm font-medium bg-muted text-foreground">
-          <ImagePlus size={13} /> {t('form.uploadImage')}
-          <input type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => handleUploadImage(e.target.files?.[0] ?? null)} />
-        </label>
-      </div>
+      <SectionCard title={t('form.coverImage')} description={t('form.optional')}>
+        <CoverImageField
+          value={form.cover_image_url}
+          onChange={(v) => updateField('cover_image_url', v)}
+          onUpload={handleUploadImage}
+        />
+      </SectionCard>
 
-      <Tabs value={formLangTab} onValueChange={(v: string) => setFormLangTab(v as 'vi' | 'en')}>
-        <TabsList>
-          <TabsTrigger value="vi">🇻🇳 Tiếng Việt</TabsTrigger>
-          <TabsTrigger value="en">🇬🇧 English</TabsTrigger>
-        </TabsList>
-        <TabsContent value="vi" className="space-y-4 pt-4">
-          <div>
-            <label htmlFor="article-title-vi" className="text-sm font-semibold text-foreground">{t('form.titleVi')} <span style={{ color: '#B42318' }}>{t('form.required')}</span></label>
-            <Input id="article-title-vi" value={form.title_vi} onChange={(e) => updateField('title_vi', e.target.value)} onBlur={() => markTouched('title_vi', validateForPublish)} aria-invalid={showFieldError('title_vi')} />
-            {showFieldError('title_vi') ? <p className="text-xs mt-1" style={{ color: '#B42318' }}>{fieldErrors.title_vi}</p> : null}
-          </div>
-          <div>
-            <label htmlFor="article-excerpt-vi" className="text-sm font-semibold text-foreground">{t('form.excerptVi')} <span style={{ color: '#B42318' }}>{t('form.required')}</span></label>
-            <Textarea id="article-excerpt-vi" value={form.excerpt_vi} onChange={(e) => updateField('excerpt_vi', e.target.value)} onBlur={() => markTouched('excerpt_vi', validateForPublish)} rows={3} aria-invalid={showFieldError('excerpt_vi')} />
-            {showFieldError('excerpt_vi') ? <p className="text-xs mt-1" style={{ color: '#B42318' }}>{fieldErrors.excerpt_vi}</p> : null}
-          </div>
-          <div>
-            <label htmlFor="article-content-vi" className="text-sm font-semibold text-foreground">{t('form.contentVi')} <span style={{ color: '#B42318' }}>{t('form.required')}</span></label>
-            <Textarea id="article-content-vi" value={form.content_vi} onChange={(e) => updateField('content_vi', e.target.value)} onBlur={() => markTouched('content_vi', validateForPublish)} rows={14} className="font-mono" aria-invalid={showFieldError('content_vi')} />
-            {showFieldError('content_vi') ? <p className="text-xs mt-1" style={{ color: '#B42318' }}>{fieldErrors.content_vi}</p> : null}
-          </div>
-        </TabsContent>
-        <TabsContent value="en" className="space-y-4 pt-4">
-          <div>
-            <label htmlFor="article-title-en" className="text-sm font-semibold text-foreground">{t('form.titleEn')} <span style={{ color: '#B42318' }}>{t('form.required')}</span></label>
-            <Input id="article-title-en" value={form.title_en} onChange={(e) => updateField('title_en', e.target.value)} onBlur={() => markTouched('title_en', validateForPublish)} aria-invalid={showFieldError('title_en')} />
-            {showFieldError('title_en') ? <p className="text-xs mt-1" style={{ color: '#B42318' }}>{fieldErrors.title_en}</p> : null}
-          </div>
-          <div>
-            <label htmlFor="article-excerpt-en" className="text-sm font-semibold text-foreground">{t('form.excerptEn')} <span style={{ color: '#B42318' }}>{t('form.required')}</span></label>
-            <Textarea id="article-excerpt-en" value={form.excerpt_en} onChange={(e) => updateField('excerpt_en', e.target.value)} onBlur={() => markTouched('excerpt_en', validateForPublish)} rows={3} aria-invalid={showFieldError('excerpt_en')} />
-            {showFieldError('excerpt_en') ? <p className="text-xs mt-1" style={{ color: '#B42318' }}>{fieldErrors.excerpt_en}</p> : null}
-          </div>
-          <div>
-            <label htmlFor="article-content-en" className="text-sm font-semibold text-foreground">{t('form.contentEn')} <span style={{ color: '#B42318' }}>{t('form.required')}</span></label>
-            <Textarea id="article-content-en" value={form.content_en} onChange={(e) => updateField('content_en', e.target.value)} onBlur={() => markTouched('content_en', validateForPublish)} rows={14} className="font-mono" aria-invalid={showFieldError('content_en')} />
-            {showFieldError('content_en') ? <p className="text-xs mt-1" style={{ color: '#B42318' }}>{fieldErrors.content_en}</p> : null}
-          </div>
-        </TabsContent>
-      </Tabs>
-
-      {hasUnsavedChanges ? <p className="mt-4 text-sm" style={{ color: '#8A5A00' }}>{t('form.unsavedWarning')}</p> : null}
-      {error ? <p className="mt-3 text-sm" role="alert" aria-live="assertive" style={{ color: '#C41E3A' }}>{error}</p> : null}
-      {saveNotice ? <p className="mt-3 text-sm" aria-live="polite" style={{ color: '#2D8A4F' }}>{saveNotice}</p> : null}
-
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <Button onClick={handleSave} disabled={saving}>
-          <Save size={14} className="mr-1.5" /> {saving ? t('form.saving') : t('form.save')}
-        </Button>
-        {selectedId ? (
-          <Button variant="destructive" onClick={handleDelete} disabled={saving}>
-            <Trash2 size={14} className="mr-1.5" /> {t('form.delete')}
-          </Button>
-        ) : null}
-      </div>
+      <SectionCard title={t('form.contentGroup')}>
+        <Tabs value={formLangTab} onValueChange={(v: string) => setFormLangTab(v as 'vi' | 'en')}>
+          <TabsList>
+            <TabsTrigger value="vi">🇻🇳 Tiếng Việt</TabsTrigger>
+            <TabsTrigger value="en">🇬🇧 English</TabsTrigger>
+          </TabsList>
+          <TabsContent value="vi" className="space-y-4 pt-4">
+            <div>
+              <label htmlFor="article-title-vi" className="text-sm font-semibold text-foreground">{t('form.titleVi')} <span style={{ color: '#B42318' }}>{t('form.required')}</span></label>
+              <Input id="article-title-vi" value={form.title_vi} onChange={(e) => updateField('title_vi', e.target.value)} onBlur={() => markTouched('title_vi', validateForPublish)} aria-invalid={showFieldError('title_vi')} />
+              {showFieldError('title_vi') ? <p className="text-xs mt-1" style={{ color: '#B42318' }}>{fieldErrors.title_vi}</p> : null}
+            </div>
+            <div>
+              <label htmlFor="article-excerpt-vi" className="text-sm font-semibold text-foreground">{t('form.excerptVi')} <span style={{ color: '#B42318' }}>{t('form.required')}</span></label>
+              <Textarea id="article-excerpt-vi" value={form.excerpt_vi} onChange={(e) => updateField('excerpt_vi', e.target.value)} onBlur={() => markTouched('excerpt_vi', validateForPublish)} rows={3} aria-invalid={showFieldError('excerpt_vi')} />
+              {showFieldError('excerpt_vi') ? <p className="text-xs mt-1" style={{ color: '#B42318' }}>{fieldErrors.excerpt_vi}</p> : null}
+            </div>
+            <div>
+              <label className="text-sm font-semibold text-foreground">{t('form.contentVi')} <span style={{ color: '#B42318' }}>{t('form.required')}</span></label>
+              <div className="mt-1">
+                <MarkdownEditor
+                  value={form.content_vi}
+                  onChange={(md) => updateField('content_vi', md)}
+                  onError={setError}
+                />
+              </div>
+              {showFieldError('content_vi') ? <p className="text-xs mt-1" style={{ color: '#B42318' }}>{fieldErrors.content_vi}</p> : null}
+            </div>
+          </TabsContent>
+          <TabsContent value="en" className="space-y-4 pt-4">
+            <div>
+              <label htmlFor="article-title-en" className="text-sm font-semibold text-foreground">{t('form.titleEn')} <span style={{ color: '#B42318' }}>{t('form.required')}</span></label>
+              <Input id="article-title-en" value={form.title_en} onChange={(e) => updateField('title_en', e.target.value)} onBlur={() => markTouched('title_en', validateForPublish)} aria-invalid={showFieldError('title_en')} />
+              {showFieldError('title_en') ? <p className="text-xs mt-1" style={{ color: '#B42318' }}>{fieldErrors.title_en}</p> : null}
+            </div>
+            <div>
+              <label htmlFor="article-excerpt-en" className="text-sm font-semibold text-foreground">{t('form.excerptEn')} <span style={{ color: '#B42318' }}>{t('form.required')}</span></label>
+              <Textarea id="article-excerpt-en" value={form.excerpt_en} onChange={(e) => updateField('excerpt_en', e.target.value)} onBlur={() => markTouched('excerpt_en', validateForPublish)} rows={3} aria-invalid={showFieldError('excerpt_en')} />
+              {showFieldError('excerpt_en') ? <p className="text-xs mt-1" style={{ color: '#B42318' }}>{fieldErrors.excerpt_en}</p> : null}
+            </div>
+            <div>
+              <label className="text-sm font-semibold text-foreground">{t('form.contentEn')} <span style={{ color: '#B42318' }}>{t('form.required')}</span></label>
+              <div className="mt-1">
+                <MarkdownEditor
+                  value={form.content_en}
+                  onChange={(md) => updateField('content_en', md)}
+                  onError={setError}
+                />
+              </div>
+              {showFieldError('content_en') ? <p className="text-xs mt-1" style={{ color: '#B42318' }}>{fieldErrors.content_en}</p> : null}
+            </div>
+          </TabsContent>
+        </Tabs>
+      </SectionCard>
     </div>
   );
 }

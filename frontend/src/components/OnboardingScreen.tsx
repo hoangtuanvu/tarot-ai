@@ -79,13 +79,14 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
     setShowGoogleLogin(true);
   };
 
-  const handleGoogleLoginSuccess = (user: { name: string; email: string; avatar: string; token: string }) => {
+  const handleGoogleLoginSuccess = (user: { name: string; email: string; avatar: string; token: string; is_admin?: boolean }) => {
     localStorage.setItem('onboarding_complete', 'true');
     localStorage.setItem('user_mode', 'logged_in');
     localStorage.setItem('user_data', JSON.stringify({
       name: user.name,
       email: user.email,
-      avatar: user.avatar
+      avatar: user.avatar,
+      is_admin: Boolean(user.is_admin)
     }));
     localStorage.setItem('auth_token', user.token);
     setShowGoogleLogin(false);

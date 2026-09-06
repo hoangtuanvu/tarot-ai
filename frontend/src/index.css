@@ -2583,3 +2583,73 @@ html, body {
 * {
   scrollbar-gutter: stable;
 }
+
+/* Pre-existing gap in this frozen Tailwind build: the arbitrary-variant
+   utility "data-[state=unchecked]:bg-switch-background" was never compiled
+   in, so every <Switch> unchecked track rendered transparent. Target the
+   underlying Radix state attribute directly instead of the raw utility
+   class name (which contains unescaped [ ] : that a plain class selector
+   can't match). */
+[data-slot="switch"][data-state="unchecked"] {
+  background-color: var(--switch-background);
+}
+[data-slot="switch"][data-state="checked"] {
+  background-color: var(--primary);
+}
+
+/* Tiptap markdown editor content styling (frontend/src/components/admin/MarkdownEditor.tsx) */
+.markdown-editor-prose {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--foreground);
+  outline: none;
+}
+.markdown-editor-prose p {
+  margin: 0 0 0.75rem;
+}
+.markdown-editor-prose h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 1.25rem 0 0.5rem;
+}
+.markdown-editor-prose h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 1rem 0 0.5rem;
+}
+.markdown-editor-prose ul,
+.markdown-editor-prose ol {
+  margin: 0 0 0.75rem 1.25rem;
+}
+.markdown-editor-prose ul {
+  list-style-type: disc;
+}
+.markdown-editor-prose ol {
+  list-style-type: decimal;
+}
+.markdown-editor-prose li {
+  margin-bottom: 0.25rem;
+}
+.markdown-editor-prose blockquote {
+  border-left: 3px solid var(--border);
+  padding-left: 0.75rem;
+  margin: 0 0 0.75rem;
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+.markdown-editor-prose a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.markdown-editor-prose img {
+  max-width: 100%;
+  border-radius: 0.5rem;
+  margin: 0.5rem 0;
+}
+.markdown-editor-prose p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--muted-foreground);
+  pointer-events: none;
+  height: 0;
+}

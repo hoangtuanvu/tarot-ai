@@ -31,6 +31,7 @@ interface UserData {
 name: string;
 email: string;
 avatar: string;
+is_admin?: boolean;
 }
 
 interface JournalEntry {
@@ -443,7 +444,8 @@ console.log('Login success, setting user:', user);
 localStorage.setItem('user_data', JSON.stringify({
 name: user.name,
 email: user.email,
-avatar: user.avatar
+avatar: user.avatar,
+is_admin: Boolean(user.is_admin)
 }));
 
 // Store token
